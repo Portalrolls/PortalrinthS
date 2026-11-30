@@ -342,6 +342,7 @@ function setGradient(gradient: AccentGradient | null): void {
 		html.classList.remove(GRADIENT_CLASS)
 		html.style.removeProperty('--portalrinth-accent-gradient')
 		html.style.removeProperty('--portalrinth-accent-gradient-soft')
+		syncIconsPaintServer(null)
 		return
 	}
 	if (!document.getElementById(GRADIENT_STYLE_ID)) {
@@ -353,6 +354,7 @@ function setGradient(gradient: AccentGradient | null): void {
 	html.style.setProperty('--portalrinth-accent-gradient', gradientCss(gradient))
 	html.style.setProperty('--portalrinth-accent-gradient-soft', softGradientCss(gradient))
 	html.classList.add(GRADIENT_CLASS)
+	syncIconsPaintServer(gradient)
 }
 
 const HEX = /^#([0-9a-f]{3,8})$/i
@@ -764,6 +766,162 @@ function applyIconsAccent(): void {
 		)
 	}
 }
+applyIconsAccentGradient()
+
+/**
+ * The icons under the accent rule can take the whole run of colours instead
+ * of its first stop. `color` holds only one colour, but SVG paints itself: a
+ * paint server — a hidden gradient kept in the document, its stops rewritten
+ * whenever the accent's run changes — is referenced by `fill` and `stroke`,
+ * and every glyph it covers sweeps through all the colours of the run. Where
+ * the accent is one colour there is nothing to sweep, and the plain
+ * one-colour rule above keeps drawing the icons. Off by default.
+ */
+const GRADIENT_ICONS_KEY = 'portalrinth-icons-accent-gradient'
+const GRADIENT_ICONS_CLASS = 'portalrinth-ia-grad'
+const GRADIENT_ICONS_STYLE_ID = 'portalrinth-icons-accent-gradient-style'
+const PAINT_SERVER_ID = 'portalrinth-ia-gradient'
+const PAINT_SERVER_SVG_ID = 'portalrinth-ia-gradient-svg'
+
+function readIconsAccentGradient(): boolean {
+	try {
+		return localStorage.getItem(GRADIENT_ICONS_KEY) === 'true'
+	} catch {
+		return false
+	}
+}
+
+export const iconsAccentGradient = ref(readIconsAccentGradient())
+
+/** Sets the icons painted by the whole gradient, and keeps the choice. */
+export function setIconsAccentGradient(on: boolean): void {
+	iconsAccentGradient.value = on
+	try {
+		localStorage.setItem(GRADIENT_ICONS_KEY, on ? 'true' : 'false')
+	} catch {
+		// Not kept, but still in effect until the window is closed.
+	}
+}
+
+/** The icons of each place, by the class the accent rule paints them through. */
+const GRADIENT_ICON_TARGETS: Record<IconsAccentPlace, string[]> = {
+	brand: [
+		'.portalrinth-brand-icon',
+		'.browse-source-icon--modrinth',
+		'.browse-source-icon--curseforge',
+	],
+	platform: ['.portalrinth-accent-platform'],
+	updateall: ['.portalrinth-accent-update-all'],
+	clock: ['.portalrinth-accent-clock'],
+	shortcuts: ['.portalrinth-accent-shortcuts'],
+	running: [
+		'.portalrinth-accent-stop',
+		'.portalrinth-accent-running-pill .portalrinth-accent-stop-icon',
+	],
+	server: ['.portalrinth-accent-server'],
+}
+
+/** The buttons of each place, whose colour rides on `--button-color`. */
+const GRADIENT_BUTTON_TARGETS: Record<IconsAccentPlace, string[]> = {
+	brand: [],
+	platform: [],
+	updateall: ['.portalrinth-accent-update-all'],
+	clock: [],
+	shortcuts: [],
+	running: ['.portalrinth-accent-stop'],
+	server: ['.portalrinth-accent-server'],
+}
+
+function gradientIconsStylesheet(): string {
+	const paint = `url(#${PAINT_SERVER_ID})`
+	// The master switch (ICONS_CLASS), the place's own gate and the fact the
+	// accent is a run of colours (GRADIENT_CLASS) all have to be on the html
+	// element, or nothing here applies.
+	const scope = `html.${GRADIENT_ICONS_CLASS}.${ICONS_CLASS}.${GRADIENT_CLASS}`
+	const filled: string[] = []
+	const stroked: string[] = []
+	const buttons: string[] = []
+	for (const place of ICONS_ACCENT_PLACES) {
+		const gate = `${scope}.${PLACE_CLASS_PREFIX}${place}`
+		for (const target of GRADIENT_ICON_TARGETS[place]) {
+			filled.push(
+				`${gate} ${target}[fill='currentColor']`,
+				`${gate} ${target} [fill='currentColor']`,
+			)
+			stroked.push(
+				`${gate} ${target}[stroke='currentColor']`,
+				`${gate} ${target} [stroke='currentColor']`,
+			)
+		}
+		for (const target of GRADIENT_BUTTON_TARGETS[place]) buttons.push(`${gate} ${target}`)
+	}
+	return [
+		`${filled.join(',\n')} {`,
+		`	fill: ${paint} !important;`,
+		'}',
+		'',
+		`${stroked.join(',\n')} {`,
+		`	stroke: ${paint} !important;`,
+		'}',
+		'',
+		`${buttons.join(',\n')} {`,
+		`	background-image: var(--portalrinth-accent-gradient) !important;`,
+		'}',
+	].join('\n')
+}
+
+/** The hidden gradient the gradient-wearing glyphs are painted through. */
+function syncIconsPaintServer(gradient: AccentGradient | null): void {
+	const svg = document.getElementById(PAINT_SERVER_SVG_ID)
+	if (!gradient) {
+		// No run, no server: with the gradient gone the guards above turn the
+		// gradient rules off, and the icons fall back to the one-colour rule.
+		svg?.remove()
+		return
+	}
+	const host = svg ?? document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+	if (!svg) {
+		host.id = PAINT_SERVER_SVG_ID
+		host.setAttribute('aria-hidden', 'true')
+		host.style.position = 'absolute'
+		host.style.width = '0'
+		host.style.height = '0'
+		document.body.appendChild(host)
+	}
+	const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs')
+	const run = document.createElementNS('http://www.w3.org/2000/svg', 'linearGradient')
+	run.id = PAINT_SERVER_ID
+	// The angle of a CSS gradient counts from the top, clockwise; SVG's own
+	// coordinates count from the left. One run, two rulers.
+	const radians = (gradient.angle * Math.PI) / 180
+	const dx = Math.sin(radians) / 2
+	const dy = -Math.cos(radians) / 2
+	run.setAttribute('x1', `${0.5 - dx}`)
+	run.setAttribute('y1', `${0.5 - dy}`)
+	run.setAttribute('x2', `${0.5 + dx}`)
+	run.setAttribute('y2', `${0.5 + dy}`)
+	gradient.stops.forEach((stop, index) => {
+		const step = document.createElementNS('http://www.w3.org/2000/svg', 'stop')
+		const span = gradient.stops.length - 1
+		step.setAttribute('offset', `${span > 0 ? (index / span) * 100 : 0}%`)
+		step.setAttribute('stop-color', stop)
+		run.appendChild(step)
+	})
+	defs.appendChild(run)
+	host.replaceChildren(defs)
+}
+
+/** The gradient-icon rule: the stylesheet is written once, the paint server
+    carries the colours, so only the class follows the setting. */
+function applyIconsAccentGradient(): void {
+	if (iconsAccentGradient.value && !document.getElementById(GRADIENT_ICONS_STYLE_ID)) {
+		const style = document.createElement('style')
+		style.id = GRADIENT_ICONS_STYLE_ID
+		style.textContent = gradientIconsStylesheet()
+		document.head.appendChild(style)
+	}
+	document.documentElement.classList.toggle(GRADIENT_ICONS_CLASS, iconsAccentGradient.value)
+}
 
 /** The colour a preset is drawn in under the theme currently on screen. */
 /**
@@ -974,6 +1132,7 @@ watch(
 		() => theme.active,
 		iconsAccent,
 		iconsAccentPlaces,
+		iconsAccentGradient,
 	],
 	([id, tint, , , active], previous) => {
 		applyIconsAccent()

@@ -3833,6 +3833,12 @@
 	"app.appearance-settings.accent-icons.description": {
 		"message": "Иконки Modrinth, CurseForge и наш логотип - сверху и на рабочем столе - берут цвет акцента. Градиент отдаёт им свой первый цвет. Иконки аккаунта остаются своими."
 	},
+	"app.appearance-settings.accent-icons.gradient.title": {
+		"message": "Влияет на градиент"
+	},
+	"app.appearance-settings.accent-icons.gradient.description": {
+		"message": "Если включить, иконки под акцент красятся всеми цветами градиента акцента, а не только его первым цветом. Когда акцент — один цвет, иконки остаются под ним."
+	},
 	"app.appearance-settings.font.title": {
 		"message": "Шрифт интерфейса"
 	},

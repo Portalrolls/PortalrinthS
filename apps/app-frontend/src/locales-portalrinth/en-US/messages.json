@@ -2270,6 +2270,12 @@
 	"app.appearance-settings.accent-icons.description": {
 		"message": "The Modrinth and CurseForge icons and our mark - in the title bar and on the desktop - take the accent’s colour. A gradient gives them its first colour. Account icons keep their own."
 	},
+	"app.appearance-settings.accent-icons.gradient.title": {
+		"message": "Follows the gradient"
+	},
+	"app.appearance-settings.accent-icons.gradient.description": {
+		"message": "When on, the icons under the accent rule are painted with every colour of the accent’s gradient instead of just its first one. With a one-colour accent the icons keep that colour."
+	},
 	"app.appearance-settings.font.title": {
 		"message": "Interface font"
 	},

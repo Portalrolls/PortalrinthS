@@ -1463,7 +1463,7 @@ async fn fetch_pack_file(
                 state,
                 &fresh_refs,
                 sha512,
-                sha1,
+                Some(sha1),
                 size,
                 download_meta,
                 progress.as_mut().map(|p| &mut **p),

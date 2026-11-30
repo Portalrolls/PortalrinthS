@@ -16,7 +16,11 @@ import { get as getInstance } from '@/helpers/instance'
 import { list_lan_relays } from '@/helpers/lan'
 import { initMessengerCall } from '@/helpers/messenger-call'
 import { get_all as runningProcesses } from '@/helpers/process'
-import { onServiceAccountChange, serviceRequest } from '@/helpers/uprojects-service'
+import {
+	clearActivityOnUnload,
+	onServiceAccountChange,
+	serviceRequest,
+} from '@/helpers/uprojects-service'
 
 import CallBar from './CallBar.vue'
 import { playSound, voicePrefs } from './devices'
@@ -392,9 +396,20 @@ async function replyFromToast(toast: PushToast): Promise<void> {
 
 const toastKey = computed(() => state.toast.id)
 
+/** Лаунчер закрывается вместе с работающим сервером — активность в мессенджере
+    гаснет сразу (keepalive-запрос переживает закрытие webview), а не остаётся
+    «Открыл мир по сети» у друзей до их перезапуска. И pagehide, и
+    beforeunload: оба пути закрытия страницы в webview не гарантируются
+    поодиночке, дублирующий пустой статус безвреден. */
+function onWindowUnload(): void {
+	clearActivityOnUnload()
+}
+
 onMounted(() => {
 	if (!state.session && !state.loading) void connect()
 	window.addEventListener('focus', onWindowFocus)
+	window.addEventListener('pagehide', onWindowUnload)
+	window.addEventListener('beforeunload', onWindowUnload)
 })
 
 onUnmounted(() => {
@@ -402,6 +417,8 @@ onUnmounted(() => {
 	stopIncoming()
 	clearInterval(activityPoll)
 	window.removeEventListener('focus', onWindowFocus)
+	window.removeEventListener('pagehide', onWindowUnload)
+	window.removeEventListener('beforeunload', onWindowUnload)
 	for (const toast of toasts) if (toast.timer) clearTimeout(toast.timer)
 })
 </script>

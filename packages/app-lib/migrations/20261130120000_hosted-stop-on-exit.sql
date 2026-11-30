@@ -1,0 +1,2 @@
+ALTER TABLE settings
+ADD COLUMN hosted_stop_on_exit INTEGER NOT NULL DEFAULT 1;

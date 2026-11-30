@@ -63,6 +63,34 @@ export function useContentUpdaterFiltering({
 			filteringCompatibility: !isModpack.value && hideIncompatibleState.value,
 		})
 
+		// Compatibility that hides everything is worse than no filter at
+		// all: a mod whose every version is tagged "incompatible" (tags
+		// missing, another loader, a version the checker does not know)
+		// used to open "Change version" as a bare "No data available"
+		// table, with the real versions sitting right there behind the
+		// filter. When nothing survives, the list falls back to what the
+		// search left; the incompatible ones are still marked with the
+		// badge instead of being silently shown as fine.
+		if (versions.length === 0 && beforeFilterCount > 0) {
+			let fallback = [...sourceVersions.value]
+			if (searchQuery.value) {
+				const query = searchQuery.value.toLowerCase()
+				fallback = fallback.filter(
+					(v) =>
+						v.name.toLowerCase().includes(query) ||
+						v.version_number.toLowerCase().includes(query) ||
+						(incompatibilityWarningMode.value &&
+							[...v.loaders, ...v.game_versions].some((value) =>
+								value.toLowerCase().includes(query),
+							)),
+				)
+			}
+			debug('filteredVersions: compatibility hid everything, showing all versions', {
+				fallbackCount: fallback.length,
+			})
+			return fallback
+		}
+
 		return versions
 	})
 }

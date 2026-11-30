@@ -5607,5 +5607,11 @@
 	},
 	"app.server-hosting.browse.title": {
 		"message": "Modrinth and CurseForge catalog"
+	},
+	"app.server-hosting.stop-on-exit": {
+		"message": "Shut servers down when the launcher closes"
+	},
+	"app.server-hosting.stop-on-exit-description": {
+		"message": "Quitting the launcher stops every running server: no Java is left behind in the task manager, and friends no longer see the world as shared. Turn this off to keep servers running in the background after the launcher is gone."
 	}
 }

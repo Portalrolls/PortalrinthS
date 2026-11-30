@@ -442,9 +442,28 @@ export function activityLine(activity: Activity | null | undefined, t: Translate
 		: t('app.messenger.activity.playing', 'Играет в Minecraft')
 }
 
-export function isInGame(peer: Pick<Peer, 'activity'> | undefined | null): boolean {
+export function isInGame(
+	peer: { activity?: Activity | null; lastSeenAt?: number } | undefined | null,
+): boolean {
 	const activity = peer?.activity
-	return Boolean(activity && (activity.playing || activity.hosting || activity.worldShare))
+	if (!activity) return false
+	if (!activityFresh(peer)) return false
+	return Boolean(activity.playing || activity.hosting || activity.worldShare)
+}
+
+/** Активность живёт, только пока она подтверждается: играющий или раздающий
+    мир лаунчер обновляет свой статус раз в 45 секунд, и каждый такой пульс
+    обновляет и lastSeenAt у тех, кто его видит. Когда лаунчер закрывается
+    (особенно вместе с работающим сервером — процесс гасится при выходе), пуль
+    обрывается, но последнее «Открыл мир по сети» иначе остаётся висеть у
+    друзей навсегда: никто не присылает «чистый» статус после выхода. Поэтому
+    активность, не подтверждённая свежим lastSeenAt, больше не считается
+    «в игре» — статус честно гаснет через пару минут тишины. */
+export const ACTIVITY_FRESH_MS = 3 * 60 * 1000
+
+function activityFresh(peer: { lastSeenAt?: number } | undefined | null): boolean {
+	const seen = Number(peer?.lastSeenAt)
+	return Number.isFinite(seen) && seen > 0 && Date.now() - seen < ACTIVITY_FRESH_MS
 }
 
 export function isOnline(

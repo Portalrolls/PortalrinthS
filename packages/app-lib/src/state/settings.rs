@@ -102,6 +102,15 @@ pub struct Settings {
     #[serde(default)]
     pub doh_fallback: bool,
 
+    /// Whether hosted servers are stopped when the launcher exits.
+    ///
+    /// Default on: quitting the window asks every live Self-Hosted server to
+    /// stop (and force-kills what ignores it), so the task manager is not left
+    /// with a Java process the launcher no longer shows. Off, servers keep
+    /// running in the background after the launcher closes, like before.
+    #[serde(default = "default_true")]
+    pub hosted_stop_on_exit: bool,
+
     /// Whether the game looks a player's skin up by name when the server sent
     /// none — see [`crate::launcher::args::UNIVERSAL_SKINS_SOURCE`].
     pub universal_skins: bool,
@@ -198,6 +207,13 @@ impl Settings {
         // sqlx offline cache, for the same reason as proxy_url above.
         let doh_fallback: i64 =
             sqlx::query_scalar("SELECT doh_fallback FROM settings")
+                .fetch_one(exec)
+                .await?;
+
+        // Fork-only column, so it is read at runtime rather than through the
+        // sqlx offline cache, for the same reason as proxy_url above.
+        let hosted_stop_on_exit: i64 =
+            sqlx::query_scalar("SELECT hosted_stop_on_exit FROM settings")
                 .fetch_one(exec)
                 .await?;
 
@@ -354,6 +370,7 @@ let accent_preset: Option<String> =
             proxy_url,
             universal_skins: universal_skins == 1,
             doh_fallback: doh_fallback == 1,
+            hosted_stop_on_exit: hosted_stop_on_exit == 1,
             accent_preset: accent_preset
                 .unwrap_or_else(|| DEFAULT_ACCENT_PRESET.to_string()),
             accent_custom_color,
@@ -529,6 +546,11 @@ let accent_preset: Option<String> =
 
         sqlx::query("UPDATE settings SET doh_fallback = $1")
             .bind(i64::from(self.doh_fallback))
+            .execute(exec)
+            .await?;
+
+        sqlx::query("UPDATE settings SET hosted_stop_on_exit = $1")
+            .bind(i64::from(self.hosted_stop_on_exit))
             .execute(exec)
             .await?;
 

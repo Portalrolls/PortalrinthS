@@ -20,6 +20,14 @@ mod api;
 const EXIT_SKIN_FLUSH_TIMEOUT: std::time::Duration =
     std::time::Duration::from_secs(5);
 
+/// The whole window of time the exit path may spend stopping hosted servers.
+/// Each live server gets `EXIT_HOSTED_SERVER_GRACE` to leave on its own
+/// ("stop" command) before being killed; the outer bound keeps a slow disk or
+/// a wedged child from hanging the quit.
+const EXIT_HOSTED_SHUTDOWN_TIMEOUT: std::time::Duration =
+    std::time::Duration::from_secs(10);
+const EXIT_HOSTED_SERVER_GRACE: std::time::Duration = std::time::Duration::from_secs(6);
+
 /// Routes panics into the session log before the process goes away.
 ///
 /// Release builds are `panic = "abort"`, so a panic on any thread — including a
@@ -681,6 +689,41 @@ fn main() {
                         ),
                         Err(_) => tracing::warn!(
                             "Timed out after {EXIT_SKIN_FLUSH_TIMEOUT:?} flushing the pending Minecraft skin change before exit"
+                        ),
+                    }
+
+                    // A quit must not leave a Java server behind in the task
+                    // manager: the window going away never stopped the actual
+                    // process, so the world (and its files) stayed alive after
+                    // the launcher was gone. Live servers are asked to stop and
+                    // are killed if they ignore the ask — unless the player
+                    // turned the setting off to keep them running in the
+                    // background. Bounded the same way as the skin flush:
+                    // blocking here blocks the window event loop.
+                    match tauri::async_runtime::block_on(async {
+                        let stop_on_exit = theseus::settings::get().await
+                            .map(|settings| settings.hosted_stop_on_exit)
+                            .unwrap_or(true);
+                        if !stop_on_exit {
+                            return Ok(0);
+                        }
+                        tokio::time::timeout(
+                            EXIT_HOSTED_SHUTDOWN_TIMEOUT,
+                            theseus::hosted_servers::shutdown_all_for_exit(
+                                EXIT_HOSTED_SERVER_GRACE,
+                            ),
+                        )
+                        .await
+                    }) {
+                        Ok(Ok(0)) => {}
+                        Ok(Ok(count)) => {
+                            tracing::info!("Stopped {count} hosted server(s) before exit")
+                        }
+                        Ok(Err(error)) => {
+                            tracing::warn!("Failed to stop hosted servers before exit: {error}")
+                        }
+                        Err(_) => tracing::warn!(
+                            "Timed out after {EXIT_HOSTED_SHUTDOWN_TIMEOUT:?} stopping hosted servers before exit"
                         ),
                     }
                 }

@@ -1798,6 +1798,47 @@ pub async fn stop(id: &str) -> crate::Result<HostedServerView> {
     get(id).await
 }
 
+/// Stops every hosted server that is still up, before the launcher goes away.
+///
+/// The window's own exit only flipped the in-app status to "Stopped" — the
+/// Java process itself kept living, so the task manager showed the server
+/// still holding its world (and the friends' messenger kept showing the world
+/// as shared) after the launcher was long gone. This asks each live server to
+/// stop, waits for the process to end within `grace`, then forces the kill and
+/// lets the watcher settle so the relay and the leftovers go down with it.
+/// Returns how many live servers were taken down.
+pub async fn shutdown_all_for_exit(grace: std::time::Duration) -> usize {
+    let live = |status: HostedStatus| {
+        matches!(
+            status,
+            HostedStatus::Installing
+                | HostedStatus::Starting
+                | HostedStatus::Running
+                | HostedStatus::Stopping
+        )
+    };
+    let ids: Vec<String> = RUNTIME
+        .iter()
+        .filter(|entry| live(entry.value().status))
+        .map(|entry| entry.key().clone())
+        .collect();
+    for id in &ids {
+        let deadline = std::time::Instant::now() + grace;
+        let _ = stop(id).await;
+        while is_active(id) && std::time::Instant::now() < deadline {
+            tokio::time::sleep(std::time::Duration::from_millis(150)).await;
+        }
+        kill(id);
+        // The watcher task ends the child, runs `on_exit` and closes the
+        // relay; a short settle keeps that from being cut off mid-way.
+        let settle = std::time::Instant::now() + std::time::Duration::from_secs(3);
+        while is_active(id) && std::time::Instant::now() < settle {
+            tokio::time::sleep(std::time::Duration::from_millis(150)).await;
+        }
+    }
+    ids.len()
+}
+
 pub async fn restart(id: &str) -> crate::Result<HostedServerView> {
     stop(id).await?;
     let deadline = std::time::Instant::now() + STOP_GRACE

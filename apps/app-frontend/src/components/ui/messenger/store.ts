@@ -1935,8 +1935,15 @@ async function postActivity(): Promise<void> {
 
 const WORLD_FRIENDS_LIMIT = 40
 const WORLD_REPLY_GAP = 15000
+/** Раздача мира перевысылается не только при изменении: пока лаунчер жив,
+    каждый пульс активности (раз в 45 секунд) повторяет сигнал друзьям, чтобы у
+    них обновлялся lastSeenAt. Именно по нему получатель понимает, что раздача
+    ещё настоящая, — когда лаунчер закрывается (сервер гасится вместе с ним),
+    сигналы обрываются и «Открыл мир по сети» честно гаснет, а не висит вечно. */
+const WORLD_HEARTBEAT_MS = 30000
 
 let lastShareSent: string | null = null
+let lastShareSentAt = 0
 let lastWorldRequest = 0
 const shareReplied = new Map<string, number>()
 
@@ -1969,12 +1976,15 @@ async function worldSignal(friendId: string, candidate: LooseRecord): Promise<vo
 	}).catch(() => null)
 }
 
-/** Друзьям с личным чатом уходит текущее состояние мира — при каждом изменении. */
+/** Друзьям с личным чатом уходит текущее состояние мира — при каждом изменении,
+    а пока раздача жива — ещё и пульсом раз в полминуты (см. WORLD_HEARTBEAT_MS). */
 function broadcastWorldShare(): void {
 	if (!state.session) return
 	const key = shareKey()
-	if (key === lastShareSent) return
+	const unchanged = key === lastShareSent
+	if (unchanged && Date.now() - lastShareSentAt < WORLD_HEARTBEAT_MS) return
 	lastShareSent = key
+	lastShareSentAt = Date.now()
 	const friendIds = state.friends
 		.filter((friend) => dmWith(friend.id))
 		.slice(0, WORLD_FRIENDS_LIMIT)
@@ -2039,6 +2049,7 @@ export function handleWorldShareSignal(data: LooseRecord): boolean {
 export function resetState(): void {
 	stopLive()
 	lastShareSent = null
+	lastShareSentAt = 0
 	state.session = null
 	state.conversations = []
 	state.friends = []

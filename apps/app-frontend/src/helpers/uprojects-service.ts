@@ -665,6 +665,33 @@ export async function serviceRequest(
 	}
 }
 
+/** Последний выдох активности: лаунчер закрывается — «Открыл мир по сети» и
+    «Играет в Minecraft» гаснут и на сервисе, а не остаются висеть у друзей до
+    их перезапуска. Таймеры мессенджера в этот момент уже мертвы, поэтому
+    статус снимается keepalive-запросом — единственным, который переживает
+    закрытие webview. Best-effort: токен берётся из кэша сессии, ответа никто
+    не ждёт, провал просто игнорируется (свежесть активностей страхует остаток). */
+export function clearActivityOnUnload(): void {
+	try {
+		const raw = localStorage.getItem(SESSION_KEY)
+		const token = raw ? ((JSON.parse(raw) as StoredSession | null)?.token ?? null) : null
+		if (!token) return
+		void fetch(`${preferredApi}/activity`, {
+			method: 'POST',
+			headers: {
+				'User-Agent': 'Undefined-Client',
+				Accept: 'application/json',
+				'Content-Type': 'application/json',
+				Authorization: `Bearer ${token}`,
+			},
+			body: JSON.stringify({ playing: false }),
+			keepalive: true,
+		}).catch(() => null)
+	} catch {
+		/* при закрытии уже ничего не исправить */
+	}
+}
+
 /** Адрес SSE-потока живых событий мессенджера. */
 export function serviceStreamUrl(token: string): string {
 	return `${preferredApi}/stream?token=${encodeURIComponent(token)}`

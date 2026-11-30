@@ -715,12 +715,9 @@ fn main() {
                         )
                         .await
                     }) {
-                        Ok(Ok(0)) => {}
-                        Ok(Ok(count)) => {
+                        Ok(0) => {}
+                        Ok(count) => {
                             tracing::info!("Stopped {count} hosted server(s) before exit")
-                        }
-                        Ok(Err(error)) => {
-                            tracing::warn!("Failed to stop hosted servers before exit: {error}")
                         }
                         Err(_) => tracing::warn!(
                             "Timed out after {EXIT_HOSTED_SHUTDOWN_TIMEOUT:?} stopping hosted servers before exit"

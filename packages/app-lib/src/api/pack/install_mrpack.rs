@@ -1435,7 +1435,7 @@ async fn fetch_pack_file(
     sha1: Option<&str>,
     size: Option<u64>,
     download_meta: Option<&DownloadMeta>,
-    progress: Option<&mut FetchProgressFn<'_>>,
+    mut progress: Option<&mut FetchProgressFn<'_>>,
 ) -> crate::Result<crate::util::fetch::DownloadedFile> {
     match fetch_content_file(
         state,

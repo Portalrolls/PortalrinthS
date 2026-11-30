@@ -744,6 +744,7 @@ pub(crate) async fn fetch_content_file(
     state: &crate::State,
     mirrors: &[&str],
     sha512: Option<&str>,
+    sha1: Option<&str>,
     size: Option<u64>,
     download_meta: Option<&DownloadMeta>,
     progress: Option<&mut FetchProgressFn<'_>>,
@@ -753,6 +754,7 @@ pub(crate) async fn fetch_content_file(
         .get_or_download_file(
             mirrors,
             sha512,
+            sha1,
             size,
             download_meta,
             &state.fetch_semaphore,

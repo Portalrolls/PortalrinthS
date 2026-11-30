@@ -256,13 +256,13 @@ async fn prepare_pack(
     };
     prepared.version = if let Some(project) = &pack.item.project {
         let versions = CachedEntry::get_project_versions(
-			&project.id,
-			Some(CacheBehaviour::MustRevalidate),
-			&state.pool,
-			&state.api_semaphore,
-		).await?.ok_or(ErrorKind::InputError(
-			"pack versions are temporarily unavailable; keeping the installed pack".to_owned(),
-		))?;
+                        &project.id,
+                        Some(CacheBehaviour::MustRevalidate),
+                        &state.pool,
+                        &state.api_semaphore,
+                ).await?.ok_or(ErrorKind::InputError(
+                        "pack versions are temporarily unavailable; keeping the installed pack".to_owned(),
+                ))?;
         versions
             .into_iter()
             .filter(|version| {
@@ -304,6 +304,7 @@ async fn prepare_pack(
             state,
             &[file.url.as_str()],
             file.hashes.get("sha512").map(String::as_str),
+            file.hashes.get("sha1").map(String::as_str),
             Some(u64::from(file.size)),
             None,
             None,

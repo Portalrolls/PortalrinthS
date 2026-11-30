@@ -61,67 +61,67 @@ pub(super) async fn write_library(
     let previous = read_library(state).await?;
     let mut renamed = false;
     let result: crate::Result<()> = async {
-		let mut library = library.clone();
-		for (id, pack) in &mut library.packs {
-			let deferred = previous.packs.get(id).is_some_and(|previous| {
-				previous.sha1 == pack.sha1
-					&& previous.blob_sha512 == pack.blob_sha512
-					&& (pack.migration_error.is_some()
-						|| previous.blob_sha512.is_none())
-			});
-			let stored_file = match state.content_store.lookup(
-				pack.blob_sha512.as_deref(),
-				Some(pack.item.size),
-			).await {
-				Ok(Some(stored_file)) => stored_file,
-				Ok(None) | Err(_) if deferred => continue,
-				Ok(None) => bail!(ErrorKind::InputError(
-					"a synced pack needs repair or re-import before its library can be saved".to_string(),
-				)),
-				Err(error) => return Err(error),
-			};
-			pack.blob_sha512 = Some(stored_file.metadata.sha512.clone());
-			pack.migration_error = None;
-			state.content_store.retain(
-				"synced-pack",
-				id,
-				std::slice::from_ref(&stored_file.metadata.sha512),
-			).await?;
-		}
-		io::create_dir_all(directory(state)).await?;
-		let destination = directory(state).join("packs.json");
-		let bytes = serde_json::to_vec(&library)?;
-		if !io::read(&destination).await.is_ok_and(|current| current == bytes) {
-			let temporary = directory(state)
-				.join(format!(".packs-{}.tmp", uuid::Uuid::new_v4()));
-			io::write(&temporary, bytes).await?;
-			tokio::fs::File::options()
-				.write(true)
-				.open(&temporary)
-				.await?
-				.sync_all()
-				.await?;
-			tokio::fs::rename(&temporary, &destination).await?;
-			renamed = true;
-			state.synced_options.packs.revision
-				.fetch_add(1, std::sync::atomic::Ordering::Release);
-		}
-		crate::state::content_store::sync_directory(&directory(state)).await?;
-		for id in previous.packs.keys().filter(|id| !library.packs.contains_key(*id)) {
-			state.content_store.release("synced-pack", id).await?;
-		}
-		for (id, pack) in &library.packs {
-			if let Some(hash) = &pack.blob_sha512
-				&& pack.migration_error.is_none()
-			{
-				state.content_store.replace_retained(
-					"synced-pack", id, std::slice::from_ref(hash),
-				).await?;
-				state.content_store.release("synced-cache", hash).await?;
-			}
-		}
-		Ok(())
-	}.await;
+                let mut library = library.clone();
+                for (id, pack) in &mut library.packs {
+                        let deferred = previous.packs.get(id).is_some_and(|previous| {
+                                previous.sha1 == pack.sha1
+                                        && previous.blob_sha512 == pack.blob_sha512
+                                        && (pack.migration_error.is_some()
+                                                || previous.blob_sha512.is_none())
+                        });
+                        let stored_file = match state.content_store.lookup(
+                                pack.blob_sha512.as_deref(),
+                                Some(pack.item.size),
+                        ).await {
+                                Ok(Some(stored_file)) => stored_file,
+                                Ok(None) | Err(_) if deferred => continue,
+                                Ok(None) => bail!(ErrorKind::InputError(
+                                        "a synced pack needs repair or re-import before its library can be saved".to_string(),
+                                )),
+                                Err(error) => return Err(error),
+                        };
+                        pack.blob_sha512 = Some(stored_file.metadata.sha512.clone());
+                        pack.migration_error = None;
+                        state.content_store.retain(
+                                "synced-pack",
+                                id,
+                                std::slice::from_ref(&stored_file.metadata.sha512),
+                        ).await?;
+                }
+                io::create_dir_all(directory(state)).await?;
+                let destination = directory(state).join("packs.json");
+                let bytes = serde_json::to_vec(&library)?;
+                if !io::read(&destination).await.is_ok_and(|current| current == bytes) {
+                        let temporary = directory(state)
+                                .join(format!(".packs-{}.tmp", uuid::Uuid::new_v4()));
+                        io::write(&temporary, bytes).await?;
+                        tokio::fs::File::options()
+                                .write(true)
+                                .open(&temporary)
+                                .await?
+                                .sync_all()
+                                .await?;
+                        tokio::fs::rename(&temporary, &destination).await?;
+                        renamed = true;
+                        state.synced_options.packs.revision
+                                .fetch_add(1, std::sync::atomic::Ordering::Release);
+                }
+                crate::state::content_store::sync_directory(&directory(state)).await?;
+                for id in previous.packs.keys().filter(|id| !library.packs.contains_key(*id)) {
+                        state.content_store.release("synced-pack", id).await?;
+                }
+                for (id, pack) in &library.packs {
+                        if let Some(hash) = &pack.blob_sha512
+                                && pack.migration_error.is_none()
+                        {
+                                state.content_store.replace_retained(
+                                        "synced-pack", id, std::slice::from_ref(hash),
+                                ).await?;
+                                state.content_store.release("synced-cache", hash).await?;
+                        }
+                }
+                Ok(())
+        }.await;
     if result.is_err() {
         let repair: crate::Result<()> = async {
             // Keep both versions retained until the renamed library is durable.
@@ -225,6 +225,7 @@ pub(super) async fn read_stored_file(
         .get_or_download_file(
             &[file.url.as_str()],
             file.hashes.get("sha512").map(String::as_str),
+            file.hashes.get("sha1").map(String::as_str),
             Some(u64::from(file.size)),
             None,
             &state.fetch_semaphore,

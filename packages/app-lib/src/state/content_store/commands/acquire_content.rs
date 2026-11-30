@@ -18,20 +18,33 @@ impl ContentStore {
         &self,
         mirrors: &[&str],
         sha512: Option<&str>,
+        sha1: Option<&str>,
         size: Option<u64>,
         download_meta: Option<&DownloadMeta>,
         semaphore: &FetchSemaphore,
         progress: Option<&mut FetchProgressFn<'_>>,
     ) -> crate::Result<GetFileResult> {
-        let sha512 = sha512.ok_or_else(|| {
-            ErrorKind::ContentStoreError(
-                "content download is missing a SHA-512 hash".into(),
-            )
-        })?;
-        validate_digest(sha512, 128)?;
+        // A download is only honest when it is checked against at least one
+        // hash from the pack. SHA-512 keys the shared store; SHA-1-only
+        // packs (some third-party writers omit 512) verify by SHA-1 and
+        // store under the hash of the verified download itself.
+        if sha512.is_none() && sha1.is_none() {
+            bail!(ErrorKind::ContentStoreError(
+                "content download carries no hash to verify against".into(),
+            ));
+        }
+        if let Some(sha512) = sha512 {
+            validate_digest(sha512, 128)?;
+        }
+        if let Some(sha1) = sha1 {
+            validate_digest(sha1, 40)?;
+        }
+        let lock_key = sha512.unwrap_or(sha1.unwrap_or_default());
         let _acquisition =
-            crate::install::control::wait_resource(self.download_lock(sha512).lock()).await?;
-        if let Some(stored_file) = self.lookup(Some(sha512), size).await? {
+            crate::install::control::wait_resource(self.download_lock(lock_key).lock()).await?;
+        if let Some(sha512) = sha512
+            && let Some(stored_file) = self.lookup(Some(sha512), size).await?
+        {
             return Ok(GetFileResult {
                 stored_file,
                 reused: true,
@@ -41,14 +54,17 @@ impl ContentStore {
             &self.staging,
             &self.pool,
             mirrors,
+            sha1,
             download_meta,
             semaphore,
             progress,
         )
         .await?;
-        if sha512 != download.sha512 {
+        if let Some(expected) = sha512
+            && expected != download.sha512
+        {
             bail!(ErrorKind::ContentStoreError(format!(
-                "downloaded content SHA-512 mismatch: expected {sha512}, got {}",
+                "downloaded content SHA-512 mismatch: expected {expected}, got {}",
                 download.sha512,
             )));
         }

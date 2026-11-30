@@ -8,13 +8,14 @@ pub(in crate::state::content_store) async fn download(
     staging: &Path,
     pool: &SqlitePool,
     mirrors: &[&str],
+    sha1: Option<&str>,
     metadata: Option<&DownloadMeta>,
     semaphore: &FetchSemaphore,
     progress: Option<&mut FetchProgressFn<'_>>,
 ) -> crate::Result<DownloadedFile> {
     fetch::fetch_file_mirrors_in(
         mirrors,
-        None,
+        sha1,
         metadata,
         None,
         semaphore,

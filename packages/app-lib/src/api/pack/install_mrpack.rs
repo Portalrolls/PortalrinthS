@@ -962,7 +962,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                 };
                 let progress =
                     &mut report_download_progress as &mut FetchProgressFn<'_>;
-                let file = match fetch_content_file(
+                let file = match fetch_pack_file(
                     state,
                     &project
                         .downloads
@@ -972,6 +972,10 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                     project
                         .hashes
                         .get(&PackFileHash::Sha512)
+                        .map(String::as_str),
+                    project
+                        .hashes
+                        .get(&PackFileHash::Sha1)
                         .map(String::as_str),
                     Some(project_size),
                     Some(&content_context.download_meta),
@@ -1382,6 +1386,90 @@ fn modpack_source_kind(version_id: Option<&str>) -> ContentSourceKind {
         ContentSourceKind::ModrinthModpack
     } else {
         ContentSourceKind::ImportedModpack
+    }
+}
+
+/*
+ * A pack file's own mirror list is not always alive: a CDN object can be
+ * gone while the version the pack carries still answers through the API
+ * with a current link. The download therefore retries once against the
+ * API-resolved sources before giving up on the file.
+ */
+
+/// Current CDN sources for a Modrinth file, resolved by the pack's own
+/// SHA-1. Empty when the API knows nothing about the hash.
+async fn resolve_pack_urls_by_sha1(state: &State, sha1: &str) -> Vec<String> {
+    let version = crate::util::fetch::fetch_json::<crate::state::Version>(
+        reqwest::Method::GET,
+        &format!(
+            "{}version_file/{sha1}?algorithm=sha1",
+            env!("MODRINTH_API_URL")
+        ),
+        None,
+        None,
+        Some("/v2/version_file/:hash"),
+        &state.api_semaphore,
+        &state.pool,
+    )
+    .await;
+    match version {
+        Ok(version) => version
+            .files
+            .into_iter()
+            .filter(|file| file.hashes.get("sha1").map(String::as_str) == Some(sha1))
+            .map(|file| file.url)
+            .collect(),
+        Err(error) => {
+            tracing::warn!("could not resolve pack file sources by sha1: {error}");
+            Vec::new()
+        }
+    }
+}
+
+/// One pack content file: the pack's mirrors first, then a retry against
+/// sources freshly resolved from the API.
+async fn fetch_pack_file(
+    state: &State,
+    mirrors: &[&str],
+    sha512: Option<&str>,
+    sha1: Option<&str>,
+    size: Option<u64>,
+    download_meta: Option<&DownloadMeta>,
+    progress: Option<&mut FetchProgressFn<'_>>,
+) -> crate::Result<crate::util::fetch::DownloadedFile> {
+    match fetch_content_file(
+        state,
+        mirrors,
+        sha512,
+        sha1,
+        size,
+        download_meta,
+        progress.as_mut().map(|p| &mut **p),
+    )
+    .await
+    {
+        Ok(file) => Ok(file),
+        Err(error) => {
+            let Some(sha1) = sha1 else {
+                return Err(error);
+            };
+            let fresh = resolve_pack_urls_by_sha1(state, sha1).await;
+            if fresh.is_empty() || fresh.iter().all(|url| mirrors.contains(&url.as_str())) {
+                return Err(error);
+            }
+            tracing::info!("retrying pack file {sha1} against API-resolved sources");
+            let fresh_refs: Vec<&str> = fresh.iter().map(String::as_str).collect();
+            fetch_content_file(
+                state,
+                &fresh_refs,
+                sha512,
+                sha1,
+                size,
+                download_meta,
+                progress.as_mut().map(|p| &mut **p),
+            )
+            .await
+        }
     }
 }
 

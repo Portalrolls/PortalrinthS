@@ -253,6 +253,7 @@ impl ContentStore {
             &self.pool,
             &mirrors,
             None,
+            None,
             &state.fetch_semaphore,
             None,
         )

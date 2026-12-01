@@ -6,16 +6,14 @@ import {
 	defineMessages,
 	EmptyState,
 	ReadyTransition,
-	Toggle,
 	useVIntl,
 } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
 import { useStorage } from '@vueuse/core'
-import { computed, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useRouter } from 'vue-router'
 
 import type { HostedServerView } from '@/helpers/hosting'
-import { get as getSettings, set as setSettings } from '@/helpers/settings'
 
 import CreateModal from './create-modal.vue'
 import EulaModal from './eula-modal.vue'
@@ -39,15 +37,6 @@ const messages = defineMessages({
 	create: { id: 'app.server-hosting.create', defaultMessage: 'Create server' },
 	gridView: { id: 'app.server-hosting.view.grid', defaultMessage: 'Grid' },
 	listView: { id: 'app.server-hosting.view.list', defaultMessage: 'List' },
-	stopOnExit: {
-		id: 'app.server-hosting.stop-on-exit',
-		defaultMessage: 'Shut servers down when the launcher closes',
-	},
-	stopOnExitDescription: {
-		id: 'app.server-hosting.stop-on-exit-description',
-		defaultMessage:
-			'Quitting the launcher asks every running server to stop and, if it refuses, ends the process — so no Java is left behind in the task manager and friends no longer see the world as shared. Turn this off to keep servers running in the background after the launcher is gone.',
-	},
 })
 
 const serversQuery = useQuery(hostedServersQueryOptions())
@@ -64,34 +53,6 @@ function open(id: string) {
 
 function power(server: HostedServerView) {
 	void actions.power(server, () => eulaModal.value?.ask() ?? Promise.resolve(false))
-}
-
-/** «Выкл. сервер при выходе» — по умолчанию включено: выход из лаунчера гасит
-    его серверы (настройка лежит в общих настройках, см. hosted_stop_on_exit). */
-const stopOnExit = ref(true)
-const stopOnExitLoaded = ref(false)
-
-onMounted(async () => {
-	try {
-		const settings = await getSettings()
-		stopOnExit.value = settings.hosted_stop_on_exit !== false
-	} catch {
-		/* без настроек остаётся поведение по умолчанию */
-	}
-	stopOnExitLoaded.value = true
-})
-
-async function writeStopOnExit(value: boolean): Promise<void> {
-	const previous = stopOnExit.value
-	stopOnExit.value = value
-	if (!stopOnExitLoaded.value) return
-	try {
-		const settings = await getSettings()
-		settings.hosted_stop_on_exit = value
-		await setSettings(settings)
-	} catch {
-		stopOnExit.value = previous
-	}
 }
 </script>
 
@@ -119,22 +80,6 @@ async function writeStopOnExit(value: boolean): Promise<void> {
 					{{ formatMessage(messages.create) }}
 				</Button>
 			</div>
-		</div>
-
-		<div class="flex flex-col gap-1.5 rounded-xl border border-solid border-surface-4 p-4">
-			<div class="flex items-center justify-between gap-4">
-				<label for="hosted-stop-on-exit" class="min-w-0 flex-1 text-sm font-semibold text-contrast">
-					{{ formatMessage(messages.stopOnExit) }}
-				</label>
-				<Toggle
-					id="hosted-stop-on-exit"
-					:model-value="stopOnExit"
-					@update:model-value="writeStopOnExit"
-				/>
-			</div>
-			<p class="m-0 text-sm leading-tight text-secondary">
-				{{ formatMessage(messages.stopOnExitDescription) }}
-			</p>
 		</div>
 
 		<ReadyTransition :pending="serversQuery.isPending.value">

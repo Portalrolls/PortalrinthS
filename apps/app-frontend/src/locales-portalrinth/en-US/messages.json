@@ -1412,6 +1412,10 @@
 	"app.behavior-settings.refocus-on-game-close.description": {
 		"message": "Bring Portalrinth to the foreground when Minecraft exits."
 	},
+	"app.behavior-settings.servers.title": {
+		"message": "Servers",
+		"description": "Settings section for self-hosted servers"
+	},
 	"app.screenshots.selection.global-export-filename": {
 		"message": "Portalrinth screenshots.zip"
 	},

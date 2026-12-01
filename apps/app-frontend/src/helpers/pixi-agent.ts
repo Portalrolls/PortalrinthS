@@ -118,12 +118,6 @@ interface PixiStatusResponse {
 	error?: string
 }
 
-function baseFor(model: PixiModel | undefined): string {
-	// Не-EU модели ходят через текущий рабочий вход сервиса: если основной
-	// домен заблокирован и клиент уже перешёл на европейский, AI идёт туда же.
-	return model?.edge === 'eu' ? UPROJECTS_BASE_EU : serviceBase()
-}
-
 function pixiHeaders(token: string | null, accept: string): Record<string, string> {
 	const headers: Record<string, string> = {
 		'User-Agent': 'Undefined-Client',
@@ -317,6 +311,54 @@ function deniedMessage(model: PixiModel | undefined, reason: string | undefined)
 	return `Pixi: модель ${name} закрыта для этого аккаунта — отвечу бесплатной моделью`
 }
 
+/**
+ * Один запрос к Pixi с проверкой входа на молчание. SSE-сервер отдаёт
+ * заголовки сразу, до генерации текста: вход, не ответивший за 12 секунд,
+ * висит — запрос принят, а ответа не будет (так сейчас молчит основной
+ * домен). Рвём запрос сами и отдаём ошибку наверх, чтобы перебрать входы,
+ * а не ждать потолок ассистента с голым «Request canceled».
+ */
+const PIXI_HEADERS_CEILING = 12000
+
+async function postPixiStream(
+	base: string,
+	token: string,
+	body: string,
+	signal?: AbortSignal,
+): Promise<Response> {
+	const gate = new AbortController()
+	const timer = setTimeout(
+		() => gate.abort(new DOMException('The operation timed out.', 'TimeoutError')),
+		PIXI_HEADERS_CEILING,
+	)
+	const forward = () => gate.abort(signal?.reason)
+	if (signal) {
+		if (signal.aborted) forward()
+		else signal.addEventListener('abort', forward, { once: true })
+	}
+	try {
+		return await proxiedFetch(`${base}/api/ai/chat/stream`, {
+			method: 'POST',
+			headers: pixiHeaders(token, 'text/event-stream'),
+			body,
+			signal: gate.signal,
+		})
+	} finally {
+		clearTimeout(timer)
+		if (signal) signal.removeEventListener('abort', forward)
+	}
+}
+
+/** Оба входа молчали: честный таймаут канала вместо сырого
+ *  «Request canceled». Имя TimeoutError уводит запрос к следующему
+ *  провайдеру цепочки. */
+function pixiChannelTimeout(cause: unknown): PixiError {
+	const detail = cause ? String((cause as Error)?.message ?? cause).slice(0, 120) : ''
+	const failure = new PixiError(`Pixi: оба входа сервиса молчат${detail ? ` — ${detail}` : ''}`)
+	failure.name = 'TimeoutError'
+	return failure
+}
+
 async function readPixiStream(
 	response: Response,
 	onDelta: (chunk: string, full: string) => void,
@@ -407,14 +449,32 @@ export async function callPixi(
 			model: model.id,
 			clientVersion: PIXI_CLIENT_VERSION,
 		})
+		// Входы модели по порядку: европейские модели живут на EU, остальные —
+		// на текущем рабочем входе сервиса; запасной всегда вторым. Основной
+		// домен сейчас может молчать целыми минутами (запрос принят, ответа
+		// нет) — без перебора входов Lite висела бы до потолка ассистента.
+		const bases = [
+			...new Set(
+				model.edge === 'eu'
+					? [UPROJECTS_BASE_EU, serviceBase()]
+					: [serviceBase(), UPROJECTS_BASE_EU],
+			),
+		]
 		let response: Response | null = null
 		for (let attempt = 0; attempt < 2; attempt++) {
-			response = await proxiedFetch(`${baseFor(model)}/api/ai/chat/stream`, {
-				method: 'POST',
-				headers: pixiHeaders(session.token, 'text/event-stream'),
-				body,
-				signal: options.signal,
-			})
+			let channelError: unknown = null
+			response = null
+			for (const base of bases) {
+				try {
+					response = await postPixiStream(base, session.token, body, options.signal)
+					break
+				} catch (error) {
+					if (options.signal?.aborted) throw error
+					// Молчание одного входа — не приговор модели: пробуем запасной.
+					channelError = error
+				}
+			}
+			if (!response) throw pixiChannelTimeout(channelError)
 			if (response.status !== 401 || attempt > 0) break
 			forgetServiceSession()
 			session = await ensureServiceSession(true)

@@ -2174,6 +2174,10 @@
 	"app.behavior-settings.refocus-on-game-close.description": {
 		"message": "Выводить Portalrinth на передний план при закрытии игры."
 	},
+	"app.behavior-settings.servers.title": {
+		"message": "Серверы",
+		"description": "Settings section for self-hosted servers"
+	},
 	"app.screenshots.selection.global-export-filename": {
 		"message": "Скриншоты Portalrinth.zip"
 	},

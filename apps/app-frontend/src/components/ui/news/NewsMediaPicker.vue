@@ -32,6 +32,49 @@ const shots = ref<InstanceScreenshot[]>([])
 const loading = ref(false)
 const busy = ref(false)
 const notice = ref('')
+/** Миниатюры плиток: путь скриншота → blob-URL маленького JPEG.
+    Полноразмерные PNG (1080p+, мегабайты) в плитках ~150px давали лаги
+    и тормозящее наведение — вместо них узкие превью, которые строит
+    createImageBitmap вне главного потока, по одному за раз. */
+const thumbs = ref(new Map<string, string>())
+let thumbQueue: InstanceScreenshot[] = []
+let thumbWorking = false
+const thumbUrls: string[] = []
+
+function clearThumbs(): void {
+	thumbQueue = []
+	thumbWorking = false
+	for (const url of thumbUrls) URL.revokeObjectURL(url)
+	thumbUrls.length = 0
+	thumbs.value = new Map()
+}
+
+async function makeThumb(shot: InstanceScreenshot): Promise<void> {
+	try {
+		const blob = await (await fetch(shot.url)).blob()
+		const bitmap = await createImageBitmap(blob, { resizeWidth: 420, resizeQuality: 'low' })
+		const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+		canvas.getContext('2d')?.drawImage(bitmap, 0, 0)
+		bitmap.close()
+		const out = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.75 })
+		const url = URL.createObjectURL(out)
+		thumbUrls.push(url)
+		thumbs.value.set(shot.path, url)
+	} catch {
+		/* не получилось — плитка останется на полном url, как раньше */
+	}
+}
+
+function pumpThumbs(): void {
+	if (thumbWorking || !props.open) return
+	const next = thumbQueue.shift()
+	if (!next) return
+	thumbWorking = true
+	void makeThumb(next).finally(() => {
+		thumbWorking = false
+		if (thumbQueue.length) pumpThumbs()
+	})
+}
 /** Путь скриншота → адрес картинки в посте: по второму клику снимаем. */
 const added = ref(new Map<string, string>())
 const dragDepth = ref(0)
@@ -48,6 +91,7 @@ function nameOf(path: string): string {
 
 async function reload() {
 	loading.value = true
+	clearThumbs()
 	try {
 		const all = await list_all_screenshots()
 		shots.value = [...all].sort((a, b) => b.modified_at - a.modified_at)
@@ -55,6 +99,8 @@ async function reload() {
 		shots.value = []
 	}
 	loading.value = false
+	thumbQueue = [...shots.value]
+	pumpThumbs()
 }
 
 function onKey(event: KeyboardEvent) {
@@ -163,6 +209,7 @@ watch(
 		} else {
 			document.removeEventListener('paste', onPaste)
 			document.removeEventListener('keydown', onKey)
+			clearThumbs()
 		}
 	},
 )
@@ -170,6 +217,7 @@ watch(
 onBeforeUnmount(() => {
 	document.removeEventListener('paste', onPaste)
 	document.removeEventListener('keydown', onKey)
+	clearThumbs()
 })
 </script>
 
@@ -247,7 +295,13 @@ onBeforeUnmount(() => {
 								:title="shot.instance_name"
 								@click="addShot(shot)"
 							>
-								<img :src="shot.url" loading="lazy" alt="" />
+								<img
+									:src="thumbs.get(shot.path) || shot.url"
+									loading="lazy"
+									decoding="async"
+									draggable="false"
+									alt=""
+								/>
 								<small>{{ shot.instance_name }}</small>
 								<span v-if="added.has(shot.path)" class="nf-picker__check"><CheckIcon /></span>
 							</button>
@@ -446,14 +500,12 @@ onBeforeUnmount(() => {
 	border-radius: 12px;
 	background: var(--nf-inset);
 	cursor: pointer;
-	transition:
-		border-color 0.15s ease,
-		transform 0.15s ease;
+	contain: paint;
+	transition: border-color 0.1s ease;
 }
 
 .nf-picker__tile:hover:not(:disabled) {
 	border-color: var(--color-brand);
-	transform: translateY(-1px);
 }
 
 .nf-picker__tile:disabled {
@@ -470,9 +522,11 @@ onBeforeUnmount(() => {
 	width: 100%;
 	height: 100%;
 	object-fit: cover;
+	pointer-events: none;
 }
 
 .nf-picker__tile small {
+	pointer-events: none;
 	position: absolute;
 	right: 8px;
 	bottom: 8px;
@@ -489,6 +543,7 @@ onBeforeUnmount(() => {
 }
 
 .nf-picker__check {
+	pointer-events: none;
 	position: absolute;
 	top: 8px;
 	right: 8px;

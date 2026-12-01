@@ -129,6 +129,19 @@ const messages = defineMessages({
 		defaultMessage:
 			'Skip confirmations for low-risk actions such as duplicate installs, normal content deletion, bulk updates, unlinking, and repairs. Warnings for dangerous actions are always shown.',
 	},
+	serversSectionTitle: {
+		id: 'app.behavior-settings.servers.title',
+		defaultMessage: 'Servers',
+	},
+	stopOnExitTitle: {
+		id: 'app.server-hosting.stop-on-exit',
+		defaultMessage: 'Shut servers down when the launcher closes',
+	},
+	stopOnExitDescription: {
+		id: 'app.server-hosting.stop-on-exit-description',
+		defaultMessage:
+			'Quitting the launcher asks every running server to stop and, if it refuses, ends the process — so no Java is left behind in the task manager and friends no longer see the world as shared. Turn this off to keep servers running in the background after the launcher is gone.',
+	},
 })
 
 type BehaviorSettingsState = {
@@ -141,6 +154,7 @@ type BehaviorSettingsState = {
 	hideNametag: boolean
 	warnOnUnknownModpacks: boolean
 	skipNonEssentialWarnings: boolean
+	hostedStopOnExit: boolean
 }
 
 const settingsQuery = useQuery(appSettingsQueryOptions())
@@ -157,6 +171,7 @@ function getBehaviorSettingsState(settings: AppSettings): BehaviorSettingsState 
 		skipNonEssentialWarnings: settings.skip_non_essential_warnings,
 		hideRightSidebar: settings.toggle_sidebar,
 		hideNametag: settings.hide_nametag_skins_page,
+		hostedStopOnExit: settings.hosted_stop_on_exit !== false,
 	}
 }
 
@@ -191,6 +206,7 @@ const settingsMutation = useMutation({
 			show_play_time: value.showPlayTime,
 			warn_on_unknown_modpacks: value.warnOnUnknownModpacks,
 			skip_non_essential_warnings: value.skipNonEssentialWarnings,
+			hosted_stop_on_exit: value.hostedStopOnExit,
 		}
 
 		await set(nextSettings)
@@ -307,6 +323,30 @@ onBeforeUnmount(() => {
 					<p class="m-0 mt-1">{{ formatMessage(messages.toggleSidebarDescription) }}</p>
 				</div>
 				<Toggle id="toggle-sidebar" v-model="current.hideRightSidebar" />
+			</div>
+		</div>
+	</section>
+
+	<section class="mt-8 border-0 border-t border-solid border-divider pt-6">
+		<h2 class="m-0 text-xl font-semibold text-contrast">
+			{{ formatMessage(messages.serversSectionTitle) }}
+		</h2>
+		<div class="mt-4 flex flex-col gap-6">
+			<div class="flex items-center justify-between gap-4">
+				<div>
+					<h3 id="hosted-stop-on-exit-label" class="m-0 text-lg font-semibold text-contrast">
+						{{ formatMessage(messages.stopOnExitTitle) }}
+					</h3>
+					<p id="hosted-stop-on-exit-description" class="m-0 mt-1">
+						{{ formatMessage(messages.stopOnExitDescription) }}
+					</p>
+				</div>
+				<Toggle
+					id="hosted-stop-on-exit"
+					v-model="current.hostedStopOnExit"
+					aria-labelledby="hosted-stop-on-exit-label"
+					aria-describedby="hosted-stop-on-exit-description"
+				/>
 			</div>
 		</div>
 	</section>

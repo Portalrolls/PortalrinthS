@@ -32,14 +32,12 @@ import {
 	findAccentPreset,
 	ICONS_ACCENT_PLACES,
 	iconsAccent,
-	iconsAccentGradient,
 	iconsAccentPlaces,
 	MAX_ACCENT_GRADIENT_STOPS,
 	removeCustomAccentColor,
 	setAccentGradientAnimated,
 	setAccentGradientSpeed,
 	setIconsAccent,
-	setIconsAccentGradient,
 	setIconsAccentPlace,
 	showAccent,
 	useAccentPreset,
@@ -130,12 +128,6 @@ const gradientAnimated = computed({
 const iconsAccentMode = computed({
 	get: () => iconsAccent.value,
 	set: setIconsAccent,
-})
-
-/** The icons painted by the whole run of the accent's colours. */
-const iconsAccentGradientMode = computed({
-	get: () => iconsAccentGradient.value,
-	set: setIconsAccentGradient,
 })
 
 /** The gear unfolds the list of places the accent rule covers. */
@@ -278,15 +270,6 @@ const messages = defineMessages({
 		id: 'app.appearance-settings.accent-icons.description',
 		defaultMessage:
 			'The Modrinth and CurseForge icons and our mark - in the title bar and on the desktop - take the accent\u2019s colour. A gradient gives them its first colour. Account icons keep their own.',
-	},
-	iconsAccentGradientTitle: {
-		id: 'app.appearance-settings.accent-icons.gradient.title',
-		defaultMessage: 'Follows the gradient',
-	},
-	iconsAccentGradientDescription: {
-		id: 'app.appearance-settings.accent-icons.gradient.description',
-		defaultMessage:
-			'When on, the icons under the accent rule are painted with every colour of the accent\u2019s gradient instead of just its first one. With a one-colour accent the icons keep that colour.',
 	},
 	iconsAccentGearTip: {
 		id: 'portalrinth.settings.accent-places.gear-tip',
@@ -772,21 +755,6 @@ provideAppearanceSettings({
 					@update:model-value="(value: boolean) => setPlace(place, value)"
 				/>
 			</div>
-		</div>
-		<div v-if="iconsAccentMode" class="mt-2 flex items-center justify-between gap-4">
-			<div class="min-w-0">
-				<h3 id="accent-icons-gradient-label" class="m-0 text-lg font-semibold text-contrast">
-					{{ formatMessage(messages.iconsAccentGradientTitle) }}
-				</h3>
-				<p class="m-0 mt-1 text-secondary">
-					{{ formatMessage(messages.iconsAccentGradientDescription) }}
-				</p>
-			</div>
-			<Toggle
-				id="accent-icons-gradient"
-				v-model="iconsAccentGradientMode"
-				aria-labelledby="accent-icons-gradient-label"
-			/>
 		</div>
 		<div class="mt-3 flex items-center justify-between gap-4">
 			<div class="min-w-0">

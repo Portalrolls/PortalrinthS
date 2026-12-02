@@ -4330,6 +4330,27 @@
 	"app.messenger.plus.logsEmpty": {
 		"message": "No launcher logs yet"
 	},
+	"app.messenger.logs.back": {
+		"message": "All builds"
+	},
+	"app.messenger.logs.crash": {
+		"message": "Crash report"
+	},
+	"app.messenger.logs.empty": {
+		"message": "No logs for this build yet"
+	},
+	"app.messenger.logs.failed": {
+		"message": "Could not read the build's logs"
+	},
+	"app.messenger.logs.info": {
+		"message": "Game log"
+	},
+	"app.messenger.logs.loading": {
+		"message": "Reading logs…"
+	},
+	"app.messenger.logs.search": {
+		"message": "Search logs"
+	},
 	"app.messenger.plus.logsFailed": {
 		"message": "Failed to read launcher logs"
 	},

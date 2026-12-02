@@ -25,7 +25,7 @@ const props = withDefaults(
 const emit = defineEmits<{ close: [] }>()
 
 const el = ref<HTMLElement | null>(null)
-const pos = ref({ left: -9999, top: -9999 })
+const pos = ref({ left: -9999, top: -9999, maxHeight: 0 })
 const ready = ref(false)
 
 function place(): void {
@@ -38,16 +38,22 @@ function place(): void {
 	const margin = 8
 	let left = anchor.x
 	let top = anchor.y + h + props.gap
+	let maxHeight = 0
 	switch (props.placement) {
 		case 'bottom-end':
 			left = anchor.x + w - rect.width
 			break
 		case 'top-start':
-			top = anchor.y - rect.height - props.gap
+			// Панель прижата низом к своей кнопке и никогда не
+			// проваливается на неё: не хватило места сверху — панель
+			// скроллится внутри, а не налезает на чат и поле ввода.
+			maxHeight = Math.max(96, anchor.y - props.gap - margin)
+			top = anchor.y - Math.min(rect.height, maxHeight) - props.gap
 			break
 		case 'top-end':
 			left = anchor.x + w - rect.width
-			top = anchor.y - rect.height - props.gap
+			maxHeight = Math.max(96, anchor.y - props.gap - margin)
+			top = anchor.y - Math.min(rect.height, maxHeight) - props.gap
 			break
 		case 'right-start':
 			left = anchor.x + w + props.gap
@@ -70,7 +76,7 @@ function place(): void {
 				: window.innerWidth - margin - rect.width
 	}
 	if (left < margin) left = margin
-	pos.value = { left: Math.round(left), top: Math.round(top) }
+	pos.value = { left: Math.round(left), top: Math.round(top), maxHeight }
 	ready.value = true
 }
 
@@ -162,6 +168,7 @@ defineExpose({ place })
 				:style="{
 					left: `${pos.left}px`,
 					top: `${pos.top}px`,
+					maxHeight: pos.maxHeight ? `${pos.maxHeight}px` : undefined,
 					width: width ? `${width}px` : undefined,
 				}"
 				@contextmenu.prevent

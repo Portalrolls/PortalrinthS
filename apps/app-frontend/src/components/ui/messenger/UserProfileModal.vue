@@ -16,6 +16,7 @@ import { SkinPreviewRenderer } from '@modrinth/ui'
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
+import AccountProviderIcon from '@/features/minecraft-accounts/AccountProviderIcon.vue'
 import {
 	loadSkinTexture,
 	type LooseRecord,
@@ -264,6 +265,14 @@ function providerLabel(provider: unknown): string {
 	return provider === 'ely' ? 'Ely.by' : 'Microsoft'
 }
 
+/** Иконка входа рядом с типом аккаунта — та же, что на экране выбора
+ * входа; при «Всё под акцент» красится в акцент вместе с остальными. */
+function providerIconOf(provider: unknown): 'microsoft' | 'ely_by' | 'offline' {
+	if (provider === 'ely') return 'ely_by'
+	if (provider === 'microsoft') return 'microsoft'
+	return 'offline'
+}
+
 /** Цвет маркера на панели локатора — из UUID, как в игре. */
 function markerColor(uuid: unknown): string {
 	const key = String(uuid || '').replace(/-/g, '')
@@ -283,6 +292,7 @@ type InfoRow = {
 	sub?: string
 	color?: string
 	copy?: string
+	provider?: 'microsoft' | 'ely_by' | 'offline'
 }
 
 const rows = computed<InfoRow[]>(() => {
@@ -337,6 +347,7 @@ const rows = computed<InfoRow[]>(() => {
 			icon: UserIcon,
 			label: t('app.messenger.profile.account', 'Аккаунт'),
 			value: providerLabel(p.provider),
+			provider: providerIconOf(p.provider),
 			sub: String(p.uuid || '')
 				.replace(/-/g, '')
 				.slice(0, 8),
@@ -594,9 +605,13 @@ function edit(): void {
 								</span>
 								<span v-if="alias" class="upm__handle">{{ username }}</span>
 								<span class="upm__meta">
-									<span class="upm__chip">{{
-										providerLabel(profile?.provider ?? peer?.provider)
-									}}</span>
+									<span class="upm__chip">
+										<AccountProviderIcon
+											class="portalrinth-accent-provider"
+											:provider="providerIconOf(profile?.provider ?? peer?.provider)"
+										/>
+										{{ providerLabel(profile?.provider ?? peer?.provider) }}
+									</span>
 									<span v-if="card.pronouns" class="upm__pronouns">{{ card.pronouns }}</span>
 								</span>
 								<span class="upm__status" :class="[`is-${activity ? 'game' : presence}`]">
@@ -661,7 +676,12 @@ function edit(): void {
 												class="upm__row-icon"
 												:style="row.color ? { background: row.color } : undefined"
 											>
-												<component :is="row.icon" v-if="!row.color" />
+												<AccountProviderIcon
+													v-if="row.provider"
+													class="portalrinth-accent-provider"
+													:provider="row.provider"
+												/>
+												<component :is="row.icon" v-else-if="!row.color" />
 											</span>
 											<span class="upm__row-text">
 												<small>{{ row.label }}</small>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {
+	ChevronLeftIcon,
 	FileIcon,
 	FileTextIcon,
 	ImageIcon,
@@ -31,6 +32,7 @@ import FloatingMenu from './FloatingMenu.vue'
 import { useMessengerT } from './i18n'
 import MicIcon from './MicIcon.vue'
 import {
+	formatDate,
 	formatDuration,
 	formatSize,
 	MAX_FILE_BYTES,
@@ -69,6 +71,9 @@ const emit = defineEmits<{
 
 const t = useMessengerT()
 
+/** Запись в списке логов сборки: плагин logs отдаёт имя, тип и время. */
+type LogEntry = { log_type: 'InfoLog' | 'CrashReport'; filename: string; age: number }
+
 const drafts = new Map<string, string>()
 const text = ref('')
 const draftNotice = ref<InstanceType<typeof DraftNotice> | null>(null)
@@ -88,6 +93,12 @@ const buildBusy = ref('')
 const screensAnchor = ref<Anchor | null>(null)
 const shots = ref<InstanceScreenshot[]>([])
 const shotsBusy = ref('')
+const logsAnchor = ref<Anchor | null>(null)
+const logsBuild = ref<GameInstance | null>(null)
+const logsBuilds = ref<GameInstance[]>([])
+const logsFiles = ref<LogEntry[]>([])
+const logsQuery = ref('')
+const logsBusy = ref('')
 const mentionQuery = ref<string | null>(null)
 const mentionIndex = ref(0)
 
@@ -410,30 +421,79 @@ async function shareBuild(item: GameInstance): Promise<void> {
 	}
 }
 
-/** «Отправить логи»: хвост самого свежего лога лаунчера прикрепляется
-	к сообщению — собеседник получает файл, который можно сразу отправить. */
-async function attachLogs(): Promise<void> {
+/** «Отправить логи»: сначала игрок выбирает сборку, затем лог этой
+        сборки, затем сам файл — он прикрепляется к сообщению целиком;
+        секреты вырезает бэкенд до того, как текст покинет лаунчер. */
+async function openLogs(): Promise<void> {
+	const anchor = plusAnchor.value
 	plusAnchor.value = null
-	if (preparing.value) return
-	preparing.value = true
+	logsBuild.value = null
+	logsQuery.value = ''
+	logsBuilds.value = await listInstances().catch(() => [])
+	logsBuilds.value.sort((a, b) => a.name.localeCompare(b.name, 'ru'))
+	logsAnchor.value = anchor
+}
+
+async function pickLogsBuild(item: GameInstance): Promise<void> {
+	if (logsBusy.value) return
+	logsBusy.value = 'loading'
 	try {
-		const chunk = await invoke<{
-			filename: string
-			size: number
-			truncated: boolean
-			content: string
-		} | null>('plugin:utils|read_launcher_log_tail', { maxBytes: 512 * 1024 })
-		if (!chunk?.content) {
-			showToast(t('app.messenger.plus.logsEmpty', 'Логов лаунчера пока нет'))
+		logsFiles.value = await invoke<LogEntry[]>('plugin:logs|logs_get_logs', {
+			instanceId: item.path,
+			clearContents: true,
+		})
+		logsBuild.value = item
+	} catch {
+		showToast(t('app.messenger.logs.failed', 'Не удалось прочитать логи сборки'))
+	} finally {
+		logsBusy.value = ''
+	}
+}
+
+function backToLogsBuilds(): void {
+	logsBuild.value = null
+	logsFiles.value = []
+}
+
+const shownLogsBuilds = computed(() => {
+	const q = logsQuery.value.trim().toLowerCase()
+	return q
+		? logsBuilds.value.filter((item) => item.name.toLowerCase().includes(q))
+		: logsBuilds.value
+})
+
+const shownLogsFiles = computed(() => {
+	const q = logsQuery.value.trim().toLowerCase()
+	return q ? logsFiles.value.filter((f) => f.filename.toLowerCase().includes(q)) : logsFiles.value
+})
+
+function logsKindLabel(file: LogEntry): string {
+	return file.log_type === 'CrashReport'
+		? t('app.messenger.logs.crash', 'Отчёт о краше')
+		: t('app.messenger.logs.info', 'Лог игры')
+}
+
+async function shareLog(file: LogEntry): Promise<void> {
+	const build = logsBuild.value
+	if (!build || logsBusy.value) return
+	logsBusy.value = file.filename
+	try {
+		const content = await invoke<string>('plugin:logs|logs_get_output_by_filename', {
+			instanceId: build.path,
+			logType: file.log_type,
+			filename: file.filename,
+		})
+		if (!content) {
+			showToast(t('app.messenger.logs.empty', 'Логов у этой сборки пока нет'))
 			return
 		}
-		const header = chunk.truncated ? '# хвост лога лаунчера (начало файла обрезано)\n' : ''
-		const blob = new Blob([header + chunk.content], { type: 'text/plain' })
-		await addFile(blob, chunk.filename)
+		const blob = new Blob([content], { type: 'text/plain' })
+		logsAnchor.value = null
+		await addFile(blob, file.filename)
 	} catch {
-		showToast(t('app.messenger.plus.logsFailed', 'Не удалось прочитать логи лаунчера'))
+		showToast(t('app.messenger.logs.failed', 'Не удалось прочитать логи сборки'))
 	} finally {
-		preparing.value = false
+		logsBusy.value = ''
 	}
 }
 
@@ -713,7 +773,7 @@ defineExpose({ addFile, focus, insertText: (value: string) => (text.value += val
 			<button type="button" class="msgr-menu-item" @click="openBuilds">
 				<PackageIcon /> {{ t('app.messenger.plus.build', 'Отправить сборку') }}
 			</button>
-			<button type="button" class="msgr-menu-item" @click="attachLogs">
+			<button type="button" class="msgr-menu-item" @click="openLogs">
 				<FileTextIcon /> {{ t('app.messenger.plus.logs', 'Отправить логи') }}
 			</button>
 			<button type="button" class="msgr-menu-item" @click="openScreens">
@@ -786,6 +846,86 @@ defineExpose({ addFile, focus, insertText: (value: string) => (text.value += val
 						{{ t('app.messenger.plus.screensEmpty', 'Скриншотов пока нет') }}
 					</p>
 				</div>
+			</div>
+		</FloatingMenu>
+		<FloatingMenu
+			:anchor="logsAnchor"
+			placement="top-start"
+			:width="300"
+			@close="logsAnchor = logsBusy ? logsAnchor : null"
+		>
+			<div class="msgr-builds">
+				<template v-if="!logsBuild">
+					<label class="msgr-builds__search">
+						<SearchIcon />
+						<input
+							v-model="logsQuery"
+							type="search"
+							:placeholder="t('app.messenger.build.search', 'Найти сборку')"
+							autocomplete="off"
+						/>
+					</label>
+					<div class="msgr-builds__list">
+						<button
+							v-for="item in shownLogsBuilds"
+							:key="item.id"
+							type="button"
+							class="msgr-builds__item"
+							:disabled="Boolean(logsBusy)"
+							@click="pickLogsBuild(item)"
+						>
+							<span class="msgr-builds__icon">
+								<img v-if="buildIcon(item)" :src="buildIcon(item)" alt="" />
+								<PackageIcon v-else />
+							</span>
+							<span class="msgr-builds__meta">
+								<b>{{ item.name }}</b>
+								<span>{{ item.loader }} {{ item.game_version }}</span>
+							</span>
+						</button>
+						<p v-if="logsBusy === 'loading'" class="msgr-builds__empty">
+							{{ t('app.messenger.logs.loading', 'Читаем логи…') }}
+						</p>
+						<p v-else-if="!shownLogsBuilds.length" class="msgr-builds__empty">
+							{{ t('app.messenger.build.empty', 'Сборок не найдено') }}
+						</p>
+					</div>
+				</template>
+				<template v-else>
+					<button type="button" class="msgr-menu-item" @click="backToLogsBuilds">
+						<ChevronLeftIcon />
+						{{ t('app.messenger.logs.back', 'Все сборки') }}
+					</button>
+					<label class="msgr-builds__search">
+						<SearchIcon />
+						<input
+							v-model="logsQuery"
+							type="search"
+							:placeholder="t('app.messenger.logs.search', 'Найти лог')"
+							autocomplete="off"
+						/>
+					</label>
+					<div class="msgr-builds__list">
+						<button
+							v-for="file in shownLogsFiles"
+							:key="`${file.log_type}:${file.filename}`"
+							type="button"
+							class="msgr-builds__item"
+							:disabled="Boolean(logsBusy)"
+							@click="shareLog(file)"
+						>
+							<span class="msgr-builds__icon"><FileTextIcon /></span>
+							<span class="msgr-builds__meta">
+								<b>{{ file.filename }}</b>
+								<span>{{ logsKindLabel(file) }} · {{ formatDate(file.age * 1000) }}</span>
+							</span>
+							<span v-if="logsBusy === file.filename" class="msgr-spinner msgr-builds__spin" />
+						</button>
+						<p v-if="!shownLogsFiles.length" class="msgr-builds__empty">
+							{{ t('app.messenger.logs.empty', 'Логов у этой сборки пока нет') }}
+						</p>
+					</div>
+				</template>
 			</div>
 		</FloatingMenu>
 		<FloatingMenu :anchor="emojiAnchor" placement="top-end" @close="emojiAnchor = null">

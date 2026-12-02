@@ -9,6 +9,7 @@ import {
 } from '@modrinth/assets'
 import { computed, ref } from 'vue'
 
+import AccountProviderIcon from '@/features/minecraft-accounts/AccountProviderIcon.vue'
 import { backgroundUrl } from '@/helpers/portalrinth-background'
 
 import FloatingMenu from './FloatingMenu.vue'
@@ -135,7 +136,12 @@ async function logout(): Promise<void> {
 			<UserIcon />
 		</button>
 
-		<FloatingMenu :anchor="menu" placement="top-start" :width="270" @close="menu = null">
+		<FloatingMenu
+			:anchor="menu"
+			placement="top-start"
+			:width="menu ? menu.w : 270"
+			@close="menu = null"
+		>
 			<div class="msgr-user__card">
 				<UserAvatar
 					:user-id="me.id"
@@ -146,7 +152,13 @@ async function logout(): Promise<void> {
 				/>
 				<div>
 					<b>{{ me.username }}</b>
-					<small>{{ me.provider === 'ely' ? 'Ely.by' : 'Microsoft' }}</small>
+					<small>
+						<AccountProviderIcon
+							class="portalrinth-accent-provider"
+							:provider="me.provider === 'ely' ? 'ely_by' : 'microsoft'"
+						/>
+						{{ me.provider === 'ely' ? 'Ely.by' : 'Microsoft' }}
+					</small>
 				</div>
 			</div>
 			<div class="msgr-menu-sep" />
@@ -293,6 +305,9 @@ html.portalrinth-backdrop-active .msgr-user {
 }
 
 .msgr-user__card small {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
 	color: var(--color-secondary);
 	font-size: 0.75rem;
 }

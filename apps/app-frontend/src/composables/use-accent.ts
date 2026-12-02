@@ -692,6 +692,18 @@ html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}running .portalrinth-accent-running-pil
 html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}server .portalrinth-accent-server {
         --button-color: ${ACCENT_COLOR} !important;
 }
+
+/* The account provider marks in the messenger (the profile card and the
+   profile window) follow the accent too: the coloured logos turn into
+   one accent-coloured mark. */
+html.${ICONS_CLASS} .portalrinth-accent-provider .account-provider-icon {
+        background: transparent !important;
+        color: ${ACCENT_COLOR} !important;
+}
+
+html.${ICONS_CLASS} .portalrinth-accent-provider .account-provider-icon svg rect {
+        fill: currentColor !important;
+}
 `
 
 function readIconsAccent(): boolean {

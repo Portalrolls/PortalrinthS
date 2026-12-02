@@ -6860,6 +6860,27 @@
 	"app.messenger.plus.logsEmpty": {
 		"message": "Логов лаунчера пока нет"
 	},
+	"app.messenger.logs.back": {
+		"message": "Все сборки"
+	},
+	"app.messenger.logs.crash": {
+		"message": "Отчёт о краше"
+	},
+	"app.messenger.logs.empty": {
+		"message": "Логов у этой сборки пока нет"
+	},
+	"app.messenger.logs.failed": {
+		"message": "Не удалось прочитать логи сборки"
+	},
+	"app.messenger.logs.info": {
+		"message": "Лог игры"
+	},
+	"app.messenger.logs.loading": {
+		"message": "Читаем логи…"
+	},
+	"app.messenger.logs.search": {
+		"message": "Найти лог"
+	},
 	"app.messenger.plus.logsFailed": {
 		"message": "Не удалось прочитать логи лаунчера"
 	},

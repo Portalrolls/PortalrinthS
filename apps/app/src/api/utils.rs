@@ -184,7 +184,8 @@ pub async fn read_launcher_log_tail<R: Runtime>(
     max_bytes: Option<u64>,
 ) -> Result<Option<LauncherLogChunk>> {
     let max = max_bytes.unwrap_or(512 * 1024).clamp(1024, 4 * 1024 * 1024);
-    let chunk = tauri::async_runtime::spawn_blocking(move || {
+    let chunk = tauri::async_runtime::spawn_blocking(
+        move || -> Result<Option<LauncherLogChunk>> {
         let Some(d) = DirectoryInfo::global_handle_if_ready() else {
             return Ok(None);
         };
@@ -240,7 +241,8 @@ pub async fn read_launcher_log_tail<R: Runtime>(
             truncated,
             content,
         }))
-    })
+        },
+    )
     .await;
     match chunk {
         Ok(inner) => inner,

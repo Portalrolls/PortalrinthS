@@ -421,6 +421,7 @@ fn main() {
                         "highlight_in_folder",
                         "open_path",
                         "show_launcher_logs_folder",
+                        "read_launcher_log_tail",
                         "show_app_db_backups_folder",
                         "export_debug_info",
                         "cancel_debug_info_export",

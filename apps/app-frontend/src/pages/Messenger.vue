@@ -2,6 +2,7 @@
 import '@/components/ui/messenger/messenger.css'
 
 import { MessageIcon } from '@modrinth/assets'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { computed, onActivated, onDeactivated, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -30,6 +31,7 @@ import {
 	pageVisible,
 	state,
 	userOf,
+	windowFocused,
 	writeTo,
 } from '@/components/ui/messenger/store'
 import { askConfirm, registerUi } from '@/components/ui/messenger/ui-bus'
@@ -136,11 +138,47 @@ watch(() => route.query.user, readQuery)
 
 function onVisibility(): void {
 	pageVisible.value = document.visibilityState === 'visible'
+	if (document.visibilityState === 'hidden') {
+		windowFocused.value = false
+	} else if (!tauriFocusSeen) {
+		windowFocused.value = document.hasFocus()
+	}
+}
+
+/** Фокус ОС-окна: событие Tauri авторитетно (в WebView2 document.hasFocus()
+ * врёт, когда фокус не внутри DOM). DOM-события страхуют до первого
+ * события Tauri — если оно когда-нибудь не придёт вовсе, поведение
+ * уведомлений не станет хуже прежнего. */
+let tauriFocusSeen = false
+let unlistenFocus: (() => void) | null = null
+
+async function trackWindowFocus(): Promise<void> {
+	try {
+		unlistenFocus = await getCurrentWindow().onFocusChanged((event) => {
+			tauriFocusSeen = true
+			const payload = event.payload as { focused?: boolean } | boolean | null
+			const focused = typeof payload === 'boolean' ? payload : payload?.focused
+			if (typeof focused === 'boolean') windowFocused.value = focused
+		})
+	} catch {
+		/* вне Tauri — остаётся DOM-фолбэк */
+	}
+}
+
+function onWindowFocus(): void {
+	windowFocused.value = true
+}
+
+function onWindowBlur(): void {
+	if (!tauriFocusSeen) windowFocused.value = false
 }
 
 onMounted(() => {
 	readQuery()
 	document.addEventListener('visibilitychange', onVisibility)
+	window.addEventListener('focus', onWindowFocus)
+	window.addEventListener('blur', onWindowBlur)
+	void trackWindowFocus()
 	if (!state.session) void connect()
 })
 
@@ -158,6 +196,10 @@ onDeactivated(() => {
 onUnmounted(() => {
 	pageVisible.value = false
 	document.removeEventListener('visibilitychange', onVisibility)
+	window.removeEventListener('focus', onWindowFocus)
+	window.removeEventListener('blur', onWindowBlur)
+	unlistenFocus?.()
+	unlistenFocus = null
 })
 </script>
 

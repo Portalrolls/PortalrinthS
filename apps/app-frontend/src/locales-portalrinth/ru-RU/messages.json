@@ -6854,6 +6854,24 @@
 	"app.messenger.plus.file": {
 		"message": "Загрузить файл"
 	},
+	"app.messenger.plus.logs": {
+		"message": "Отправить логи"
+	},
+	"app.messenger.plus.logsEmpty": {
+		"message": "Логов лаунчера пока нет"
+	},
+	"app.messenger.plus.logsFailed": {
+		"message": "Не удалось прочитать логи лаунчера"
+	},
+	"app.messenger.plus.screenshot": {
+		"message": "Отправить скриншот"
+	},
+	"app.messenger.plus.screensEmpty": {
+		"message": "Скриншотов пока нет"
+	},
+	"app.messenger.plus.screensFailed": {
+		"message": "Не удалось прочитать скриншот"
+	},
 	"app.messenger.plus.image": {
 		"message": "Изображение или GIF"
 	},

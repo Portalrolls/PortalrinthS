@@ -46,6 +46,7 @@ pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
             highlight_in_folder,
             open_path,
             show_launcher_logs_folder,
+            read_launcher_log_tail,
             show_app_db_backups_folder,
             export_debug_info,
             cancel_debug_info_export,
@@ -164,6 +165,86 @@ pub async fn show_launcher_logs_folder<R: Runtime>(app: tauri::AppHandle<R>) {
         // failure to get folder just opens filesystem
         // (ie: if in debug mode only and launcher_logs never created)
         open_path(app, path).await;
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct LauncherLogChunk {
+    pub filename: String,
+    pub size: u64,
+    pub truncated: bool,
+    pub content: String,
+}
+
+/// Хвост самого свежего лога лаунчера — чтобы отправить его в чат одним
+/// нажатием («Отправить логи» в мессенджере). Читается конец файла: ошибки
+/// и краши живут там, начало лога ценности для собеседника не несёт.
+#[tauri::command]
+pub async fn read_launcher_log_tail<R: Runtime>(
+    max_bytes: Option<u64>,
+) -> Result<Option<LauncherLogChunk>> {
+    let max = max_bytes.unwrap_or(512 * 1024).clamp(1024, 4 * 1024 * 1024);
+    let chunk = tauri::async_runtime::spawn_blocking(move || {
+        let Some(d) = DirectoryInfo::global_handle_if_ready() else {
+            return Ok(None);
+        };
+        let Some(dir) = d.launcher_logs_dir() else {
+            return Ok(None);
+        };
+        let mut best: Option<(std::time::SystemTime, PathBuf, u64)> = None;
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            return Ok(None);
+        };
+        for entry in entries.flatten() {
+            let Ok(meta) = entry.metadata() else { continue };
+            if !meta.is_file() {
+                continue;
+            }
+            let path = entry.path();
+            let is_log = path
+                .extension()
+                .and_then(|ext| ext.to_str())
+                .map(|ext| ext.eq_ignore_ascii_case("log"))
+                .unwrap_or(false);
+            if !is_log {
+                continue;
+            }
+            let modified = meta.modified().unwrap_or(std::time::UNIX_EPOCH);
+            if best.as_ref().map_or(true, |(time, _, _)| modified > *time) {
+                best = Some((modified, path, meta.len()));
+            }
+        }
+        let Some((_, path, size)) = best else {
+            return Ok(None);
+        };
+        let (start, truncated) = if size > max { (size - max, true) } else { (0, false) };
+        let mut file = std::fs::File::open(&path)?;
+        use std::io::{Read, Seek, SeekFrom};
+        file.seek(SeekFrom::Start(start))?;
+        let mut buf = Vec::with_capacity((size - start) as usize);
+        file.read_to_end(&mut buf)?;
+        if truncated {
+            // рвём по границе строки, чтобы первая строка была целой
+            if let Some(pos) = buf.iter().position(|&byte| byte == b'\n') {
+                buf.drain(..=pos);
+            }
+        }
+        let filename = path
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .unwrap_or_else(|| "launcher.log".to_string());
+        let content = String::from_utf8_lossy(&buf).into_owned();
+        Ok(Some(LauncherLogChunk {
+            filename,
+            size,
+            truncated,
+            content,
+        }))
+    })
+    .await;
+    match chunk {
+        Ok(inner) => inner,
+        Err(e) => Err(std::io::Error::other(e.to_string()).into()),
     }
 }
 

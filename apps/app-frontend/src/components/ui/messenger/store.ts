@@ -1620,6 +1620,20 @@ function scheduleStructure(convId: string): void {
 
 export const pageVisible = { value: true }
 
+/** Фокус ОС-окна по событиям Tauri. document.hasFocus() в WebView2 врёт,
+ * когда фокус не внутри DOM (кастомный тайтл-бар, всплывашки) — из-за него
+ * уведомления выскакивали прямо в открытом чате. События Tauri авторитетны;
+ * DOM-события работают как фолбэк, пока Tauri-событие не подтверждено. */
+export const windowFocused = {
+	value: typeof document !== 'undefined' && document.hasFocus(),
+}
+
+/** Окно на переднем плане для гейта уведомлений: доверяем событиям Tauri,
+ * DOM-фокус лишь страхует, если события Tauri по какой-то причине молчат. */
+export function isWindowOnScreen(): boolean {
+	return windowFocused.value || document.hasFocus()
+}
+
 type IncomingListener = (msg: Msg, conv: Conversation) => void
 
 const incomingListeners = new Set<IncomingListener>()
@@ -1665,8 +1679,9 @@ function onLiveMessage(data: LooseRecord): void {
 	}
 	conv.lastPreview = previewOf(data.message)
 	conv.updatedAt = msg.createdAt
-	// Открытый чат в свёрнутом или неактивном окне тоже уведомляет.
-	if (!mine && !(active && document.hasFocus()) && !isHiddenForMe(msg.id)) {
+	// Открытый чат в свёрнутом или неактивном окне тоже уведомляет; в
+	// открытом и сфокусированном — нет (фокус по событиям Tauri, см. выше).
+	if (!mine && !(active && isWindowOnScreen()) && !isHiddenForMe(msg.id)) {
 		for (const listener of incomingListeners) listener(msg, conv)
 	}
 	if (state.typing[key]) Reflect.deleteProperty(state.typing[key], msg.senderId)

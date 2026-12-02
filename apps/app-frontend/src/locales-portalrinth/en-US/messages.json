@@ -4324,6 +4324,24 @@
 	"app.messenger.plus.file": {
 		"message": "Upload a file"
 	},
+	"app.messenger.plus.logs": {
+		"message": "Send launcher logs"
+	},
+	"app.messenger.plus.logsEmpty": {
+		"message": "No launcher logs yet"
+	},
+	"app.messenger.plus.logsFailed": {
+		"message": "Failed to read launcher logs"
+	},
+	"app.messenger.plus.screenshot": {
+		"message": "Send a screenshot"
+	},
+	"app.messenger.plus.screensEmpty": {
+		"message": "No screenshots yet"
+	},
+	"app.messenger.plus.screensFailed": {
+		"message": "Failed to read the screenshot"
+	},
 	"app.messenger.plus.image": {
 		"message": "Image or GIF"
 	},

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
 	FileIcon,
+	FileTextIcon,
 	ImageIcon,
 	PackageIcon,
 	PlusIcon,
@@ -11,11 +12,16 @@ import {
 	TrashIcon,
 	XIcon,
 } from '@modrinth/assets'
-import { convertFileSrc } from '@tauri-apps/api/core'
+import { convertFileSrc, invoke } from '@tauri-apps/api/core'
+import { readFile } from '@tauri-apps/plugin-fs'
 import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import DraftNotice from '@/components/ui/DraftNotice.vue'
-import { list as listInstances } from '@/helpers/instance'
+import {
+	type InstanceScreenshot,
+	list as listInstances,
+	list_all_screenshots,
+} from '@/helpers/instance'
 import { autosaveDraft, deleteDraft, loadDraft, saveDraft } from '@/helpers/portalrinth-drafts'
 import type { GameInstance } from '@/helpers/types'
 
@@ -79,6 +85,9 @@ const buildAnchor = ref<Anchor | null>(null)
 const builds = ref<GameInstance[]>([])
 const buildQuery = ref('')
 const buildBusy = ref('')
+const screensAnchor = ref<Anchor | null>(null)
+const shots = ref<InstanceScreenshot[]>([])
+const shotsBusy = ref('')
 const mentionQuery = ref<string | null>(null)
 const mentionIndex = ref(0)
 
@@ -401,6 +410,60 @@ async function shareBuild(item: GameInstance): Promise<void> {
 	}
 }
 
+/** «Отправить логи»: хвост самого свежего лога лаунчера прикрепляется
+	к сообщению — собеседник получает файл, который можно сразу отправить. */
+async function attachLogs(): Promise<void> {
+	plusAnchor.value = null
+	if (preparing.value) return
+	preparing.value = true
+	try {
+		const chunk = await invoke<{
+			filename: string
+			size: number
+			truncated: boolean
+			content: string
+		} | null>('plugin:utils|read_launcher_log_tail', { maxBytes: 512 * 1024 })
+		if (!chunk?.content) {
+			showToast(t('app.messenger.plus.logsEmpty', 'Логов лаунчера пока нет'))
+			return
+		}
+		const header = chunk.truncated ? '# хвост лога лаунчера (начало файла обрезано)\n' : ''
+		const blob = new Blob([header + chunk.content], { type: 'text/plain' })
+		await addFile(blob, chunk.filename)
+	} catch {
+		showToast(t('app.messenger.plus.logsFailed', 'Не удалось прочитать логи лаунчера'))
+	} finally {
+		preparing.value = false
+	}
+}
+
+/** «Отправить скриншот»: компактный пикер последних скриншотов сборок,
+	клик — файл читается и прикрепляется к сообщению как картинка. */
+async function openScreens(): Promise<void> {
+	const anchor = plusAnchor.value
+	plusAnchor.value = null
+	const all = await list_all_screenshots().catch(() => [])
+	all.sort((a, b) => b.modified_at - a.modified_at)
+	shots.value = all.slice(0, 120)
+	screensAnchor.value = anchor
+}
+
+async function shareShot(shot: InstanceScreenshot): Promise<void> {
+	if (shotsBusy.value) return
+	shotsBusy.value = shot.path
+	try {
+		const bytes = await readFile(shot.path)
+		const name = shot.path.split(/[\\/]/).pop() || 'screenshot.png'
+		const file = new File([bytes], name, { type: 'image/png' })
+		screensAnchor.value = null
+		await addFile(file)
+	} catch {
+		showToast(t('app.messenger.plus.screensFailed', 'Не удалось прочитать скриншот'))
+	} finally {
+		shotsBusy.value = ''
+	}
+}
+
 function insertEmoji(emoji: string): void {
 	const el = box.value
 	const caret = el?.selectionStart ?? text.value.length
@@ -650,6 +713,12 @@ defineExpose({ addFile, focus, insertText: (value: string) => (text.value += val
 			<button type="button" class="msgr-menu-item" @click="openBuilds">
 				<PackageIcon /> {{ t('app.messenger.plus.build', 'Отправить сборку') }}
 			</button>
+			<button type="button" class="msgr-menu-item" @click="attachLogs">
+				<FileTextIcon /> {{ t('app.messenger.plus.logs', 'Отправить логи') }}
+			</button>
+			<button type="button" class="msgr-menu-item" @click="openScreens">
+				<ImageIcon /> {{ t('app.messenger.plus.screenshot', 'Отправить скриншот') }}
+			</button>
 		</FloatingMenu>
 		<FloatingMenu
 			:anchor="buildAnchor"
@@ -688,6 +757,33 @@ defineExpose({ addFile, focus, insertText: (value: string) => (text.value += val
 					</button>
 					<p v-if="!shownBuilds.length" class="msgr-builds__empty">
 						{{ t('app.messenger.build.empty', 'Сборок не найдено') }}
+					</p>
+				</div>
+			</div>
+		</FloatingMenu>
+		<FloatingMenu
+			:anchor="screensAnchor"
+			placement="top-start"
+			:width="320"
+			@close="screensAnchor = shotsBusy ? screensAnchor : null"
+		>
+			<div class="msgr-shots">
+				<div class="msgr-shots__list">
+					<button
+						v-for="shot in shots"
+						:key="shot.path"
+						type="button"
+						class="msgr-shots__item"
+						:disabled="Boolean(shotsBusy)"
+						:title="shot.instance_name"
+						@click="shareShot(shot)"
+					>
+						<img :src="shot.url" loading="lazy" decoding="async" alt="" draggable="false" />
+						<small>{{ shot.instance_name }}</small>
+						<span v-if="shotsBusy === shot.path" class="msgr-spinner msgr-builds__spin" />
+					</button>
+					<p v-if="!shots.length" class="msgr-builds__empty">
+						{{ t('app.messenger.plus.screensEmpty', 'Скриншотов пока нет') }}
 					</p>
 				</div>
 			</div>
@@ -836,6 +932,70 @@ defineExpose({ addFile, focus, insertText: (value: string) => (text.value += val
 	color: var(--color-secondary);
 	font-size: 0.82rem;
 	text-align: center;
+}
+
+.msgr-shots__list {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 0.4rem;
+	max-height: 18rem;
+	overflow-y: auto;
+	padding: 0.2rem;
+	scrollbar-width: thin;
+}
+
+.msgr-shots__item {
+	position: relative;
+	aspect-ratio: 16 / 10;
+	overflow: hidden;
+	padding: 0;
+	border: 2px solid transparent;
+	border-radius: 8px;
+	background: rgba(0, 0, 0, 0.3);
+	cursor: pointer;
+	contain: paint;
+	transition: border-color 0.1s ease;
+}
+
+.msgr-shots__item:hover:not(:disabled) {
+	border-color: var(--color-brand);
+}
+
+.msgr-shots__item:disabled {
+	cursor: default;
+	opacity: 0.7;
+}
+
+.msgr-shots__item img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	pointer-events: none;
+}
+
+.msgr-shots__item small {
+	pointer-events: none;
+	position: absolute;
+	right: 0.25rem;
+	bottom: 0.25rem;
+	left: 0.25rem;
+	overflow: hidden;
+	padding: 0.1rem 0.3rem;
+	border-radius: 4px;
+	background: rgba(0, 0, 0, 0.68);
+	color: #fff;
+	font-size: 0.65rem;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.msgr-shots__item .msgr-spinner {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	margin: -0.5rem 0 0 -0.5rem;
 }
 
 .msgr-composer {

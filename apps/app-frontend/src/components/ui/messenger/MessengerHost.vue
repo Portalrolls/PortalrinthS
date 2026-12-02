@@ -31,6 +31,7 @@ import { stickerPreviewText } from './stickers'
 import {
 	connect,
 	displayName,
+	isWindowOnScreen,
 	me,
 	myId,
 	onIncomingMessage,
@@ -330,8 +331,9 @@ const stopIncoming = onIncomingMessage((msg: Msg, conv: Conversation) => {
 	const name = displayName(msg.senderId, msg.senderName) || conv.title
 	const title = conv.dm ? name : `${name} · ${conv.title}`
 	const channelId = conv.dm ? '' : msg.channelId || ''
-	// Окно свёрнуто — ин-app тост не виден: дублируем нативным пушем.
-	if (!document.hasFocus()) {
+	// Окно свёрнуто или не в фокусе — ин-app тост может быть не виден:
+	// дублируем нативным пушем (фокус по событиям Tauri, не hasFocus).
+	if (!isWindowOnScreen()) {
 		pendingJump = { convId: conv.id, dm: conv.dm, channelId, at: Date.now() }
 		void notifyNative(title, previewText(msg) || 'MC Messenger')
 	}

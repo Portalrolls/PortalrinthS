@@ -180,7 +180,7 @@ pub struct LauncherLogChunk {
 /// нажатием («Отправить логи» в мессенджере). Читается конец файла: ошибки
 /// и краши живут там, начало лога ценности для собеседника не несёт.
 #[tauri::command]
-pub async fn read_launcher_log_tail<R: Runtime>(
+pub async fn read_launcher_log_tail(
     max_bytes: Option<u64>,
 ) -> Result<Option<LauncherLogChunk>> {
     let max = max_bytes.unwrap_or(512 * 1024).clamp(1024, 4 * 1024 * 1024);

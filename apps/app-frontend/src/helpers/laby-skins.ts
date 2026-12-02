@@ -51,10 +51,12 @@ const STOCK_SKIN_NAMES = /\b(steve|alex|ari|efe|kai|makena|noor|sunny|zuri)\b/i
  * both arm widths and a few legacy copies, crowd the top of laby.net's
  * popular list - eighteen near-identical cards before the first real one.
  * The launcher already offers them under "Default skins", so Discover skips
- * them in the popular list and among look-alikes.
+ * them in the popular list and among look-alikes. Only the tags tell stock
+ * from real: a use-count cutoff swept every genuinely popular skin away
+ * with them and made the grid page deep into the library before the first
+ * card could show - the popular list hung on its spinner for it.
  */
 export function isStockLabySkin(skin: LabySkin): boolean {
-	if (skin.use_count >= 1_000_000) return true
 	return /\bdefault\b/i.test(skin.tags) && STOCK_SKIN_NAMES.test(skin.tags)
 }
 

@@ -99,7 +99,7 @@ import {
 	type SessionMeta,
 } from '@/helpers/ai-sandbox'
 import { getInstanceIconUrl, list as listInstances } from '@/helpers/instance'
-import { labySkinPreview, labySkinTexture } from '@/helpers/laby-skins'
+import { labySkinPreview, labySkinTexture, remotePreviewDataUrl } from '@/helpers/laby-skins'
 import { autosaveDraft, deleteDraft, loadDraft } from '@/helpers/portalrinth-drafts'
 import { proxiedFetch } from '@/helpers/proxy-fetch'
 import { skinRenderUrl } from '@/helpers/skin-render-service'
@@ -479,9 +479,26 @@ function skinPreviewSrc(hash: string): string {
 			.then((url) => {
 				skinPreviews.value = { ...skinPreviews.value, [hash]: url }
 			})
-			.catch(() => {
-				const remote = skinRenderUrl(hash, 360, 684)
-				if (remote) skinPreviews.value = { ...skinPreviews.value, [hash]: remote }
+			.catch(async () => {
+				// A 64-hex hash is Mojang's own texture: the render service picked
+				// in settings knows those and draws the real skin.
+				if (/^[0-9a-f]{64}$/i.test(hash)) {
+					const remote = skinRenderUrl(hash, 360, 684)
+					if (remote) {
+						skinPreviews.value = { ...skinPreviews.value, [hash]: remote }
+						return
+					}
+				}
+				// Library hashes only laby.net itself renders - SkinRender.dev
+				// answers them with a stock Alex, vzge and NMSR with a 400. The
+				// app-client render chain (laby.net + image proxies) draws the
+				// true skin; when it is dead too, the skeleton keeps the place.
+				try {
+					const url = await remotePreviewDataUrl(hash)
+					skinPreviews.value = { ...skinPreviews.value, [hash]: url }
+				} catch {
+					/* the skeleton stays */
+				}
 			})
 	}
 	return skinPreviews.value[hash] ?? ''

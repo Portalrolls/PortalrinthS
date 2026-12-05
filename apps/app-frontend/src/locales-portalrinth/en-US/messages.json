@@ -854,6 +854,24 @@
 	"app.skins.ely.sign-in-needed.title": {
 		"message": "Ely.by did not accept the change"
 	},
+	"app.skins.ely.site-session.guest.button": {
+		"message": "Sign in on Ely.by"
+	},
+	"app.skins.ely.site-session.guest.text": {
+		"message": "Ely.by only accepts skin changes with a website session. Sign in as {username} in the window that opens, and changes will start landing right away."
+	},
+	"app.skins.ely.site-session.guest.title": {
+		"message": "Sign in on the Ely.by website"
+	},
+	"app.skins.ely.site-session.other.button": {
+		"message": "Open the Ely.by window"
+	},
+	"app.skins.ely.site-session.other.text": {
+		"message": "The skin window is signed in as {signedIn}, not as {username} - Ely.by will not apply changes for {username} until you sign in as them there."
+	},
+	"app.skins.ely.site-session.other.title": {
+		"message": "The Ely.by window is signed in as someone else"
+	},
 	"app.survey.body": {
 		"message": "Would you mind answering a few questions about your experience with Portalrinth?"
 	},

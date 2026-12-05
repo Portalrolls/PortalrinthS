@@ -547,6 +547,7 @@ fn main() {
                         "ely_upload_skin",
                         "ely_remove_skin",
                         "ely_edit_skin",
+                        "ely_site_session_user",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,

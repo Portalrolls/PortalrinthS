@@ -57,8 +57,20 @@ export async function ely_set_default_user(user: string): Promise<void> {
 /**
  * Opens (or focuses) the embedded Ely.by skin-management window. Listen for
  * the `ely-skin-window-closed` Tauri event to refresh skin previews after the
- * user closes it.
+ * user closes it. With `login` the window opens straight at Ely.by's
+ * sign-in form, which is where a session-less skin write sends the player
+ * anyway.
  */
-export async function ely_open_skin_window(): Promise<void> {
-	await invoke('plugin:ely-auth|ely_open_skin_window')
+export async function ely_open_skin_window(login = false): Promise<void> {
+	await invoke('plugin:ely-auth|ely_open_skin_window', { login })
+}
+
+/**
+ * Who the embedded skin window's Ely.by site session belongs to, or null
+ * when nobody is signed in there. The launcher's account token says
+ * nothing about the website session: Ely.by decides that on its own
+ * cookies, and every skin write the launcher makes goes through them.
+ */
+export async function ely_site_session_user(): Promise<string | null> {
+	return await invoke('plugin:ely-auth|ely_site_session_user')
 }

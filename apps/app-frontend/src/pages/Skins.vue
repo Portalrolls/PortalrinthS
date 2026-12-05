@@ -12,6 +12,7 @@ import {
 	WindowsIcon,
 } from '@modrinth/assets'
 import {
+	Admonition,
 	Button,
 	commonMessages,
 	ConfirmModal,
@@ -39,7 +40,7 @@ import { handleSevereError } from '@/composables/use-error.js'
 import { injectMinecraftAccounts } from '@/features/minecraft-accounts/context'
 import { trackEvent } from '@/helpers/analytics'
 import { check_reachable, get_default_user, login as login_flow, users } from '@/helpers/auth'
-import { ely_open_skin_window } from '@/helpers/ely_auth'
+import { ely_open_skin_window, ely_site_session_user } from '@/helpers/ely_auth'
 import {
 	clearElySkinCache,
 	editElySkin,
@@ -281,6 +282,32 @@ const messages = defineMessages({
 		defaultMessage:
 			"This account has no custom skin uploaded (or it couldn't be loaded), so the default skin is shown.",
 	},
+	elySessionGuestTitle: {
+		id: 'app.skins.ely.site-session.guest.title',
+		defaultMessage: 'Sign in on the Ely.by website',
+	},
+	elySessionGuestText: {
+		id: 'app.skins.ely.site-session.guest.text',
+		defaultMessage:
+			'Ely.by only accepts skin changes with a website session. Sign in as {username} in the window that opens, and changes will start landing right away.',
+	},
+	elySessionGuestButton: {
+		id: 'app.skins.ely.site-session.guest.button',
+		defaultMessage: 'Sign in on Ely.by',
+	},
+	elySessionOtherTitle: {
+		id: 'app.skins.ely.site-session.other.title',
+		defaultMessage: 'The Ely.by window is signed in as someone else',
+	},
+	elySessionOtherText: {
+		id: 'app.skins.ely.site-session.other.text',
+		defaultMessage:
+			'The skin window is signed in as {signedIn}, not as {username} - Ely.by will not apply changes for {username} until you sign in as them there.',
+	},
+	elySessionOtherButton: {
+		id: 'app.skins.ely.site-session.other.button',
+		defaultMessage: 'Open the Ely.by window',
+	},
 })
 
 const editSkinModal = useTemplateRef('editSkinModal')
@@ -375,6 +402,36 @@ const elyWearingId = ref<number | null>(null)
 const elyCurrentSkinUrl = ref<string | null>(null)
 const elyTextures = ref<Record<number, string>>({})
 const elyPendingSkin = ref<Skin | null>(null)
+
+/**
+ * Who the embedded Ely.by window's site session belongs to. Undefined is
+ * "not asked yet" - the banner keeps out of the way until an answer is
+ * in, so a fast load never flashes a warning that was already stale.
+ */
+const elySiteSessionUser = ref<string | null | undefined>(undefined)
+
+/**
+ * Whether that session can act as the selected account. Every write to
+ * Ely.by goes through the site's own session, which the launcher does not
+ * control, so the section says which of the two is missing before the
+ * player spends half a minute watching a change that was never going to
+ * land.
+ */
+const elySiteSessionState = computed<'ok' | 'guest' | 'other' | undefined>(() => {
+	if (elySiteSessionUser.value === undefined) return undefined
+	const expected = elyAccount.value?.profile.name
+	if (!expected) return undefined
+	if (!elySiteSessionUser.value) return 'guest'
+	return elySiteSessionUser.value.toLowerCase() === expected.toLowerCase() ? 'ok' : 'other'
+})
+
+async function checkElySiteSession() {
+	if (!elyAccount.value?.profile.name) {
+		elySiteSessionUser.value = undefined
+		return
+	}
+	elySiteSessionUser.value = await ely_site_session_user().catch(() => undefined)
+}
 
 /** Ely.by texture URLs come back over either scheme; compare without one. */
 function sameTexture(a: string | null | undefined, b: string | null | undefined) {
@@ -833,6 +890,7 @@ watch(
 		if (!username) return
 
 		void loadElySkins()
+		void checkElySiteSession()
 
 		let texture: string
 		let isFallback = false
@@ -867,8 +925,8 @@ watch(
  * in to the Ely.by website, Ely.by itself redirects to its login page and
  * returns to the skin page once the user has logged in.
  */
-function openElySkinPage() {
-	ely_open_skin_window().catch(handleError)
+function openElySkinPage(login = false) {
+	ely_open_skin_window(login).catch(handleError)
 }
 
 /** Drops cached Ely.by textures and refetches the preview and account heads. */
@@ -886,6 +944,7 @@ async function setupElySkinWindowListener() {
 		// texture and refetch so the preview reflects the new skin.
 		clearElySkinCache()
 		elySkinRefresh.value++
+		void checkElySiteSession()
 	})
 }
 
@@ -2108,6 +2167,47 @@ async function checkUserChanges() {
 						</Button>
 					</div>
 				</div>
+				<Admonition
+					v-if="elySiteSessionState === 'guest' || elySiteSessionState === 'other'"
+					type="warning"
+					:header="
+						formatMessage(
+							elySiteSessionState === 'guest'
+								? messages.elySessionGuestTitle
+								: messages.elySessionOtherTitle,
+						)
+					"
+				>
+					<div class="flex flex-col items-start gap-3">
+						<p class="m-0">
+							{{
+								formatMessage(
+									elySiteSessionState === 'guest'
+										? messages.elySessionGuestText
+										: messages.elySessionOtherText,
+									{
+										username: elyAccount.profile.name,
+										signedIn: elySiteSessionUser ?? '',
+									},
+								)
+							}}
+						</p>
+						<Button
+							type="colored"
+							color="brand"
+							@click="openElySkinPage(elySiteSessionState === 'guest')"
+						>
+							<ExternalIcon />
+							{{
+								formatMessage(
+									elySiteSessionState === 'guest'
+										? messages.elySessionGuestButton
+										: messages.elySessionOtherButton,
+								)
+							}}
+						</Button>
+					</div>
+				</Admonition>
 				<p v-if="elySkinIsFallback" class="text-secondary m-0">
 					{{ formatMessage(messages.elySkinsDefaultNotice) }}
 				</p>

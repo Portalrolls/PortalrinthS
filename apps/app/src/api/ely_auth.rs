@@ -23,6 +23,7 @@ pub fn init<R: Runtime>() -> TauriPlugin<R> {
             ely_upload_skin,
             ely_remove_skin,
             ely_edit_skin,
+            ely_site_session_user,
         ])
         .build()
 }
@@ -517,26 +518,7 @@ async fn run_as_account<R: Runtime>(
 
     run_in_skin_window(app.clone(), script)?;
 
-    let marker = format!("portalrinth-{token}-");
-    let started = std::time::Instant::now();
-    let answer = loop {
-        let fragment = app
-            .get_webview_window(ELY_SKIN_WINDOW_LABEL)
-            .and_then(|window| window.url().ok())
-            .and_then(|url| url.fragment().map(str::to_string));
-        if let Some(answer) =
-            fragment.and_then(|f| f.strip_prefix(&marker).map(str::to_string))
-        {
-            break answer;
-        }
-        if started.elapsed() > ELY_SKIN_CALL_TIMEOUT {
-            return Err(anyhow::anyhow!(
-                "Ely.by did not answer. Try again in a moment.".to_string(),
-            )
-            .into());
-        }
-        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
-    };
+    let answer = wait_for_skin_report(&app, &token).await?;
 
     let refusal = |message: String| -> Result<()> {
         Err(anyhow::anyhow!(message).into())
@@ -544,7 +526,7 @@ async fn run_as_account<R: Runtime>(
     match answer.as_str() {
         "done" => Ok(()),
         "guest" => {
-            ely_open_skin_window(app).await?;
+            open_skin_window(app, true).await?;
             refusal(format!(
                 "The Ely.by site is not signed in. Sign in as {username} in the window that opened, then try again."
             ))
@@ -553,12 +535,92 @@ async fn run_as_account<R: Runtime>(
             let signed_in = urlencoding::decode(&other["other-".len()..])
                 .map(|name| name.into_owned())
                 .unwrap_or_default();
-            ely_open_skin_window(app).await?;
+            open_skin_window(app, false).await?;
             refusal(format!(
                 "The Ely.by site is signed in as {signed_in}, not {username}, so nothing was changed. Sign out there and sign in as {username} in the window that opened, then try again."
             ))
         }
         _ => refusal("Ely.by did not take the change.".to_string()),
+    }
+}
+
+/// Waits for a script run in the embedded skin window to report its outcome.
+///
+/// The script answers by setting `location.hash` to a fresh token issued by
+/// the caller plus its result, and this watches the window's address for it —
+/// a webview on a remote origin has no other way out. Errors out after
+/// [`ELY_SKIN_CALL_TIMEOUT`].
+async fn wait_for_skin_report<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    token: &str,
+) -> Result<String> {
+    let marker = format!("portalrinth-{token}-");
+    let started = std::time::Instant::now();
+    loop {
+        let fragment = app
+            .get_webview_window(ELY_SKIN_WINDOW_LABEL)
+            .and_then(|window| window.url().ok())
+            .and_then(|url| url.fragment().map(str::to_string));
+        if let Some(answer) =
+            fragment.and_then(|f| f.strip_prefix(&marker).map(str::to_string))
+        {
+            return Ok(answer);
+        }
+        if started.elapsed() > ELY_SKIN_CALL_TIMEOUT {
+            return Err(anyhow::anyhow!(
+                "Ely.by did not answer. Try again in a moment.".to_string(),
+            )
+            .into());
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+}
+
+/// Who the embedded skin window's Ely.by site session belongs to.
+///
+/// The launcher's own account token says nothing about the website session —
+/// Ely.by decides that on its own cookies, and every skin write the launcher
+/// makes goes through them. `None` is "nobody useful": no window yet, a guest
+/// session, or an answer that did not come back in time, which is everything
+/// the interface needs to know to say the next write will not land and point
+/// at the sign-in.
+///
+/// The window is created hidden when absent, the same way a write creates it,
+/// so asking on a fresh launcher is also what warms the session the later
+/// writes will use.
+#[tauri::command]
+pub async fn ely_site_session_user<R: Runtime>(
+    app: tauri::AppHandle<R>,
+) -> Result<Option<String>> {
+    let token = uuid::Uuid::new_v4().simple().to_string();
+    let script = format!(
+        r#"(async function () {{
+    const report = function (result) {{ location.hash = 'portalrinth-{token}-' + result; }};
+    try {{
+        const page = await fetch('https://ely.by/', {{ credentials: 'same-origin' }}).then(function (r) {{ return r.text(); }});
+        const found = page.match(/alight\.service\.currentUser\s*=\s*(\{{[\s\S]*?\}});/);
+        const user = found ? JSON.parse(found[1]) : null;
+        if (!user || !user.id || user.status === 'guest') return report('guest');
+        report('user-' + encodeURIComponent(user.nickname));
+    }} catch (e) {{
+        report('failed');
+    }}
+}})();"#
+    );
+
+    run_in_skin_window(app.clone(), script)?;
+
+    match wait_for_skin_report(&app, &token).await?.as_str() {
+        "guest" | "failed" => Ok(None),
+        other => match other.strip_prefix("user-") {
+            Some(encoded) => {
+                let nickname = urlencoding::decode(encoded)
+                    .map(|name| name.into_owned())
+                    .unwrap_or_default();
+                Ok((!nickname.is_empty()).then_some(nickname))
+            }
+            None => Ok(None),
+        },
     }
 }
 
@@ -608,21 +670,37 @@ fn run_in_skin_window<R: Runtime>(
 #[tauri::command]
 pub async fn ely_open_skin_window<R: Runtime>(
     app: tauri::AppHandle<R>,
+    login: Option<bool>,
 ) -> Result<()> {
+    open_skin_window(app, login.unwrap_or(false)).await
+}
+
+/// Opens (or focuses) the embedded Ely.by skin window, at the skin page — or,
+/// with `login`, straight at the site's sign-in form. A session-less write
+/// attempt sends the player to the sign-in either way; opening at it saves
+/// them landing on a page that immediately bounces somewhere else.
+async fn open_skin_window<R: Runtime>(
+    app: tauri::AppHandle<R>,
+    login: bool,
+) -> Result<()> {
+    let target: &str = if login {
+        "https://ely.by/login"
+    } else {
+        "https://ely.by/skins/add"
+    };
+
     if let Some(existing) = app.get_webview_window(ELY_SKIN_WINDOW_LABEL) {
-        // Send it back to the upload page: it was left wherever the user
+        // Send it back to the target page: it was left wherever the user
         // navigated to before hiding it.
         existing
-            .eval("window.location.assign('https://ely.by/skins/add')")
+            .eval(&format!("window.location.assign('{target}')"))
             .ok();
         existing.show().ok();
         existing.set_focus().ok();
         return Ok(());
     }
 
-    let url: tauri::Url = "https://ely.by/skins/add"
-        .parse()
-        .expect("static Ely.by URL must parse");
+    let url: tauri::Url = target.parse().expect("static Ely.by URL must parse");
 
     let window = tauri::WebviewWindowBuilder::new(
         &app,

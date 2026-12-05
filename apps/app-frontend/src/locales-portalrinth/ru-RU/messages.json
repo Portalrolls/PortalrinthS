@@ -1421,6 +1421,24 @@
 	"app.skins.ely.sign-in-needed.title": {
 		"message": "Ely.by не принял изменение"
 	},
+	"app.skins.ely.site-session.guest.button": {
+		"message": "Войти на Ely.by"
+	},
+	"app.skins.ely.site-session.guest.text": {
+		"message": "Ely.by принимает смену скина только с сессией сайта. Войдите в открывшемся окне как {username} — после этого изменения будут применяться сразу."
+	},
+	"app.skins.ely.site-session.guest.title": {
+		"message": "Нужен вход на сайт Ely.by"
+	},
+	"app.skins.ely.site-session.other.button": {
+		"message": "Открыть окно Ely.by"
+	},
+	"app.skins.ely.site-session.other.text": {
+		"message": "Окно скинов залогинено как {signedIn}, а не как {username} — Ely.by не применит изменения для {username}, пока вы не войдёте на сайт под ним."
+	},
+	"app.skins.ely.site-session.other.title": {
+		"message": "Окно Ely.by залогинено под другим аккаунтом"
+	},
 	"app.survey.body": {
 		"message": "Не хотите ответить на несколько вопросов о вашем опыте с Portalrinth?"
 	},

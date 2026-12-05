@@ -64,8 +64,7 @@ public final class GlfwTransformer extends ClassNodeTransformer {
         final LabelNode hookStart = new LabelNode();
         final LabelNode hookFailed = new LabelNode();
         final LabelNode hookDone = new LabelNode();
-        final MethodInsnNode frameCall =
-                new MethodInsnNode(Opcodes.INVOKESTATIC, FRAME_HOOK, "frame", "()V", false);
+        final MethodInsnNode frameCall = new MethodInsnNode(Opcodes.INVOKESTATIC, FRAME_HOOK, "frame", "()V", false);
         final JumpInsnNode skipHandler = new JumpInsnNode(Opcodes.GOTO, hookDone);
 
         final org.objectweb.asm.tree.InsnList hook = new org.objectweb.asm.tree.InsnList();
@@ -75,8 +74,7 @@ public final class GlfwTransformer extends ClassNodeTransformer {
         hook.add(hookFailed);
         if (needsStackMap(classNode)) {
             // An exception handler is entered with the throwable on the stack.
-            hook.add(new FrameNode(
-                    Opcodes.F_SAME1, 0, null, 1, new Object[] {"java/lang/Throwable"}));
+            hook.add(new FrameNode(Opcodes.F_SAME1, 0, null, 1, new Object[] {"java/lang/Throwable"}));
         }
         hook.add(new InsnNode(Opcodes.POP));
         hook.add(hookDone);
@@ -91,8 +89,8 @@ public final class GlfwTransformer extends ClassNodeTransformer {
         }
         // First so that, should the game's own bytecode ever carry a handler
         // over this spot, ours gets the first look at the throwable.
-        swapBuffers.tryCatchBlocks.add(0, new TryCatchBlockNode(
-                hookStart, hookFailed, hookFailed, "java/lang/Throwable"));
+        swapBuffers.tryCatchBlocks.add(
+                0, new TryCatchBlockNode(hookStart, hookFailed, hookFailed, "java/lang/Throwable"));
         return true;
     }
 }

@@ -60,6 +60,7 @@ pub struct BlockedFile {
     pub file_name: String,
     pub size: Option<u64>,
     pub sha1: Option<String>,
+    pub md5: Option<String>,
     pub source_kind: ContentSourceKind,
     pub disabled: bool,
 }
@@ -129,6 +130,7 @@ pub async fn settle(
     let found = find_on_disk(&files, roots).await;
 
     let mut pending = Vec::new();
+    let mut still_missing = Vec::new();
     for file in files {
         let installed = match found.get(&file.file_id) {
             Some(path) => install_from_path(instance_id, &file, path, state)
@@ -143,7 +145,33 @@ pub async fn settle(
                 .is_ok(),
             None => false,
         };
-        if installed {
+        if !installed {
+            still_missing.push(file);
+        }
+    }
+
+    // Many mods that opt out of CurseForge 3rd-party distribution are officially
+    // published on Modrinth with the exact same JAR (matching SHA-1). Look them
+    // up in one batch and install directly from Modrinth before asking the user.
+    let modrinth_urls = find_on_modrinth_by_sha1(&still_missing, state).await;
+    for file in still_missing {
+        let installed_from_modrinth = match file
+            .sha1
+            .as_deref()
+            .and_then(|sha1| modrinth_urls.get(&sha1.to_ascii_lowercase()))
+        {
+            Some(url) => install_from_modrinth_url(instance_id, &file, url, state)
+                .await
+                .inspect_err(|error| {
+                    tracing::warn!(
+                        "Found {} on Modrinth by SHA-1 but could not install it: {error}",
+                        file.file_name
+                    );
+                })
+                .is_ok(),
+            None => false,
+        };
+        if installed_from_modrinth {
             continue;
         }
         if let Err(error) = write_pending(instance_id, &file, state).await {
@@ -155,6 +183,94 @@ pub async fn settle(
         pending.push(PendingFile::from(&file));
     }
     pending
+}
+
+async fn find_on_modrinth_by_sha1(
+    files: &[BlockedFile],
+    state: &State,
+) -> HashMap<String, String> {
+    let hashes: Vec<String> = files
+        .iter()
+        .filter_map(|f| f.sha1.as_deref().map(str::to_ascii_lowercase))
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .collect();
+    if hashes.is_empty() {
+        return HashMap::new();
+    }
+    let hash_refs: Vec<&str> = hashes.iter().map(String::as_str).collect();
+    let Ok(cached_files) = crate::state::CachedEntry::get_file_many(
+        &hash_refs,
+        None,
+        &state.pool,
+        &state.api_semaphore,
+    )
+    .await
+    else {
+        return HashMap::new();
+    };
+    if cached_files.is_empty() {
+        return HashMap::new();
+    }
+    let version_ids: Vec<&str> = cached_files
+        .iter()
+        .map(|f| f.version_id.as_str())
+        .collect::<HashSet<_>>()
+        .into_iter()
+        .collect();
+    let Ok(versions) = crate::state::CachedEntry::get_version_many(
+        &version_ids,
+        None,
+        &state.pool,
+        &state.api_semaphore,
+    )
+    .await
+    else {
+        return HashMap::new();
+    };
+
+    let mut urls = HashMap::new();
+    for version in versions {
+        for vfile in version.files {
+            if let Some(sha1) = vfile.hashes.get("sha1") {
+                urls.insert(sha1.to_ascii_lowercase(), vfile.url);
+            }
+        }
+    }
+    urls
+}
+
+async fn install_from_modrinth_url(
+    instance_id: &str,
+    file: &BlockedFile,
+    url: &str,
+    state: &State,
+) -> crate::Result<()> {
+    let bytes = crate::util::fetch::fetch(
+        url,
+        file.sha1.as_deref(),
+        None,
+        None,
+        &state.fetch_semaphore,
+        &state.pool,
+    )
+    .await?;
+    let temp_dir = state.directories.caches_dir().join("cf-modrinth-fallback");
+    tokio::fs::create_dir_all(&temp_dir).await?;
+    let temp_path = temp_dir.join(format!(
+        "{}-{}",
+        file.file_id,
+        sanitize_filename(&file.file_name)
+    ));
+    tokio::fs::write(&temp_path, &bytes).await?;
+    let result = install_from_path(instance_id, file, &temp_path, state).await;
+    let _ = tokio::fs::remove_file(&temp_path).await;
+    result?;
+    tracing::info!(
+        "Installed CurseForge-restricted {} automatically via official Modrinth SHA-1 match",
+        file.file_name
+    );
+    Ok(())
 }
 
 /// What the instance is still waiting on.
@@ -232,21 +348,28 @@ async fn install_from_path(
     path: &Path,
     state: &State,
 ) -> crate::Result<()> {
-    let bytes = bytes::Bytes::from(
-        tokio::fs::read(path)
-            .await
-            .map_err(|e| crate::util::io::IOError::with_path(e, path))?,
-    );
+    let stored_file = state.content_store.import_file(path, state).await?;
+    if !(crate::util::content_hash::FileIntegrity {
+        sha1: file.sha1.as_deref(),
+        md5: file.md5.as_deref(),
+        size: file.size,
+    })
+    .matches_path(&stored_file.path)
+    .await?
+    {
+        return Err(crate::ErrorKind::InputError(
+            "local CurseForge file failed its checksum check".into(),
+        )
+        .into());
+    }
     let project_id = file.project_id.to_string();
     let file_id = file.file_id.to_string();
     let relative_path = {
         let _permit = state.installs.db_semaphore.acquire().await?;
-        crate::state::instances::commands::add_project_bytes(
+        crate::state::instances::commands::add_project_file(
             instance_id,
             &sanitize_filename(&file.file_name),
-            bytes,
-            file.sha1.as_deref(),
-            None,
+            &stored_file,
             file.source_kind,
             Some(&project_id),
             Some(&file_id),
@@ -378,12 +501,21 @@ fn find_on_disk_blocking(
                 return;
             }
 
-            let Ok(bytes) = std::fs::read(path) else {
+            let Ok(input) = std::fs::File::open(path) else {
                 return;
             };
-            let sha1 = sha1_smol::Sha1::from(&bytes).hexdigest();
+            let Ok(hashes) = crate::util::content_hash::hash_reader(input)
+            else {
+                return;
+            };
             for file in candidates {
-                if matches_file(file, name.as_deref(), size, &sha1) {
+                if matches_file(
+                    file,
+                    name.as_deref(),
+                    hashes.size,
+                    &hashes.sha1,
+                    &hashes.md5,
+                ) {
                     found.insert(file.file_id, path.to_path_buf());
                 }
             }
@@ -403,10 +535,15 @@ fn matches_file(
     name_on_disk: Option<&str>,
     size: u64,
     sha1: &str,
+    md5: &str,
 ) -> bool {
-    match &file.sha1 {
-        Some(expected) => expected.eq_ignore_ascii_case(sha1),
-        None => {
+    if file.size.is_some_and(|expected| expected != size) {
+        return false;
+    }
+    match (&file.sha1, &file.md5) {
+        (Some(expected), _) => expected.eq_ignore_ascii_case(sha1),
+        (_, Some(expected)) => expected.eq_ignore_ascii_case(md5),
+        _ => {
             file.size.is_none_or(|expected| expected == size)
                 && name_on_disk == Some(file.file_name.to_lowercase().as_str())
         }
@@ -471,15 +608,16 @@ async fn write_pending(
     sqlx::query!(
         "
         INSERT INTO curseforge_pending_files (
-            instance_id, file_id, project_id, file_name, size, sha1,
+            instance_id, file_id, project_id, file_name, size, sha1, md5,
             source_kind, disabled, added
         )
-        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
         ON CONFLICT(instance_id, file_id) DO UPDATE SET
             project_id = excluded.project_id,
             file_name = excluded.file_name,
             size = excluded.size,
             sha1 = excluded.sha1,
+            md5 = excluded.md5,
             source_kind = excluded.source_kind,
             disabled = excluded.disabled
         ",
@@ -489,6 +627,7 @@ async fn write_pending(
         file.file_name,
         size,
         file.sha1,
+        file.md5,
         source_kind,
         file.disabled,
         added,
@@ -504,7 +643,7 @@ async fn read_pending(
 ) -> crate::Result<Vec<BlockedFile>> {
     let rows = sqlx::query!(
         "
-        SELECT file_id, project_id, file_name, size, sha1, source_kind,
+        SELECT file_id, project_id, file_name, size, sha1, md5, source_kind,
                disabled
         FROM curseforge_pending_files
         WHERE instance_id = $1
@@ -524,6 +663,7 @@ async fn read_pending(
                 file_name: row.file_name,
                 size: row.size.and_then(|size| u64::try_from(size).ok()),
                 sha1: row.sha1,
+                md5: row.md5,
                 source_kind: ContentSourceKind::from_str(&row.source_kind)
                     .ok()?,
                 disabled: row.disabled != 0,
@@ -561,24 +701,47 @@ mod tests {
             file_name: "Thing-1.0.jar".to_string(),
             size,
             sha1: sha1.map(str::to_string),
+            md5: None,
             source_kind: ContentSourceKind::CurseForge,
             disabled: false,
         }
     }
 
     #[test]
+    fn md5_only_files_cannot_fall_back_to_name_and_size() {
+        let mut file = blocked(Some(3), None);
+        file.md5 = Some("900150983CD24FB0D6963F7D28E17F72".into());
+        assert!(!matches_file(&file, Some("thing-1.0.jar"), 3, "x", "bad"));
+        assert!(matches_file(
+            &file,
+            Some("renamed.jar"),
+            3,
+            "x",
+            "900150983cd24fb0d6963f7d28e17f72"
+        ));
+        file.sha1 = Some("expected".into());
+        assert!(!matches_file(
+            &file,
+            Some("thing-1.0.jar"),
+            3,
+            "wrong",
+            "900150983cd24fb0d6963f7d28e17f72"
+        ));
+    }
+
+    #[test]
     fn a_hash_decides_on_its_own() {
         let file = blocked(Some(3), Some("ABC"));
-        assert!(matches_file(&file, Some("renamed (1).jar"), 3, "abc"));
-        assert!(!matches_file(&file, Some("thing-1.0.jar"), 3, "abd"));
+        assert!(matches_file(&file, Some("renamed (1).jar"), 3, "abc", ""));
+        assert!(!matches_file(&file, Some("thing-1.0.jar"), 3, "abd", ""));
     }
 
     #[test]
     fn without_a_hash_size_and_name_both_have_to_agree() {
         let file = blocked(Some(3), None);
-        assert!(matches_file(&file, Some("thing-1.0.jar"), 3, "x"));
-        assert!(!matches_file(&file, Some("thing-1.0.jar"), 4, "x"));
-        assert!(!matches_file(&file, Some("other.jar"), 3, "x"));
+        assert!(matches_file(&file, Some("thing-1.0.jar"), 3, "x", ""));
+        assert!(!matches_file(&file, Some("thing-1.0.jar"), 4, "x", ""));
+        assert!(!matches_file(&file, Some("other.jar"), 3, "x", ""));
     }
 
     #[test]

@@ -429,6 +429,7 @@ import type { Component, ComponentPublicInstance, CSSProperties } from 'vue'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import { Button, type ButtonElementHandle, type ButtonSize } from '#ui/components/base/buttons'
+import { createSearchMatcher } from '#ui/utils/search-text'
 
 import { defineMessages, useVIntl } from '../../composables/i18n'
 import { useVirtualScroll } from '../../composables/virtual-scroll'
@@ -700,6 +701,7 @@ const filteredActiveCategoryOptions = computed(() => {
 		return activeCategory.value.options
 	}
 
+	const matchesQuery = createSearchMatcher(query)
 	const items: DropdownFilterBarItem[] = []
 	let pendingSectionHeader: DropdownFilterBarSectionHeader | null = null
 
@@ -709,10 +711,7 @@ const filteredActiveCategoryOptions = computed(() => {
 			continue
 		}
 
-		const matches =
-			option.label.toLowerCase().includes(query) ||
-			option.value.toLowerCase().includes(query) ||
-			(option.searchTerms?.some((term) => term.toLowerCase().includes(query)) ?? false)
+		const matches = matchesQuery(option.label, option.value, ...(option.searchTerms ?? []))
 
 		if (!matches) {
 			continue

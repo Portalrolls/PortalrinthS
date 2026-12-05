@@ -119,6 +119,12 @@ pub enum CreatePackLocation {
     // job so it is in the task list, with its name and picture, from the
     // moment it is asked for. `file_id` picks a file; without one the newest
     // client file is used.
+    FromFtb {
+        pack_id: u64,
+        version_id: u64,
+        title: String,
+        icon_url: Option<String>,
+    },
     FromCurseforge {
         project_id: String,
         #[serde(default)]
@@ -220,6 +226,9 @@ pub async fn get_instance_from_pack(
             ..Default::default()
         }),
         // The pack's manifest sets the rest once it is downloaded.
+        CreatePackLocation::FromFtb {
+            title, icon_url, ..
+        } => Ok(super::ftb::preview(title, icon_url)),
         CreatePackLocation::FromCurseforge {
             project_id,
             file_id,
@@ -304,11 +313,9 @@ pub async fn get_instance_from_pack(
                 // loader from the manifest so the creation modal (and the
                 // instance created by the job) shows accurate info instead
                 // of the filename and placeholder defaults.
-                let file_bytes =
-                    bytes::Bytes::from(crate::util::io::read(&path).await?);
                 let meta =
                     crate::pack::install_curseforge::read_curseforge_pack_meta(
-                        &file_bytes,
+                        &CreatePackFile::Path(path.clone()),
                     )
                     .await?;
                 return Ok(CreatePackInstance {
@@ -448,19 +455,27 @@ pub(crate) async fn generate_pack_from_version_id_with_reporter(
     instance_id: String,
     reason: DownloadReason,
     reporter: InstallProgressReporter,
-) -> crate::Result<CreatePack> {
+) -> crate::Result<Option<CreatePack>> {
     let state = State::get().await?;
 
-    let version = CachedEntry::get_version(
+    reporter
+        .set_context(
+            InstallErrorContext::new("fetch modpack version")
+                .project_id(project_id.clone())
+                .version_id(version_id.clone())
+                .build(),
+        )
+        .await?;
+    let Some(version) = CachedEntry::get_version(
         &version_id,
         Some(CacheBehaviour::Bypass),
         &state.pool,
         &state.api_semaphore,
     )
     .await?
-    .ok_or(ErrorKind::InputError(
-        "invalid version ID specified".to_string(),
-    ))?;
+    else {
+        return Ok(None);
+    };
 
     // Update instance with correct loader and game version from the API version metadata,
     // so the UI shows accurate info while the pack file is still downloading.
@@ -619,7 +634,7 @@ pub(crate) async fn generate_pack_from_version_id_with_reporter(
         .await;
     }
 
-    Ok(CreatePack {
+    Ok(Some(CreatePack {
         file: CreatePackFile::Downloaded(file),
         description: CreatePackDescription {
             icon,
@@ -629,7 +644,7 @@ pub(crate) async fn generate_pack_from_version_id_with_reporter(
             instance_id,
             source_filename: None,
         },
-    })
+    }))
 }
 
 #[tracing::instrument]
@@ -769,12 +784,17 @@ pub async fn set_instance_information(
         &instance_id,
         EditInstance {
             install_stage: Some(InstanceInstallStage::PackInstalling),
-            name: Some(
-                description
-                    .override_title
-                    .clone()
-                    .unwrap_or_else(|| backup_name.to_string()),
-            ),
+            name: if matches!(&link, Some(InstanceLink::SharedInstance { .. }))
+            {
+                None
+            } else {
+                Some(
+                    description
+                        .override_title
+                        .clone()
+                        .unwrap_or_else(|| backup_name.to_string()),
+                )
+            },
             icon_path: description
                 .icon
                 .as_ref()

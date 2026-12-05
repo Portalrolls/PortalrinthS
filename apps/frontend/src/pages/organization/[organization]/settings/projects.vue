@@ -145,7 +145,7 @@
 			</div>
 		</NewModal>
 		<ModalCreation ref="modal_creation" :organization-id="organization.id" />
-		<section class="relative overflow-hidden rounded-2xl">
+		<section class="relative mb-3 overflow-hidden rounded-2xl">
 			<Table
 				v-model:sort-column="sortColumn"
 				v-model:sort-direction="sortDirection"
@@ -334,6 +334,7 @@
 </template>
 
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	BoxIcon,
 	EditIcon,
@@ -584,7 +585,7 @@ async function onProjectTransferSubmit(projectsToTransfer) {
 	} catch (error) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: error?.data?.description || error?.message || error || 'Unknown error',
+			text: getApiErrorMessage(error),
 			type: 'error',
 		})
 		console.error(error)
@@ -801,7 +802,7 @@ async function bulkEditLinks() {
 	} catch (error) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: error?.data?.description || error?.message || error || 'Unknown error',
+			text: getApiErrorMessage(error),
 			type: 'error',
 		})
 		console.error(error)

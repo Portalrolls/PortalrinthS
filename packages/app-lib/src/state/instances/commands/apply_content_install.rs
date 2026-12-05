@@ -5,7 +5,7 @@ use crate::state::instances::{
 };
 use crate::state::{
     CacheBehaviour, CachedEntry, Dependency, DependencyType, DirectoryInfo,
-    ModLoader, ProjectType, State, Version,
+    ModLoader, ProjectType, ReleaseChannel, State, Version,
 };
 use crate::util::fetch::{self, DownloadMeta, DownloadReason};
 use crate::util::io;
@@ -119,6 +119,9 @@ fn version_to_resolver(
         id: version.id,
         project_id: version.project_id,
         date_published: version.date_published,
+        version_type: release_channel_to_resolver(
+            ReleaseChannel::from_version_type(&version.version_type),
+        ),
         dependencies: version
             .dependencies
             .into_iter()
@@ -126,6 +129,20 @@ fn version_to_resolver(
             .collect(),
         game_versions: version.game_versions,
         loaders: version.loaders,
+    }
+}
+
+fn release_channel_to_resolver(
+    channel: ReleaseChannel,
+) -> modrinth_content_management::VersionType {
+    match channel {
+        ReleaseChannel::Release => {
+            modrinth_content_management::VersionType::Release
+        }
+        ReleaseChannel::Beta => modrinth_content_management::VersionType::Beta,
+        ReleaseChannel::Alpha => {
+            modrinth_content_management::VersionType::Alpha
+        }
     }
 }
 
@@ -176,6 +193,9 @@ pub(crate) async fn resolve_install_plan(
     request: InstanceInstallProjectRequest,
     state: &State,
 ) -> crate::Result<ResolveContentPlan> {
+    let instance = instance_rows::get_instance_by_id(instance_id, &state.pool)
+        .await?
+        .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
     let content_set =
         content_rows::get_applied_content_set(instance_id, &state.pool)
             .await?
@@ -205,6 +225,9 @@ pub(crate) async fn resolve_install_plan(
             content_type,
         ),
         existing_project_ids,
+        update_channel: Some(release_channel_to_resolver(
+            instance.update_channel,
+        )),
     };
 
     modrinth_content_management::resolve_content(provider, request)
@@ -568,6 +591,64 @@ pub(crate) async fn add_project_from_path(
     .await
 }
 
+pub(crate) async fn add_project_file(
+    instance_id: &str,
+    file_name: &str,
+    stored_file: &crate::state::content_store::StoredFileHandle,
+    source_kind: ContentSourceKind,
+    project_id: Option<&str>,
+    version_id: Option<&str>,
+    state: &State,
+) -> crate::Result<String> {
+    if !path_util::is_safe_file_name(file_name) {
+        bail!(ErrorKind::InputError(
+            "invalid project filename".to_string()
+        ));
+    }
+    let path = stored_file.path.clone();
+    let name = file_name.to_string();
+    let project_type =
+        match super::embedded_content_metadata::infer_project_type_path(&path)
+            .await
+        {
+            Ok(project_type) => project_type,
+            Err(error) => {
+                tokio::task::spawn_blocking(move || {
+                    let file = std::fs::File::open(path)?;
+                    infer_project_type_loosely_archive(
+                        &name,
+                        zip::ZipArchive::new(file),
+                    )
+                    .ok_or(error)
+                })
+                .await??
+            }
+        };
+    install_stored_file(
+        instance_id,
+        InstallContent {
+            requested_path: &format!(
+                "{}/{}",
+                project_type.get_folder(),
+                file_name
+            ),
+            stored_file,
+            project_type,
+            source_kind,
+            origin: project_id.zip(version_id).map(
+                |(project_id, version_id)| ContentOrigin {
+                    project_id,
+                    version_id,
+                },
+            ),
+            enabled_override: None,
+            previous_path: None,
+        },
+        state,
+    )
+    .await
+}
+
 pub(crate) async fn add_project_bytes(
     instance_id: &str,
     file_name: &str,
@@ -803,6 +884,16 @@ fn infer_project_type_loosely(
     file_name: &str,
     bytes: &Bytes,
 ) -> Option<ProjectType> {
+    infer_project_type_loosely_archive(
+        file_name,
+        zip::ZipArchive::new(std::io::Cursor::new(&**bytes)),
+    )
+}
+
+fn infer_project_type_loosely_archive<R: std::io::Read + std::io::Seek>(
+    file_name: &str,
+    archive: Result<zip::ZipArchive<R>, zip::result::ZipError>,
+) -> Option<ProjectType> {
     // Legacy tweaker/coremod jars (the "!mixinbootstrap.jar" kind) often carry
     // no fabric.mod.json / mods.toml / mcmod.info at all, yet a .jar dropped
     // into an instance is a mod for every practical purpose — assuming so
@@ -812,14 +903,17 @@ fn infer_project_type_loosely(
         || lower_name.ends_with(".litemod"))
     .then_some(ProjectType::Mod);
 
-    let cursor = std::io::Cursor::new(&**bytes);
-    let Ok(archive) = zip::ZipArchive::new(cursor) else {
+    let Ok(archive) = archive else {
         return extension_fallback;
     };
 
     // Packs zipped with a single wrapping folder ("MyPack/pack.mcmeta") — a
     // very common way users receive them, and invisible to a root-only check.
-    let names: Vec<&str> = archive.file_names().collect();
+    let names: Vec<String> = archive
+        .file_names()
+        .filter_map(Result::ok)
+        .map(|name| name.into_owned())
+        .collect();
     let nested = |suffix: &str| {
         names.iter().any(|name| {
             name.split_once('/')

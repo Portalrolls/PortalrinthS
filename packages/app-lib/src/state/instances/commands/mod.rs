@@ -19,13 +19,18 @@ pub(crate) use self::game_options::*;
 
 mod list_content;
 pub(crate) use self::list_content::{
-    dependencies_to_content_items, get_content_projects,
-    get_installed_project_ids_for_instance, get_instance_install_candidates,
-    get_linked_modpack_info, list_content, list_content_sets,
-    list_indexed_content, list_linked_modpack_content, list_pack_content,
+    count_linked_modpack_content, dependencies_to_content_items,
+    get_content_projects, get_installed_project_ids_for_instance,
+    get_instance_install_candidates, get_linked_modpack_info, list_content,
+    list_content_sets, list_indexed_content,
+    list_indexed_linked_modpack_content, list_linked_modpack_content,
+    list_pack_content, refresh_linked_modpack_update,
 };
 
 mod embedded_content_metadata;
+
+mod instance_manifest;
+pub(crate) use self::instance_manifest::write_instance_manifest;
 
 mod remove_instance;
 pub(crate) use self::remove_instance::*;
@@ -33,11 +38,10 @@ pub(crate) use self::remove_instance::*;
 mod refresh_instances;
 pub(crate) use self::refresh_instances::*;
 
-mod migrate_legacy_content;
 mod sync_content_files;
-pub(crate) use self::migrate_legacy_content::migrate_legacy_content;
 pub(crate) use self::sync_content_files::{
-    reconcile_instance_renames, sync_content_files,
+    reconcile_instance_renames, sync_changed_content_files, sync_content_files,
+    sync_content_files_with_changed,
 };
 
 mod launch_context;
@@ -61,7 +65,8 @@ pub(crate) use self::apply_content_update::*;
 mod shared_instance;
 pub(crate) use self::shared_instance::{
     attach_shared_instance, clear_shared_instance, mark_shared_instance_stale,
-    quarantine_shared_instance, set_shared_instance_sync_status,
+    set_shared_instance_quarantined, set_shared_instance_restored_from_remote,
+    set_shared_instance_sync_status,
 };
 
 pub(crate) mod managed_instance_defaults;

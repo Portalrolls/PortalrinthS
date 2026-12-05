@@ -12,6 +12,7 @@ pub use files::{
 };
 mod get;
 mod groups;
+mod hidden;
 mod icon;
 mod install;
 mod lifecycle;
@@ -28,9 +29,11 @@ pub(crate) mod synced_servers;
 
 pub use self::content::{
     get_content_items, get_dependencies_as_content_items,
-    get_install_candidates, get_installed_project_ids,
-    get_linked_modpack_content, get_linked_modpack_info, get_projects,
+    get_indexed_linked_modpack_content, get_install_candidates,
+    get_installed_project_ids, get_linked_modpack_content,
+    get_linked_modpack_content_counts, get_linked_modpack_info, get_projects,
     list_content_sets, refresh_content_updates, sync_content_files,
+    sync_content_files_with_changed,
 };
 pub use self::export_mrpack::{
     PackExportCandidate, create_mrpack_json, export_mrpack,
@@ -42,14 +45,16 @@ pub use self::groups::{
     create_group, delete_group, list_groups, rename_group,
     set_group_memberships, set_group_order,
 };
+pub use self::hidden::{get_hidden_instance_ids, set_instance_hidden};
 pub use self::icon::{
-    cache_generated_icon, edit_generated_icon, edit_generated_icon_if_empty,
-    edit_icon, get_recent_icon_configs, keep_as_animated_gif,
+    cache_generated_icon, cache_icon_bytes, cache_remote_icon,
+    edit_generated_icon, edit_generated_icon_if_empty, edit_icon,
+    get_recent_icon_configs, keep_as_animated_gif,
 };
 pub(crate) use self::icon::{
     cache_icon, cache_icon_from_path, migrate_legacy_icons,
 };
-pub use self::install::get_optimal_jre_key;
+pub use self::install::{get_optimal_jre_key, get_recommended_java_version};
 pub(crate) use self::lifecycle::create;
 pub use self::lifecycle::{edit, remove, set_synced_option};
 pub use self::modern_java::{
@@ -84,27 +89,34 @@ pub use self::screenshots::{
 pub(crate) use self::shared::{
     CONFIG_BUNDLE_FILE_TYPE, CONFIG_DIRECTORY, CONFIG_FILE_EXTENSIONS,
     CONFIG_FILE_TYPE, CONFIG_SYNC_ENABLED, MAX_CONFIG_BUNDLE_ENTRIES,
-    MAX_SHARED_FILES_TOTAL_SIZE, is_shareable_file_path,
     is_supported_config_file, read_bounded_config_bundle_entry,
+    shared_instance_update_data, shared_modpack_files,
 };
 pub use self::shared::{
     SharedInstanceExternalFilePreview, SharedInstanceInstallPreview,
-    SharedInstanceInvite, SharedInstanceInviteInstallPreview,
-    SharedInstanceInviteLink, SharedInstanceJoinType,
+    SharedInstanceInvite, SharedInstanceInviteCreator,
+    SharedInstanceInviteInstallPreview, SharedInstanceInviteLink,
+    SharedInstanceJoinType, SharedInstanceLockStatus,
     SharedInstancePublishFile, SharedInstancePublishPreview,
+    SharedInstanceRelinkBlocker, SharedInstanceRelinkPreview,
     SharedInstanceUpdateDiff, SharedInstanceUpdateDiffType,
     SharedInstanceUpdatePreview, SharedInstanceUser, SharedInstanceUsers,
     accept_pending_shared_instance_invite,
-    accept_shared_instance_invite_for_install,
-    can_active_user_use_shared_instances, create_shared_instance_invite_link,
-    decline_pending_shared_instance_invite,
-    get_shared_instance_install_preview, get_shared_instance_invites,
+    accept_shared_instance_invite_for_install, cache_shared_instance_library,
+    cache_shared_instance_server_icon, can_active_user_use_shared_instances,
+    create_shared_instance_invite_link, decline_pending_shared_instance_invite,
+    dismiss_shared_instance_restored_notice,
+    get_cached_shared_instance_library, get_shared_instance_install_preview,
+    get_shared_instance_invite_install_preview, get_shared_instance_invites,
     get_shared_instance_publish_preview,
     get_shared_instance_publish_support_details,
-    get_shared_instance_update_preview, get_shared_instance_users,
-    install_shared_instance, invite_shared_instance_users,
-    publish_shared_instance, remove_shared_instance_users,
-    revoke_shared_instance_invite, unlink_shared_instance,
+    get_shared_instance_relink_preview, get_shared_instance_update_preview,
+    get_shared_instance_users, install_shared_instance,
+    invite_shared_instance_users, leave_remote_shared_instance,
+    publish_shared_instance, refresh_shared_instance_lock,
+    refresh_shared_instance_locks, relink_shared_instance,
+    remove_shared_instance_users, revoke_shared_instance_invite,
+    unlink_shared_instance, unpublish_remote_shared_instance,
     unpublish_shared_instance, update_shared_instance,
 };
 pub use self::synced_options::game_options::{

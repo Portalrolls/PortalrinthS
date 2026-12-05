@@ -6,11 +6,14 @@ use chrono::{DateTime, Duration, TimeZone, Utc};
 use dashmap::DashMap;
 use futures::TryStreamExt;
 use heck::ToTitleCase;
+use modrinth_app_analytics_sdk::types::enums::{
+    MinecraftAuthErrorCode, MinecraftAuthStep as AnalyticsAuthStep,
+};
 use p256::ecdsa::signature::Signer;
 use p256::ecdsa::{Signature, SigningKey, VerifyingKey};
+use p256::elliptic_curve::Generate;
 use p256::pkcs8::{DecodePrivateKey, EncodePrivateKey, LineEnding};
-use rand::Rng;
-use rand::rngs::OsRng;
+use rand::RngExt;
 use reqwest::header::HeaderMap;
 use reqwest::{Client, RequestBuilder, Response, StatusCode};
 use serde::de::DeserializeOwned;
@@ -99,31 +102,109 @@ struct XboxErrorResponse {
     xerr: u64,
 }
 
+impl From<MinecraftAuthStep> for AnalyticsAuthStep {
+    fn from(step: MinecraftAuthStep) -> Self {
+        match step {
+            MinecraftAuthStep::GetDeviceToken => Self::GetDeviceToken,
+            MinecraftAuthStep::SisuAuthenticate => Self::SisuAuthenticate,
+            MinecraftAuthStep::GetOAuthToken => Self::GetOAuthToken,
+            MinecraftAuthStep::RefreshOAuthToken => Self::RefreshOAuthToken,
+            MinecraftAuthStep::SisuAuthorize
+            | MinecraftAuthStep::XboxUserAuthorize => Self::SisuAuthorize,
+            MinecraftAuthStep::XstsAuthorize => Self::XstsAuthorize,
+            MinecraftAuthStep::MinecraftToken => Self::MinecraftToken,
+            MinecraftAuthStep::MinecraftEntitlements => {
+                Self::MinecraftEntitlements
+            }
+            MinecraftAuthStep::MinecraftProfile => Self::MinecraftProfile,
+        }
+    }
+}
+
 impl MinecraftAuthenticationError {
     pub(crate) fn code(&self) -> &'static str {
+        match self.error_code() {
+            MinecraftAuthErrorCode::TokenExpired => {
+                "minecraft_auth_token_expired"
+            }
+            MinecraftAuthErrorCode::ClockOutOfSync => {
+                "minecraft_auth_clock_out_of_sync"
+            }
+            MinecraftAuthErrorCode::RateLimited => {
+                "minecraft_auth_rate_limited"
+            }
+            MinecraftAuthErrorCode::ServiceUnavailable => {
+                "minecraft_auth_service_unavailable"
+            }
+            MinecraftAuthErrorCode::ConnectionRefused => {
+                "minecraft_auth_connection_refused"
+            }
+            MinecraftAuthErrorCode::Network => "minecraft_auth_network",
+            MinecraftAuthErrorCode::AgeVerification => {
+                "minecraft_auth_age_verification"
+            }
+            MinecraftAuthErrorCode::Banned => "minecraft_auth_banned",
+            MinecraftAuthErrorCode::Restricted => "minecraft_auth_restricted",
+            MinecraftAuthErrorCode::NoXboxProfile => {
+                "minecraft_auth_no_xbox_profile"
+            }
+            MinecraftAuthErrorCode::TermsNotAccepted => {
+                "minecraft_auth_terms_not_accepted"
+            }
+            MinecraftAuthErrorCode::RegionUnavailable => {
+                "minecraft_auth_region_unavailable"
+            }
+            MinecraftAuthErrorCode::AdultVerification => {
+                "minecraft_auth_adult_verification"
+            }
+            MinecraftAuthErrorCode::Underage => "minecraft_auth_underage",
+            MinecraftAuthErrorCode::XstsRejected(_) => {
+                "minecraft_auth_xsts_rejected"
+            }
+            MinecraftAuthErrorCode::OtherKnown(_)
+            | MinecraftAuthErrorCode::OtherUnknown => "minecraft_auth_error",
+        }
+    }
+
+    pub(crate) fn related_authentication_flow_step(
+        &self,
+    ) -> Option<MinecraftAuthStep> {
+        match self {
+            Self::SerializeBody { step, .. }
+            | Self::DeserializeResponse { step, .. }
+            | Self::Request { step, .. }
+            | Self::ServiceUnavailable { step, .. } => Some(*step),
+            Self::ReadingPublicKey
+            | Self::PEMSerialize(_)
+            | Self::NoSessionId
+            | Self::NoUserHash => None,
+        }
+    }
+
+    pub(crate) fn error_code(&self) -> MinecraftAuthErrorCode {
         match self {
             Self::ServiceUnavailable { .. } => {
-                "minecraft_auth_service_unavailable"
+                MinecraftAuthErrorCode::ServiceUnavailable
             }
             Self::DeserializeResponse {
                 step: MinecraftAuthStep::RefreshOAuthToken,
                 ..
-            } => "minecraft_auth_token_expired",
+            } => MinecraftAuthErrorCode::TokenExpired,
             Self::DeserializeResponse {
                 step: MinecraftAuthStep::SisuAuthenticate,
                 ..
-            } => "minecraft_auth_clock_out_of_sync",
+            } => MinecraftAuthErrorCode::ClockOutOfSync,
             Self::DeserializeResponse {
                 step: MinecraftAuthStep::MinecraftToken,
                 status_code: StatusCode::TOO_MANY_REQUESTS,
                 ..
-            } => "minecraft_auth_rate_limited",
+            } => MinecraftAuthErrorCode::RateLimited,
             Self::DeserializeResponse {
                 step: MinecraftAuthStep::MinecraftToken,
                 status_code,
                 ..
             } if status_code.is_server_error() => {
-                "minecraft_auth_service_unavailable"
+                MinecraftAuthErrorCode::ServiceUnavailable
             }
             Self::Request { source, .. } if source.is_request() => {
                 let connection_refused = iter::successors(
@@ -137,32 +218,35 @@ impl MinecraftAuthenticationError {
                 });
 
                 if connection_refused {
-                    "minecraft_auth_connection_refused"
+                    MinecraftAuthErrorCode::ConnectionRefused
                 } else {
-                    "minecraft_auth_network"
+                    MinecraftAuthErrorCode::Network
                 }
             }
             Self::DeserializeResponse { step, raw, .. } => {
                 match serde_json::from_str::<XboxErrorResponse>(raw)
                     .map(|response| response.xerr)
                 {
-                    Ok(2148916222) => "minecraft_auth_age_verification",
-                    Ok(2148916227) => "minecraft_auth_banned",
-                    Ok(2148916229) => "minecraft_auth_restricted",
-                    Ok(2148916233) => "minecraft_auth_no_xbox_profile",
-                    Ok(2148916234) => "minecraft_auth_terms_not_accepted",
-                    Ok(2148916235) => "minecraft_auth_region_unavailable",
+                    Ok(2148916222) => MinecraftAuthErrorCode::AgeVerification,
+                    Ok(2148916227) => MinecraftAuthErrorCode::Banned,
+                    Ok(2148916229) => MinecraftAuthErrorCode::Restricted,
+                    Ok(2148916233) => MinecraftAuthErrorCode::NoXboxProfile,
+                    Ok(2148916234) => MinecraftAuthErrorCode::TermsNotAccepted,
+                    Ok(2148916235) => MinecraftAuthErrorCode::RegionUnavailable,
                     Ok(2148916236 | 2148916237) => {
-                        "minecraft_auth_adult_verification"
+                        MinecraftAuthErrorCode::AdultVerification
                     }
-                    Ok(2148916238) => "minecraft_auth_underage",
-                    _ if matches!(step, MinecraftAuthStep::XstsAuthorize) => {
-                        "minecraft_auth_xsts_rejected"
+                    Ok(2148916238) => MinecraftAuthErrorCode::Underage,
+                    result
+                        if matches!(step, MinecraftAuthStep::XstsAuthorize) =>
+                    {
+                        MinecraftAuthErrorCode::XstsRejected(result.ok())
                     }
-                    _ => "minecraft_auth_error",
+                    Ok(num) => MinecraftAuthErrorCode::OtherKnown(num),
+                    _ => MinecraftAuthErrorCode::OtherUnknown,
                 }
             }
-            _ => "minecraft_auth_error",
+            _ => MinecraftAuthErrorCode::OtherUnknown,
         }
     }
 
@@ -1788,7 +1872,7 @@ fn backoff_wait(attempt: usize) -> std::time::Duration {
         .saturating_mul(1u32 << (attempt.min(4) as u32))
         .min(MAX_RETRY_WAIT);
 
-    wait + wait.mul_f32(rand::thread_rng().gen_range(0.0..0.25))
+    wait + wait.mul_f32(rand::rng().random_range(0.0..0.25))
 }
 
 #[tracing::instrument(skip(reqwest_request))]
@@ -1839,10 +1923,10 @@ pub struct DeviceTokenKey {
 fn generate_key() -> Result<DeviceTokenKey, MinecraftAuthenticationError> {
     let uuid = Uuid::new_v4();
 
-    let signing_key = SigningKey::random(&mut OsRng);
+    let signing_key = SigningKey::generate_from_rng(&mut rand::rng());
     let public_key = VerifyingKey::from(&signing_key);
 
-    let encoded_point = public_key.to_encoded_point(false);
+    let encoded_point = public_key.to_sec1_point(false);
 
     Ok(DeviceTokenKey {
         id: uuid,
@@ -1914,8 +1998,7 @@ async fn send_signed_request<T: DeserializeOwned>(
     let mut sig_buffer = Vec::new();
     sig_buffer.extend_from_slice(&1_i32.to_be_bytes()[..]);
     sig_buffer.extend_from_slice(&(time as u64).to_be_bytes()[..]);
-    sig_buffer.extend_from_slice(&ecdsa_sig.r().to_bytes());
-    sig_buffer.extend_from_slice(&ecdsa_sig.s().to_bytes());
+    sig_buffer.extend_from_slice(&ecdsa_sig.to_bytes());
 
     let signature = BASE64_STANDARD.encode(&sig_buffer);
 
@@ -1967,8 +2050,8 @@ fn get_date_header(headers: &HeaderMap) -> DateTime<Utc> {
 
 #[tracing::instrument]
 fn generate_oauth_challenge() -> String {
-    let mut rng = rand::thread_rng();
+    let mut rng = rand::rng();
 
-    let bytes: Vec<u8> = (0..64).map(|_| rng.r#gen::<u8>()).collect();
+    let bytes: Vec<u8> = (0..64).map(|_| rng.random::<u8>()).collect();
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }

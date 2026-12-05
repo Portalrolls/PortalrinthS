@@ -92,16 +92,9 @@ pub async fn get_importable_instances(
             "instances".to_string()
         }
         ImportLauncherType::Curseforge => "Instances".to_string(),
-        ImportLauncherType::MultiMC => {
-            mmc::get_instances_subpath(base_path.clone().join("multimc.cfg"))
-                .await
-                .unwrap_or_else(|| "instances".to_string())
+        ImportLauncherType::MultiMC | ImportLauncherType::PrismLauncher => {
+            mmc_instances_subfolder(launcher_type, &base_path).await
         }
-        ImportLauncherType::PrismLauncher => mmc::get_instances_subpath(
-            base_path.clone().join("prismlauncher.cfg"),
-        )
-        .await
-        .unwrap_or_else(|| "instances".to_string()),
         ImportLauncherType::ModrinthApp => unreachable!("handled above"),
         ImportLauncherType::Unknown => {
             for lt in DETECTABLE_LAUNCHER_TYPES {
@@ -141,6 +134,20 @@ pub async fn get_importable_instances(
     Ok(instances)
 }
 
+async fn mmc_instances_subfolder(
+    launcher_type: ImportLauncherType,
+    base_path: &Path,
+) -> String {
+    let config = if launcher_type == ImportLauncherType::MultiMC {
+        "multimc.cfg"
+    } else {
+        "prismlauncher.cfg"
+    };
+    mmc::get_instances_subpath(base_path.join(config))
+        .await
+        .unwrap_or_else(|| "instances".to_string())
+}
+
 pub(crate) fn import_instance_with_reporter(
     instance_id: &str,
     launcher_type: ImportLauncherType,
@@ -171,9 +178,12 @@ async fn import_instance_inner(
     };
     let res = match launcher_type {
         ImportLauncherType::MultiMC | ImportLauncherType::PrismLauncher => {
+            let instance_path = base_path
+                .join(mmc_instances_subfolder(launcher_type, &base_path).await)
+                .join(instance_folder);
             mmc::import_mmc(
-                base_path,       // path to base mmc folder
-                instance_folder, // instance folder in mmc_base_path
+                base_path,     // path to base mmc folder
+                instance_path, // path to the instance's folder
                 instance_id,
                 reporter.clone(),
                 details.clone(),
@@ -248,14 +258,9 @@ async fn import_instance_inner(
         }
     };
 
-    // If import failed, delete the profile
-    match res {
-        Ok(_) => {}
-        Err(e) => {
-            tracing::warn!("Import failed: {:?}", e);
-            let _ = crate::api::instance::remove(instance_id).await;
-            return Err(e);
-        }
+    if let Err(e) = res {
+        tracing::warn!("Import failed: {:?}", e);
+        return Err(e);
     }
 
     tracing::debug!("Completed import.");
@@ -289,10 +294,105 @@ pub async fn remove_source_instance(
 pub fn get_default_launcher_path(
     r#type: ImportLauncherType,
 ) -> Option<PathBuf> {
-    // Where the installer would have put it, and everywhere else it turns up:
-    // another drive, a portable build in Downloads, a Scoop install. See
-    // api/launcher_search.rs.
-    crate::api::launcher_search::find(r#type)
+    if std::env::var_os("FLATPAK_ID").is_none() {
+        return crate::api::launcher_search::find(r#type);
+    }
+    let path = match r#type {
+        ImportLauncherType::MultiMC => {
+            return find_multimc_path();
+        }
+        ImportLauncherType::PrismLauncher => {
+            let native = host_data_dir()?.join("PrismLauncher");
+            if native.exists() {
+                return Some(native);
+            }
+            Some(
+                dirs::home_dir()?
+                    .join(".var")
+                    .join("app")
+                    .join("org.prismlauncher.PrismLauncher")
+                    .join("data")
+                    .join("PrismLauncher"),
+            )
+        }
+        ImportLauncherType::ATLauncher => {
+            Some(host_data_dir()?.join("ATLauncher"))
+        }
+        ImportLauncherType::GDLauncher => {
+            Some(host_data_dir()?.join("gdlauncher_next"))
+        }
+        ImportLauncherType::Curseforge => {
+            let home = dirs::home_dir()?;
+            let primary = home.join("curseforge").join("minecraft");
+            if primary.exists() {
+                return Some(primary);
+            }
+            Some(dirs::document_dir()?.join("curseforge").join("minecraft"))
+        }
+        ImportLauncherType::ModrinthApp | ImportLauncherType::Unknown => {
+            return crate::api::launcher_search::find(r#type);
+        }
+    };
+    let path = path?;
+    if path.exists() { Some(path) } else { None }
+}
+
+fn host_data_dir() -> Option<PathBuf> {
+    if std::env::var_os("FLATPAK_ID").is_none() {
+        return dirs::data_dir();
+    }
+    std::env::var_os("HOST_XDG_DATA_HOME")
+        .filter(|dir| !dir.is_empty())
+        .map(PathBuf::from)
+        .or_else(|| Some(dirs::home_dir()?.join(".local").join("share")))
+}
+
+/// Searches common locations for a MultiMC installation.
+/// MultiMC stores data in its own application directory (not a standard data dir)
+fn find_multimc_path() -> Option<PathBuf> {
+    let mut candidates: Vec<PathBuf> = Vec::new();
+
+    // Linux/macOS: ~/.local/share/multimc is the typical location
+    if let Some(data_dir) = host_data_dir() {
+        candidates.push(data_dir.join("multimc"));
+        candidates.push(data_dir.join("MultiMC"));
+    }
+
+    // Windows: check common extraction locations
+    #[cfg(target_os = "windows")]
+    {
+        if let Some(home) = dirs::home_dir() {
+            candidates.push(home.join("MultiMC"));
+            candidates.push(home.join("Desktop").join("MultiMC"));
+            candidates.push(home.join("Downloads").join("MultiMC"));
+        }
+        candidates.push(PathBuf::from("C:\\MultiMC"));
+        if let Some(program_files) =
+            std::env::var_os("ProgramFiles").map(PathBuf::from)
+        {
+            candidates.push(program_files.join("MultiMC"));
+        }
+        if let Some(program_files_x86) =
+            std::env::var_os("ProgramFiles(x86)").map(PathBuf::from)
+        {
+            candidates.push(program_files_x86.join("MultiMC"));
+        }
+    }
+
+    // macOS: MultiMC is a .app bundle with data inside MultiMC.app/Data/
+    #[cfg(target_os = "macos")]
+    {
+        candidates.push(PathBuf::from("/Applications/MultiMC.app/Data"));
+        if let Some(home) = dirs::home_dir() {
+            candidates.push(
+                home.join("Applications").join("MultiMC.app").join("Data"),
+            );
+        }
+    }
+
+    candidates
+        .into_iter()
+        .find(|p| p.join("multimc.cfg").exists())
 }
 
 /// Checks if this PathBuf is a valid instance for the given launcher type
@@ -598,38 +698,34 @@ pub(crate) async fn finish_import(
     Ok(())
 }
 
-/// Recursively get a list of all subfiles in src
-/// uses async recursion
-
-#[async_recursion::async_recursion]
+/// Lists descendant files without following symlinks or recursing on the stack.
 #[tracing::instrument]
 pub async fn get_all_subfiles(
     src: &Path,
     include_empty_dirs: bool,
 ) -> crate::Result<Vec<PathBuf>> {
-    let metadata = tokio::fs::symlink_metadata(src).await?;
-    if !metadata.is_dir() || metadata.file_type().is_symlink() {
-        return Ok(vec![src.to_path_buf()]);
-    }
-
     let mut files = Vec::new();
-    let mut dir = io::read_dir(&src).await?;
+    let mut pending = vec![src.to_path_buf()];
+    while let Some(path) = pending.pop() {
+        let metadata = tokio::fs::symlink_metadata(&path).await?;
+        if !metadata.is_dir() || metadata.file_type().is_symlink() {
+            files.push(path);
+            continue;
+        }
 
-    let mut has_files = false;
-    while let Some(child) = dir
-        .next_entry()
-        .await
-        .map_err(|e| IOError::with_path(e, src))?
-    {
-        has_files = true;
-        let src_child = child.path();
-        files.append(
-            &mut get_all_subfiles(&src_child, include_empty_dirs).await?,
-        );
-    }
-
-    if !has_files && include_empty_dirs {
-        files.push(src.to_path_buf());
+        let mut dir = io::read_dir(&path).await?;
+        let children_start = pending.len();
+        while let Some(child) = dir
+            .next_entry()
+            .await
+            .map_err(|error| IOError::with_path(error, &path))?
+        {
+            pending.push(child.path());
+        }
+        if pending.len() == children_start && include_empty_dirs {
+            files.push(path);
+        }
+        pending[children_start..].reverse();
     }
 
     Ok(files)

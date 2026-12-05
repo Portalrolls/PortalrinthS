@@ -73,7 +73,7 @@
 				show-project-area-link
 			/>
 		</div>
-		<div class="card-shadow mb-6 rounded-2xl border border-solid border-surface-4 bg-surface-3">
+		<div class="card-shadow rounded-2xl border border-solid border-surface-4 bg-surface-3">
 			<div class="flex flex-col p-4">
 				<div class="flex items-center justify-between">
 					<h2 id="messages" class="m-0 text-xl font-semibold text-contrast">
@@ -142,7 +142,7 @@
 	</template>
 </template>
 <script setup lang="ts">
-import type { Labrinth } from '@modrinth/api-client'
+import { getApiErrorMessage, type Labrinth } from '@modrinth/api-client'
 import { IssuesIcon, SpinnerIcon } from '@modrinth/assets'
 import {
 	Admonition,
@@ -528,7 +528,7 @@ function updateThread(newThread: Labrinth.Threads.v3.Thread | null | undefined) 
 	)
 }
 
-async function setStatus(status: Labrinth.Projects.v2.ProjectStatus) {
+async function setStatus(status: Labrinth.Projects.v2.ProjectStatus, reviewReason?: string) {
 	if (status === 'processing') {
 		return await setProcessing()
 	}
@@ -541,7 +541,11 @@ async function setStatus(status: Labrinth.Projects.v2.ProjectStatus) {
 			await verifyThreadIssuesForApproval(threadId, client, () => {
 				if (project.value.id !== projectId) throw new Error(formatMessage(messages.projectChanged))
 			})
-		await client.labrinth.projects_v3.edit(projectId, { status })
+
+		await client.labrinth.projects_v3.edit(projectId, {
+			status,
+			review_reason: reviewReason,
+		})
 		await invalidate()
 		await queryClient.invalidateQueries({ queryKey: ['thread', threadId] })
 		return true
@@ -559,11 +563,6 @@ async function setStatus(status: Labrinth.Projects.v2.ProjectStatus) {
 }
 
 function getErrorDescription(err: unknown): string {
-	if (typeof err === 'object' && err !== null && 'data' in err) {
-		const data = (err as { data?: { description?: string } }).data
-		if (data?.description) return data.description
-	}
-
-	return err instanceof Error ? err.message : String(err)
+	return getApiErrorMessage(err)
 }
 </script>

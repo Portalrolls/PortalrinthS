@@ -3,6 +3,8 @@ import type { Ref } from 'vue'
 import { ref, watch, watchSyncEffect } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { alternateSearchLayout } from '#ui/utils/search-text'
+
 export function useContentSearch<T>(
 	items: Ref<T[]>,
 	keys: string[],
@@ -20,7 +22,10 @@ export function useContentSearch<T>(
 	function search(source: T[]): T[] {
 		const query = searchQuery.value.trim()
 		if (!query) return source
-		return fuse.search(query).map(({ item }) => item)
+		const original = fuse.search(query).map(({ item }) => item)
+		const alternate = alternateSearchLayout(query)
+		if (!alternate) return original
+		return [...new Set([...original, ...fuse.search(alternate).map(({ item }) => item)])]
 	}
 
 	return { searchQuery, search }

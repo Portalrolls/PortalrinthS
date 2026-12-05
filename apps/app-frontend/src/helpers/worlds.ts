@@ -1,4 +1,5 @@
 import type { GameVersion } from '@modrinth/ui'
+import { createSearchMatcher } from '@modrinth/ui'
 import { autoToHTML } from '@sfirew/minecraft-motd-parser'
 import { invoke } from '@tauri-apps/api/core'
 import dayjs from 'dayjs'
@@ -264,12 +265,7 @@ export function getWorldDisplayName(world: World): string {
 }
 
 export function worldNameMatchesQuery(name: string, query: string): boolean {
-	const normalizedQuery = query.trim().toLocaleLowerCase()
-	if (!normalizedQuery) return true
-	return (
-		name.toLocaleLowerCase().includes(normalizedQuery) ||
-		stripMinecraftFormatting(name).toLocaleLowerCase().includes(normalizedQuery)
-	)
+	return createSearchMatcher(query)(name, stripMinecraftFormatting(name))
 }
 
 const DEFAULT_MINECRAFT_SERVER_PORT = 25565
@@ -465,7 +461,7 @@ export async function refreshServers(
 	}
 
 	await Promise.all(
-		Object.keys(serverData).map((address) =>
+		[...new Set(servers.map((server) => server.address))].map((address) =>
 			refreshServerData(serverData[address], protocolVersion, address),
 		),
 	)

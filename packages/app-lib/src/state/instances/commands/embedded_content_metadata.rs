@@ -94,6 +94,13 @@ fn inspect_content_archive<R: Read + Seek>(
 fn infer_project_type<R: Read + Seek>(
     archive: &mut ZipArchive<R>,
 ) -> crate::Result<ProjectType> {
+    let mut has_data = false;
+    let mut has_shaders = false;
+    for name in archive.file_names() {
+        let name = name?;
+        has_data |= name.starts_with("data/");
+        has_shaders |= name.starts_with("shaders/");
+    }
     if has_entry(archive, "fabric.mod.json")
         || has_entry(archive, "quilt.mod.json")
         || has_entry(archive, "META-INF/neoforge.mods.toml")
@@ -102,15 +109,12 @@ fn infer_project_type<R: Read + Seek>(
     {
         Ok(ProjectType::Mod)
     } else if has_entry(archive, "pack.mcmeta") {
-        if archive.file_names().any(|name| name.starts_with("data/")) {
+        if has_data {
             Ok(ProjectType::DataPack)
         } else {
             Ok(ProjectType::ResourcePack)
         }
-    } else if archive
-        .file_names()
-        .any(|name| name.starts_with("shaders/"))
-    {
+    } else if has_shaders {
         Ok(ProjectType::ShaderPack)
     } else {
         Err(ErrorKind::InputError(
@@ -280,10 +284,13 @@ fn parse_toml_metadata<R: Read + Seek>(
         .and_then(toml_scalar_string)
         .and_then(|value| resolve_toml_value(&value, &root, manifest))
         .and_then(|value| clean_string(&value, MAX_VERSION_CHARS));
-    let icon = mod_table
-        .get("logoFile")
-        .and_then(TomlValue::as_str)
-        .and_then(safe_archive_path);
+    // NeoForge's iconFile is the square mod icon, logoFile is a wide banner
+    let icon = ["iconFile", "logoFile"].into_iter().find_map(|key| {
+        mod_table
+            .get(key)
+            .and_then(TomlValue::as_str)
+            .and_then(safe_archive_path)
+    });
 
     Some((
         EmbeddedContentMetadata {
@@ -492,7 +499,24 @@ pub(crate) async fn resolve_embedded_content_metadata(
     files: &[(String, ContentFile)],
     state: &State,
 ) -> crate::Result<HashMap<String, EmbeddedContentMetadata>> {
+    let has_candidates = files.iter().any(|(_, file)| {
+        file.metadata.is_none()
+            && matches!(
+                file.project_type,
+                ProjectType::Mod
+                    | ProjectType::DataPack
+                    | ProjectType::ResourcePack
+            )
+    });
+    if !has_candidates {
+        return Ok(HashMap::new());
+    }
     let tracked = crate::state::instances::adapters::sqlite::content_rows::get_instance_files(&instance.id, &state.pool).await?;
+    let tracked_by_path: HashMap<&str, &crate::state::instances::InstanceFile> =
+        tracked
+            .iter()
+            .map(|file| (file.relative_path.as_str(), file))
+            .collect();
     let mut candidates = HashMap::new();
     for (relative_path, file) in files {
         if file.metadata.is_some()
@@ -505,10 +529,7 @@ pub(crate) async fn resolve_embedded_content_metadata(
         {
             continue;
         }
-        let Some(tracked) = tracked
-            .iter()
-            .find(|tracked| &tracked.relative_path == relative_path)
-        else {
+        let Some(&tracked) = tracked_by_path.get(relative_path.as_str()) else {
             continue;
         };
         if let Ok(path) =

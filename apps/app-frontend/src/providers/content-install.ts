@@ -6,15 +6,17 @@ import {
 	createContext,
 	defineMessage,
 	getLatestMatchingInstallVersion,
+	newestVersionForChannel,
 	useVIntl,
 } from '@modrinth/ui'
+import { useQueryClient } from '@tanstack/vue-query'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import dayjs from 'dayjs'
 import { nextTick, type Ref, ref } from 'vue'
 import type { Router } from 'vue-router'
 
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { trackEvent } from '@/helpers/analytics'
+import { ftbId, ftbMessages, ftbPackQuery, ftbVersions } from '@/features/ftb/queries'
 import {
 	get_organization,
 	get_project,
@@ -65,7 +67,11 @@ interface CurseforgePendingModalRef {
 	show: (instanceId: string, known?: CurseforgePendingFile[]) => void
 }
 
-export type ContentInstallCallback = (versionId?: string, installedProjectIds?: string[]) => void
+export type ContentInstallCallback = (
+	versionId?: string,
+	installedProjectIds?: string[],
+	instanceId?: string,
+) => void
 type InstallingProjectDisplay = {
 	id?: string
 	slug?: string | null
@@ -130,11 +136,18 @@ function findPreferredVersion(
 	const projectType = project.project_type ?? 'mod'
 
 	return (
-		versions.find(
-			(v) =>
-				v.game_versions.includes(instance.game_version) &&
-				(projectType === 'mod' ? v.loaders.includes(instance.loader) : true),
-		) ?? versions.find((v) => isVersionCompatible(v, project, instance))
+		newestVersionForChannel(
+			versions.filter(
+				(v) =>
+					v.game_versions.includes(instance.game_version) &&
+					(projectType === 'mod' ? v.loaders.includes(instance.loader) : true),
+			),
+			instance.update_channel,
+		) ??
+		newestVersionForChannel(
+			versions.filter((v) => isVersionCompatible(v, project, instance)),
+			instance.update_channel,
+		)
 	)
 }
 
@@ -224,6 +237,7 @@ export function createContentInstall(opts: {
 	warn?: (title: string, text: string) => void
 }): ContentInstallContext {
 	const { formatMessage } = useVIntl()
+	const queryClient = useQueryClient()
 	const appSettings = useAppSettings()
 	const instances = ref<ContentInstallInstance[]>([])
 	const compatibleLoaders = ref<string[]>([])
@@ -544,7 +558,6 @@ export function createContentInstall(opts: {
 	let pendingModpackInstall: {
 		project: Labrinth.Projects.v2.Project
 		version: string
-		source: string
 		callback: ContentInstallCallback
 		createInstanceCallback: (instanceId: string) => void
 	} | null = null
@@ -659,7 +672,6 @@ export function createContentInstall(opts: {
 		await nextTick()
 		if (hints?.showModal !== false) {
 			modalRef?.show()
-			trackEvent('ProjectInstallStart', { source: 'ProjectInstallModal' })
 		}
 
 		const gameVersionMetadataPromise = get_game_versions()
@@ -763,7 +775,11 @@ export function createContentInstall(opts: {
 					if (versionId && storeInstance) {
 						storeInstance.installed = true
 					}
-					currentCallback(versionId, versionId && currentProject ? [currentProject.id] : undefined)
+					currentCallback(
+						versionId,
+						versionId && currentProject ? [currentProject.id] : undefined,
+						selectedInstance.id,
+					)
 				}
 				await showIncompatibilityWarning(
 					selectedInstance,
@@ -787,7 +803,7 @@ export function createContentInstall(opts: {
 					storeInstance.installed = true
 					storeInstance.installing = false
 				}
-				currentCallback(version.id, installed)
+				currentCallback(version.id, installed, instance.id)
 			} catch (err) {
 				if (storeInstance) storeInstance.installing = false
 				opts.handleError(err)
@@ -823,16 +839,8 @@ export function createContentInstall(opts: {
 				storeInstance.installed = true
 				storeInstance.installing = false
 			}
-			trackEvent('ProjectInstall', {
-				loader: selectedInstance.loader,
-				game_version: selectedInstance.game_version,
-				id: currentProject!.id,
-				version_id: version.id,
-				project_type: currentProject!.project_type,
-				title: currentProject!.title,
-				source: 'ProjectInstallModal',
-			})
-			currentCallback(version.id, installedProjectIds)
+
+			currentCallback(version.id, installedProjectIds, instance.id)
 		} catch (err) {
 			installWaiter.cancel()
 			if (storeInstance) storeInstance.installing = false
@@ -871,7 +879,6 @@ export function createContentInstall(opts: {
 
 		await nextTick()
 		incompatibilityWarningModalRef?.show(version.id)
-		trackEvent('ProjectInstallStart', { source: 'ProjectIncompatibilityWarningModal' })
 	}
 
 	async function handleIncompatibilityWarningInstall(version: Labrinth.Versions.v2.Version) {
@@ -902,20 +909,14 @@ export function createContentInstall(opts: {
 
 		incompatibilityWarningInstalling.value = false
 		incompatibilityWarningInstalled = true
-		incompatibilityWarningCallback(version.id, [incompatibilityWarningProject.id])
+		incompatibilityWarningCallback(
+			version.id,
+			[incompatibilityWarningProject.id],
+			incompatibilityWarningInstance.id,
+		)
 		markInstanceContentChanged(incompatibilityWarningInstance.id)
 		incompatibilityWarningModalRef?.hide()
 		removeInstallingItems(incompatibilityWarningInstance.id, [incompatibilityWarningProject.id])
-
-		trackEvent('ProjectInstall', {
-			loader: incompatibilityWarningInstance.loader,
-			game_version: incompatibilityWarningInstance.game_version,
-			id: incompatibilityWarningProject.id,
-			version_id: version.id,
-			project_type: incompatibilityWarningProject.project_type,
-			title: incompatibilityWarningProject.title,
-			source: 'ProjectIncompatibilityWarningModal',
-		})
 	}
 
 	function handleIncompatibilityWarningCancel() {
@@ -972,20 +973,7 @@ export function createContentInstall(opts: {
 			}
 			await opts.router.push(`/instance/${encodeURIComponent(id)}`)
 
-			trackEvent('InstanceCreate', {
-				source: 'ProjectInstallModal',
-			})
-			trackEvent('ProjectInstall', {
-				loader: data.loader,
-				game_version: data.gameVersion,
-				id: currentProject!.id,
-				version_id: version.id,
-				project_type: currentProject!.project_type,
-				title: currentProject!.title,
-				source: 'ProjectInstallModal',
-			})
-
-			currentCallback(version.id, installedIds)
+			currentCallback(version.id, installedIds, id)
 			modalRef?.hide()
 		} catch (err) {
 			if (createdInstanceId && currentProject) {
@@ -1009,11 +997,34 @@ export function createContentInstall(opts: {
 		projectId: string,
 		versionId?: string | null,
 		instanceId?: string | null,
-		source: string = 'unknown',
+		_source: string = 'unknown',
 		callback: ContentInstallCallback = () => {},
 		createInstanceCallback: (instanceId: string) => void = () => {},
 		hints?: { preferredLoader?: string; preferredGameVersion?: string; showProjectInfo?: boolean },
 	) {
+		const packId = ftbId(projectId)
+		if (packId !== null) {
+			const pack = await queryClient.fetchQuery(ftbPackQuery(packId))
+			const versions = pack.private ? [] : ftbVersions(pack)
+			const version = versionId
+				? versions.find(({ id }) => String(id) === versionId)
+				: (versions.find(({ type }) => type === 'release') ?? versions[0])
+			if (!version) {
+				throw new Error(formatMessage(ftbMessages.noVersion))
+			}
+			const job = await install_create_modpack_instance({
+				type: 'fromFtb',
+				pack_id: packId,
+				version_id: version.id,
+				title: pack.name,
+				icon_url: pack.art.find(({ type }) => type === 'square')?.url ?? null,
+			})
+			const createdId = installJobInstanceId(job)
+			if (createdId) createInstanceCallback(createdId)
+			callback(String(version.id))
+			return
+		}
+
 		if (isCurseforgeId(projectId)) {
 			await installCurseforge(
 				projectId,
@@ -1054,7 +1065,7 @@ export function createContentInstall(opts: {
 			const existingPack = packs.find((pack) => pack.link?.project_id === project.id)
 
 			if (existingPack && !appSettings.skipNonEssentialWarnings) {
-				pendingModpackInstall = { project, version, source, callback, createInstanceCallback }
+				pendingModpackInstall = { project, version, callback, createInstanceCallback }
 				modpackAlreadyInstalledModalRef?.show(existingPack.name, existingPack.id)
 				return
 			}
@@ -1070,12 +1081,6 @@ export function createContentInstall(opts: {
 			if (instanceId) {
 				createInstanceCallback(instanceId)
 			}
-			trackEvent('PackInstall', {
-				id: project.id,
-				version_id: version,
-				title: project.title,
-				source,
-			})
 			callback(version)
 		} else if (instanceId) {
 			const [instanceOrNull, instanceProjects, versions] = await Promise.all([
@@ -1128,16 +1133,7 @@ export function createContentInstall(opts: {
 						return
 					}
 
-					trackEvent('ProjectInstall', {
-						loader: instance.loader,
-						game_version: instance.game_version,
-						id: project.id,
-						project_type: project.project_type,
-						version_id: version.id,
-						title: project.title,
-						source,
-					})
-					callback(version.id, installedProjectIds)
+					callback(version.id, installedProjectIds, instance.id)
 				} catch (err) {
 					installWaiter.cancel()
 					removeInstallingItems(instanceId, plannedProjectIds)
@@ -1200,7 +1196,7 @@ export function createContentInstall(opts: {
 			}
 			if (isVersionCompatible(version, project, instance)) {
 				const installed = await installCurseforgeVersion(instanceId, project, version)
-				callback(version.id, installed)
+				callback(version.id, installed, instanceId)
 			} else {
 				await showIncompatibilityWarning(instance, project, versions, version, callback)
 			}
@@ -1235,7 +1231,7 @@ export function createContentInstall(opts: {
 		},
 		async handleModpackDuplicateCreateAnyway() {
 			if (!pendingModpackInstall) return
-			const { project, version, source, callback, createInstanceCallback } = pendingModpackInstall
+			const { project, version, callback, createInstanceCallback } = pendingModpackInstall
 			pendingModpackInstall = null
 			const job = await install_create_modpack_instance({
 				type: 'fromVersionId',
@@ -1248,12 +1244,6 @@ export function createContentInstall(opts: {
 			if (instanceId) {
 				createInstanceCallback(instanceId)
 			}
-			trackEvent('PackInstall', {
-				id: project.id,
-				version_id: version,
-				title: project.title,
-				source,
-			})
 			callback(version)
 		},
 		handleModpackDuplicateGoToInstance(instanceId: string) {

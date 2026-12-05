@@ -12,11 +12,11 @@ use notify::{
     Config, Event, EventHandler, EventKind, RecommendedWatcher, RecursiveMode,
     Watcher, WatcherKind,
 };
-use notify_debouncer_mini::{
-    DebounceEventResult, Debouncer, new_debouncer_opt,
+use notify_debouncer_full::{
+    DebounceEventResult, Debouncer, RecommendedCache, new_debouncer_opt,
 };
 use sqlx::SqlitePool;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::{
     collections::{HashMap, HashSet},
@@ -28,17 +28,16 @@ use tokio::sync::{RwLock, mpsc::channel};
 use super::adapters::sqlite::instance_rows;
 
 pub struct FileWatcher {
-    watcher: RwLock<Debouncer<WriteOnlyWatcher>>,
+    watcher: RwLock<Debouncer<WriteOnlyWatcher, RecommendedCache>>,
     instance_ids: Arc<RwLock<HashMap<String, String>>>,
 }
 
 /// Wraps the platform watcher and drops read-only access events before they
 /// reach the debouncer.
 ///
-/// The inotify backend reports `IN_OPEN`/`IN_CLOSE_NOWRITE`, and
-/// `notify-debouncer-mini` discards event kinds, so without this every read
-/// of a watched file (e.g. the locale indexer reading `options.txt`) looks
-/// like a change and can re-trigger the reader in a loop.
+/// The inotify backend reports `IN_OPEN`/`IN_CLOSE_NOWRITE`. Ignoring these
+/// prevents reads (e.g. the locale indexer reading `options.txt`) from looking
+/// like changes and re-triggering the reader in a loop.
 pub struct WriteOnlyWatcher(RecommendedWatcher);
 
 fn is_read_only_access(kind: &EventKind) -> bool {
@@ -87,17 +86,17 @@ impl Watcher for WriteOnlyWatcher {
     }
 }
 
-static CONTENT_SYNCS: LazyLock<DashMap<String, bool>> =
+static CONTENT_SYNCS: LazyLock<DashMap<String, HashSet<PathBuf>>> =
     LazyLock::new(DashMap::new);
 
-fn queue_content_sync(instance_id: String, state: Arc<State>) {
+fn queue_content_sync(instance_id: String, path: PathBuf, state: Arc<State>) {
     match CONTENT_SYNCS.entry(instance_id.clone()) {
         Entry::Occupied(mut entry) => {
-            *entry.get_mut() = true;
+            entry.get_mut().insert(path);
             return;
         }
         Entry::Vacant(entry) => {
-            entry.insert(false);
+            entry.insert(HashSet::from([path]));
         }
     }
     tokio::spawn(async move {
@@ -109,6 +108,7 @@ fn queue_content_sync(instance_id: String, state: Arc<State>) {
                 )
                 .await?
                 else {
+                    CONTENT_SYNCS.remove(&instance_id);
                     return Ok(true);
                 };
                 if matches!(
@@ -118,10 +118,22 @@ fn queue_content_sync(instance_id: String, state: Arc<State>) {
                 ) {
                     return Ok(false);
                 }
-                if let Some(mut queued) = CONTENT_SYNCS.get_mut(&instance_id) {
-                    *queued = false;
+                let paths = CONTENT_SYNCS
+                    .get_mut(&instance_id)
+                    .map(|mut queued| std::mem::take(&mut *queued))
+                    .unwrap_or_default();
+                let sync = if paths.contains(&PathBuf::new()) {
+                    crate::state::sync_content_files(&instance_id, &state).await
+                } else {
+                    super::commands::sync_changed_content_files(
+                        &instance, &paths, &state,
+                    )
+                    .await
+                };
+                if sync.is_err() {
+                    crate::state::sync_content_files(&instance_id, &state)
+                        .await?;
                 }
-                crate::state::sync_content_files(&instance_id, &state).await?;
                 crate::api::instance::queue_synced_pack_reconciliation(
                     &instance_id,
                 );
@@ -141,9 +153,7 @@ fn queue_content_sync(instance_id: String, state: Arc<State>) {
             let _ =
                 emit_instance(&instance_id, InstancePayloadType::Synced).await;
             match CONTENT_SYNCS.entry(instance_id.clone()) {
-                Entry::Occupied(mut entry) if *entry.get() => {
-                    *entry.get_mut() = false
-                }
+                Entry::Occupied(entry) if !entry.get().is_empty() => {}
                 Entry::Occupied(entry) => {
                     entry.remove();
                     break;
@@ -159,12 +169,14 @@ pub async fn init_watcher() -> crate::Result<FileWatcher> {
     let instance_ids = Arc::new(RwLock::new(HashMap::<String, String>::new()));
     let event_instance_ids = instance_ids.clone();
 
-    let file_watcher = new_debouncer_opt::<_, WriteOnlyWatcher>(
-        notify_debouncer_mini::Config::default()
-            .with_timeout(Duration::from_secs_f32(1.0)),
+    let file_watcher = new_debouncer_opt::<_, WriteOnlyWatcher, _>(
+        Duration::from_secs_f32(1.0),
+        None,
         move |res: DebounceEventResult| {
             tx.blocking_send(res).ok();
         },
+        RecommendedCache::new(),
+        Config::default(),
     )?;
 
     tokio::task::spawn(async move {
@@ -192,11 +204,13 @@ pub async fn init_watcher() -> crate::Result<FileWatcher> {
                     let mut synced_option_files =
                         HashMap::<String, HashSet<String>>::new();
 
-                    for e in &events {
+                    for (e, event_path) in events.iter().flat_map(|event| {
+                        event.paths.iter().map(move |path| (event, path))
+                    }) {
                         let mut instance_path = None;
 
                         let mut found = false;
-                        for component in e.path.components() {
+                        for component in event_path.components() {
                             if found {
                                 instance_path = Some(component.as_os_str());
                                 break;
@@ -217,8 +231,7 @@ pub async fn init_watcher() -> crate::Result<FileWatcher> {
                             else {
                                 continue;
                             };
-                            let first_file_name = e
-                                .path
+                            let first_file_name = event_path
                                 .components()
                                 .skip_while(|x| x.as_os_str() != instance_path)
                                 .nth(1)
@@ -227,6 +240,18 @@ pub async fn init_watcher() -> crate::Result<FileWatcher> {
                                 *name == "resourcepacks" || *name == "datapacks"
                             }) {
                                 pack_instances.insert(instance_id.clone());
+                            }
+                            let sync_content =
+                                first_file_name.as_ref().is_some_and(|name| {
+                                    ProjectType::iterator()
+                                        .any(|kind| *name == kind.get_folder())
+                                });
+                            if sync_content {
+                                queue_content_sync(
+                                    instance_id.clone(),
+                                    event_path.clone(),
+                                    Arc::clone(&state),
+                                );
                             }
                             let is_screenshot_event = first_file_name
                                 .as_ref()
@@ -252,13 +277,15 @@ pub async fn init_watcher() -> crate::Result<FileWatcher> {
                                     crate::api::instance::queue_game_locale_index();
                                 }
                             }
-                            if first_file_name
+                            let is_crash_report = first_file_name
                                 .as_ref()
                                 .is_some_and(|x| *x == "crash-reports")
-                                && e.path
+                                && event_path
                                     .extension()
                                     .as_ref()
-                                    .is_some_and(|x| *x == "txt")
+                                    .is_some_and(|x| *x == "txt");
+                            if is_crash_report
+                                && matches!(e.kind, EventKind::Create(_))
                             {
                                 crash_task(instance_id, state.pool.clone());
                             } else if (is_screenshot_event
@@ -283,7 +310,7 @@ pub async fn init_watcher() -> crate::Result<FileWatcher> {
                                 } else if first_file_name.as_ref().is_some_and(
                                     |x| {
                                         *x == "saves"
-                                            && e.path
+                                            && event_path
                                                 .file_name()
                                                 .as_ref()
                                                 .is_some_and(|x| {
@@ -293,17 +320,16 @@ pub async fn init_watcher() -> crate::Result<FileWatcher> {
                                 ) {
                                     tracing::info!(
                                         "World updated: {}",
-                                        e.path.display()
+                                        event_path.display()
                                     );
-                                    let world = e
-                                        .path
+                                    let world = event_path
                                         .parent()
                                         .unwrap()
                                         .file_name()
                                         .unwrap()
                                         .to_string_lossy()
                                         .to_string();
-                                    if !e.path.is_file() {
+                                    if !event_path.is_file() {
                                         let instance_id = instance_id.clone();
                                         let world = world.clone();
                                         let pool = state.pool.clone();
@@ -334,23 +360,7 @@ pub async fn init_watcher() -> crate::Result<FileWatcher> {
                                         &event,
                                         InstancePayloadType::ScreenshotsUpdated
                                     );
-                                    let sync_content = first_file_name
-                                        .as_ref()
-                                        .is_some_and(|name| {
-                                            ProjectType::iterator().any(
-                                                |project_type| {
-                                                    *name
-                                                        == project_type
-                                                            .get_folder()
-                                                },
-                                            )
-                                        });
-                                    if sync_content {
-                                        queue_content_sync(
-                                            emit_instance_id,
-                                            Arc::clone(&state),
-                                        );
-                                    } else {
+                                    if !sync_content {
                                         tokio::spawn(async move {
                                             if reconcile_screenshots
 												&& let Err(error) =
@@ -404,7 +414,17 @@ pub async fn init_watcher() -> crate::Result<FileWatcher> {
                         });
                     }
                 }
-                Err(error) => tracing::warn!("Unable to watch file: {error}"),
+                Err(error) => {
+                    tracing::warn!("Unable to watch file: {error:?}");
+                    for instance_id in event_instance_ids.read().await.values()
+                    {
+                        queue_content_sync(
+                            instance_id.clone(),
+                            PathBuf::new(),
+                            Arc::clone(&state),
+                        );
+                    }
+                }
             }
         }
     });
@@ -455,12 +475,7 @@ pub(crate) async fn watch_instance_folder(
     }
 
     let mut to_watch = Vec::new();
-    for sub_path in ProjectType::iterator().map(|x| x.get_folder()).chain([
-        "crash-reports",
-        "saves",
-        "screenshots",
-        CONFIG_DIRECTORY,
-    ]) {
+    for sub_path in watched_subpaths() {
         let full_path = full_instance_path.join(sub_path);
 
         let meta = tokio::fs::symlink_metadata(&full_path).await;
@@ -483,10 +498,7 @@ pub(crate) async fn watch_instance_folder(
 
     let mut debouncer = watcher.watcher.write().await;
     for full_path in &to_watch {
-        if let Err(e) = debouncer
-            .watcher()
-            .watch(full_path, RecursiveMode::Recursive)
-        {
+        if let Err(e) = debouncer.watch(full_path, RecursiveMode::Recursive) {
             tracing::error!(
                 "Failed to watch directory for watcher {full_path:?}: {e}"
             );
@@ -494,9 +506,8 @@ pub(crate) async fn watch_instance_folder(
         }
     }
 
-    if let Err(e) = debouncer
-        .watcher()
-        .watch(&full_instance_path, RecursiveMode::NonRecursive)
+    if let Err(e) =
+        debouncer.watch(&full_instance_path, RecursiveMode::NonRecursive)
     {
         tracing::error!(
             "Failed to watch root instance directory for watcher {full_instance_path:?}: {e}"
@@ -508,6 +519,54 @@ pub(crate) async fn watch_instance_folder(
         .write()
         .await
         .insert(instance_path.to_string(), instance_id.to_string());
+}
+
+fn watched_subpaths() -> impl Iterator<Item = &'static str> {
+    ProjectType::iterator().map(|x| x.get_folder()).chain([
+        "crash-reports",
+        "saves",
+        "screenshots",
+        CONFIG_DIRECTORY,
+    ])
+}
+
+pub(crate) async fn unwatch_instance_folder(
+    instance_id: &str,
+    instance_path: &str,
+    watcher: &FileWatcher,
+    dirs: &DirectoryInfo,
+) {
+    let mut instance_ids = watcher.instance_ids.write().await;
+    if instance_ids
+        .get(instance_path)
+        .is_none_or(|id| id != instance_id)
+    {
+        return;
+    }
+    instance_ids.remove(instance_path);
+    drop(instance_ids);
+
+    let full_instance_path = dirs.instances_dir().join(instance_path);
+    let mut watched_paths = watched_subpaths()
+        .map(|sub_path| full_instance_path.join(sub_path))
+        .collect::<Vec<_>>();
+    watched_paths.push(full_instance_path);
+
+    let mut debouncer = watcher.watcher.write().await;
+    for path in watched_paths {
+        if let Err(error) = debouncer.unwatch(&path)
+            && !matches!(
+                error.kind,
+                notify::ErrorKind::WatchNotFound
+                    | notify::ErrorKind::PathNotFound
+            )
+        {
+            tracing::warn!(
+                "Failed to unwatch instance path {}: {error}",
+                path.display()
+            );
+        }
+    }
 }
 
 fn crash_task(instance_id: String, pool: SqlitePool) {

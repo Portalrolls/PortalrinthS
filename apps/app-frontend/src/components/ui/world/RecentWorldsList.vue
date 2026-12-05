@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { LoaderCircleIcon } from '@modrinth/assets'
 import {
 	Accordion,
 	defineMessages,
@@ -8,6 +7,7 @@ import {
 	injectNotificationManager,
 	useVIntl,
 } from '@modrinth/ui'
+import { autoToHTML } from '@sfirew/minecraft-motd-parser'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useResizeObserver } from '@vueuse/core'
 import type { Dayjs } from 'dayjs'
@@ -19,13 +19,12 @@ import {
 	instanceProtocolQueryOptions,
 	recentWorldsKey,
 	recentWorldsQueryOptions,
-	serverStatusQueryOptions,
 } from '@/components/ui/world/queries'
 import WorldItem from '@/components/ui/world/WorldItem.vue'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { handleSevereError } from '@/composables/use-error.js'
-import { trackEvent } from '@/helpers/analytics'
+import { serverStatusQueryOptions } from '@/features/servers/queries'
 import { kill, run } from '@/helpers/instance'
 import { get_all } from '@/helpers/process'
 import { traceStartupStep } from '@/helpers/startup-debug'
@@ -37,6 +36,7 @@ import {
 	hasWorldQuickPlaySupport,
 	type ProtocolVersion,
 	type ServerData,
+	type ServerStatus,
 	start_join_server,
 	start_join_singleplayer_world,
 	type WorldWithInstance,
@@ -59,6 +59,7 @@ const queryClient = useQueryClient()
 const locallyPlayedInstances = ref<Record<string, Dayjs>>({})
 const gameVersionsQuery = useQuery({
 	queryKey: ['tags', 'game-versions'],
+	networkMode: 'always',
 	queryFn: (): Promise<GameVersion[]> =>
 		traceStartupStep('Load jump-in game versions', () => get_game_versions()),
 	staleTime: Infinity,
@@ -263,7 +264,13 @@ function markInstancePlayed(item: InstanceJumpBackInItem) {
 const serverWorlds = computed(() =>
 	jumpBackInItems.value.flatMap((item) =>
 		item.type === 'world' && item.world.type === 'server'
-			? [{ instance: item.instance, address: item.world.address }]
+			? [
+					{
+						instance: item.instance,
+						address: item.world.address,
+						managed: item.world.source === 'linked_server_project',
+					},
+				]
 			: [],
 	),
 )
@@ -286,28 +293,42 @@ const protocolVersions = computed(() => {
 	return versions
 })
 const serversToPing = computed(() => {
-	const servers = new Map<string, { address: string; protocol: ProtocolVersion | null }>()
-	for (const { instance, address } of serverWorlds.value) {
+	const servers = new Map<
+		string,
+		{ address: string; protocol: ProtocolVersion | null; managed: boolean }
+	>()
+	for (const { instance, address, managed } of serverWorlds.value) {
 		const protocol = protocolVersions.value[instance.id]
 		const index = serverInstances.value.findIndex((server) => server.id === instance.id)
-		if (protocol === undefined && !protocolQueries.value[index]?.isError) continue
-		if (!servers.has(address)) servers.set(address, { address, protocol: protocol ?? null })
+		if (!managed && protocol === undefined && !protocolQueries.value[index]?.isError) continue
+		if (!servers.has(address)) {
+			servers.set(address, { address, protocol: managed ? null : (protocol ?? null), managed })
+		}
 	}
 	return [...servers.values()]
 })
 const serverQueries = useQueries({
 	queries: computed(() =>
-		serversToPing.value.map(({ address, protocol }) => ({
+		serversToPing.value.map(({ address, protocol, managed }) => ({
 			...serverStatusQueryOptions(address, protocol),
-			select: (data: ServerData) => ({ address, data }),
+			refetchInterval: managed ? 30_000 : false,
+			select: (status: ServerStatus) => ({
+				address,
+				status,
+				renderedMotd: status.description ? autoToHTML(status.description) : undefined,
+			}),
 		})),
 	),
 })
 const serverData = computed(() => {
 	const data: Record<string, ServerData> = {}
-	for (const query of serverQueries.value) {
-		if (query.data) {
-			data[query.data.address] = { ...query.data.data, refreshing: query.isFetching }
+	for (const [index, query] of serverQueries.value.entries()) {
+		const address = serversToPing.value[index]?.address
+		if (!address) continue
+		data[address] = {
+			refreshing: query.isPending && !query.isError,
+			status: query.isError ? undefined : query.data?.status,
+			renderedMotd: query.isError ? undefined : query.data?.renderedMotd,
 		}
 	}
 	return data
@@ -353,40 +374,22 @@ watch(recentWorldsQuery.error, (error) => {
 })
 
 async function joinWorld(world: WorldWithInstance, instance?: GameInstance) {
-	if (instance?.quarantined) return
+	if (instance?.launch_blocked) return
 	console.log(`Joining world ${getWorldIdentifier(world)}`)
 	if (world.type === 'server') {
 		await start_join_server(world.instance_id, world.address).catch(handleError)
-		if (instance) {
-			trackEvent('InstanceStart', {
-				loader: instance.loader,
-				game_version: instance.game_version,
-				source: 'WorldItem',
-			})
-		}
 	} else if (world.type === 'singleplayer') {
 		await start_join_singleplayer_world(world.instance_id, world.path).catch(handleError)
 	}
 }
 
 async function playInstance(instance: GameInstance) {
-	if (instance.quarantined) return
-	await run(instance.id)
-		.catch((err) => handleSevereError(err, { instanceId: instance.id }))
-		.finally(() => {
-			trackEvent('InstanceStart', {
-				loader: instance.loader,
-				game_version: instance.game_version,
-				source: 'WorldItem',
-			})
-		})
+	if (instance.launch_blocked) return
+	await run(instance.id).catch((err) => handleSevereError(err, { instanceId: instance.id }))
 }
 
 async function stopInstance(path: string) {
 	await kill(path).catch(handleError)
-	trackEvent('InstanceStop', {
-		source: 'RecentWorldsList',
-	})
 }
 
 const currentInstance = ref<string>()
@@ -400,6 +403,7 @@ type ProcessMetadata = {
 
 const processesQuery = useQuery({
 	queryKey: ['processes', 'list'],
+	networkMode: 'always',
 	queryFn: (): Promise<ProcessMetadata[]> => get_all(),
 })
 const runningInstances = computed(() =>
@@ -442,8 +446,20 @@ onUnmounted(() => {
 				{{ formatMessage(messages.jumpIn) }}
 			</span>
 		</template>
-		<div v-if="loading" class="text-center py-4">
-			<LoaderCircleIcon class="mx-auto size-8 animate-spin text-contrast" />
+		<div v-if="loading" class="grid-when-huge flex w-full flex-col gap-3">
+			<div
+				v-for="n in 4"
+				:key="`recent-skeleton-${n}`"
+				class="flex h-20 items-center gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 px-3 py-2 animate-pulse"
+				aria-hidden="true"
+			>
+				<div class="size-14 shrink-0 rounded-xl bg-surface-3" />
+				<div class="flex min-w-0 flex-1 flex-col gap-2">
+					<div class="h-4 w-44 max-w-[65%] rounded-md bg-surface-3" />
+					<div class="h-3.5 w-32 max-w-[45%] rounded-md bg-surface-3/80" />
+				</div>
+				<div class="h-9 w-24 shrink-0 rounded-xl bg-surface-3" />
+			</div>
 		</div>
 		<div v-else ref="itemsGrid" class="grid-when-huge relative flex w-full flex-col gap-3">
 			<TransitionGroup name="jump-back-in-item">
@@ -474,7 +490,7 @@ onUnmounted(() => {
 							item.world.type === 'singleplayer' &&
 							hasWorldQuickPlaySupport(gameVersions, item.instance.game_version || '')
 						"
-						:quarantined="item.instance.quarantined"
+						:launch-blocked="item.instance.launch_blocked"
 						:server-status="
 							item.world.type === 'server' ? serverData[item.world.address]?.status : undefined
 						"
@@ -577,6 +593,10 @@ onUnmounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+	.recent-item-enter {
+		animation: none;
+	}
+
 	.jump-back-in-item-enter-active,
 	.jump-back-in-item-leave-active {
 		transition: none;

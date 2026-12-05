@@ -1,4 +1,4 @@
-import { toValue, watch } from 'vue'
+import { computed, type ComputedRef, onActivated, toValue, watch } from 'vue'
 
 import {
 	type BreadcrumbDefinition,
@@ -13,6 +13,7 @@ function watchBreadcrumbIdentity(definition: BreadcrumbDefinition, handle: Bread
 		() => handle.activate(),
 		{ flush: 'sync' },
 	)
+	onActivated(() => handle.activate())
 }
 
 export function useRootBreadcrumb(definition: BreadcrumbDefinition): BreadcrumbHandle {
@@ -31,4 +32,17 @@ export function useBreadcrumb(
 	const handle = manager.push(definition, { parent })
 	watchBreadcrumbIdentity(definition, handle)
 	return handle
+}
+
+/**
+ * The ID of the hosting server in the current breadcrumb trail, if the user navigated here from a
+ * server panel.
+ */
+export function useBreadcrumbServerId(): ComputedRef<string | null> {
+	const manager = injectBreadcrumbManager()
+	return computed(() => {
+		const entry = manager.entries.value.find((candidate) => candidate.slot === 'server')
+		const serverId = entry?.id.startsWith('server:') ? entry.id.slice('server:'.length) : ''
+		return serverId || null
+	})
 }

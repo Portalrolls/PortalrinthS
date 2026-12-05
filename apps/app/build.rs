@@ -196,6 +196,8 @@ fn main() {
                         "install_get_shared_instance_preview",
                         "install_accept_shared_instance_invite",
                         "install_get_shared_instance_update_preview",
+"install_get_shared_instance_invite_preview",
+"install_accept_pending_shared_instance_invite",
                         "install_shared_instance",
                         "install_update_shared_instance",
                         "install_bulk_update_content",

@@ -284,9 +284,6 @@
   "app.browse.project-type.mods": {
     "message": "Módy"
   },
-  "app.browse.project-type.plugins": {
-    "message": "Pluginy"
-  },
   "app.browse.project-type.resource-packs": {
     "message": "Resource Packy"
   },
@@ -782,15 +779,6 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Zpět k instanci"
   },
-  "app.instance.server.offline.description": {
-    "message": "Tento server je momentálně v režimu offline. Minecraft můžete stále spustit, ale nemůžete se připojit."
-  },
-  "app.instance.server.offline.launch-anyway": {
-    "message": "Přesto spustit"
-  },
-  "app.instance.server.offline.title": {
-    "message": "Server je v režimu offline"
-  },
   "app.instance.server.status.unknown": {
     "message": "Stav neznámý"
   },
@@ -1082,15 +1070,6 @@
   "app.library.filter.game-version": {
     "message": "Verze hry"
   },
-  "app.library.filter.install-state": {
-    "message": "Stav instalace"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Nainstalováno"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Nenainstalováno"
-  },
   "app.library.filter.instance-type": {
     "message": "Typ instance"
   },
@@ -1108,24 +1087,6 @@
   },
   "app.library.filter.loader": {
     "message": "Loader"
-  },
-  "app.library.filter.owner": {
-    "message": "Majitel"
-  },
-  "app.library.filter.owner.me": {
-    "message": "Vy"
-  },
-  "app.library.filter.owner.others": {
-    "message": "Ostatní"
-  },
-  "app.library.filter.sharing": {
-    "message": "Sdílení"
-  },
-  "app.library.filter.sharing.not-shared": {
-    "message": "Nesdíleno"
-  },
-  "app.library.filter.sharing.shared": {
-    "message": "Sdílené"
   },
   "app.library.group-by.custom-group": {
     "message": "Vlastní skupina"
@@ -3908,27 +3869,6 @@
   "settings.sidebar.label.display": {
     "message": "Zobrazení"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Kopírovat detaily"
-  },
-  "app.download-manager.empty": {
-    "message": "Žádné instalační úkoly"
-  },
-  "app.download-manager.hide": {
-    "message": "Skrýt instalační úkoly"
-  },
-  "app.download-manager.show": {
-    "message": "Zobrazit instalační úkoly"
-  },
-  "app.download-manager.verifying": {
-    "message": "Ověřování"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Zatím se nepřipojili žádní uživatelé"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "Žádný uživatelé odpovídají vašemu filtru."
-  },
   "app.java-selector.already-installed": {
     "message": "Již nainstalováno"
   },
@@ -3937,9 +3877,6 @@
   },
   "app.java-selector.test-installation": {
     "message": "Otestovat instalaci Javy"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Je vyžadována aktualizace pro hraní {name}. Prosím aktualizujte na nejnovější verzy pro spuštění hry."
   },
   "app.news.view-all": {
     "message": "Zobrazit všechny novinky"
@@ -3973,11 +3910,5 @@
   },
   "instance.settings.sharing.revoke-invite.header": {
     "message": "Zrušit pozvánku"
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "Přidáno"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "Odstraněno"
   }
 }

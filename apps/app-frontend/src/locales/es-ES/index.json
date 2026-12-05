@@ -284,9 +284,6 @@
   "app.browse.project-type.mods": {
     "message": "Mods"
   },
-  "app.browse.project-type.plugins": {
-    "message": "Plugins"
-  },
   "app.browse.project-type.resource-packs": {
     "message": "Paquetes de Recursos"
   },
@@ -785,15 +782,6 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Volver a la instancia"
   },
-  "app.instance.server.offline.description": {
-    "message": "Este servidor está sin conexión. Aún puedes iniciar Minecraft, pero es posible que no puedas conectarte."
-  },
-  "app.instance.server.offline.launch-anyway": {
-    "message": "Iniciar de todos modos"
-  },
-  "app.instance.server.offline.title": {
-    "message": "El servidor esta sin conexión"
-  },
   "app.instance.server.status.unknown": {
     "message": "Estado desconocido"
   },
@@ -1085,15 +1073,6 @@
   "app.library.filter.game-version": {
     "message": "Versión de juego"
   },
-  "app.library.filter.install-state": {
-    "message": "Estado de instalación"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Instalado"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "No instalado"
-  },
   "app.library.filter.instance-type": {
     "message": "Tipo de instancia"
   },
@@ -1111,24 +1090,6 @@
   },
   "app.library.filter.loader": {
     "message": "Loader"
-  },
-  "app.library.filter.owner": {
-    "message": "Dueño"
-  },
-  "app.library.filter.owner.me": {
-    "message": "Tú"
-  },
-  "app.library.filter.owner.others": {
-    "message": "Otros"
-  },
-  "app.library.filter.sharing": {
-    "message": "Compartiendo"
-  },
-  "app.library.filter.sharing.not-shared": {
-    "message": "No compartido"
-  },
-  "app.library.filter.sharing.shared": {
-    "message": "Compartido"
   },
   "app.library.group-by.custom-group": {
     "message": "Grupo personalizado"
@@ -3416,24 +3377,6 @@
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "¿Borrar la caché de la aplicación?"
   },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Copiado"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Copiar detalles de anuncio"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "¿Has visto un anuncio inapropiado u ofensivo? Copia sus detalles mientras es visible y envíalos a <support>Modrinth Support</support>. Lo revisaremos y lo borraremos."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Espera que cargue el anuncio, luego vuelve a intentarlo."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "Ningún anuncio encontrado"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Denunciar un anuncio"
-  },
   "app.shared-instance-publish.preparing": {
     "message": "Preparando actualización…"
   },
@@ -4316,9 +4259,6 @@
   "instance.settings.tabs.java.label": {
     "message": "Java y memoria"
   },
-  "instance.settings.tabs.java.recommended-java-version": {
-    "message": "Se recomienda Java {version} para la versión de Minecraft de esta instancia."
-  },
   "instance.settings.tabs.sharing": {
     "message": "Compartiendo"
   },
@@ -4649,47 +4589,14 @@
   "search.filter.locked.instance.sync": {
     "message": "Sincronizar con la instancia"
   },
-  "search.filter.locked.server": {
-    "message": "Proporcionado por el servidor"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "Solo se pueden añadir a la instancia del servidor mods del lado del cliente"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "La versión del juego es proporcionada por el servidor"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "El cargador es proporcionado por el servidor"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sincronizar con el servidor"
   },
   "settings.sidebar.label.account": {
     "message": "Cuenta"
   },
   "settings.sidebar.label.display": {
     "message": "Pantalla"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "Copiar detalles"
-  },
-  "app.download-manager.empty": {
-    "message": "No hay tareas de instalación"
-  },
-  "app.download-manager.hide": {
-    "message": "Ocultar tareas de instalación"
-  },
-  "app.download-manager.show": {
-    "message": "Mostrar tareas de instalación"
-  },
-  "app.download-manager.verifying": {
-    "message": "Verificando"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Ningún usuario se ha unido aún"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "No se han encontrado usuarios que coincidan con tus filtros."
   },
   "app.java-selector.already-installed": {
     "message": "Ya instalado"
@@ -4700,9 +4607,6 @@
   "app.java-selector.test-installation": {
     "message": "Probar instalación de Java"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Se requiere actualizar para jugar a {name}. Por favor, actualiza a la última versión para poder iniciar el juego."
-  },
   "app.news.view-all": {
     "message": "Ver todas las noticias"
   },
@@ -4711,96 +4615,6 @@
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "Seleccionar un nuevo directorio de aplicaciones"
-  },
-  "app.settings.resource-management.store.attention": {
-    "message": "Algunos archivos todavía necesitan atención"
-  },
-  "app.settings.resource-management.store.issues": {
-    "message": "Mirar {count, plural, one {# issue} other {# issues}}"
-  },
-  "app.settings.resource-management.store.repair": {
-    "message": "Verificar y reparar"
-  },
-  "app.settings.resource-management.store.repair.running-description": {
-    "message": "Esto cerrará cualquier instancia en ejecución."
-  },
-  "app.settings.resource-management.store.repair.verify-description": {
-    "message": "Comprobar si faltan o dañan archivos y repararlos."
-  },
-  "app.settings.resource-management.store.repairing": {
-    "message": "Verificando y reparando…"
-  },
-  "app.settings.resource-management.store.verification-result": {
-    "message": "¡Verificado {checked, plural, one {# archivo} other {# archivos}} ¡y hecho {repaired, plural, one {# reparacion} other {# reparaciones}}."
-  },
-  "app.settings.resource-management.store.verified": {
-    "message": "Verificación completa"
-  },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Guardar cambios"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Tienes cambios sin guardar."
-  },
-  "app.sync-instances-update.badge": {
-    "message": "Nueva actualización"
-  },
-  "app.sync-instances-update.choose-source.all": {
-    "message": "Elija de qué instancia copiar la configuración del juego, los paquetes de recursos, el historial de comandos, las barras de acceso creativas y los servidores multijugador. Estos ajustes sólo se utilizan para la sincronización inicial, y puede editarlos desde cualquier instancia posterior."
-  },
-  "app.sync-instances-update.choose-source.all-title": {
-    "message": "Elegir origen de sincronización"
-  },
-  "app.sync-instances-update.creative-hotbars": {
-    "message": "Sincronizar barras del modo creativo"
-  },
-  "app.sync-instances-update.description": {
-    "message": "Ahora puedes sincronizar opciones como ajustes de juego, servidores, paquetes de recursos y más entre tus instancias, ¡para que todo se mantenga igual cada vez que juegas!"
-  },
-  "app.sync-instances-update.load-error": {
-    "message": "No se pudo cargar la configuración de sincronización. Por favor, inténtelo de nuevo."
-  },
-  "app.sync-instances-update.manage-later": {
-    "message": "Puedes activar la sincronización ahora y administrarla más tarde en los ajustes de tu aplicación."
-  },
-  "app.sync-instances-update.notification.description": {
-    "message": "Mantén los ajustes de juego, servidores, paquetes de recursos y más sincronizados entre tus instancias."
-  },
-  "app.sync-instances-update.notification.dismiss": {
-    "message": "Descartar"
-  },
-  "app.sync-instances-update.notification.title": {
-    "message": "Sincronizar con la instancia"
-  },
-  "app.sync-instances-update.notification.view-update": {
-    "message": "Ver la actualización"
-  },
-  "app.sync-instances-update.retry": {
-    "message": "Vuelve a intentarlo"
-  },
-  "app.sync-instances-update.skip": {
-    "message": "Omitir"
-  },
-  "app.sync-instances-update.sync-all": {
-    "message": "Sincronizar todo"
-  },
-  "app.sync-instances-update.title": {
-    "message": "Sincronizar con la instancia"
-  },
-  "installation-settings.shared-instance.title": {
-    "message": "Dejar de compartir instancia"
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "Dejar de compartir instancia"
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "Dejando de compartir..."
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "Dejar de compartir instancia"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "Dejar de compartir instancia"
   },
   "instance.settings.sharing.active-invites.actions": {
     "message": "Acciones"
@@ -4840,26 +4654,5 @@
   },
   "instance.settings.sharing.revoke-invite.header": {
     "message": "Revocar invitación"
-  },
-  "instance.settings.tabs.hooks.title": {
-    "message": "Hooks del juego personalizados"
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Administrar ajustes de sincronizacion"
-  },
-  "instance.settings.tabs.window": {
-    "message": "Configuración de ventanas personalizadas"
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "Añadido"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "Lanzar actualización"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "Eliminado"
-  },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "La instancia principal fue eliminada. Esta instancia todavía está disponible, pero ya no está vinculada y ya no recibirá actualizaciones."
   }
 }

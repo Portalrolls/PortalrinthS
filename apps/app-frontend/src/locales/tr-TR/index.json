@@ -281,9 +281,6 @@
   "app.browse.project-type.mods": {
     "message": "Modlar"
   },
-  "app.browse.project-type.plugins": {
-    "message": "Eklentiler"
-  },
   "app.browse.project-type.resource-packs": {
     "message": "Kaynak Paketleri"
   },
@@ -776,15 +773,6 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Kuruluma dön"
   },
-  "app.instance.server.offline.description": {
-    "message": "Bu sunucu şu an çevrimdışı. Yine de Minecraft'ı başlatabilirsin ama bağlanamayabilirsin."
-  },
-  "app.instance.server.offline.launch-anyway": {
-    "message": "Yine de başlat"
-  },
-  "app.instance.server.offline.title": {
-    "message": "Sunucu çevrimdışı"
-  },
   "app.instance.server.status.unknown": {
     "message": "Durum bilinmiyor"
   },
@@ -1076,15 +1064,6 @@
   "app.library.filter.game-version": {
     "message": "Oyun sürümü"
   },
-  "app.library.filter.install-state": {
-    "message": "Yükleme durumu"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Yüklü"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Yüklü değil"
-  },
   "app.library.filter.instance-type": {
     "message": "Kurulum türü"
   },
@@ -1102,24 +1081,6 @@
   },
   "app.library.filter.loader": {
     "message": "Yükleyici"
-  },
-  "app.library.filter.owner": {
-    "message": "Sahip"
-  },
-  "app.library.filter.owner.me": {
-    "message": "Sen"
-  },
-  "app.library.filter.owner.others": {
-    "message": "Diğer"
-  },
-  "app.library.filter.sharing": {
-    "message": "Paylaşım"
-  },
-  "app.library.filter.sharing.not-shared": {
-    "message": "Paylaşılmamış"
-  },
-  "app.library.filter.sharing.shared": {
-    "message": "Paylaşılan"
   },
   "app.library.group-by.custom-group": {
     "message": "Özel grup"
@@ -3899,27 +3860,6 @@
   "settings.sidebar.label.display": {
     "message": "Göster"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Detayları kopyala"
-  },
-  "app.download-manager.empty": {
-    "message": "İndirme görevi yok"
-  },
-  "app.download-manager.hide": {
-    "message": "İndirme işlemlerini gizle"
-  },
-  "app.download-manager.show": {
-    "message": "İndirme işlemlerini göster"
-  },
-  "app.download-manager.verifying": {
-    "message": "Doğrulanıyor"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Henüz katılan kullanıcı yok"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "Filtrelerinizle eşleşen kullanıcı yok."
-  },
   "app.java-selector.already-installed": {
     "message": "Zaten kuruldu"
   },
@@ -3928,9 +3868,6 @@
   },
   "app.java-selector.test-installation": {
     "message": "Java kurulumunu dene"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "{name} içeriğini oynamak için bir güncelleme gerekli. Oynamak için lütfen çalıştırmak için gereken en yeni sürüme güncelleyin."
   },
   "app.news.view-all": {
     "message": "Tüm haberleri göster"
@@ -3952,24 +3889,6 @@
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "Yeni bir uygulama dizini seçin"
-  },
-  "app.sync-instances-update.skip": {
-    "message": "Atla"
-  },
-  "installation-settings.shared-instance.title": {
-    "message": "Örneği yayından kaldır"
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "Paylaşımlı örneği yayından kaldır"
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "Yayından kaldırılıyor..."
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "Paylaşımlı örnek yayından kaldırılıyor"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "Paylaşımlı örneği yayından kaldır"
   },
   "instance.settings.sharing.active-invites.actions": {
     "message": "Eylemler"
@@ -4010,9 +3929,6 @@
   "instance.settings.sharing.revoke-invite.header": {
     "message": "Daveti geri çek"
   },
-  "instance.settings.tabs.hooks.title": {
-    "message": "Özel oyun başlatma kancaları"
-  },
   "instance.settings.tabs.java.environment-variables": {
     "message": "Özel ortam değişkenleri"
   },
@@ -4024,23 +3940,5 @@
   },
   "instance.settings.tabs.java.java-memory": {
     "message": "Özel bellek ayırma"
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Senkronize edilen ayarları yönet"
-  },
-  "instance.settings.tabs.window": {
-    "message": "Özel pencere ayarları"
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "Eklendi"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "Güncelleme gönder"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "Kaldırıldı"
-  },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "Ana örnek silindi. Bu örnek hala erişilebilir fakat artık bağlantılı değil ve güncelleme almayacak."
   }
 }

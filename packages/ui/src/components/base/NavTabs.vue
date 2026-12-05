@@ -93,6 +93,7 @@
 import type { Component } from 'vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
+
 import { navTabsSliderMemory } from './navtabs-slider-memory'
 
 const route = useRoute()

@@ -284,9 +284,6 @@
   "app.browse.project-type.mods": {
     "message": "Mod"
   },
-  "app.browse.project-type.plugins": {
-    "message": "プラグイン"
-  },
   "app.browse.project-type.resource-packs": {
     "message": "リソースパック"
   },
@@ -785,15 +782,6 @@
   "app.instance.navigation.back-to-instance": {
     "message": "インスタンスに戻る"
   },
-  "app.instance.server.offline.description": {
-    "message": "このサーバーは現在オフラインです。Minecraftを起動することもできますが、接続できない可能性があります。"
-  },
-  "app.instance.server.offline.launch-anyway": {
-    "message": "とにかく起動"
-  },
-  "app.instance.server.offline.title": {
-    "message": "サーバーはオフラインです"
-  },
   "app.instance.server.status.unknown": {
     "message": "ステータスが不明"
   },
@@ -1085,15 +1073,6 @@
   "app.library.filter.game-version": {
     "message": "ゲームバージョン"
   },
-  "app.library.filter.install-state": {
-    "message": "インストール状況"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "インストール済み"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "インストールされていません"
-  },
   "app.library.filter.instance-type": {
     "message": "インスタンスの種類"
   },
@@ -1111,24 +1090,6 @@
   },
   "app.library.filter.loader": {
     "message": "ローダー"
-  },
-  "app.library.filter.owner": {
-    "message": "所有者"
-  },
-  "app.library.filter.owner.me": {
-    "message": "あなた"
-  },
-  "app.library.filter.owner.others": {
-    "message": "その他"
-  },
-  "app.library.filter.sharing": {
-    "message": "共有設定"
-  },
-  "app.library.filter.sharing.not-shared": {
-    "message": "非共有"
-  },
-  "app.library.filter.sharing.shared": {
-    "message": "共有済み"
   },
   "app.library.group-by.custom-group": {
     "message": "カスタムグループ"
@@ -3416,24 +3377,6 @@
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "アプリのキャッシュを消去しますか？"
   },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "コピーしました"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "広告の詳細をコピー"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "不適切または不適切な広告が表示されていますか？表示中にその詳細をコピーし、 <support>Modrinth Support</support>に送信してください。 私たちはそれを確認し削除いたします。"
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "広告が読み込まれるのを待ち、もう一度やり直してください。"
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "広告が見つかりません"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "広告を報告"
-  },
   "app.shared-instance-publish.preparing": {
     "message": "アップデートを準備中…"
   },
@@ -4316,9 +4259,6 @@
   "instance.settings.tabs.java.label": {
     "message": "Javaとメモリ"
   },
-  "instance.settings.tabs.java.recommended-java-version": {
-    "message": "このインスタンスのMinecraftバージョンにはJava {version} をお勧めします。"
-  },
   "instance.settings.tabs.sharing": {
     "message": "共有設定"
   },
@@ -4649,47 +4589,14 @@
   "search.filter.locked.instance.sync": {
     "message": "インスタンスと同期"
   },
-  "search.filter.locked.server": {
-    "message": "サーバーによる条件"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "サーバーインスタンスにはクライアント側Modのみ追加可能"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "ゲームバージョンはサーバーによる条件です"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "ローダーはサーバーによる条件です"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "サーバーと同期"
   },
   "settings.sidebar.label.account": {
     "message": "アカウント"
   },
   "settings.sidebar.label.display": {
     "message": "ディスプレイ"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "詳細をコピー"
-  },
-  "app.download-manager.empty": {
-    "message": "インストールタスクがありません"
-  },
-  "app.download-manager.hide": {
-    "message": "インストールタスクを非表示"
-  },
-  "app.download-manager.show": {
-    "message": "インストールされているタスクを表示"
-  },
-  "app.download-manager.verifying": {
-    "message": "認証中"
-  },
-  "app.instance.share.members.empty": {
-    "message": "まだ誰も参加していません"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "フィルターに一致するユーザーが見つかりません。"
   },
   "app.java-selector.already-installed": {
     "message": "インストール済み"
@@ -4700,9 +4607,6 @@
   "app.java-selector.test-installation": {
     "message": "Javaのインストールをテスト"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "{name}をプレイするにはアップデートが必要です。ゲームを起動するには最新バージョンにアップデートしてください。"
-  },
   "app.news.view-all": {
     "message": "全てのニュースを見る"
   },
@@ -4711,24 +4615,6 @@
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "新しいアプリディレクトリを選択"
-  },
-  "app.sync-instances-update.skip": {
-    "message": "スキップ"
-  },
-  "installation-settings.shared-instance.title": {
-    "message": "インスタンスを非公開化"
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "共有インスタンスを非公開にする"
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "非公開に設定中…"
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "共有インスタンスの非公開化"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "共有インスタンスを非公開にする"
   },
   "instance.settings.sharing.active-invites.actions": {
     "message": "アクション"
@@ -4768,26 +4654,5 @@
   },
   "instance.settings.sharing.revoke-invite.header": {
     "message": "招待を取り消す"
-  },
-  "instance.settings.tabs.hooks.title": {
-    "message": "カスタムゲーム起動フック"
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "同期設定の管理"
-  },
-  "instance.settings.tabs.window": {
-    "message": "カスタムウィンドウの設定"
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "追加しました"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "アップデートをプッシュ"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "削除しました"
-  },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "プライマリインスタンスが削除されました。このインスタンスは引き続き利用可能ですが、リンクは解除され、今後のアップデートは受信されなくなります。"
   }
 }

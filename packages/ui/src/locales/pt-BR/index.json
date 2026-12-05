@@ -644,9 +644,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} atualizado"
   },
-  "content.enabled-for.description": {
-    "defaultMessage": "Escolha onde este conteúdo será exibido. Use a opção Ações para ativá-lo ou desativá-lo completamente."
-  },
   "content.enabled-for.label": {
     "defaultMessage": "Habilitado para"
   },
@@ -3575,15 +3572,6 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "Por que usar o Modrinth App"
   },
-  "modal.tabbed.collapse": {
-    "defaultMessage": "Recolher"
-  },
-  "modal.tabbed.collapse-sidebar": {
-    "defaultMessage": "Recolher barra lateral"
-  },
-  "modal.tabbed.expand-sidebar": {
-    "defaultMessage": "Expandir barra lateral"
-  },
   "notification.error.title": {
     "defaultMessage": "Ocorreu um erro"
   },
@@ -6011,12 +5999,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural, one {# cópia de segurança selecionada} other {# cópias de segurança selecionadas}}"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "Uma cópia de segurança já está na fila ou em andamento"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "Todo{limit, plural, one { o espaço para cópia de segurança manual} other {s os # espaços para cópias de segurança manuais}} estão em uso"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "Uma vez {count, plural, one {excluída, esta cópia de segurança não pode ser recuperada} other {excluídas, estas cópias de segurança não podem ser recuperadas}}. A exclusão é permanente."
   },
@@ -6031,9 +6013,6 @@
   },
   "servers.backups.delete-modal.header": {
     "defaultMessage": "Excluir {count, plural, one {cópia de segurança} other {cópias de segurança}}"
-  },
-  "servers.backups.delete.error": {
-    "defaultMessage": "Falha ao excluir {count, plural, one {cópia de segurança} other {# cópias de segurança}}"
   },
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "Automático"
@@ -6119,74 +6098,8 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "Ainda não há cópias de segurança"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Automático"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Criado"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Criado por"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Nome"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "Avatar de {username}"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Suporte"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "Mais opções para {name}"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "Nenhuma cópia de segurança corresponde à sua busca."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Renomear"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Restaurar"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "Buscar cópias de segurança"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "Buscar {count, plural, one {# cópia de segurança} other {# cópias de segurança}}..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "Histórico de cópias de segurança"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# dia} other {# dias}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "{days, plural, one {Todo dia} other {A cada # dias}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "A cada {hours}h"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours}h"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Semanalmente"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Automático"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "Não foi possível carregar as cópias de segurança do seu servidor."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "Falha ao carregar as cópias de segurança"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "Uma operação de cópia de segurança já está na fila ou em andamento"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "Pare seu servidor antes de restaurar uma cópia de segurança"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "Menos slots de cópias de segurança automática significa {count, plural, one {sua cópia de segurança automática mais antiga será excluída} other {suas # cópias de segurança automáticas mais antigas serão excluídas}} permanentemente. Isto não pode ser desfeito."
@@ -6203,47 +6116,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "Remover cópias de segurança automáticas?"
   },
-  "servers.backups.slots.auto.duration-hours-minutes": {
-    "defaultMessage": "{hours}h {minutes}m"
-  },
-  "servers.backups.slots.auto.duration-minutes": {
-    "defaultMessage": "{minutes}m"
-  },
-  "servers.backups.slots.auto.next-in": {
-    "defaultMessage": "Próxima em {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "Próxima cópia de segurança começando em breve"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "Desligado"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "Ativar cópias de segurança automática nas configurações"
-  },
-  "servers.backups.slots.auto.replaces-oldest": {
-    "defaultMessage": "Substitui o mais antigo em {time}"
-  },
-  "servers.backups.slots.auto.replaces-oldest-soon": {
-    "defaultMessage": "Substituindo a cópia de segurança mais antiga em breve"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "Cópias de segurança automática"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, one {# espaço} other {# espaços}}"
-  },
-  "servers.backups.slots.manual.kept-until-deleted": {
-    "defaultMessage": "Manter até você os excluir"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "Cópias de segurança manuais"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Criar cópia de segurança"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "Mais opções da cópia de segurança"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "Criação de cópia de segurança em andamento"
@@ -7153,24 +7027,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "Credenciais SFTP rotacionadas"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "Fazer cópias de segurança automaticamente de seu servidor em intervalos regulares."
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "Cópias de segurança automáticas"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "Intervalo de cópia de segurança"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "Escolha quantos dos seus espaços {limit} de cópia de segurança serão usados para cópias de segurança manuais e automáticas."
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "Espaço de cópias de segurança manuais"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "Falha ao atualizar as configurações da cópia de segurança"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "Registro de ações"
@@ -8690,115 +8546,10 @@
   "version.supplementary-resources.type": {
     "defaultMessage": "Tipo"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "Enviado"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "Autor"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "O cliente depende do arquivo"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "Arquivo do cliente retido"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "Sem avisos"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count, plural, one {# autor} other {# autores}}"
   },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "Instalar pacote do CurseForge"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "Instale um pacote de mods do CurseForge"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "Não foi possível encontrar o pacote de mods do CurseForge nessa URL."
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "Pacote de mods do CurseForge não encontrado"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "Inserir link"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "A URL deve ser de uma versão de pacote de mods do CurseForge."
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "Copie o URL da página da versão e cole-o abaixo."
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "Copie o URL"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "Navegue pelo CurseForge e encontre o pacote de mods que você deseja."
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "Encontre o pacote de mods"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "Acesse a aba \"Arquivos\" e selecione a versão que deseja instalar."
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "Selecionar uma versão"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "Falha ao desativar o conteúdo"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "Falha ao ativar o conteúdo"
-  },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "Externo"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "Este arquivo não está publicado no Modrinth."
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "Avisos"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "Este mod depende de um mod do lado do cliente e pode causar problemas ao iniciar o seu servidor"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "Este é um mod do lado do cliente e pode causar problemas ao iniciar o seu servidor"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "Este é um mod do lado do cliente instalado como uma dependência e pode causar problemas ao iniciar o seu servidor"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "Tamanho máximo:"
-  },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "Próxima {time}"
-  },
-  "servers.backups.slots.manual.description": {
-    "defaultMessage": "Criado manualmente"
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "Agora você pode encontrá-los aqui!"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "Não mostrar novamente"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "As configurações do seu servidor foram movidas"
-  },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "Ocorreu um erro inesperado durante a instalação. Por favor, tente novamente mais tarde."
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "A instalação falhou"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "Ocorreu um erro inesperado durante o envio. Por favor, tente novamente mais tarde."
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "O envio do pacote de mods falhou\n    \t\t\t\t\t\t"
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "Enviando ({percent, number}%)"
   }
 }

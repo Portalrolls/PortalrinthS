@@ -614,15 +614,6 @@
   "app.library.filter.game-version": {
     "message": "Verzija igre"
   },
-  "app.library.filter.install-state": {
-    "message": "Status instalacije"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Instalirano"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Nije instalirano"
-  },
   "app.library.filter.instance-type": {
     "message": "Vrsta instance"
   },
@@ -640,24 +631,6 @@
   },
   "app.library.filter.loader": {
     "message": "Učitavaču"
-  },
-  "app.library.filter.owner": {
-    "message": "Vlasniku"
-  },
-  "app.library.filter.owner.me": {
-    "message": "Sebi"
-  },
-  "app.library.filter.owner.others": {
-    "message": "Drugima"
-  },
-  "app.library.filter.sharing": {
-    "message": "Deljenju"
-  },
-  "app.library.filter.sharing.not-shared": {
-    "message": "Nije deljeno"
-  },
-  "app.library.filter.sharing.shared": {
-    "message": "Deljeno"
   },
   "app.library.group-by.custom-group": {
     "message": "Prilagođena grupa"
@@ -1546,14 +1519,5 @@
   },
   "search.filter.locked.server-environment.title": {
     "message": "Samo modovi za kliente mogu biti dodani na instancu servera"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "Kopiraj detalje"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Niti jedan korisnik se nije pridružio"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "Nijedan korisnik ne odgovara tvojim filterima."
   }
 }

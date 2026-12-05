@@ -29,6 +29,9 @@
   "app.server-settings.failed-to-load-server": {
     "defaultMessage": "Failed to load server settings"
   },
+  "app.settings.search.no-results": {
+    "defaultMessage": "No matches"
+  },
   "badge.alpha": {
     "defaultMessage": "Alpha"
   },
@@ -392,11 +395,11 @@
   "console.actions.collapse": {
     "defaultMessage": "Collapse"
   },
+  "console.actions.copy": {
+    "defaultMessage": "Copy"
+  },
   "console.actions.expand": {
     "defaultMessage": "Expand"
-  },
-  "console.actions.open-file": {
-    "defaultMessage": "Open file"
   },
   "console.actions.share": {
     "defaultMessage": "Share"
@@ -704,9 +707,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} updated"
   },
-  "content.enabled-for.description": {
-    "defaultMessage": "Choose where this content is enabled. Use the Actions toggle to enable or disable it entirely."
-  },
   "content.enabled-for.label": {
     "defaultMessage": "Enabled for"
   },
@@ -872,6 +872,12 @@
   "content.page-layout.browse-content": {
     "defaultMessage": "Browse content"
   },
+  "content.page-layout.bulk-freeze": {
+    "defaultMessage": "Freeze version"
+  },
+  "content.page-layout.bulk-unfreeze": {
+    "defaultMessage": "Unfreeze version"
+  },
   "content.page-layout.busy-description": {
     "defaultMessage": "Please wait for the operation to complete before editing content."
   },
@@ -898,6 +904,9 @@
   },
   "content.page-layout.filter.add": {
     "defaultMessage": "Filter"
+  },
+  "content.page-layout.filter.author-count": {
+    "defaultMessage": "{count, plural, one {# author} other {# authors}}"
   },
   "content.page-layout.loading": {
     "defaultMessage": "Loading content..."
@@ -1850,11 +1859,29 @@
   "files.layout.extraction-started-title": {
     "defaultMessage": "Extraction started"
   },
+  "files.layout.replace-failed-title": {
+    "defaultMessage": "Replacement failed"
+  },
+  "files.layout.replace-missing-text": {
+    "defaultMessage": "No selected file is numbered #{number}. Renumber the files on the bar above."
+  },
+  "files.layout.replace-missing-title": {
+    "defaultMessage": "Nothing to replace with"
+  },
+  "files.layout.replaced-text": {
+    "defaultMessage": "\"{name}\" was replaced with \"{source}\"."
+  },
+  "files.layout.replaced-title": {
+    "defaultMessage": "Replacement done"
+  },
   "files.layout.selected-count": {
     "defaultMessage": "{count} selected"
   },
   "files.layout.unsaved-changes": {
     "defaultMessage": "You have unsaved changes."
+  },
+  "files.move-modal.bulk-header": {
+    "defaultMessage": "Move {count, plural, one {# item} other {# items}}"
   },
   "files.move-modal.current-location": {
     "defaultMessage": "Current location"
@@ -1952,6 +1979,12 @@
   "files.row.parent-folder": {
     "defaultMessage": "Parent folder"
   },
+  "files.row.replace-marked": {
+    "defaultMessage": "Marked for replacement — press again to replace"
+  },
+  "files.row.replace-no-source": {
+    "defaultMessage": "No file with this number is selected for the replacement"
+  },
   "files.table-header.created": {
     "defaultMessage": "Created"
   },
@@ -1963,6 +1996,39 @@
   },
   "files.table-header.size": {
     "defaultMessage": "Size"
+  },
+  "files.transfer-instance-modal.description": {
+    "defaultMessage": "Choose where to move {count, plural, one {# item} other {# items}}"
+  },
+  "files.transfer-instance-modal.header": {
+    "defaultMessage": "Move to another instance"
+  },
+  "files.transfer-instance-modal.no-instances": {
+    "defaultMessage": "There are no other instances."
+  },
+  "files.transfer.move-down": {
+    "defaultMessage": "Move down"
+  },
+  "files.transfer.move-title": {
+    "defaultMessage": "Move {count, plural, one {# item} other {# items}}"
+  },
+  "files.transfer.move-to-folder": {
+    "defaultMessage": "Move to another folder"
+  },
+  "files.transfer.move-to-instance": {
+    "defaultMessage": "Move to another instance"
+  },
+  "files.transfer.move-up": {
+    "defaultMessage": "Move up"
+  },
+  "files.transfer.replace-file": {
+    "defaultMessage": "Replace file"
+  },
+  "files.transfer.replace-hint": {
+    "defaultMessage": "Right-click the checkbox of the target file to mark it; click again to replace. #1 replaces #1."
+  },
+  "files.transfer.replace-title": {
+    "defaultMessage": "Replacing files"
   },
   "files.unsaved-changes-modal.body": {
     "defaultMessage": "You have unsaved changes that will be lost if you leave. Would you like to save before leaving?"
@@ -2425,6 +2491,9 @@
   },
   "image-viewer.editor.tool.eraser": {
     "defaultMessage": "Eraser"
+  },
+  "image-viewer.editor.tool.fill": {
+    "defaultMessage": "Fill"
   },
   "image-viewer.editor.tool.highlight": {
     "defaultMessage": "Highlight"
@@ -3524,6 +3593,9 @@
   "markdown-editor.markdown-formatting-support": {
     "defaultMessage": "This editor supports <markdown-link>Markdown formatting</markdown-link>."
   },
+  "markdown-editor.max-length.label": {
+    "defaultMessage": "Max length:"
+  },
   "markdown-editor.max-length.unlimited": {
     "defaultMessage": "Unlimited"
   },
@@ -3641,14 +3713,50 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "Why use the Modrinth App"
   },
-  "modal.tabbed.collapse": {
-    "defaultMessage": "Collapse"
+  "modal.share.copy-failed.title": {
+    "defaultMessage": "Failed to copy text"
   },
-  "modal.tabbed.collapse-sidebar": {
-    "defaultMessage": "Collapse sidebar"
+  "modal.share.copy-link": {
+    "defaultMessage": "Copy link"
   },
-  "modal.tabbed.expand-sidebar": {
-    "defaultMessage": "Expand sidebar"
+  "modal.share.copy-qr": {
+    "defaultMessage": "Copy QR code"
+  },
+  "modal.share.copy-text": {
+    "defaultMessage": "Copy text"
+  },
+  "modal.share.header": {
+    "defaultMessage": "Share"
+  },
+  "modal.share.link-copied.text": {
+    "defaultMessage": "The link has been copied to your clipboard."
+  },
+  "modal.share.link-copied.title": {
+    "defaultMessage": "Link copied"
+  },
+  "modal.share.open-in-browser": {
+    "defaultMessage": "Open link in browser"
+  },
+  "modal.share.open-in-new-tab": {
+    "defaultMessage": "Open in new tab"
+  },
+  "modal.share.send-email": {
+    "defaultMessage": "Send as an email"
+  },
+  "modal.share.share-mastodon": {
+    "defaultMessage": "Toot about it"
+  },
+  "modal.share.share-reddit": {
+    "defaultMessage": "Share on Reddit"
+  },
+  "modal.share.share-twitter": {
+    "defaultMessage": "Tweet about it"
+  },
+  "modal.share.text-copied.text": {
+    "defaultMessage": "The text has been copied to your clipboard."
+  },
+  "modal.share.text-copied.title": {
+    "defaultMessage": "Text copied"
   },
   "noctrinth.creation-flow.curseforge-code.import": {
     "defaultMessage": "Import"
@@ -4414,6 +4522,9 @@
   },
   "project.about.tags.title": {
     "defaultMessage": "Tags"
+  },
+  "project.card.author.by": {
+    "defaultMessage": "by"
   },
   "project.disclosure.advertising.title": {
     "defaultMessage": "Contains advertising"
@@ -6119,14 +6230,14 @@
   "servers.backups.admonition.restoring-backup.title": {
     "defaultMessage": "Restoring from backup"
   },
+  "servers.backups.bulk-bar.aria-label": {
+    "defaultMessage": "{count, plural, one {Bulk actions for one selected backup} other {Bulk actions for # selected backups}}"
+  },
+  "servers.backups.bulk-bar.deleting": {
+    "defaultMessage": "Deleting {total, plural, one {# backup} other {# backups}}..."
+  },
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural, one {# backup selected} other {# backups selected}}"
-  },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "A backup is already queued or in progress"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "All {limit, plural, one {# manual backup slot is} other {# manual backup slots are}} in use"
   },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "Once deleted, {count, plural, one {this backup cannot} other {these backups cannot}} be recovered. Deletion is permanent."
@@ -6142,9 +6253,6 @@
   },
   "servers.backups.delete-modal.header": {
     "defaultMessage": "Delete {count, plural, one {backup} other {backups}}"
-  },
-  "servers.backups.delete.error": {
-    "defaultMessage": "Failed to delete {count, plural, one {backup} other {# backups}}"
   },
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "Auto"
@@ -6230,74 +6338,17 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "No backups yet"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Auto"
+  "servers.backups.filtered-empty.clear-filters": {
+    "defaultMessage": "Clear filters"
   },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Created"
+  "servers.backups.filtered-empty.description": {
+    "defaultMessage": "Try a different filter or clear filters to see all backups."
   },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Created by"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Name"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "{username}'s avatar"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Support"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "More options for {name}"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "No backups match your search."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Rename"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Restore"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "Search backups"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "Search {count, plural, one {# backup} other {# backups}}..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "Backup history"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# day} other {# days}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "Every {days, plural, one {day} other {# days}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "Every {hours}h"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours}h"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Weekly"
+  "servers.backups.filtered-empty.heading": {
+    "defaultMessage": "No backups match"
   },
   "servers.backups.item.auto": {
     "defaultMessage": "Auto"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "We couldn't load your server's backups."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "Failed to load backups"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "A backup operation is already queued or in progress"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "Stop your server before restoring a backup"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "Fewer auto backup slots means {count, plural, one {your oldest auto backup} other {your # oldest auto backups}} will be permanently deleted. This cannot be undone."
@@ -6314,47 +6365,20 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "Remove auto backups?"
   },
-  "servers.backups.slots.auto.duration-hours-minutes": {
-    "defaultMessage": "{hours}h {minutes}m"
-  },
-  "servers.backups.slots.auto.duration-minutes": {
-    "defaultMessage": "{minutes}m"
-  },
-  "servers.backups.slots.auto.next-in": {
-    "defaultMessage": "Next in {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "Next backup starting soon"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "Off"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "Turn on auto backups in settings"
-  },
-  "servers.backups.slots.auto.replaces-oldest": {
-    "defaultMessage": "Replaces oldest in {time}"
-  },
-  "servers.backups.slots.auto.replaces-oldest-soon": {
-    "defaultMessage": "Replacing oldest backup soon"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "Auto backups"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, one {# slot} other {# slots}}"
-  },
-  "servers.backups.slots.manual.kept-until-deleted": {
-    "defaultMessage": "Kept until you delete them"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "Manual backups"
+  "servers.backups.select-backup-aria": {
+    "defaultMessage": "Select backup {name}"
   },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Create backup"
   },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "More backup options"
+  "servers.backups.toolbar.filter-auto": {
+    "defaultMessage": "Auto"
+  },
+  "servers.backups.toolbar.filter-manual": {
+    "defaultMessage": "Manual"
+  },
+  "servers.backups.toolbar.select-all": {
+    "defaultMessage": "Select all"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "Backup creation in progress"
@@ -7267,24 +7291,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "SFTP credentials rotated"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "Automatically back up your server at regular intervals."
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "Auto backups"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "Backup interval"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "Choose how many of your {limit} backup slots to use for manual and automatic backups."
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "Manual backup slots"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "Failed to update backup settings"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "Action log"
@@ -8824,125 +8830,5 @@
   },
   "version.uploaded-by": {
     "defaultMessage": "Uploaded by"
-  },
-  "content.card.uploaded": {
-    "defaultMessage": "Uploaded"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "Author"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "Client depends on file"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "Client file retained"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "No warnings"
-  },
-  "content.page-layout.bulk-freeze": {
-    "defaultMessage": "Freeze version"
-  },
-  "content.page-layout.bulk-unfreeze": {
-    "defaultMessage": "Unfreeze version"
-  },
-  "content.page-layout.filter.author-count": {
-    "defaultMessage": "{count, plural, one {# author} other {# authors}}"
-  },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "Install CurseForge pack"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "Install a CurseForge modpack"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "Could not find CurseForge modpack at that URL."
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "CurseForge modpack not found"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "Enter link"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "URL must be a CurseForge modpack version URL."
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "Copy the version page URL and paste it below."
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "Copy the URL"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "Browse CurseForge and locate the modpack you want."
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "Find the modpack"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "Go to the \"Files\" tab and pick the version to install."
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "Select a version"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "Failed to disable content"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "Failed to enable content"
-  },
-  "image-viewer.editor.tool.fill": {
-    "defaultMessage": "Fill"
-  },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "External"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "This file is not published on Modrinth."
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "Warnings"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "This mod depends on a client-side mod and may cause issues when starting your server"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "This is a client-side mod and may cause issues when starting your server"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "This is a client-side mod that was installed as a dependency and may cause issues when starting your server"
-  },
-  "markdown-editor.max-length.label": {
-    "defaultMessage": "Max length:"
-  },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "Next {time}"
-  },
-  "servers.backups.slots.manual.description": {
-    "defaultMessage": "Manually created"
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "They can now be found here!"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "Don't show again"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "Your server settings have moved"
-  },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "An unexpected error occurred while installing. Please try again later."
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "Installation failed"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "An unexpected error occurred while uploading. Please try again later."
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "Modpack upload failed"
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "Uploading ({percent, number}%)"
   }
 }

@@ -7016,68 +7016,11 @@
   "button.reinstall-modpack": {
     "defaultMessage": "Cài đặt lại modpack"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "Đã tải lên"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "Tác giả"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "Client phụ thuộc vào tệp"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "Tệp client được giữ lại"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "Không có cảnh báo"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count, plural, one {# tác giả} other {# tác giả}}"
   },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "Cài đặt modpack từ CurseForge"
-  },
   "files.zip-url-modal.backup-name": {
     "defaultMessage": "Cài đặt modpack của CurseForge"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "Cài đặt một modpack của CurseForge"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "Không thể tìm modpack của CurseForge từ đường dẫn đó."
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "Không thể tìm thấy modpack từ CurseForge"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "Nhập đường dẫn"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "URL phải là URL phiên bản của gói mod trên CurseForge."
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "Sao chép URL trong trang phiên bản và dán ở dưới."
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "Sao chép đường dẫn"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "Tìm và xác định vị trí Modpack Curseforge mà bạn muốn."
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "Tìm modpack"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "Vào mục \"Files\" và chọn phiên bản để cài."
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "Chọn phiên bản"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "Không thể tắt nội dung"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "Không thể bật nội dung"
   },
   "hosting.content.failed-to-toggle": {
     "defaultMessage": "Lỗi khi chuyển đổi {name}"
@@ -7091,35 +7034,8 @@
   "installation-settings.reinstall-modpack.title": {
     "defaultMessage": "Cài đặt lại modpack"
   },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "Bên ngoài"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "Tệp này chưa được xuất bản trên Modrinth."
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "Cảnh báo"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "Mod này phụ thuộc vào bản mod cho phía người chơi và có thể gây ra vấn đề khi khơi chạy máy chủ"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "Đây là mod dành cho phía người chơi và có thể gây ra vấn đề khi đang chạy máy chủ"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "Đây là mod phía máy khách, được cài đặt làm phần phụ thuộc, và có thể gây ra vấn đề khi khởi động máy chủ của bạn"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "Giới hạn độ dài:"
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "Nó hiện đang ở đây!"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "Đừng hiển thị lại"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "Cài đặt máy chủ của bạn đã được di chuyển"
   },
   "servers.region.australia": {
     "defaultMessage": "Châu Úc"
@@ -7142,23 +7058,8 @@
   "servers.region.western-europe": {
     "defaultMessage": "Tây Âu"
   },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "Có lỗi xảy ra trong khi tải. Thử lại sau."
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "Cài đặt thất bại"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "Có lỗi xảy ra trong khi tải lên. Thử lại sau."
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "Tải lên modpack thất bại"
-  },
   "servers.setup.onboarding.step.invite-friends.description": {
     "defaultMessage": "Chia sẻ máy chủ của bạn với bạn bè bằng cách sao chép địa chỉ và cho họ biết họ sẽ cần dùng bản mod nào để vào."
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "Đang tải lên ({percent, number}%)"
   },
   "settings.social.blocked-users.restriction.hosting": {
     "defaultMessage": "Mời bạn quản lý máy chủ Modrinth Hosting."

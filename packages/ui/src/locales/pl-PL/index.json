@@ -641,9 +641,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "Zaktualizowano {count}"
   },
-  "content.enabled-for.description": {
-    "defaultMessage": "Wybierz, po której stronie ta zawartość ma być włączona. Użyj przełącznika \"Akcje\", by kompletnie ją włączyć lub wyłączyć."
-  },
   "content.enabled-for.label": {
     "defaultMessage": "Włączone dla"
   },
@@ -3563,15 +3560,6 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "Czemu warto używać Modrinth App"
   },
-  "modal.tabbed.collapse": {
-    "defaultMessage": "Zwiń"
-  },
-  "modal.tabbed.collapse-sidebar": {
-    "defaultMessage": "Zwiń pasek boczny"
-  },
-  "modal.tabbed.expand-sidebar": {
-    "defaultMessage": "Rozwiń pasek boczny"
-  },
   "notification.error.title": {
     "defaultMessage": "Wystąpił błąd"
   },
@@ -5996,9 +5984,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "Wybrano {count, plural, one {# kopię zapasową} few {# kopie zapasowe} other {# kopii zapasowych}}"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "Wykonywanie kopii zapasowej jest już w kolejce lub w toku"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "Po usunięciu nie będzie można odzyskać {count, plural, one {tej kopii zapasowej} other {tych kopii zapasowych}}. Usuwanie jest trwałe."
   },
@@ -6013,9 +5998,6 @@
   },
   "servers.backups.delete-modal.header": {
     "defaultMessage": "Usuń {count, plural, one {kopię zapasową} other {kopie zapasowe}}"
-  },
-  "servers.backups.delete.error": {
-    "defaultMessage": "Nie udało się usunąć {count, plural, one {kopii zapasowej} other {# kopii zapasowych}}"
   },
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "Automatyczne"
@@ -6101,74 +6083,8 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "Nie masz jeszcze żadnych kopii zapasowych"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Automatyczne"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Utworzono"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Stworzone przez"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Nazwa"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "Awatar użytkownika {username}"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Obsługa Modrinth"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "Więcej opcji dla {name}"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "Żadna kopia zapasowa nie pasuje do Twojego wyszukiwania."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Zmień nazwę"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Przywróć"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "Szukaj kopii zapasowych"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "Szukaj {count, plural, one {# kopii zapasowej} other {# kopii zapasowych}}..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "Historia kopii zapasowych"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# dzień} other {# dni}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "{days, plural, one {Codziennie} other {Co # dni}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "Co {hours} godz."
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours} godz."
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Co tydzień"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Automatyczne"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "Nie udało się załadować kopii zapasowych Twojego serwera."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "Nie udało się załadować kopii zapasowych"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "Operacja kopii zapasowej jest już w kolejce lub w toku"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "Zatrzymaj serwer przed przywróceniem kopii zapasowej"
   },
   "servers.backups.rotation-modal.admonition-header": {
     "defaultMessage": "Ostrzeżenie o usuwaniu"
@@ -6182,47 +6098,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "Usunąć automatyczne kopie zapasowe?"
   },
-  "servers.backups.slots.auto.duration-hours-minutes": {
-    "defaultMessage": "{hours} godz. {minutes} min."
-  },
-  "servers.backups.slots.auto.duration-minutes": {
-    "defaultMessage": "{minutes} min."
-  },
-  "servers.backups.slots.auto.next-in": {
-    "defaultMessage": "Następne za {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "Następna kopia zapasowa rozpocznie się wkrótce"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "Wył."
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "Włącz automatyczne kopie zapasowe w ustawieniach"
-  },
-  "servers.backups.slots.auto.replaces-oldest": {
-    "defaultMessage": "Zastąpi najstarszą za {time}"
-  },
-  "servers.backups.slots.auto.replaces-oldest-soon": {
-    "defaultMessage": "Najstarsza kopia zapasowa zostanie niedługo zastąpiona"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "Automatyczne kopie zapasowe"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, one {# miejsca} other {# miejsc}}"
-  },
-  "servers.backups.slots.manual.kept-until-deleted": {
-    "defaultMessage": "Przechowywane, dopóki ich nie usuniesz"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "Ręczne kopie zapasowe"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Utwórz kopię zapasową"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "Więcej opcji kopii zapasowych"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "Trwa tworzenie kopii zapasowej"
@@ -7132,24 +7009,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "Wygenerowano nowe dane logowania SFTP"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "Automatycznie wykonaj kopię zapasową serwera w regularnych odstępach czasu."
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "Automatyczne kopie zapasowe"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "Harmonogram kopii zapasowych"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "Wybierz ile z twoich {limit} miejsc backupów używać dla manualnych i automatycznych backupów."
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "Ręczne gniazda kopii zapasowych"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "Nie udało się zaktualizować ustawień kopii zapasowej"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "Dziennik zdarzeń"
@@ -8663,109 +8522,10 @@
   "version.supplementary-resources.type": {
     "defaultMessage": "Rodzaj"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "Przesłano"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "Autor"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "Klient wymaga pliku"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "Zachowany plik dla klienta"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "Brak ostrzeżeń"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count, plural, one {# autor} other {# autorów}}"
   },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "Zainstaluj paczkę modów CurseForge"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "Instaluj paczkę modów CurseForge"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "Nie znaleziono paczki modów CurseForge pod tym adresem."
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "Nie znaleziono paczki modów CurseForge"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "Wprowadź link"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "Adres URL musi prowadzić do jakiejś wersji paczki CurseForge."
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "Skopiuj adres URL strony wersji i wklej go poniżej."
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "Kopiuj adres URL"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "Przeglądaj CurseForge i znajdź paczkę, którą chcesz zainstalować."
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "Znajdź paczkę modów"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "Przejdź do kategorii \"Pliki\" i wybierz wersję do zainstalowania."
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "Wybierz wersję"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "Nie udało się wyłączyć zawartości"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "Nie udało się włączyć zawartości"
-  },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "Zewnętrzne"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "Ten plik nie jest opublikowany na Modrinth."
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "Ostrzeżenia"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "Zależność tego moda jest wymagana po stronie klienta i może powodować problemy z włączaniem Twojego serwera"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "Ta modyfikacja działa tylko po stronie klienta gry i może powodować problemy podczas uruchamiania serwera"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "Ten mod, zainstalowany jako zależność, działa tylko po stronie klienta i może powodować problemy z włączaniem Twojego serwera"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "Maksymalna długość:"
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "Teraz mogą być znalezione tutaj!"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "Nie pokazuj ponownie"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "Ustawienia twojego serwera zostały przeniesione"
-  },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "Wystąpił nieoczekiwany błąd podczas instalacji. Spróbuj ponownie później."
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "Instalacja nie powiodła się"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "Wystąpił nieoczekiwany błąd podczas przesyłania. Spróbuj ponownie później."
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "Przesyłanie paczki modów nie powiodło się"
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "Przesyłanie ({percent, number}%)"
   }
 }

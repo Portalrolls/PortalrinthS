@@ -1586,20 +1586,8 @@
   "servers.backups.deleted.reason.suspension": {
     "defaultMessage": "השעיה"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "אוטומטי"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "שבועי"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "אוטומטי"
-  },
-  "servers.backups.slots.auto.duration-minutes": {
-    "defaultMessage": "{minutes} דקות"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "כבוי"
   },
   "servers.notice.dismiss": {
     "defaultMessage": "סגור"

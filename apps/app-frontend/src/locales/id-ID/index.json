@@ -1054,20 +1054,5 @@
   },
   "search.filter.locked.server-environment.title": {
     "message": "Anda hanya dapat menambahkan mod sisi klien pada instans server"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "Salin perincian"
-  },
-  "app.download-manager.empty": {
-    "message": "Tidak ada tugas instalasi"
-  },
-  "app.download-manager.hide": {
-    "message": "Sembunyikan tugas instalasi"
-  },
-  "app.download-manager.show": {
-    "message": "Tampilkan tugas instalasi"
-  },
-  "app.download-manager.verifying": {
-    "message": "Memverifikasi"
   }
 }

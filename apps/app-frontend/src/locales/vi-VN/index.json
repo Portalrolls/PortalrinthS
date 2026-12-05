@@ -4094,27 +4094,6 @@
   "settings.sidebar.label.display": {
     "message": "Hiển thị"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Sao chép chi tiết"
-  },
-  "app.download-manager.empty": {
-    "message": "Không có tác vụ cài đặt"
-  },
-  "app.download-manager.hide": {
-    "message": "Ẩn tác vụ cài đặt"
-  },
-  "app.download-manager.show": {
-    "message": "Hiển thị tác vụ cài đặt"
-  },
-  "app.download-manager.verifying": {
-    "message": "Đang xác minh"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Chưa có người dùng nào tham gia"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "Không có người dùng nào khớp với bộ lọc."
-  },
   "app.java-selector.already-installed": {
     "message": "Đã được cài đặt"
   },
@@ -4123,9 +4102,6 @@
   },
   "app.java-selector.test-installation": {
     "message": "Kiểm tra bản cài đặt Java"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Cần cập nhật để chơi {name}. Vui lòng cập nhật lên phiên bản mới nhất để khởi chạy trò chơi."
   },
   "app.news.view-all": {
     "message": "Xem tất cả tin tức"
@@ -4147,96 +4123,6 @@
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "Chọn thư mục ứng dụng mới"
-  },
-  "app.settings.resource-management.store.attention": {
-    "message": "Một số tệp vẫn cần xử lý"
-  },
-  "app.settings.resource-management.store.issues": {
-    "message": "Xem {count, plural, one {# vấn đề} other {# vấn đề}}"
-  },
-  "app.settings.resource-management.store.repair": {
-    "message": "Xác minh và sửa chữa"
-  },
-  "app.settings.resource-management.store.repair.running-description": {
-    "message": "Thao tác này sẽ đóng mọi bản cài đặt đang chạy."
-  },
-  "app.settings.resource-management.store.repair.verify-description": {
-    "message": "Kiểm tra các tệp bị thiếu hoặc hỏng và sửa chúng."
-  },
-  "app.settings.resource-management.store.repairing": {
-    "message": "Đang xác minh và sửa chữa…"
-  },
-  "app.settings.resource-management.store.verification-result": {
-    "message": "Đã kiểm tra {checked, plural, one {# tệp} other {# tệp}} và thực hiện {repaired, plural, one {# lần sửa} other {# lần sửa}}."
-  },
-  "app.settings.resource-management.store.verified": {
-    "message": "Xác minh hoàn tất"
-  },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Lưu cài đặt"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Bạn có thay đổi chưa được lưu."
-  },
-  "app.sync-instances-update.badge": {
-    "message": "Mới trong bản cập nhật này"
-  },
-  "app.sync-instances-update.choose-source.all": {
-    "message": "Chọn bản cài đặt để sao chép cài đặt trò chơi, gói tài nguyên, lịch sử lệnh, thanh vật phẩm Sáng tạo và máy chủ nhiều người chơi. Các dữ liệu này chỉ được dùng cho lần đồng bộ đầu tiên và sau đó bạn có thể chỉnh sửa từ bất kỳ bản cài đặt nào."
-  },
-  "app.sync-instances-update.choose-source.all-title": {
-    "message": "Chọn nguồn đồng bộ"
-  },
-  "app.sync-instances-update.creative-hotbars": {
-    "message": "Đồng bộ thanh vật phẩm Sáng tạo"
-  },
-  "app.sync-instances-update.description": {
-    "message": "Giờ đây bạn có thể đồng bộ cài đặt trò chơi, máy chủ, gói tài nguyên và nhiều thứ khác giữa các bản cài đặt để mọi thứ luôn nhất quán mỗi lần chơi!"
-  },
-  "app.sync-instances-update.load-error": {
-    "message": "Không thể tải cài đặt đồng bộ của bạn. Vui lòng thử lại."
-  },
-  "app.sync-instances-update.manage-later": {
-    "message": "Bạn có thể bật đồng bộ ngay bây giờ và quản lý sau trong cài đặt ứng dụng."
-  },
-  "app.sync-instances-update.notification.description": {
-    "message": "Giữ cài đặt trò chơi, máy chủ, gói tài nguyên và nhiều nội dung khác được đồng bộ giữa các bản cài đặt."
-  },
-  "app.sync-instances-update.notification.dismiss": {
-    "message": "Bỏ qua"
-  },
-  "app.sync-instances-update.notification.title": {
-    "message": "Đồng bộ các bản cài đặt"
-  },
-  "app.sync-instances-update.notification.view-update": {
-    "message": "Xem cập nhật"
-  },
-  "app.sync-instances-update.retry": {
-    "message": "Thử lại"
-  },
-  "app.sync-instances-update.skip": {
-    "message": "Bỏ qua"
-  },
-  "app.sync-instances-update.sync-all": {
-    "message": "Đồng bộ tất cả"
-  },
-  "app.sync-instances-update.title": {
-    "message": "Đồng bộ các bản cài đặt"
-  },
-  "installation-settings.shared-instance.title": {
-    "message": "Gỡ xuất bản bản cài đặt"
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "Gỡ xuất bản bản cài đặt được chia sẻ"
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "Đang gỡ xuất bản..."
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "Gỡ xuất bản bản cài đặt được chia sẻ"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "Gỡ xuất bản bản cài đặt được chia sẻ"
   },
   "instance.settings.sharing.active-invites.actions": {
     "message": "Thao tác"
@@ -4277,9 +4163,6 @@
   "instance.settings.sharing.revoke-invite.header": {
     "message": "Thu hồi lời mời"
   },
-  "instance.settings.tabs.hooks.title": {
-    "message": "Hook khởi chạy trò chơi tùy chỉnh"
-  },
   "instance.settings.tabs.java.environment-variables": {
     "message": "Biến môi trường tùy chỉnh"
   },
@@ -4291,29 +4174,5 @@
   },
   "instance.settings.tabs.java.java-memory": {
     "message": "Phân bổ bộ nhớ tùy chỉnh"
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Quản lý cài đặt đồng bộ"
-  },
-  "instance.settings.tabs.window": {
-    "message": "Cài đặt cửa sổ tùy chỉnh"
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "Đã thêm"
-  },
-  "instance.shared-instance.publish-review.changes-tab": {
-    "message": "Những thay đổi"
-  },
-  "instance.shared-instance.publish-review.file-type-not-allowed": {
-    "message": "Bạn không được phép đẩy loại file này."
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "Gửi bản cập nhật"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "Đã gỡ"
-  },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "Bản cài đặt chính đã bị xóa. Bản cài đặt này vẫn còn trên máy nhưng không còn liên kết và sẽ không nhận cập nhật nữa."
   }
 }

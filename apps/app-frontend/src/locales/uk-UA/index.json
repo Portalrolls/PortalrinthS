@@ -284,9 +284,6 @@
   "app.browse.project-type.mods": {
     "message": "Моди"
   },
-  "app.browse.project-type.plugins": {
-    "message": "Плагіни"
-  },
   "app.browse.project-type.resource-packs": {
     "message": "Пакети ресурсів"
   },
@@ -776,15 +773,6 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Назад до примірника"
   },
-  "app.instance.server.offline.description": {
-    "message": "Цей сервер поза мережею. Ви можете запустити Minecraft, але не підʼєднаєтесь до нього."
-  },
-  "app.instance.server.offline.launch-anyway": {
-    "message": "Усе одно запустити"
-  },
-  "app.instance.server.offline.title": {
-    "message": "Сервер поза мережею"
-  },
   "app.instance.server.status.unknown": {
     "message": "Статус невідомий"
   },
@@ -1076,15 +1064,6 @@
   "app.library.filter.game-version": {
     "message": "Версія гри"
   },
-  "app.library.filter.install-state": {
-    "message": "Статус установки"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Установлено"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Не встановлено"
-  },
   "app.library.filter.instance-type": {
     "message": "Тип примірника"
   },
@@ -1102,24 +1081,6 @@
   },
   "app.library.filter.loader": {
     "message": "Завантажувач"
-  },
-  "app.library.filter.owner": {
-    "message": "Власник"
-  },
-  "app.library.filter.owner.me": {
-    "message": "Ви"
-  },
-  "app.library.filter.owner.others": {
-    "message": "Інші"
-  },
-  "app.library.filter.sharing": {
-    "message": "Доступ"
-  },
-  "app.library.filter.sharing.not-shared": {
-    "message": "Без доступу"
-  },
-  "app.library.filter.sharing.shared": {
-    "message": "Спільний"
   },
   "app.library.group-by.custom-group": {
     "message": "Власні групи"
@@ -3407,24 +3368,6 @@
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Очистити кеш програми?"
   },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Скопійовано"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Скопіювати деталі реклами"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "Побачили неприйнятну чи образливу рекламу? Скопіюйте її деталі під час її показу та надішліть їх <support>підтримці Modrinth</support>. Ми переглянемо й видалимо її."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Дочекайтеся завантаження реклами, тоді спробуйте ще раз."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "Не знайдено жодної реклами"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Поскаржитися на рекламу"
-  },
   "app.shared-instance-publish.preparing": {
     "message": "Підготовка оновлення…"
   },
@@ -4307,9 +4250,6 @@
   "instance.settings.tabs.java.label": {
     "message": "Java й памʼять"
   },
-  "instance.settings.tabs.java.recommended-java-version": {
-    "message": "Для версії Minecraft цього примірника радимо Java {version}."
-  },
   "instance.settings.tabs.sharing": {
     "message": "Спільний доступ"
   },
@@ -4640,47 +4580,14 @@
   "search.filter.locked.instance.sync": {
     "message": "Синхронізувати з примірником"
   },
-  "search.filter.locked.server": {
-    "message": "Надано сервером"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "До примірника сервера можна додавати лише клієнтські моди"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Версія гри надана сервером"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Завантажувач наданий сервером"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Синхронізувати із сервером"
   },
   "settings.sidebar.label.account": {
     "message": "Обліковий запис"
   },
   "settings.sidebar.label.display": {
     "message": "Дисплей"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "Скопіювати деталі"
-  },
-  "app.download-manager.empty": {
-    "message": "Немає завдань установлення"
-  },
-  "app.download-manager.hide": {
-    "message": "Приховати завдання встановлення"
-  },
-  "app.download-manager.show": {
-    "message": "Показати завдання встановлення"
-  },
-  "app.download-manager.verifying": {
-    "message": "Перевірка"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Жоден користувач ще не приєднався"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "Жоден користувач не відповідає вашим фільтрам."
   },
   "app.java-selector.already-installed": {
     "message": "Уже встановлено"
@@ -4691,9 +4598,6 @@
   "app.java-selector.test-installation": {
     "message": "Протестувати інсталяцію Java"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Щоб запустити гру, вам необхідно встановити оновлення «{name}»."
-  },
   "app.news.view-all": {
     "message": "Переглянути всі новини"
   },
@@ -4702,96 +4606,6 @@
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "Вибрати новий каталог застосунку"
-  },
-  "app.settings.resource-management.store.attention": {
-    "message": "Деякі файли потребують уваги"
-  },
-  "app.settings.resource-management.store.issues": {
-    "message": "Переглянути {count, plural, one {# проблему} few {# проблеми} many {# проблем} other {# проблем}}"
-  },
-  "app.settings.resource-management.store.repair": {
-    "message": "Перевірити й виправити"
-  },
-  "app.settings.resource-management.store.repair.running-description": {
-    "message": "Це закриє всі запущені примірники."
-  },
-  "app.settings.resource-management.store.repair.verify-description": {
-    "message": "Перевірити наявність відсутніх або пошкоджених файлів та відновити їх."
-  },
-  "app.settings.resource-management.store.repairing": {
-    "message": "Перевірка та виправлення…"
-  },
-  "app.settings.resource-management.store.verification-result": {
-    "message": "Перевірено {checked, plural, one {# файл} few {# файли} many {# файлів} other {# файлу}} та виконано {repaired, plural, one {# виправлення} few {# виправленя} many {# виправлень} other {# виправлення}}."
-  },
-  "app.settings.resource-management.store.verified": {
-    "message": "Перевірку завершено"
-  },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Зберегти налаштування"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Ви маєте незбереженні зміни."
-  },
-  "app.sync-instances-update.badge": {
-    "message": "У цьому оновленні"
-  },
-  "app.sync-instances-update.choose-source.all": {
-    "message": "Виберіть із якого примірника копіювати ваші налаштування, пакети ресурсів, історію команд, ПШД режиму творчости та сервери мережевої гри. Їх буде використано лише для первинної синхронізації, опісля ви можете редагувати її з будь-якого примірника."
-  },
-  "app.sync-instances-update.choose-source.all-title": {
-    "message": "Виберіть джерело синхронізації"
-  },
-  "app.sync-instances-update.creative-hotbars": {
-    "message": "Синхронізувати ПШД творчости"
-  },
-  "app.sync-instances-update.description": {
-    "message": "Тепер ви можете синхронізувати налаштування гри, сервери, пакети ресурсів і багато іншого між вашими примірниками, щоб усе залишалося однаковим щоразу, коли ви граєте!"
-  },
-  "app.sync-instances-update.load-error": {
-    "message": "Не вдалося завантажити ваші налаштування синхронізації. Будь ласка, спробуйте ще раз."
-  },
-  "app.sync-instances-update.manage-later": {
-    "message": "Ви можете увімкнути синхронізацію зараз, або ж пізніше в налаштуваннях застосунку."
-  },
-  "app.sync-instances-update.notification.description": {
-    "message": "Зберігайте налаштування гри, сервери, пакети ресурсів й інше між примірниками."
-  },
-  "app.sync-instances-update.notification.dismiss": {
-    "message": "Відхилити"
-  },
-  "app.sync-instances-update.notification.title": {
-    "message": "Синхронізуйте ваші примірники"
-  },
-  "app.sync-instances-update.notification.view-update": {
-    "message": "Переглянути оновлення"
-  },
-  "app.sync-instances-update.retry": {
-    "message": "Спробувати ще раз"
-  },
-  "app.sync-instances-update.skip": {
-    "message": "Пропустити"
-  },
-  "app.sync-instances-update.sync-all": {
-    "message": "Синхронізувати все"
-  },
-  "app.sync-instances-update.title": {
-    "message": "Синхронізуйте ваші примірники"
-  },
-  "installation-settings.shared-instance.title": {
-    "message": "Скасувати публікацію примірника"
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "Скасувати публікацію спільного примірника"
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "Скасування публікації..."
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "Скасування публікації спільного примірника"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "Скасувати публікацію спільного примірника"
   },
   "instance.settings.defaults.open-app-settings": {
     "message": "Керувати усталеними налаштуваннями"
@@ -4834,32 +4648,5 @@
   },
   "instance.settings.sharing.revoke-invite.header": {
     "message": "Відкликати запрошення"
-  },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Ваш екземпляр використовує стандартні хуки запуску, якщо ви не перевизначите їх тут."
-  },
-  "instance.settings.tabs.hooks.title": {
-    "message": "Власні параметри запуску"
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Керування синхронізованими налаштуваннями"
-  },
-  "instance.settings.tabs.window": {
-    "message": "Власні налаштування вікна"
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "Додано"
-  },
-  "instance.shared-instance.publish-review.changes-tab": {
-    "message": "Зміни"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "Опублікувати оновлення"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "Видалено"
-  },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "Основний примірник видалено. Цей примірник досі доступний, але вже не прив'язаний та не отримуватиме оновлення."
   }
 }

@@ -281,9 +281,6 @@
   "app.browse.project-type.mods": {
     "message": "모드"
   },
-  "app.browse.project-type.plugins": {
-    "message": "플러그인"
-  },
   "app.browse.project-type.resource-packs": {
     "message": "리소스 팩"
   },
@@ -776,15 +773,6 @@
   "app.instance.navigation.back-to-instance": {
     "message": "인스턴스로 돌아가기"
   },
-  "app.instance.server.offline.description": {
-    "message": "서버가 오프라인입니다. Minecraft를 실행할 순 있지만 연결은 제한됩니다."
-  },
-  "app.instance.server.offline.launch-anyway": {
-    "message": "어쨌든 실행"
-  },
-  "app.instance.server.offline.title": {
-    "message": "서버가 오프라인입니다"
-  },
   "app.instance.server.status.unknown": {
     "message": "상태 알 수 없음"
   },
@@ -1076,15 +1064,6 @@
   "app.library.filter.game-version": {
     "message": "게임 버전"
   },
-  "app.library.filter.install-state": {
-    "message": "설치 상태"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "설치됨"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "설치되지 않음"
-  },
   "app.library.filter.instance-type": {
     "message": "인스턴스 유형"
   },
@@ -1102,24 +1081,6 @@
   },
   "app.library.filter.loader": {
     "message": "로더"
-  },
-  "app.library.filter.owner": {
-    "message": "소유자"
-  },
-  "app.library.filter.owner.me": {
-    "message": "나"
-  },
-  "app.library.filter.owner.others": {
-    "message": "기타"
-  },
-  "app.library.filter.sharing": {
-    "message": "공유"
-  },
-  "app.library.filter.sharing.not-shared": {
-    "message": "공유되지 않음"
-  },
-  "app.library.filter.sharing.shared": {
-    "message": "공유됨"
   },
   "app.library.group-by.custom-group": {
     "message": "사용자 지정 그룹"
@@ -3374,24 +3335,6 @@
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "앱 캐시를 비울까요?"
   },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "복사됨"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "광고 정보 복사"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "부적절하거나 불쾌감을 주는 광고를 발견하셨나요? 광고가 표시되는 동안 광고 정보를 복사하여 <support>Modrinth 지원팀</support>에 보내 주세요. 검토 후 해당 광고를 삭제하겠습니다."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "광고를 불러올 때까지 기다린 후 다시 시도하세요."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "광고를 찾을 수 없음"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "광고 신고"
-  },
   "app.shared-instance-publish.preparing": {
     "message": "업데이트 준비 중..."
   },
@@ -4274,9 +4217,6 @@
   "instance.settings.tabs.java.label": {
     "message": "Java 및 메모리"
   },
-  "instance.settings.tabs.java.recommended-java-version": {
-    "message": "해당 인스턴스의 마인크래프트 버전에서는 Java {version} 사용을 권장합니다."
-  },
   "instance.settings.tabs.sharing": {
     "message": "공유"
   },
@@ -4607,47 +4547,14 @@
   "search.filter.locked.instance.sync": {
     "message": "인스턴스와 동기화"
   },
-  "search.filter.locked.server": {
-    "message": "서버에 의해 관리됨"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "서버 인스턴스에는 클라이언트 전용 모드만 추가할 수 있습니다"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "게임 버전은 서버에서 제공됩니다"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "로더는 서버에서 제공됩니다"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "서버와 동기화"
   },
   "settings.sidebar.label.account": {
     "message": "계정"
   },
   "settings.sidebar.label.display": {
     "message": "디스플레이"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "세부 정보 복사"
-  },
-  "app.download-manager.empty": {
-    "message": "설치 작업 없음"
-  },
-  "app.download-manager.hide": {
-    "message": "설치 작업 숨기기"
-  },
-  "app.download-manager.show": {
-    "message": "설치 작업 보이기"
-  },
-  "app.download-manager.verifying": {
-    "message": "검증 중"
-  },
-  "app.instance.share.members.empty": {
-    "message": "아직 참여한 사용자가 없습니다"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "필터에 일치하는 사용자가 없습니다."
   },
   "app.java-selector.already-installed": {
     "message": "이미 설치됨"
@@ -4657,9 +4564,6 @@
   },
   "app.java-selector.test-installation": {
     "message": "Java 설치 테스트"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "{name} 플레이를 진행하려면 업데이트가 필요합니다. 게임을 실행하려면 최신 버전 업데이트를 진행하세요."
   },
   "app.news.view-all": {
     "message": "모든 뉴스 보기"
@@ -4678,96 +4582,6 @@
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "새 앱 디렉터리 선택"
-  },
-  "app.settings.resource-management.store.attention": {
-    "message": "아직 일부 파일에 확인이 필요합니다"
-  },
-  "app.settings.resource-management.store.issues": {
-    "message": "문제 {count, plural, other {#}}개 보기"
-  },
-  "app.settings.resource-management.store.repair": {
-    "message": "검증 및 복구"
-  },
-  "app.settings.resource-management.store.repair.running-description": {
-    "message": "이 작업은 실행 중인 모든 인스턴스를 닫습니다."
-  },
-  "app.settings.resource-management.store.repair.verify-description": {
-    "message": "누락되거나 손상된 파일을 확인하고 복구합니다."
-  },
-  "app.settings.resource-management.store.repairing": {
-    "message": "검증 및 복구 중..."
-  },
-  "app.settings.resource-management.store.verification-result": {
-    "message": "{checked}개의 파일을 확인했으며 {repaired}개를 복구했습니다."
-  },
-  "app.settings.resource-management.store.verified": {
-    "message": "검증 완료"
-  },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "설정 저장"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "저장되지 않은 변경 사항이 있습니다."
-  },
-  "app.sync-instances-update.badge": {
-    "message": "이번 업데이트로 추가됨"
-  },
-  "app.sync-instances-update.choose-source.all": {
-    "message": "게임 설정, 리소스 팩, 명령어 기록, 크리에이티브 단축바, 멀티플레이 서버를 복사할 인스턴스를 선택하세요. 이 설정들은 초기 동기화에만 사용되며, 이후에는 아무 인스턴스에서 편집할 수 있습니다."
-  },
-  "app.sync-instances-update.choose-source.all-title": {
-    "message": "동기화 원본 선택"
-  },
-  "app.sync-instances-update.creative-hotbars": {
-    "message": "크리에이티브 단축바 동기화"
-  },
-  "app.sync-instances-update.description": {
-    "message": "이제 게임 설정, 서버, 리소스 팩 등의 옵션을 인스턴스 간에 동기화할 수 있습니다. 무엇을 플레이하든 전부 유지하세요!"
-  },
-  "app.sync-instances-update.load-error": {
-    "message": "동기화 설정을 불러올 수 없습니다. 다시 시도해 주세요."
-  },
-  "app.sync-instances-update.manage-later": {
-    "message": "이제 동기화를 활성화할 수 있으며 후에 앱 설정에서 관리할 수 있습니다."
-  },
-  "app.sync-instances-update.notification.description": {
-    "message": "게임 설정, 서버, 리소스 팩 등을 동기화하여 인스턴스 간에 유지하세요."
-  },
-  "app.sync-instances-update.notification.dismiss": {
-    "message": "닫기"
-  },
-  "app.sync-instances-update.notification.title": {
-    "message": "인스턴스 동기화"
-  },
-  "app.sync-instances-update.notification.view-update": {
-    "message": "업데이트 보기"
-  },
-  "app.sync-instances-update.retry": {
-    "message": "다시 시도"
-  },
-  "app.sync-instances-update.skip": {
-    "message": "건너뛰기"
-  },
-  "app.sync-instances-update.sync-all": {
-    "message": "모두 동기화"
-  },
-  "app.sync-instances-update.title": {
-    "message": "인스턴스 동기화"
-  },
-  "installation-settings.shared-instance.title": {
-    "message": "인스턴스 게시 취소"
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "공유 인스턴스 게시 취소"
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "게시 취소 중..."
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "공유 인스턴스 게시 취소 중"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "공유 인스턴스 게시 취소"
   },
   "instance.settings.defaults.open-app-settings": {
     "message": "기본 설정 관리"
@@ -4811,61 +4625,7 @@
   "instance.settings.sharing.revoke-invite.header": {
     "message": "초대 철회"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Java 및 메모리"
-  },
-  "instance.settings.tabs.hooks.title": {
-    "message": "맞춤형 게임 실행 훅"
-  },
   "instance.settings.tabs.java.default-settings-description": {
     "message": "여기에서 별도로 설정하지 않으면 이 인스턴스에는 기본 Java 및 메모리 설정이 적용됩니다."
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "동기화된 설정 관리"
-  },
-  "instance.settings.tabs.window": {
-    "message": "창 맞춤 설정"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "여기에서 별도로 설정하지 않으면 이 인스턴스에는 기본 창 설정이 적용됩니다."
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "추가됨"
-  },
-  "instance.shared-instance.publish-review.changes-description": {
-    "message": "마지막 업데이트 이후 감지된 변경 사항을 검토하세요. 이는 게시할 때 자동으로 포함됩니다."
-  },
-  "instance.shared-instance.publish-review.changes-tab": {
-    "message": "변경사항"
-  },
-  "instance.shared-instance.publish-review.file-type-not-allowed": {
-    "message": "이 유형의 파일은 게시할 수 없습니다."
-  },
-  "instance.shared-instance.publish-review.files-description": {
-    "message": "감지된 변경사항과 더불어 파일을 추가할 수도 있습니다. 게시하고자 하는 추가 파일을 선택하세요."
-  },
-  "instance.shared-instance.publish-review.files-tab": {
-    "message": "파일"
-  },
-  "instance.shared-instance.publish-review.header": {
-    "message": "업데이트 게시"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "업데이트 업로드"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "삭제됨"
-  },
-  "instance.shared-instance.publish-review.storage-over-limit": {
-    "message": "{size}는 제한을 초과합니다. 업데이트 게시를 위해 일부 파일을 제외해 주세요."
-  },
-  "instance.shared-instance.publish-review.storage-title": {
-    "message": "저장소 허용량"
-  },
-  "instance.shared-instance.publish-review.storage-usage": {
-    "message": "{limit} 중 {used}"
-  },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "기본 인스턴스가 삭제되었습니다. 이 인스턴스는 계속 사용 가능하지만, 더 이상 연동되지 않으며 업데이트를 받지 않습니다."
   }
 }

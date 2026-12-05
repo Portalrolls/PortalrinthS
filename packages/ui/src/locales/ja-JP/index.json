@@ -644,9 +644,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} 件更新されました"
   },
-  "content.enabled-for.description": {
-    "defaultMessage": "このコンテンツが有効になる場所を選択してください。 [アクション] トグルを使用して、完全に有効または無効にします。"
-  },
   "content.enabled-for.label": {
     "defaultMessage": "有効化する"
   },
@@ -3575,15 +3572,6 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "なぜModrinth Appを使うのか"
   },
-  "modal.tabbed.collapse": {
-    "defaultMessage": "折りたたむ"
-  },
-  "modal.tabbed.collapse-sidebar": {
-    "defaultMessage": "サイドバーを折りたたむ"
-  },
-  "modal.tabbed.expand-sidebar": {
-    "defaultMessage": "サイドバーを展開する"
-  },
   "notification.error.title": {
     "defaultMessage": "エラーが発生しました"
   },
@@ -6011,12 +5999,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural,one {# バックアップが選択されました} other {# バックアップが選択されました}}"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "バックアップはすでにキューに入れられているか、進行中です"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "手動バックアップ用の{limit, plural, one {#枠} other {#枠}}をすべて使用中です"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "削除後, {count, plural, one {これらのバックアップは} other {これらのバックアップは}} 二度と復元することができません。完全に削除されます。"
   },
@@ -6031,9 +6013,6 @@
   },
   "servers.backups.delete-modal.header": {
     "defaultMessage": "{count, plural, one {バックアップ} other {バックアップ}}を削除する"
-  },
-  "servers.backups.delete.error": {
-    "defaultMessage": "{count, plural, one {バックアップ} other {#件のバックアップ}}を削除できませんでした"
   },
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "自動"
@@ -6119,74 +6098,8 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "バックアップパックはありません"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "自動"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "作成日"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "作成者"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "名前"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "{username}のアバター"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "サポート"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "{name}のその他のオプション"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "検索に一致するバックアップはありません。"
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "名前を変更"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "復元"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "バックアップの検索"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "{count, plural, one {#件のバックアップ} other {#件のバックアップ}}を検索…"
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "バックアップ履歴"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {#日} other {#日}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "{days, plural, one {毎日} other {#日ごと}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "{hours}時間ごと"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours}時間"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "毎週"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "自動"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "サーバーのバックアップを読み込めませんでした。"
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "バックアップの読み込めませんでした"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "バックアップ操作はすでにキューに入れられているか、進行中です"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "バックアップを復元する前にサーバーを停止してください"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "自動バックアップの枠を減らすと、{count, plural, one {最も古い自動バックアップ} other {古い順に#件の自動バックアップ}}が完全に削除されます。この操作は元に戻せません。"
@@ -6203,47 +6116,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "自動バックアップを削除しますか？"
   },
-  "servers.backups.slots.auto.duration-hours-minutes": {
-    "defaultMessage": "{hours}時間{minutes}分"
-  },
-  "servers.backups.slots.auto.duration-minutes": {
-    "defaultMessage": "{minutes}分"
-  },
-  "servers.backups.slots.auto.next-in": {
-    "defaultMessage": "次回は{time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "次のバックアップが間もなく開始されます"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "オフ"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "設定で自動バックアップをオンにする"
-  },
-  "servers.backups.slots.auto.replaces-oldest": {
-    "defaultMessage": "{time}に最も古いバックアップを置き換えます"
-  },
-  "servers.backups.slots.auto.replaces-oldest-soon": {
-    "defaultMessage": "最も古いバックアップをまもなく置き換えます"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "自動バックアップ"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, one {#枠} other {#枠}}"
-  },
-  "servers.backups.slots.manual.kept-until-deleted": {
-    "defaultMessage": "削除するまで保持されます"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "手動バックアップ"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "バックアップを作成"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "その他のバックアップ オプション"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "バックアップ作成中"
@@ -7156,24 +7030,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "SFTPの資格情報が更新されました"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "定期的にサーバーを自動的にバックアップします。"
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "自動バックアップ"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "バックアップ間隔"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "バックアップの全{limit}枠を手動と自動にどう割り当てるかを選択します。"
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "手動バックアップスロット"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "バックアップ設定の更新に失敗しました"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "行動ログ"
@@ -8693,106 +8549,7 @@
   "version.supplementary-resources.type": {
     "defaultMessage": "タイプ"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "アップロードしました"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "作者"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "クライアントはファイルに依存します"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "クライアントファイルが保存されました"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "警告はありません"
-  },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "CurseForgeのmodpackをインストールする"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "CurseForgeのmodpackをインストールする"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "そのURLでCurseForge modpackが見つかりませんでした。"
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "CurseForge modpackが見つかりません"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "リンクを入力"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "URLはCurseForgeのmodpackバージョンのURLである必要があります。"
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "バージョンページのURLをコピーして、以下に貼り付けてください。"
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "URLをコピー"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "CurseForgeを閲覧して、目的のMODパックを探してください。"
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "Modパックを探す"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "「ファイル」タブを開き、インストールするバージョンを選択してください。"
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "バージョンを選択"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "コンテンツの無効化に失敗しました"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "コンテンツの有効化に失敗しました"
-  },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "外部コンテンツ"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "このファイルは Modrinth 上で公開されていません"
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "警告"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "このMODはクライアント側のMODに依存しているため、サーバーの起動時に問題が発生する可能性があります。"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "これはクライアント側のMODであり、サーバーの起動時に問題を引き起こす可能性があります。"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "これは依存関係としてインストールされたクライアント側のMODであり、サーバーの起動時に問題を引き起こす可能性があります。"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "最大の長さ："
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "こちらに移動しました！"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "次回から表示しない"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "サーバー設定の場所が移動しました"
-  },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "インストール中に予期しないエラーが発生しました。時間をおいて再度お試しください。"
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "インストールの失敗"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "アップロード中に予期しないエラーが発生しました。時間をおいて再度お試しください。"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "モッドパックのアップロード失敗"
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "アップロード中 ({percent, number}%)"
   }
 }

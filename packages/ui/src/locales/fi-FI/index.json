@@ -1166,21 +1166,6 @@
   "button.reinstall-modpack": {
     "defaultMessage": "Asenna modipaketti uudelleen"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "Ladattu palvelimelle"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "Tekijä"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "Käyttäjä on riippuvainen tiedostosta"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "Käyttäjätiedosto säilytetty"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "Ei varoituksia"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count, plural, one {# tekijä} other {# tekijät}}"
   },

@@ -284,9 +284,6 @@
   "app.browse.project-type.mods": {
     "message": "Mod"
   },
-  "app.browse.project-type.plugins": {
-    "message": "Plugin"
-  },
   "app.browse.project-type.resource-packs": {
     "message": "Pacchetti di risorse"
   },
@@ -785,15 +782,6 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Torna all'istanza"
   },
-  "app.instance.server.offline.description": {
-    "message": "Il server al momento non è in linea. Puoi comunque avviare Minecraft, ma non riuscirai a connetterti."
-  },
-  "app.instance.server.offline.launch-anyway": {
-    "message": "Avvia comunque"
-  },
-  "app.instance.server.offline.title": {
-    "message": "Il server non è in linea"
-  },
   "app.instance.server.status.unknown": {
     "message": "Stato sconosciuto"
   },
@@ -1085,15 +1073,6 @@
   "app.library.filter.game-version": {
     "message": "Versione del gioco"
   },
-  "app.library.filter.install-state": {
-    "message": "Stato installazione"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Installato"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Non installato"
-  },
   "app.library.filter.instance-type": {
     "message": "Tipo di istanza"
   },
@@ -1111,24 +1090,6 @@
   },
   "app.library.filter.loader": {
     "message": "Loader"
-  },
-  "app.library.filter.owner": {
-    "message": "Proprietario"
-  },
-  "app.library.filter.owner.me": {
-    "message": "Tu"
-  },
-  "app.library.filter.owner.others": {
-    "message": "Altri"
-  },
-  "app.library.filter.sharing": {
-    "message": "Condivisione"
-  },
-  "app.library.filter.sharing.not-shared": {
-    "message": "Non condiviso"
-  },
-  "app.library.filter.sharing.shared": {
-    "message": "Condiviso"
   },
   "app.library.group-by.custom-group": {
     "message": "Gruppo personale"
@@ -3416,21 +3377,6 @@
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Svuotare la cache dell'app?"
   },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Copiati"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Copia info annuncio"
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Attendi che l'annuncio carichi, poi riprova."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "Nessun annuncio trovato"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Segnala un annuncio"
-  },
   "app.shared-instance-publish.preparing": {
     "message": "Preparazione…"
   },
@@ -4313,9 +4259,6 @@
   "instance.settings.tabs.java.label": {
     "message": "Java e memoria"
   },
-  "instance.settings.tabs.java.recommended-java-version": {
-    "message": "È consigliato usare Java {version} per la versione di Minecraft dell'istanza."
-  },
   "instance.settings.tabs.sharing": {
     "message": "Condivisione"
   },
@@ -4646,47 +4589,14 @@
   "search.filter.locked.instance.sync": {
     "message": "Sincronizza con l'istanza"
   },
-  "search.filter.locked.server": {
-    "message": "Determinato dal server"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "Solo mod lato client possono essere aggiunte all'istanza del server"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "La versione del gioco è determinata dal server"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Il loader è determinato dal server"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Sincronizza col server"
   },
   "settings.sidebar.label.account": {
     "message": "Account"
   },
   "settings.sidebar.label.display": {
     "message": "Visualizzazione"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "Copia info"
-  },
-  "app.download-manager.empty": {
-    "message": "Nessun processo"
-  },
-  "app.download-manager.hide": {
-    "message": "Nascondi i processi"
-  },
-  "app.download-manager.show": {
-    "message": "Mostra i processi"
-  },
-  "app.download-manager.verifying": {
-    "message": "Verifica"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Ancora nessun partecipante"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "Nessun utente trovato."
   },
   "app.java-selector.already-installed": {
     "message": "Già installata"
@@ -4697,9 +4607,6 @@
   "app.java-selector.test-installation": {
     "message": "Conferma dell'installazione di Java"
   },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "{name} richiede degli aggiornamenti. Installa l'ultima versione per poter giocare."
-  },
   "app.news.view-all": {
     "message": "Leggi altre notizie"
   },
@@ -4708,96 +4615,6 @@
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "Seleziona la nuova cartella dell'app"
-  },
-  "app.settings.resource-management.store.attention": {
-    "message": "Alcuni file richiedono attenzione"
-  },
-  "app.settings.resource-management.store.issues": {
-    "message": "Mostra {count, plural, one {# problema} other {# problemi}}"
-  },
-  "app.settings.resource-management.store.repair": {
-    "message": "Verifica e ripara"
-  },
-  "app.settings.resource-management.store.repair.running-description": {
-    "message": "Le istanze in esecuzione saranno chiuse."
-  },
-  "app.settings.resource-management.store.repair.verify-description": {
-    "message": "Controlla per file mancanti o danneggiati e riparali."
-  },
-  "app.settings.resource-management.store.repairing": {
-    "message": "Verifica e riparazione…"
-  },
-  "app.settings.resource-management.store.verification-result": {
-    "message": "{checked, plural, one {Controllato #} other {Controllati #}} file e fatto {repaired, plural, one {# riparazione} other {# riparazioni}}."
-  },
-  "app.settings.resource-management.store.verified": {
-    "message": "Verifica completata"
-  },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Salva"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Hai modifiche non salvate."
-  },
-  "app.sync-instances-update.badge": {
-    "message": "Novità"
-  },
-  "app.sync-instances-update.choose-source.all": {
-    "message": "Seleziona da quale istanze copiare le impostazioni di gioco, i pacchetti di risorse, la cronologia comandi, le barre rapide e i server multigiocatore. Saranno usate solo per la sincronizzazione iniziale, poi potrai modificarle in qualsiasi istanza."
-  },
-  "app.sync-instances-update.choose-source.all-title": {
-    "message": "Seleziona una fonte"
-  },
-  "app.sync-instances-update.creative-hotbars": {
-    "message": "Sincronizza le barre rapide"
-  },
-  "app.sync-instances-update.description": {
-    "message": "Ora puoi sincronizzare opzioni come le impostazioni di gioco, i server, i pacchetti di risorse e altro ancora tra le istanze, così tutto rimane uguale ogni volta che giochi!"
-  },
-  "app.sync-instances-update.load-error": {
-    "message": "Impossibile caricare le impostazioni di sincronizzazione. Riprova più tardi."
-  },
-  "app.sync-instances-update.manage-later": {
-    "message": "Puoi abilitare la sincronizzazione ora e gestirla più tardi nelle impostazioni."
-  },
-  "app.sync-instances-update.notification.description": {
-    "message": "Tieni le impostazioni di gioco, i server, i pacchetti di risorse e altro sincronizzate tra le istanze."
-  },
-  "app.sync-instances-update.notification.dismiss": {
-    "message": "Ignora"
-  },
-  "app.sync-instances-update.notification.title": {
-    "message": "Sincronizza le istanze"
-  },
-  "app.sync-instances-update.notification.view-update": {
-    "message": "Scopri di più"
-  },
-  "app.sync-instances-update.retry": {
-    "message": "Riprova"
-  },
-  "app.sync-instances-update.skip": {
-    "message": "Salta"
-  },
-  "app.sync-instances-update.sync-all": {
-    "message": "Sincronizza tutto"
-  },
-  "app.sync-instances-update.title": {
-    "message": "Sincronizza le istanze"
-  },
-  "installation-settings.shared-instance.title": {
-    "message": "Rimuovi l'istanza dai server"
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "Rimuovi l'istanza condivisa dai server"
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "Rimozione..."
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "Rimuovere l'istanza condivisa dai server"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "Rimuovi l'istanza condivisa dai server"
   },
   "instance.settings.defaults.open-app-settings": {
     "message": "Modifica le impostazioni"
@@ -4841,61 +4658,7 @@
   "instance.settings.sharing.revoke-invite.header": {
     "message": "Revoca invito"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "L'istanza userà gli hook di avvio predefiniti a meno che non li sovrascrivi qui."
-  },
-  "instance.settings.tabs.hooks.title": {
-    "message": "Hook di avvio personalizzati"
-  },
   "instance.settings.tabs.java.default-settings-description": {
     "message": "L'istanza userà le impostazioni di Java e memoria predefinite a meno che non le sovrascrivi qui."
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Gestisci impostazioni sincronizzate"
-  },
-  "instance.settings.tabs.window": {
-    "message": "Impostazioni della finestra personalizzate"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "L'istanza userà le impostazioni di finestra predefinite a meno che non le sovrascrivi qui."
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "Aggiunto"
-  },
-  "instance.shared-instance.publish-review.changes-description": {
-    "message": "Controlla le modifiche rilevate dall'ultimo aggiornamento. Queste saranno incluse automaticamente quando le invii."
-  },
-  "instance.shared-instance.publish-review.changes-tab": {
-    "message": "Modifiche"
-  },
-  "instance.shared-instance.publish-review.file-type-not-allowed": {
-    "message": "Non puoi inviare questo tipo di file."
-  },
-  "instance.shared-instance.publish-review.files-description": {
-    "message": "Puoi anche includere file singoli insieme alle modifiche rilevate. Seleziona i file aggiuntivi che vorresti pubblicare."
-  },
-  "instance.shared-instance.publish-review.files-tab": {
-    "message": "File"
-  },
-  "instance.shared-instance.publish-review.header": {
-    "message": "Invia aggiornamento"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "Invia"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "Rimosso"
-  },
-  "instance.shared-instance.publish-review.storage-over-limit": {
-    "message": "{size} oltre il limite. Deseleziona dei file per inviare l'aggiornamento."
-  },
-  "instance.shared-instance.publish-review.storage-title": {
-    "message": "Spazio consentito"
-  },
-  "instance.shared-instance.publish-review.storage-usage": {
-    "message": "{used} di {limit}"
-  },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "L'istanza principale è stata eliminata. È ancora disponibile localmente, ma non è più collegata e non riceverà aggiornamenti."
   }
 }

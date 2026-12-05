@@ -623,9 +623,6 @@
   "content.diff-modal.unknown-project": {
     "defaultMessage": "Неизвестно"
   },
-  "content.enabled-for.description": {
-    "defaultMessage": "Выберите, где контент включён. Переключайте его через «Действия»."
-  },
   "content.enabled-for.label": {
     "defaultMessage": "Включено для"
   },
@@ -3497,15 +3494,6 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "Преимущества Modrinth App"
   },
-  "modal.tabbed.collapse": {
-    "defaultMessage": "Свернуть"
-  },
-  "modal.tabbed.collapse-sidebar": {
-    "defaultMessage": "Свернуть боковую панель"
-  },
-  "modal.tabbed.expand-sidebar": {
-    "defaultMessage": "Развернуть боковую панель"
-  },
   "notification.error.title": {
     "defaultMessage": "Произошла ошибка"
   },
@@ -5927,12 +5915,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural,one {# резервная копия выбрана} other {резервная копия выбрана}}"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "Резервная копия уже в очереди или в процессе"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "Все {limit, plural, one {# слот для ручного резервного копирования} other {# слоты для ручного резервного копирования}}"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "После удаления {count, plural, =1 {эта резервная копия не может быть восстановлена} other {эти резервные копии не могут быть восстановлены}}. Удаление необратимо."
   },
@@ -5947,9 +5929,6 @@
   },
   "servers.backups.delete-modal.header": {
     "defaultMessage": "Удалить {count, plural,one {резервную копию} other {# резервных копий}}"
-  },
-  "servers.backups.delete.error": {
-    "defaultMessage": "Не удалось удалить {count, plural, =1 {резервную копию} one {# резервную копию} few {# резервные копии} other {# резервных копий}}"
   },
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "Авто"
@@ -6035,74 +6014,8 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "Резервных копий ещё нет"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Авто"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Создано"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Создано"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Название"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "Аватар {username}"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Поддержка"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "Больше настроек для {name}"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "Нет резервных копий по вашему запросу."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Переименовать"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Восстановить"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "Поиск резервных копий"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "Поиск по {count, plural, one {# резервной копии} other {# резервным копиям}}..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "История резервного копирования"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# день} few {# дня} other {# дней}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "{days, plural, =1 {Каждый день} one {Каждый # день} few {Каждые # дня} other {Каждые # дней}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "Каждые {hours}ч"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours} ч"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Еженедельно"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Авто"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "Не удалось загрузить резервные копии сервера."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "Ошибка загрузки резервных копий"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "Действие с резервной копией уже в очереди или в процессе"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "Остановите сервер перед восстановлением резервной копии"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "Меньше слотов автоматического резервного копирования значат {count, plural, one {ваша самая старая автоматическая резервная копия} other {ваши # самы старые автоматические резервные копии}} будут удалены немедленно. Это действие не может быть отменено."
@@ -6119,47 +6032,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "Удалить автоматические резервные копии?"
   },
-  "servers.backups.slots.auto.duration-hours-minutes": {
-    "defaultMessage": "{hours} ч. {minutes} мин."
-  },
-  "servers.backups.slots.auto.duration-minutes": {
-    "defaultMessage": "{minutes} мин."
-  },
-  "servers.backups.slots.auto.next-in": {
-    "defaultMessage": "Далее в {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "Скоро следующая резервная копия"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "Выкл"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "Включите автоматические резервные копии в настройках"
-  },
-  "servers.backups.slots.auto.replaces-oldest": {
-    "defaultMessage": "Заменяет самую старую в {time}"
-  },
-  "servers.backups.slots.auto.replaces-oldest-soon": {
-    "defaultMessage": "Самая старая копия скоро заменится"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "Авторезервирование"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, one {# ячейка} few {# ячейки} other {# ячеек}}"
-  },
-  "servers.backups.slots.manual.kept-until-deleted": {
-    "defaultMessage": "Оставить до удаления"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "Ручное резервное копирование"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Создать резервную копию"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "Больше опций резервных копий"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "Выполняется создание резервной копии"
@@ -7069,24 +6943,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "Учётные данные SFTP обновлены"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "Автоматически создавать резервные копии твоего сервера через регулярные промежутки времени."
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "Авторезервирование"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "Интервал резервного копирования"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "Выберите, сколько из доступных вам {limit} слотов для резервных копий использовать для ручного и автоматического резервного копирования."
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "Ручные резервные места"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "Не удалось обновить настройки резервных копий"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "Журнал действий"
@@ -8603,21 +8459,6 @@
   "version.supplementary-resources.type": {
     "defaultMessage": "Тип"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "Загружено"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "Автор"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "Клиент зависит от файла"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "Файл для клиента сохранен"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "Без предупреждений"
-  },
   "content.page-layout.bulk-freeze": {
     "defaultMessage": "Заморозить версию"
   },
@@ -8627,101 +8468,11 @@
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count, plural, one {# автор} few {# автора} other {# авторов}}"
   },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "Установить сборку из CurseForge"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "Установить сборку из CurseForge"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "Не удалось найти сборку модов на CurseForge по этому URL."
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "Сборка модов CurseForge не найдена"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "Вставьте ссылку"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "URL должен соответствовать URL версии сборки на CurseForge."
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "Скопируйте ссылку на страницу версии и вставьте его ниже."
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "Скопируйте ссылку"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "Найдите необходимую вам сборку на CurseForge."
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "Найдите сборку"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "Перейдите во вкладку \"Файлы\" и выберите версию для установки."
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "Выберите версию"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "Не удалось отключить контент"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "Не удалось включить контент"
-  },
   "image-viewer.editor.tool.fill": {
     "defaultMessage": "Заливка"
   },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "Сторонний"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "Этот файл не с Modrinth."
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "Предупреждения"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "Этот мод зависит от клиентского мода и может вызвать проблемы при запуске сервера"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "Это клиентский мод — он может вызвать проблемы при запуске сервера"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "Это клиентский мод, который был установлен в качестве зависимости — он может вызвать проблемы при запуске сервера"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "Символов:"
-  },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "Следующий {time}"
-  },
-  "servers.backups.slots.manual.description": {
-    "defaultMessage": "Создано вручную"
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "Теперь они находятся здесь!"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "Больше не показывать"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "Настройки сервера перемещены"
-  },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "Произошла непредвиденная ошибка во время установки. Пожалуйста, попробуйте позже."
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "Установка не удалась"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "Произошла непредвиденная ошибка во время загрузки. Пожалуйста, попробуйте снова позже."
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "Загрузка сборки не удалась"
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "Загружается ({percent, number}%)"
   },
   "files.transfer.move-title": {
     "defaultMessage": "Переместить {count, plural, one {# элемент} few {# элемента} other {# элементов}}"

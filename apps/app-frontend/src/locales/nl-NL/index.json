@@ -284,9 +284,6 @@
   "app.browse.project-type.mods": {
     "message": "Mods"
   },
-  "app.browse.project-type.plugins": {
-    "message": "Plug-ins"
-  },
   "app.browse.project-type.resource-packs": {
     "message": "Bronpakketten"
   },
@@ -785,15 +782,6 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Terug naar de instantie"
   },
-  "app.instance.server.offline.description": {
-    "message": "Deze server is momenteel offline. Je kunt Minecraft nog steeds opstarten, maar het lukt wellicht niet om verbinding te maken."
-  },
-  "app.instance.server.offline.launch-anyway": {
-    "message": "Toch lanceren"
-  },
-  "app.instance.server.offline.title": {
-    "message": "Server is offline."
-  },
   "app.instance.server.status.unknown": {
     "message": "Status onbekend"
   },
@@ -1085,15 +1073,6 @@
   "app.library.filter.game-version": {
     "message": "Spel versie"
   },
-  "app.library.filter.install-state": {
-    "message": "Installatiestatus"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Geïnstalleerd"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Niet geïnstalleerd"
-  },
   "app.library.filter.instance-type": {
     "message": "Type instantie"
   },
@@ -1111,24 +1090,6 @@
   },
   "app.library.filter.loader": {
     "message": "Lader"
-  },
-  "app.library.filter.owner": {
-    "message": "Eigenaar"
-  },
-  "app.library.filter.owner.me": {
-    "message": "Jij"
-  },
-  "app.library.filter.owner.others": {
-    "message": "Anderen"
-  },
-  "app.library.filter.sharing": {
-    "message": "Bezig met delen"
-  },
-  "app.library.filter.sharing.not-shared": {
-    "message": "Niet gedeeld"
-  },
-  "app.library.filter.sharing.shared": {
-    "message": "Gedeeld"
   },
   "app.library.group-by.custom-group": {
     "message": "Aangepaste groep"
@@ -3383,24 +3344,6 @@
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Wis app cache?"
   },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Gekopieerd"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Kopieer advertentiedetails"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "Heb je een ongepaste of aanstootgevende advertentie gezien? Kopieer de details van de advertentie terwijl hij afspeelt en stuur ze naar <support>Modrinth Support</support>. We zullen de advertentie beoordelen en verwijderen als nodig."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Wacht totdat de advertentie geladen is en probeer het dan opnieuw."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "Geen advertentie gevonden"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Meld een reclame"
-  },
   "app.shared-instance-publish.preparing": {
     "message": "Update voorbereiden..."
   },
@@ -4205,9 +4148,6 @@
   "instance.settings.tabs.java.label": {
     "message": "Java en geheugen"
   },
-  "instance.settings.tabs.java.recommended-java-version": {
-    "message": "Java {version} wordt aanbevolen voor de Minecraft-versie van deze instantie."
-  },
   "instance.settings.tabs.sharing": {
     "message": "Delen"
   },
@@ -4529,9 +4469,6 @@
   "search.filter.locked.instance.sync": {
     "message": "Synchroniseer installatie"
   },
-  "search.filter.locked.server": {
-    "message": "Verstrekt door de server"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "Alleen client-side mods kunnen toegevoegd worden aan de server instantie"
   },
@@ -4541,27 +4478,6 @@
   "settings.sidebar.label.display": {
     "message": "Weergave"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Details kopiëren"
-  },
-  "app.download-manager.empty": {
-    "message": "Geen installatietaken"
-  },
-  "app.download-manager.hide": {
-    "message": "Verberg installatietaken"
-  },
-  "app.download-manager.show": {
-    "message": "Toon installatietaken"
-  },
-  "app.download-manager.verifying": {
-    "message": "Bezig met controleren"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Nog geen gebruikers zijn lid geworden"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "Geen gebruikers voldoen aan je filters."
-  },
   "app.java-selector.already-installed": {
     "message": "Al geïnstalleerd"
   },
@@ -4570,9 +4486,6 @@
   },
   "app.java-selector.test-installation": {
     "message": "Java-installatie testen"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Er is een update nodig om {name} te spelen. Werk het spel bij naar de nieuwste versie om het te kunnen starten."
   },
   "app.news.view-all": {
     "message": "Bekijk al het nieuws"
@@ -4585,96 +4498,6 @@
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "Kies een nieuwe app-folder"
-  },
-  "app.settings.resource-management.store.attention": {
-    "message": "Sommige bestanden vereisen nog steeds aandacht"
-  },
-  "app.settings.resource-management.store.issues": {
-    "message": "Bekijk {count, plural, one {# probleem} other {# problemen}}"
-  },
-  "app.settings.resource-management.store.repair": {
-    "message": "Controleer en herstel"
-  },
-  "app.settings.resource-management.store.repair.running-description": {
-    "message": "Dit zal alle lopende instanties sluiten."
-  },
-  "app.settings.resource-management.store.repair.verify-description": {
-    "message": "Controleer op ontbrekende of beschadigde bestanden en repareer ze."
-  },
-  "app.settings.resource-management.store.repairing": {
-    "message": "Controleren en herstellen..."
-  },
-  "app.settings.resource-management.store.verification-result": {
-    "message": "{checked, plural, one {# bestand} other {# bestanden}} gecontroleerd, {repaired, plural, one {# reparatie} other {# reparaties}} gemaakt."
-  },
-  "app.settings.resource-management.store.verified": {
-    "message": "Verificatie voltooid"
-  },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Sla instellingen op"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Je hebt niet-opgeslagen wijzigingen."
-  },
-  "app.sync-instances-update.badge": {
-    "message": "Nieuw deze update"
-  },
-  "app.sync-instances-update.choose-source.all": {
-    "message": "Kies vanuit welke instantie uw spelinstellingen, bronpakketten, opdrachtgeschiedenis, creatieve werkbalken, en multiplayer servers gekopieerd worden. Deze instellingen worden alleen gebruikt voor de initiële synchronisatie, en U kunt deze hierna vanuit elke instantie aanpassen."
-  },
-  "app.sync-instances-update.choose-source.all-title": {
-    "message": "Kies synchronisatiebron"
-  },
-  "app.sync-instances-update.creative-hotbars": {
-    "message": "Sync creatieve werkbalken"
-  },
-  "app.sync-instances-update.description": {
-    "message": "U kunt nu opties zoals spelinstellingen, servers, bronpakketten, en meer synchroniseren tussen uw instanties, zodat alles hetzelfde blijft elke keer dat u speelt!"
-  },
-  "app.sync-instances-update.load-error": {
-    "message": "Kon uw synchronisatieinstellingen niet laden. Probeer het opnieuw."
-  },
-  "app.sync-instances-update.manage-later": {
-    "message": "Je kunt nu synchroniseren inschakelen en het later beheren in je app-instellingen."
-  },
-  "app.sync-instances-update.notification.description": {
-    "message": "Houd spelinstellingen, servers, bronpakketten en meer gesynchroniseerd over je instanties."
-  },
-  "app.sync-instances-update.notification.dismiss": {
-    "message": "Negeer"
-  },
-  "app.sync-instances-update.notification.title": {
-    "message": "Synchroniseer uw instanties"
-  },
-  "app.sync-instances-update.notification.view-update": {
-    "message": "Bekijk de update"
-  },
-  "app.sync-instances-update.retry": {
-    "message": "Probeer opnieuw"
-  },
-  "app.sync-instances-update.skip": {
-    "message": "Sla over"
-  },
-  "app.sync-instances-update.sync-all": {
-    "message": "Synchroniseer alles"
-  },
-  "app.sync-instances-update.title": {
-    "message": "Synchroniseer uw instanties"
-  },
-  "installation-settings.shared-instance.title": {
-    "message": "Instantie terugtrekken"
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "Gedeelde instantie terugtrekken"
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "Terugtrekken..."
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "Gedeelde instantie terugtrekken"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "Gedeelde instantie terugtrekken"
   },
   "instance.settings.defaults.open-app-settings": {
     "message": "Standaardinstellingen beheren"
@@ -4718,12 +4541,6 @@
   "instance.settings.sharing.revoke-invite.header": {
     "message": "Uitnodiging intrekken"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Je instantie gebruikt de standaard launch-hooks tenzij je ze hier overschrijft."
-  },
-  "instance.settings.tabs.hooks.title": {
-    "message": "Aangepaste opstart haakjes"
-  },
   "instance.settings.tabs.java.default-settings-description": {
     "message": "Je instantie gebruikt de standaard Java en geheugen -instellingen tenzij je ze hier overschrijft."
   },
@@ -4738,53 +4555,5 @@
   },
   "instance.settings.tabs.java.java-memory": {
     "message": "Aangepaste geheugentoewijzing"
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Beheer gesynchroniseerde instellingen"
-  },
-  "instance.settings.tabs.window": {
-    "message": "Aangepaste venster instellingen"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "Je instantie gebruikt de standaard vensterwaarden tenzij je ze hier overschrijft."
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "Toegevoegd"
-  },
-  "instance.shared-instance.publish-review.changes-description": {
-    "message": "Bekijk de wijzigingen die we sinds de laatste update hebben gedetecteerd. Deze worden automatisch toegevoegd wanneer je pusht."
-  },
-  "instance.shared-instance.publish-review.changes-tab": {
-    "message": "Wijzigingen"
-  },
-  "instance.shared-instance.publish-review.file-type-not-allowed": {
-    "message": "Je hebt geen toestemming om dit bestandstype te pushen."
-  },
-  "instance.shared-instance.publish-review.files-description": {
-    "message": "Je kan ook losse bestanden naast de gedetecteerde wijzigingen toevoegen. Selecteer eventuele extra bestanden die je ook wilt publiceren."
-  },
-  "instance.shared-instance.publish-review.files-tab": {
-    "message": "Bestanden"
-  },
-  "instance.shared-instance.publish-review.header": {
-    "message": "Push update"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "Update verzenden"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "Verwijderd"
-  },
-  "instance.shared-instance.publish-review.storage-over-limit": {
-    "message": "{size} over het limiet. Deselecteer wat bestanden om deze update te pushen."
-  },
-  "instance.shared-instance.publish-review.storage-title": {
-    "message": "Opslagruimte vrij"
-  },
-  "instance.shared-instance.publish-review.storage-usage": {
-    "message": "{used} van {limit}"
-  },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "De hoofdinstantie is verwijderd. Deze instantie is nog steeds beschikbaar, maar is niet meer gekoppeld en ontvangt geen updates meer."
   }
 }

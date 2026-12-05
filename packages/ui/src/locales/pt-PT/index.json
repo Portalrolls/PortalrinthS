@@ -2960,9 +2960,6 @@
   "button.reinstall-modpack": {
     "defaultMessage": "Reinstalar modpack"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "Carregado"
-  },
   "servers.region.central-europe": {
     "defaultMessage": "Europa Central"
   },

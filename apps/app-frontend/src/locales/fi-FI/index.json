@@ -1535,27 +1535,6 @@
   "search.filter.locked.server-environment.title": {
     "message": "Voit lisätä vain paikallisia modeja palvelin instanssiin"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Kopioi tiedot"
-  },
-  "app.download-manager.empty": {
-    "message": "Ei suoritettavia asennustehtäviä"
-  },
-  "app.download-manager.hide": {
-    "message": "Piilota asennustehtävät"
-  },
-  "app.download-manager.show": {
-    "message": "Näytä asennustehtävät"
-  },
-  "app.download-manager.verifying": {
-    "message": "Tarkistetaan"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Kukaan ei ole liittynyt vielä"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "Mikään käyttäjä ei vastaa suodattimia."
-  },
   "app.java-selector.already-installed": {
     "message": "On jo asennettu"
   }

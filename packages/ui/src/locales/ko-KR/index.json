@@ -644,9 +644,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count}개 업데이트됨"
   },
-  "content.enabled-for.description": {
-    "defaultMessage": "콘텐츠가 활성화된 곳을 선택하세요. 동작 전환을 사용하여 전체적으로 활성화 또는 비활성화할 수 있습니다."
-  },
   "content.enabled-for.label": {
     "defaultMessage": "활성 대상:"
   },
@@ -3569,15 +3566,6 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "Modrinth 앱을 사용하는 이유"
   },
-  "modal.tabbed.collapse": {
-    "defaultMessage": "접기"
-  },
-  "modal.tabbed.collapse-sidebar": {
-    "defaultMessage": "측면 패널 접기"
-  },
-  "modal.tabbed.expand-sidebar": {
-    "defaultMessage": "측면 패널 펼치기"
-  },
   "notification.error.title": {
     "defaultMessage": "오류가 발생했습니다"
   },
@@ -5969,12 +5957,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "백업 {count, plural, other {#}}개 선택됨"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "백업이 이미 대기 또는 진행 중입니다"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "모든 수동 백업 슬롯 {limit, plural, other {#}}개를 이미 사용 중입니다"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "삭제하면 {count, plural, one {해당 백업은} other {해당 백업들은}} 복구할 수 없습니다. 되돌릴 수 없습니다."
   },
@@ -5989,9 +5971,6 @@
   },
   "servers.backups.delete-modal.header": {
     "defaultMessage": "백업 삭제"
-  },
-  "servers.backups.delete.error": {
-    "defaultMessage": "백업 {count, plural, other {#}}개의 삭제에 실패했습니다"
   },
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "자동"
@@ -6077,74 +6056,8 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "백업이 없습니다"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "자동"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "생성됨"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "만든이"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "이름"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "{username}의 아바타"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "지원"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "{name}의 더 많은 옵션"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "검색과 일치하는 백업이 없습니다."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "이름 변경"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "복원"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "백업 검색"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "백업 {count, plural, other {#}}개 검색..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "백업 기록"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, other {#}}일"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "매 {days, plural, other {#}}일"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "매 {hours}시간"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours}시간"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "매주"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "자동"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "서버의 백업을 불러올 수 없습니다."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "백업 불러오기에 실패했습니다"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "백업 작업이 이미 대기 또는 진행 중입니다"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "백업을 복원하기 전 서버를 중지하세요"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "자동 백업 슬롯이 적으면 오래된 백업{count, plural, one {이} other { #개가}} 영구적으로 삭제됩니다. 이는 되돌릴 수 없습니다."
@@ -6161,47 +6074,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "자동 백업을 제거할까요?"
   },
-  "servers.backups.slots.auto.duration-hours-minutes": {
-    "defaultMessage": "{hours}시간 {minutes}분"
-  },
-  "servers.backups.slots.auto.duration-minutes": {
-    "defaultMessage": "{minutes}분"
-  },
-  "servers.backups.slots.auto.next-in": {
-    "defaultMessage": "다음 {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "잠시 후 다음 백업이 시작됨"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "꺼짐"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "설정에서 자동 백업 켜기"
-  },
-  "servers.backups.slots.auto.replaces-oldest": {
-    "defaultMessage": "{time} 뒤 오래된 항목 교체"
-  },
-  "servers.backups.slots.auto.replaces-oldest-soon": {
-    "defaultMessage": "오래된 백업이 곧 교체됨"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "자동 백업"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ 슬롯 {limit, plural, other {#}}개"
-  },
-  "servers.backups.slots.manual.kept-until-deleted": {
-    "defaultMessage": "삭제할 때까지 유지됨"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "수동 백업"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "백업 생성"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "추가 백업 옵션"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "백업 생성 진행 중"
@@ -7114,24 +6988,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "SFTP 자격 증명 갱신됨"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "정기적으로 서버를 자동으로 백업합니다."
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "자동 백업"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "백업 주기"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "수동 및 자동 백업에 사용될 백업 슬롯 {limit}개를 선택하세요."
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "수동 백업 슬롯"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "백업 설정 불러오기 실패"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "활동 내역"
@@ -8651,115 +8507,10 @@
   "version.supplementary-resources.type": {
     "defaultMessage": "유형"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "업로드됨"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "저자"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "클라이언트가 파일에 의존함"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "클라이언트 파일 유지됨"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "경고 없음"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "작성자 {count, plural, other {#}}명"
   },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "CurseForge 팩 설치"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "CurseForge 모드팩 설치"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "해당 URL에서 CurseForge 모드팩을 찾을 수 없습니다."
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "CurseForge 모드팩을 찾을 수 없음"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "링크 입력"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "URL은 CurseForge 모드팩 버전 URL이어야 합니다."
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "버전 페이지의 URL을 복사하여 아래에 붙여넣으세요."
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "URL 복사"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "CurseForge를 둘러보고 원하는 모드팩을 찾아보세요."
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "모드팩 찾기"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "\"파일\" 탭으로 이동하여 설치할 버전을 선택하세요."
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "버전 선택"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "콘텐츠 비활성화 실패"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "콘텐츠 활성화 실패"
-  },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "외부"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "이 파일은 Modrinth에 게시되지 않았습니다."
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "경고"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "이 모드는 클라이언트 측 모드에 의존하므로 서버를 시작할 때 문제가 발생할 수 있습니다"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "이 모드는 클라이언트 측 모드이므로 서버를 시작할 때 문제가 발생할 수 있습니다"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "이것은 의존성으로 설치된 클라이언트 측 모드이므로 서버를 시작할 때 문제가 발생할 수 있습니다"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "최대 길이:"
-  },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "다음 {time}"
-  },
-  "servers.backups.slots.manual.description": {
-    "defaultMessage": "수동으로 생성됨"
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "여기서 찾을 수 있습니다!"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "다시 보지 않기"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "서버 설정이 이동되었습니다"
-  },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "설치 중 예기치 않은 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "설치 실패"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "업로드 중 예기치 않은 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "모드팩 업로드 실패"
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "업로드 중 ({percent, number}%)"
   }
 }

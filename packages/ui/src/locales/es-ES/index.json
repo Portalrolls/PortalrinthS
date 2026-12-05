@@ -644,9 +644,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "{count} actualizado/s"
   },
-  "content.enabled-for.description": {
-    "defaultMessage": "Elige dónde se muestra este contenido. Usa el botón de alternancia de Acciones para activarlo o desactivarlo por completo."
-  },
   "content.enabled-for.label": {
     "defaultMessage": "Habilitado para"
   },
@@ -3572,15 +3569,6 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "¿Por qué usar la aplicación Modrinth?"
   },
-  "modal.tabbed.collapse": {
-    "defaultMessage": "Contraer"
-  },
-  "modal.tabbed.collapse-sidebar": {
-    "defaultMessage": "Contraer barra lateral"
-  },
-  "modal.tabbed.expand-sidebar": {
-    "defaultMessage": "Expandir barra lateral"
-  },
   "notification.error.title": {
     "defaultMessage": "Ha ocurrido un error"
   },
@@ -6008,12 +5996,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural, one {# respaldo seleccionado} other {# respaldos seleccionados}}"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "Ya hay una copia de seguridad en cola o en curso"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "{limit, plural, one {El # espacio de copia de seguridad manual está} other {Los # espacios de copias de seguridad manuales están}} en uso"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "Una vez borrado, {count, plural, one {este respaldo no puede} other {estos respaldos no pueden}} ser recuperado. Se borra permanentemente."
   },
@@ -6028,9 +6010,6 @@
   },
   "servers.backups.delete-modal.header": {
     "defaultMessage": "Borrar {count, plural, one {respaldo} other {respaldos}}"
-  },
-  "servers.backups.delete.error": {
-    "defaultMessage": "No se pudo eliminar {count, plural, one {la copia de seguridad} other {# copias de seguridad}}"
   },
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "Automática"
@@ -6116,74 +6095,8 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "Ningún respaldo todavía"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Automática"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Creada"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Creada por"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Nombre"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "Avatar de {username}"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Soporte"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "Más opciones para {name}"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "Ninguna copia de seguridad coincide con tu búsqueda."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Renombrar"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Restaurar"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "Buscar copias de seguridad"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "Buscar {count, plural, one {# copia de seguridad} other {# copias de seguridad}}..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "Historial de copias de seguridad"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# día} other {# días}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "Cada {days, plural, one {día} other {# días}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "Cada {hours} h"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours} h"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Semanalmente"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Auto"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "No pudimos cargar las copias de seguridad de tu servidor."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "Error al cargar las copias de seguridad"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "Ya hay una operación de copia de seguridad en cola o en curso"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "Detén tu servidor antes de restaurar una copia de seguridad"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "Tener menos espacios para copias de seguridad automáticas significa que {count, plural, one {tu copia de seguridad automática más antigua se eliminará} other {tus # copias de seguridad automáticas más antiguas se eliminarán}} permanentemente. Esta acción no se puede deshacer."
@@ -6200,47 +6113,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "¿Eliminar copias de seguridad automáticas?"
   },
-  "servers.backups.slots.auto.duration-hours-minutes": {
-    "defaultMessage": "{hours} h {minutes} m"
-  },
-  "servers.backups.slots.auto.duration-minutes": {
-    "defaultMessage": "{minutes} m"
-  },
-  "servers.backups.slots.auto.next-in": {
-    "defaultMessage": "Siguiente en {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "Siguiente copia de seguridad en breve"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "Desactivadas"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "Activa las copias de seguridad automáticas en los ajustes"
-  },
-  "servers.backups.slots.auto.replaces-oldest": {
-    "defaultMessage": "Reemplaza la más antigua en {time}"
-  },
-  "servers.backups.slots.auto.replaces-oldest-soon": {
-    "defaultMessage": "Reemplazando copia de seguridad más antigua en breve"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "Copias de seguridad automáticas"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, one {# espacio} other {# espacios}}"
-  },
-  "servers.backups.slots.manual.kept-until-deleted": {
-    "defaultMessage": "Se conservan hasta que las elimines"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "Copias de seguridad manuales"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Crear respaldo"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "Más opciones de copia de seguridad"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "Creación de copia de seguridad en curso"
@@ -7153,24 +7027,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "Credenciales SFTP rotadas"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "Haz copias de seguridad de tu servidor automáticamente a intervalos regulares."
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "Copias de seguridad automáticas"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "Intervalo de copias de seguridad"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "Elige cuántos de tus {limit} espacios de copia de seguridad quieres usar para copias manuales y automáticas."
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "Espacios para copias de seguridad manuales"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "No se pudieron actualizar los ajustes de las copias de seguridad"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "Registro de acciones"
@@ -8690,109 +8546,10 @@
   "version.supplementary-resources.type": {
     "defaultMessage": "Tipo"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "Subido"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "Autor"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "El cliente depende del archivo"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "Archivo cliente retenido"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "No hay advertencias"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count, plural, one {# autor} other {# autores}}"
   },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "Instalar el paquete de CurseForge"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "Instala un modpack de CurseForge"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "No se pudo encontrar un modpack de CurseForge en esa URL."
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "Modpack de CurseForge no encontrado"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "Introduce el link"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "La URL debe ser una URL de una versión de un modpack de CurseForge."
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "Copia la URL de la página de la versión y pégala debajo."
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "Copia la URL"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "Explora CurseForge y busca el modpack que desees."
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "Encuentra el modpack"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "Ve a la pestaña «Archivos» y elige la versión que deseas instalar."
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "Selecciona una versión"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "No se ha podido desactivar el contenido"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "No se ha podido habilitar el contenido"
-  },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "Externo"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "Este archivo no está publicado en Modrinth."
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "Advertencias"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "Este mod depende de un mod del lado del cliente y puede provocar problemas al iniciar el servidor"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "Este mod es diseñado para jugadores, no para el servidor, y podría causar problemas al iniciar tu servidor"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "Este es un mod del lado del cliente que se instaló como dependencia y puede causar problemas al iniciar el servidor"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "Longitud máxima:"
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "¡Ahora pueden encontrarse aquí!"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "No volver a mostrar"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "La configuración de tu servidor se ha movido"
-  },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "Se ha producido un error inesperado durante la instalación. Inténtalo de nuevo más tarde."
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "Instalación fallida"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "Se ha producido un error inesperado durante la carga. Inténtalo de nuevo más tarde."
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "Carga de modpack fallada"
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "Cargando ({percent, number}%)"
   }
 }

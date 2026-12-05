@@ -5435,12 +5435,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count} biztonsági mentés kiválasztva"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "Egy biztonsági mentés már sorban áll, vagy épp folyamatban van"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "Az összes manuális biztonsági mentési hely foglalt ({limit, plural, one {# hely} other {# hely}})"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "A törlés után {count, plural, one {ez a biztonsági mentés nem} other {ezek a biztonsági mentések nem}} állítható{count, plural, one {} other {ak}} vissza. A törlés végleges."
   },
@@ -5455,9 +5449,6 @@
   },
   "servers.backups.delete-modal.header": {
     "defaultMessage": "{count, plural, one {Biztonsági mentés} other {Biztonsági mentések}} törlése"
-  },
-  "servers.backups.delete.error": {
-    "defaultMessage": "Nem sikerült törölni {count, plural, one {biztonsági mentést} other {# biztonsági mentést}}"
   },
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "Automatikus"
@@ -5543,74 +5534,8 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "Még nincsenek biztonsági mentések"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Automatikus"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Létrehozva"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Létrehozta:"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Név"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "{username} avatárja"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Ügyfélszolgálat"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "További lehetőségek ehhez: {name}"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "Nincs biztonsági mentés ami egyezik a kereséseddel."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Átnevezés"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Visszaállítás"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "Biztonsági mentések keresése"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "{count, plural, one {# biztonsági mentés} other {# biztonsági mentés}} keresése..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "Biztonsági mentések előzményei"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# nap} other {# nap}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "Minden {days, plural, one {napon} other {# napon}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "Minden {hours}ó"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours}ó"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Hetente"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Automatikus"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "Nem sikerült a szervered biztonsági mentéseinek betöltése."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "Nem sikerült betölteni a biztonági mentéseket"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "Egy biztonsági mentési folyamat már sorban áll, vagy épp folyamatban van"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "Szerver megállítása egy biztonsági mentés visszaállítása előtt"
   },
   "servers.backups.rotation-modal.admonition-header": {
     "defaultMessage": "Törlési figyelmeztetés"
@@ -5623,12 +5548,6 @@
   },
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "Eltávolítod az automatikus biztonsági mentéseket?"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "Következő biztonsági mentés hamarosan elkezdődik"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "Ki"
   },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Biztonsági mentés létrehozása"
@@ -7625,68 +7544,11 @@
   "button.reinstall-modpack": {
     "defaultMessage": "Modcsomag újratelepítése"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "Feltöltve"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "Készítő"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "Kliens fájlfüggő"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "Kliensfájl megtartva"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "Nincsenek figyelmeztetések"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count} készítő"
   },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "CurseForge csomag telepítése"
-  },
   "files.zip-url-modal.backup-name": {
     "defaultMessage": "CurseForge modcsomag letöltése"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "CurseForge modcsomag telepítése"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "A CurseForge modcsomag nem található az adott URL-címen."
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "Nem található a CurseForge modpack"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "Link beírása"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "Az linknek egy CurseForge modcsomag verzió linknek kell lennie."
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "Másold ki a verzióoldal linkjét, és illeszd be ide."
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "Másold ki a linket"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "Keress rá a CurseForge-on a kívánt modcsomagra."
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "Keresd meg a modcsomagot"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "Menj a „Fájlok” fülre, és válaszd ki a telepíteni kívánt verziót."
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "Válassz ki egy verziót"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "A tartalom letiltása nem sikerült"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "A tartalom engedélyezése nem sikerült"
   },
   "hosting.content.failed-to-toggle": {
     "defaultMessage": "A(z) {name} állapotának módosítása sikertelen"
@@ -7700,35 +7562,8 @@
   "installation-settings.reinstall-modpack.title": {
     "defaultMessage": "Modcsomag újratelepítése"
   },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "Külső"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "Ez a fájl nincs közzétéve a Modrinthon."
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "Figyelmeztetések"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "Ez a mod egy kliensoldali modtól függ, és problémákat okozhat a szerver indításakor"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "Ez egy kliensoldali módosítás, amely problémákat okozhat a szerver indításakor"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "Ez egy kliensoldali mod, amelyet függőségként telepítettek, és problémákat okozhat a szerver indításakor"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "Maximális hosszúság:"
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "Mostantól itt található!"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "Ne mutasd újra"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "A szerver beállításait áthelyeztük"
   },
   "servers.region.australia": {
     "defaultMessage": "Ausztrália"
@@ -7751,23 +7586,8 @@
   "servers.region.western-europe": {
     "defaultMessage": "Nyugat-Európa"
   },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "A telepítés során váratlan hiba történt. Kérlek, próbáld újra később."
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "A telepítés nem sikerült"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "A feltöltés során váratlan hiba történt. Kérlek, próbáld újra később."
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "A modcsomag feltöltése sikertelen volt"
-  },
   "servers.setup.onboarding.step.invite-friends.description": {
     "defaultMessage": "Oszd meg a szerveredet a barátaiddal úgy, hogy kimásolod a címet, és megmondod nekik, melyik modokra lesz szükségük a csatlakozáshoz."
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "Feltöltés... ({percent, number}%)"
   },
   "settings.social.blocked-users.restriction.hosting": {
     "defaultMessage": "Meghívni téged, hogy kezelj egy Modrinth Hosting szervert."

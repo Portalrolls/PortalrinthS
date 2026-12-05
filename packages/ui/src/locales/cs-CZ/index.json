@@ -644,9 +644,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "Aktualizováno {count}"
   },
-  "content.enabled-for.description": {
-    "defaultMessage": "Vyberte, kde má být tento obsah povolen. Pomocí přepínače v části Akce jej můžete zcela povolit nebo zakázat."
-  },
   "content.enabled-for.label": {
     "defaultMessage": "Povoleno pro"
   },
@@ -5378,74 +5375,17 @@
   "version.supplementary-resources.type": {
     "defaultMessage": "Typ"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "Nahráno"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "Autor"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "Žádná upozornění"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count, plural, one {# autor} few {# autoři} other {# autorů}}"
-  },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "Instalovat CurseForge pack"
   },
   "files.zip-url-modal.backup-name": {
     "defaultMessage": "Instalace CurseForge modpacku"
   },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "Instalace CurseForge modpacku"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "Nepodařilo se najít CurseForge modpack na tomto URL."
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "CurseForge modpack nebyl nalezen"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "Zadejte odkaz"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "URL musí být odkazem na verzi modpacku na CurseForge."
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "Zkopírujte URL adresu stránky verze a vložte ji níže."
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "Zkopírujte URL"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "Procházejte CurseForge a najděte modpack, který chcete."
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "Najdi modpack"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "Přejděte na kartu „Soubory“ a vyberte verzi, kterou chcete nainstalovat."
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "Vyber verzi"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "Obsah se nepodařilo vypnout"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "Obsah se nepodařilo zapnout"
-  },
   "hosting.content.failed-to-toggle": {
     "defaultMessage": "Nepodařilo se přepnout {name}"
   },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "Externí"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "Maximální délka:"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "Znovu nezobrazovat"
   },
   "servers.region.australia": {
     "defaultMessage": "Austrálie"
@@ -5467,11 +5407,5 @@
   },
   "servers.region.western-europe": {
     "defaultMessage": "Západní Evropa"
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "Instalace selhala"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "Nahrávání modpacku selhalo"
   }
 }

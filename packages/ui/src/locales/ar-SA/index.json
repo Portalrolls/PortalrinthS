@@ -1865,25 +1865,7 @@
   "button.reinstall-modpack": {
     "defaultMessage": "إعادة تثبيت المودباك"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "تم الرفع"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "المؤلف"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "العميل يعتمد على الملف"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "تم الاحتفاظ بملف العميل"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "لا توجد تحذيرات"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count, plural, one {مؤلف واحد} two {مؤلفان} few {# مؤلفين} many {# مؤلفًا} other {# مؤلف}}"
-  },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "تثبيت مودباك CurseForge"
   }
 }

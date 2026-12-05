@@ -284,9 +284,6 @@
   "app.browse.project-type.mods": {
     "message": "Mods"
   },
-  "app.browse.project-type.plugins": {
-    "message": "Plugins"
-  },
   "app.browse.project-type.resource-packs": {
     "message": "Packs de ressources"
   },
@@ -785,15 +782,6 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Retour à l'instance"
   },
-  "app.instance.server.offline.description": {
-    "message": "Ce serveur est actuellement hors ligne. Vous pouvez toujours lancer Minecraft, mais vous ne pourrez peut-être pas vous connecter."
-  },
-  "app.instance.server.offline.launch-anyway": {
-    "message": "Lancer quand même"
-  },
-  "app.instance.server.offline.title": {
-    "message": "Le serveur est hors ligne"
-  },
   "app.instance.server.status.unknown": {
     "message": "Statut inconnu"
   },
@@ -1085,15 +1073,6 @@
   "app.library.filter.game-version": {
     "message": "Version du jeu"
   },
-  "app.library.filter.install-state": {
-    "message": "Statut de l'installation"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Installé"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Non installé"
-  },
   "app.library.filter.instance-type": {
     "message": "Type d'instance"
   },
@@ -1111,24 +1090,6 @@
   },
   "app.library.filter.loader": {
     "message": "Loader"
-  },
-  "app.library.filter.owner": {
-    "message": "Propriétaire"
-  },
-  "app.library.filter.owner.me": {
-    "message": "Vous"
-  },
-  "app.library.filter.owner.others": {
-    "message": "Autres"
-  },
-  "app.library.filter.sharing": {
-    "message": "Partage"
-  },
-  "app.library.filter.sharing.not-shared": {
-    "message": "Non partagé"
-  },
-  "app.library.filter.sharing.shared": {
-    "message": "Partagé"
   },
   "app.library.group-by.custom-group": {
     "message": "Groupe personnalisé"
@@ -3386,24 +3347,6 @@
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Effacer le cache de l'app ?"
   },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Copié"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Copier les détails de la pub"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "Vous avez vu une pub inappropriée ou offensante ? Copiez ses détails quand elle est affichée et envoyez-les au <support>Support Modrinth</support>. Nous l'examinerons et la retirons."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Attendez que la pub soit chargée, puis réessayez."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "Aucune publicité trouvée"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Signaler une publicité"
-  },
   "app.shared-instance-publish.preparing": {
     "message": "Préparation de la mise à jour…"
   },
@@ -4286,9 +4229,6 @@
   "instance.settings.tabs.java.label": {
     "message": "Java et mémoire"
   },
-  "instance.settings.tabs.java.recommended-java-version": {
-    "message": "Java {version} est recommandé pour la version de Minecraft de cette instance."
-  },
   "instance.settings.tabs.sharing": {
     "message": "Partage"
   },
@@ -4619,47 +4559,14 @@
   "search.filter.locked.instance.sync": {
     "message": "Synchroniser avec l'instance"
   },
-  "search.filter.locked.server": {
-    "message": "Fourni par le serveur"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "Seuls les mods client peuvent être ajoutés à l'instance du serveur"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "La version du jeu est fournie par le serveur"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Le loader est fourni par le serveur"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Synchroniser avec le serveur"
   },
   "settings.sidebar.label.account": {
     "message": "Compte"
   },
   "settings.sidebar.label.display": {
     "message": "Affichage"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "Copier les détails"
-  },
-  "app.download-manager.empty": {
-    "message": "Aucune tâche d'installation"
-  },
-  "app.download-manager.hide": {
-    "message": "Masquer les tâches d'installation"
-  },
-  "app.download-manager.show": {
-    "message": "Afficher les tâches d'installation"
-  },
-  "app.download-manager.verifying": {
-    "message": "Vérification en cours"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Aucun utilisateur n'a encore rejoint"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "Aucun utilisateur ne correspond à vos filtres."
   },
   "app.java-selector.already-installed": {
     "message": "Déjà installé"
@@ -4669,9 +4576,6 @@
   },
   "app.java-selector.test-installation": {
     "message": "Tester l'installation Java"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Une mise à jour est requise pour jouer à {name}. Veuillez mettre à jour vers la dernière version pour lancer le jeu."
   },
   "app.news.view-all": {
     "message": "Voir toutes les nouveautés"
@@ -4684,96 +4588,6 @@
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "Sélectionner un nouveau répertoire pour l'application"
-  },
-  "app.settings.resource-management.store.attention": {
-    "message": "Certains fichiers doivent être vérifiés"
-  },
-  "app.settings.resource-management.store.issues": {
-    "message": "Voir {count, plural, one {# problème} other {# problèmes}}"
-  },
-  "app.settings.resource-management.store.repair": {
-    "message": "Vérifier et réparer"
-  },
-  "app.settings.resource-management.store.repair.running-description": {
-    "message": "Cette action fermera toute instance en cours d'exécution."
-  },
-  "app.settings.resource-management.store.repair.verify-description": {
-    "message": "Recherchez les fichiers manquants ou endommagés et réparez-les."
-  },
-  "app.settings.resource-management.store.repairing": {
-    "message": "Vérification et réparation en cours…"
-  },
-  "app.settings.resource-management.store.verification-result": {
-    "message": "{checked, plural, one {# fichier a été vérifié} other {# fichiers ont étés vérifiés}} et {repaired, plural, one {# a été réparé} other {# ont été réparés}}."
-  },
-  "app.settings.resource-management.store.verified": {
-    "message": "Vérification terminée"
-  },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Enregistrer les paramètres"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Vous avez des modifications non enregistrées."
-  },
-  "app.sync-instances-update.badge": {
-    "message": "Nouveautés de cette mise à jour"
-  },
-  "app.sync-instances-update.choose-source.all": {
-    "message": "Choisissez de quelle instance copier les paramètres du jeu, les packs de ressources, l'historique des commandes, les barres d'action et les serveurs multijoueurs. Ces paramètres ne sont utilisés que pour la synchronisation initiale, et vous pourrez les modifier depuis n'importe quelle instance par la suite."
-  },
-  "app.sync-instances-update.choose-source.all-title": {
-    "message": "Choisissez une source de synchronisation"
-  },
-  "app.sync-instances-update.creative-hotbars": {
-    "message": "Synchroniser les barres d'actions"
-  },
-  "app.sync-instances-update.description": {
-    "message": "Vous pouvez maintenant synchroniser des options telles que les paramètres du jeu, les serveurs, les packs de ressources, et plus encore dans toutes vos instances, donc tout reste pareil à chaque fois que vous jouez !"
-  },
-  "app.sync-instances-update.load-error": {
-    "message": "Impossible de charger vos paramètres de synchronisation. Veuillez réessayer."
-  },
-  "app.sync-instances-update.manage-later": {
-    "message": "Vous pouvez activer la synchronisation maintenant et la gérer plus tard dans les paramètres de votre application."
-  },
-  "app.sync-instances-update.notification.description": {
-    "message": "Gardez les paramètres du jeu, les serveurs, les packs de ressources et plus encore synchronisés entre toutes vos instances."
-  },
-  "app.sync-instances-update.notification.dismiss": {
-    "message": "Ignorer"
-  },
-  "app.sync-instances-update.notification.title": {
-    "message": "Synchroniser vos instances"
-  },
-  "app.sync-instances-update.notification.view-update": {
-    "message": "Voir la mise à jour"
-  },
-  "app.sync-instances-update.retry": {
-    "message": "Réessayer"
-  },
-  "app.sync-instances-update.skip": {
-    "message": "Passer"
-  },
-  "app.sync-instances-update.sync-all": {
-    "message": "Tout synchroniser"
-  },
-  "app.sync-instances-update.title": {
-    "message": "Synchroniser vos instances"
-  },
-  "installation-settings.shared-instance.title": {
-    "message": "Dépublier l'instance"
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "Dépublier l'instance partagée"
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "Dépublication..."
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "Dépublication de l'instance partagée"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "Dépublier l'instance partagée"
   },
   "instance.settings.defaults.open-app-settings": {
     "message": "Modifier les paramètres par défaut"
@@ -4817,46 +4631,7 @@
   "instance.settings.sharing.revoke-invite.header": {
     "message": "Révoquer l'invitation"
   },
-  "instance.settings.tabs.hooks.title": {
-    "message": "Hooks de lancement du jeu personnalisé"
-  },
   "instance.settings.tabs.java.default-settings-description": {
     "message": "Votre instance utilise les paramètres de Java et de mémoire par défaut à moins que ne les remplaciez ici."
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Gérer les paramètres synchronisés"
-  },
-  "instance.settings.tabs.window": {
-    "message": "Paramètres de fenêtre personnalisée"
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "Ajouté"
-  },
-  "instance.shared-instance.publish-review.changes-description": {
-    "message": "Examinez les modifications que nous avons détectées depuis votre dernière mise à jour. Elles seront automatiquement incluses lorsque vous push."
-  },
-  "instance.shared-instance.publish-review.changes-tab": {
-    "message": "Changements"
-  },
-  "instance.shared-instance.publish-review.files-description": {
-    "message": "Vous pouvez également inclure des fichiers individuels à côté des modifications détectées. Sélectionnez tous les fichiers supplémentaires que vous souhaitez publier."
-  },
-  "instance.shared-instance.publish-review.files-tab": {
-    "message": "Fichiers"
-  },
-  "instance.shared-instance.publish-review.header": {
-    "message": "Déployer la MàJ"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "Déployer la mise à jour"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "Supprimé"
-  },
-  "instance.shared-instance.publish-review.storage-usage": {
-    "message": "{used} sur {limit}"
-  },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "L'instance principale a été supprimée. Cette instance est encore disponible, mais n'est plus liée et va cesser de recevoir des mises à jour."
   }
 }

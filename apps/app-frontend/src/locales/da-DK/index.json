@@ -1231,23 +1231,5 @@
   },
   "search.filter.locked.server-environment.title": {
     "message": "Kun klient-sided mods kan blive tilføjet til denne server instance"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "Kopier detaljer"
-  },
-  "app.download-manager.empty": {
-    "message": "Ingen installationsopgaver"
-  },
-  "app.download-manager.hide": {
-    "message": "Skjul installationsopgaver"
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "Tilføjede"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "Skub opdatering"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "Fjernede"
   }
 }

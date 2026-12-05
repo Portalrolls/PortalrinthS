@@ -7046,68 +7046,11 @@
   "version.supplementary-resources.type": {
     "defaultMessage": "Type"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "Geüpload"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "Auteur"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "Client is afhankelijk van bestand"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "Clientbestand bewaard"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "Geen waarschuwingen"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count, plural, one {# author} other {# authors}}"
   },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "Installeer het CurseForge pakket"
-  },
   "files.zip-url-modal.backup-name": {
     "defaultMessage": "CurseForge modpack installeren"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "Installeer een CurseForge modpack"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "De modpack van CurseForge kon op die URL niet worden gevonden."
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "CurseForge modpack niet gevonden"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "Link invoeren"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "De URL moet een URL zijn van een CurseForge modpackversie."
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "Kopieer de URL van de versiepagina en plak deze hieronder."
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "Kopieer de URL"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "Blader door CurseForge en zoek het gewenste modpack."
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "Zoek de modpack"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "Ga naar het tabblad “Bestanden” en kies de versie die je wilt installeren."
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "Kies een versie"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "Het uitschakelen van inhoud is mislukt"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "Het inschakelen van inhoud is mislukt"
   },
   "hosting.content.failed-to-toggle": {
     "defaultMessage": "Het omschakelen van {name} is mislukt"
@@ -7121,35 +7064,8 @@
   "installation-settings.reinstall-modpack.title": {
     "defaultMessage": "Modpack opnieuw installeren"
   },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "Extern"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "Dit bestand is niet gepubliceerd op Modrinth."
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "Waarschuwingen"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "Deze mod is afhankelijk van een client-side mod en kan problemen veroorzaken bij het opstarten van je server"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "Dit is een client-side mod en kan problemen veroorzaken bij het opstarten van je server"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "Dit is een client-side mod die als afhankelijkheid is geïnstalleerd en mogelijk problemen kan veroorzaken bij het opstarten van je server"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "Maximale lengte:"
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "Je vindt ze nu hier!"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "Niet meer weergeven"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "Je serverinstellingen zijn verplaatst"
   },
   "servers.region.australia": {
     "defaultMessage": "Australië"
@@ -7172,23 +7088,8 @@
   "servers.region.western-europe": {
     "defaultMessage": "West Europa"
   },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "Er is een onverwachte fout opgetreden tijdens de installatie. Probeer het later nog eens."
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "Installeren is mislukt"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "Er is een onverwachte fout opgetreden tijdens het uploaden. Probeer het later nog eens."
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "Uploaden van modpack is mislukt"
-  },
   "servers.setup.onboarding.step.invite-friends.description": {
     "defaultMessage": "Deel je server met vrienden door het adres te kopiëren en hen te laten weten welke mods ze nodig hebben om mee te kunnen doen."
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "Aan het uploaden ({percent, number}%)"
   },
   "settings.social.blocked-users.restriction.hosting": {
     "defaultMessage": "Uitnodigen om een Modrinth Hosting-server te beheren."

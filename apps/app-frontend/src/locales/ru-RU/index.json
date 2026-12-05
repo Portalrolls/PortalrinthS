@@ -284,9 +284,6 @@
   "app.browse.project-type.mods": {
     "message": "Моды"
   },
-  "app.browse.project-type.plugins": {
-    "message": "Плагины"
-  },
   "app.browse.project-type.resource-packs": {
     "message": "Наборы ресурсов"
   },
@@ -782,15 +779,6 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Вернуться к сборке"
   },
-  "app.instance.server.offline.description": {
-    "message": "Этот сервер в настоящее время офлайн. Вы можете запустить Minecraft, но вы не сможете подключиться."
-  },
-  "app.instance.server.offline.launch-anyway": {
-    "message": "Всё равно запустить"
-  },
-  "app.instance.server.offline.title": {
-    "message": "Сервер не в сети"
-  },
   "app.instance.server.status.unknown": {
     "message": "Неизвестный статус"
   },
@@ -1076,15 +1064,6 @@
   "app.library.filter.game-version": {
     "message": "Версия игры"
   },
-  "app.library.filter.install-state": {
-    "message": "Статус установки"
-  },
-  "app.library.filter.install-state.installed": {
-    "message": "Установлено"
-  },
-  "app.library.filter.install-state.not-installed": {
-    "message": "Не установлено"
-  },
   "app.library.filter.instance-type": {
     "message": "Тип сборки"
   },
@@ -1102,24 +1081,6 @@
   },
   "app.library.filter.loader": {
     "message": "Загрузчик"
-  },
-  "app.library.filter.owner": {
-    "message": "Владелец"
-  },
-  "app.library.filter.owner.me": {
-    "message": "Вы"
-  },
-  "app.library.filter.owner.others": {
-    "message": "Другие"
-  },
-  "app.library.filter.sharing": {
-    "message": "Доступ"
-  },
-  "app.library.filter.sharing.not-shared": {
-    "message": "Локальные"
-  },
-  "app.library.filter.sharing.shared": {
-    "message": "Совместные"
   },
   "app.library.group-by.custom-group": {
     "message": "Своя группа"
@@ -3401,24 +3362,6 @@
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Очистить кеш приложения?"
   },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "Скопировано"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "Скопировать рекламные данные"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "Заметили неприемлемую или оскорбительную рекламу? Скопируйте её данные, пока она показывается, и отправьте в <support>поддержку Modrinth</support>. Мы проверим и удалим её."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Дождитесь загрузки рекламы и попробуйте снова."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "Реклама не найдена"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "Пожаловаться на рекламу"
-  },
   "app.shared-instance-publish.preparing": {
     "message": "Подготовка изменений..."
   },
@@ -4298,9 +4241,6 @@
   "instance.settings.tabs.java.label": {
     "message": "Java и память"
   },
-  "instance.settings.tabs.java.recommended-java-version": {
-    "message": "Для версии Minecraft этой сборки рекомендуется Java {version}."
-  },
   "instance.settings.tabs.sharing": {
     "message": "Доступ"
   },
@@ -4631,47 +4571,14 @@
   "search.filter.locked.instance.sync": {
     "message": "Использовать из сборки"
   },
-  "search.filter.locked.server": {
-    "message": "Управляется сервером"
-  },
   "search.filter.locked.server-environment.title": {
     "message": "В серверной сборке доступны только клиентские моды"
-  },
-  "search.filter.locked.server-game-version.title": {
-    "message": "Версия игры управляется сервером"
-  },
-  "search.filter.locked.server-loader.title": {
-    "message": "Загрузчик управляется сервером"
-  },
-  "search.filter.locked.server.sync": {
-    "message": "Использовать с сервера"
   },
   "settings.sidebar.label.account": {
     "message": "Аккаунт"
   },
   "settings.sidebar.label.display": {
     "message": "Отображение"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "Получить отчёт"
-  },
-  "app.download-manager.empty": {
-    "message": "Нет задач установки"
-  },
-  "app.download-manager.hide": {
-    "message": "Скрыть задачи установки"
-  },
-  "app.download-manager.show": {
-    "message": "Показать задачи установки"
-  },
-  "app.download-manager.verifying": {
-    "message": "Проверка"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Ни один пользователь ещё не присоединился"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "По заданным фильтрам пользователи не найдены."
   },
   "app.java-selector.already-installed": {
     "message": "Уже установлена"
@@ -4682,15 +4589,6 @@
   "app.java-selector.test-installation": {
     "message": "Проверить установку Java"
   },
-  "app.messenger.profile.likes": {
-    "message": "лайки"
-  },
-  "app.messenger.profile.verified": {
-    "message": "Проверенный профиль"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "Обновите {name} до последней версии, чтобы запустить игру."
-  },
   "app.news.view-all": {
     "message": "Посмотреть все новости"
   },
@@ -4699,96 +4597,6 @@
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "Выбор нового каталога приложения"
-  },
-  "app.settings.resource-management.store.attention": {
-    "message": "Остались проблемные файлы"
-  },
-  "app.settings.resource-management.store.issues": {
-    "message": "Посмотреть {count, plural, one {# проблему} few {# проблемы} other {# проблем}}"
-  },
-  "app.settings.resource-management.store.repair": {
-    "message": "Проверить и исправить"
-  },
-  "app.settings.resource-management.store.repair.running-description": {
-    "message": "Все активные сборки будут закрыты."
-  },
-  "app.settings.resource-management.store.repair.verify-description": {
-    "message": "Проверить целостность файлов и исправить найденные проблемы."
-  },
-  "app.settings.resource-management.store.repairing": {
-    "message": "Проверка и исправление..."
-  },
-  "app.settings.resource-management.store.verification-result": {
-    "message": "Проверено файлов: {checked, plural, other {#}}, исправлено: {repaired, plural, other {#}}."
-  },
-  "app.settings.resource-management.store.verified": {
-    "message": "Проверка завершена"
-  },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Сохранить настройки"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Изменения не сохранены."
-  },
-  "app.sync-instances-update.badge": {
-    "message": "Новинка"
-  },
-  "app.sync-instances-update.choose-source.all": {
-    "message": "Выберите, из какой сборки копировать настройки игры наборы ресурсов, сохранённые инструменты и серверы. Эти настройки нужны только для первоначальной синхронизации, после чего их можно изменить."
-  },
-  "app.sync-instances-update.choose-source.all-title": {
-    "message": "Выбор исходной синхронизации"
-  },
-  "app.sync-instances-update.creative-hotbars": {
-    "message": "Синхронизация инструментов"
-  },
-  "app.sync-instances-update.description": {
-    "message": "Теперь можно синхронизировать настройки игры, серверы, наборы ресурсов и многое другое между сборками и играть с одинаковыми настройками!"
-  },
-  "app.sync-instances-update.load-error": {
-    "message": "Не удалось загрузить настройки синхронизации. Повторите попытку."
-  },
-  "app.sync-instances-update.manage-later": {
-    "message": "Вы можете включить синхронизацию сейчас и настроить её позже в настройках приложения."
-  },
-  "app.sync-instances-update.notification.description": {
-    "message": "Синхронизируйте настройки игры, серверы, наборы ресурсов и многое другое между сборками."
-  },
-  "app.sync-instances-update.notification.dismiss": {
-    "message": "Закрыть"
-  },
-  "app.sync-instances-update.notification.title": {
-    "message": "Синхронизируйте сборки"
-  },
-  "app.sync-instances-update.notification.view-update": {
-    "message": "Подробнее"
-  },
-  "app.sync-instances-update.retry": {
-    "message": "Повторить"
-  },
-  "app.sync-instances-update.skip": {
-    "message": "Пропустить"
-  },
-  "app.sync-instances-update.sync-all": {
-    "message": "Синхронизировать всё"
-  },
-  "app.sync-instances-update.title": {
-    "message": "Синхронизируйте сборки"
-  },
-  "installation-settings.shared-instance.title": {
-    "message": "Закрытие доступа"
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "Закрыть доступ к сборке"
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "Закрытие доступа..."
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "Закрытие доступа к сборке"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "Закрытие доступа к сборке"
   },
   "instance.settings.defaults.open-app-settings": {
     "message": "Управление настройками по умолчанию"
@@ -4832,61 +4640,7 @@
   "instance.settings.sharing.revoke-invite.header": {
     "message": "Отзыв приглашения"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Сборка использует стандартные команды запуска если их не поменять."
-  },
-  "instance.settings.tabs.hooks.title": {
-    "message": "Переопределение команд запуска игры"
-  },
   "instance.settings.tabs.java.default-settings-description": {
     "message": "Ваша сборка использует стандартные параметры Java и памяти, пока вы не измените их здесь."
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Глобальные настройки"
-  },
-  "instance.settings.tabs.window": {
-    "message": "Переопределение настроек окна"
-  },
-  "instance.settings.tabs.window.default-settings-description": {
-    "message": "Ваша сборка использует настройки окна по умолчанию, пока вы не замените их здесь."
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "Добавлен"
-  },
-  "instance.shared-instance.publish-review.changes-description": {
-    "message": "Проверьте изменения, обнаруженные с последнего обновления. Они будут автоматически включены при отправке."
-  },
-  "instance.shared-instance.publish-review.changes-tab": {
-    "message": "Изменения"
-  },
-  "instance.shared-instance.publish-review.file-type-not-allowed": {
-    "message": "Оправлять этот тип файла запрещено."
-  },
-  "instance.shared-instance.publish-review.files-description": {
-    "message": "Также можно включить отдельные файлы вместе с обнаруженными изменениями. Выберите дополнительные файлы на публикацию."
-  },
-  "instance.shared-instance.publish-review.files-tab": {
-    "message": "Файлы"
-  },
-  "instance.shared-instance.publish-review.header": {
-    "message": "Отправка изменений"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "Отправить изменения"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "Удалён"
-  },
-  "instance.shared-instance.publish-review.storage-over-limit": {
-    "message": "Превышен лимит на {size}. Исключите некоторые файлы для отправки изменений."
-  },
-  "instance.shared-instance.publish-review.storage-title": {
-    "message": "Размер хранилища"
-  },
-  "instance.shared-instance.publish-review.storage-usage": {
-    "message": "{used} из {limit}"
-  },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "Основная сборка была удалена. Эта сборка всё ещё доступна, но она теперь не связана и не будет получать обновления."
   }
 }

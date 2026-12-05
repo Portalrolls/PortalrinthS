@@ -275,9 +275,6 @@
   "app.browse.project-type.mods": {
     "message": "מודים"
   },
-  "app.browse.project-type.plugins": {
-    "message": "תוספים"
-  },
   "app.browse.project-type.resource-packs": {
     "message": "טקסטורות"
   },
@@ -1033,12 +1030,6 @@
   },
   "app.library.filter.loader": {
     "message": "מפעיל"
-  },
-  "app.library.filter.owner": {
-    "message": "בעלים"
-  },
-  "app.library.filter.owner.me": {
-    "message": "את/ה"
   },
   "app.library.group-by.custom-group": {
     "message": "קבוצה מותאמת אישית"
@@ -2213,26 +2204,11 @@
   "search.filter.locked.server-environment.title": {
     "message": "ניתן להוסיף רק מודים בצד הלקוח לשרת"
   },
-  "search.filter.locked.server.sync": {
-    "message": "סנכרון מול השרת"
-  },
   "settings.sidebar.label.account": {
     "message": "חשבון"
   },
   "settings.sidebar.label.display": {
     "message": "תצוגה"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "העתקת הפרטים"
-  },
-  "app.download-manager.show": {
-    "message": "משימות"
-  },
-  "app.instance.share.members.empty": {
-    "message": "עדיין שום משתמש נכנס"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "שום משתמש לא תואם לסינון שלך."
   },
   "app.java-selector.already-installed": {
     "message": "כבר מותקן"
@@ -2242,9 +2218,6 @@
   },
   "app.java-selector.test-installation": {
     "message": "בדוק את הגרסה המותקנת של ג'אבה"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "עדכון נדרש בשביל לשחק {name}. בבקשה עדכן לגרסה האחרונה בשביל להפעיל את המשחק."
   },
   "app.news.view-all": {
     "message": "ראה את כל החדשות"

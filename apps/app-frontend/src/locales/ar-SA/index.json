@@ -3077,24 +3077,6 @@
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "مسح ذاكرة التخزين المؤقت للتطبيق؟"
   },
-  "app.settings.troubleshooting.report-ad.copied": {
-    "message": "تم النسخ"
-  },
-  "app.settings.troubleshooting.report-ad.copy": {
-    "message": "نسخ تفاصيل الإعلان"
-  },
-  "app.settings.troubleshooting.report-ad.description": {
-    "message": "هل رأيت إعلانا غير مناسب أو هجوميا؟ انسخ تفاصيله أثناء عرضها وإرسالها إلى <support> الدعم المتوسط</support>. سنقوم بمراجعتها وإزالتها."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "انتظر لتحميل الإعلان، ثم حاول مرة أخرى."
-  },
-  "app.settings.troubleshooting.report-ad.no-ad.title": {
-    "message": "لا توجد إعلانات"
-  },
-  "app.settings.troubleshooting.report-ad.title": {
-    "message": "الإبلاغ عن إعلان"
-  },
   "app.shared-instance-publish.preparing": {
     "message": "جارٍ تحضير التحديث..."
   },
@@ -4157,21 +4139,6 @@
   "settings.sidebar.label.display": {
     "message": "المظهر"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "نسخ التفاصيل"
-  },
-  "app.download-manager.empty": {
-    "message": "لا يوجد مهام تثبيت"
-  },
-  "app.download-manager.verifying": {
-    "message": "يتم التحقق"
-  },
-  "app.instance.share.members.empty": {
-    "message": "لم ينضم أي مستخدمين حتى الآن"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "لا يوجد مستخدمون يطابقون الفلاتر الخاصة بك."
-  },
   "app.java-selector.already-installed": {
     "message": "مثبت بالفعل"
   },
@@ -4180,9 +4147,6 @@
   },
   "app.java-selector.test-installation": {
     "message": "اختبار تثبيت Java"
-  },
-  "app.modal.update-to-play.update-required-description": {
-    "message": "يتطلب تحديث للعب {name}. يُرجى التحديث إلى أحدث إصدار لتشغيل اللعبة."
   },
   "app.news.view-all": {
     "message": "عرض كل الأخبار"
@@ -4204,21 +4168,6 @@
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "حدد مجلد تطبيق جديد"
-  },
-  "installation-settings.shared-instance.title": {
-    "message": "إلغاء نشر النسخة"
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "إلغاء نشر النسخة المُشاركة"
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "جاري إلغاء النشر..."
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "جاري إلغاء نشر النسخة المُشاركة"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "إلغاء نشر النسخة المُشاركة"
   },
   "instance.settings.sharing.active-invites.actions": {
     "message": "الإجراءات"
@@ -4259,9 +4208,6 @@
   "instance.settings.sharing.revoke-invite.header": {
     "message": "إلغاء الدعوة"
   },
-  "instance.settings.tabs.hooks.title": {
-    "message": "إجراءات تشغيل اللعب إضافية مخصصة"
-  },
   "instance.settings.tabs.java.environment-variables": {
     "message": "متغيرات البيئة المخصصة"
   },
@@ -4273,23 +4219,5 @@
   },
   "instance.settings.tabs.java.java-memory": {
     "message": "تخصيص الذاكرة"
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "إدارة إعدادات المزامنة"
-  },
-  "instance.settings.tabs.window": {
-    "message": "إعدادات نافذة مخصصة"
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "مضاف"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "رفع تحديث"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "تمت الإزالة"
-  },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "تم حذف النسخة الرئيسية. هذه النسخة لا تزال متاحة، ولكنها لم تعد مرتبطة ولن تتلقى التحديثات بعد الآن."
   }
 }

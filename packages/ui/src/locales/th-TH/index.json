@@ -974,18 +974,6 @@
   "user.profile.badge.early-shader-adopter.name": {
     "defaultMessage": "ผู้รับ Shader กลุ่มแรก"
   },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "ไม่สามารถปิดใช้งานเนื้อหาได้"
-  },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "ภายนอก"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "ไฟล์นี้ไม่ได้เผยแพร่บน Modrinth"
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "คำเตือน"
-  },
   "servers.region.western-europe": {
     "defaultMessage": "ยุโรปตะวันตก"
   }

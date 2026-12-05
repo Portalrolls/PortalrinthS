@@ -832,20 +832,5 @@
   },
   "search.filter.locked.instance.sync": {
     "message": "Synkroniser med instans"
-  },
-  "app.action-bar.install.copy-details": {
-    "message": "Kopidetaljer"
-  },
-  "app.download-manager.empty": {
-    "message": "Ingen nedlastingsoppgaver"
-  },
-  "app.download-manager.hide": {
-    "message": "Skjul nedlastingsoppgaver"
-  },
-  "app.download-manager.show": {
-    "message": "Vis innstallasjonsoppgaver"
-  },
-  "app.download-manager.verifying": {
-    "message": "Verifiserer"
   }
 }

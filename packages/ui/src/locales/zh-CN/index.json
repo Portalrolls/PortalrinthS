@@ -644,9 +644,6 @@
   "content.diff-modal.updated-count": {
     "defaultMessage": "更新了 {count} 项"
   },
-  "content.enabled-for.description": {
-    "defaultMessage": "选择在何处启用此内容。使用“操作”开关可将其彻底启用或禁用。"
-  },
   "content.enabled-for.label": {
     "defaultMessage": "启用对象"
   },
@@ -3575,15 +3572,6 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "为何使用 Modrinth App"
   },
-  "modal.tabbed.collapse": {
-    "defaultMessage": "折叠"
-  },
-  "modal.tabbed.collapse-sidebar": {
-    "defaultMessage": "收起侧边栏"
-  },
-  "modal.tabbed.expand-sidebar": {
-    "defaultMessage": "展开侧边栏"
-  },
   "notification.error.title": {
     "defaultMessage": "发生错误"
   },
@@ -6011,12 +5999,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count,plural,one {#个备份被选中} other {个备份被选中}}"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "备份已排队或正在进行中"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "所有 {limit, plural, one {# 个手动备份槽位} other {# 个手动备份槽位}} 均已被占用。"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "一旦删除， {count, plural, one {这个备份将不能} other {这些备份将不能}}被恢复。删除是永久性的。"
   },
@@ -6031,9 +6013,6 @@
   },
   "servers.backups.delete-modal.header": {
     "defaultMessage": "删除{count, plural,one {备份}other {备份}}"
-  },
-  "servers.backups.delete.error": {
-    "defaultMessage": "尝试删除 {count, plural, one {backup} other {# backups}} 时失败。"
   },
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "自动"
@@ -6119,74 +6098,8 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "暂无备份"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "自动"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "创建于"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "创建者"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "名称"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "{username}的头像"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "支持"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "{name} 的更多选项"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "没有符合搜索条件的备份。"
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "重命名"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "还原"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "搜索备份"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "正在搜索 {count, plural, one {# backup} other {# backups}} ……"
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "备份历史"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# 天} other {# 天}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "每 {days, plural, other {# 天}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "每{hours}小时"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours}小时"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "每周"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "自动"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "我们无法加载您服务器的备份。"
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "加载备份失败"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "备份已排队或正在进行中"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "在恢复备份之前停止您的服务器"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "减少自动备份槽位意味着 {count, plural, one {你最旧的自动备份} other {你最旧的 # 个自动备份}} 将被永久删除。此操作无法撤销。"
@@ -6203,47 +6116,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "移除自动备份吗？"
   },
-  "servers.backups.slots.auto.duration-hours-minutes": {
-    "defaultMessage": "{hours}小时{minutes}分钟"
-  },
-  "servers.backups.slots.auto.duration-minutes": {
-    "defaultMessage": "{minutes} 分"
-  },
-  "servers.backups.slots.auto.next-in": {
-    "defaultMessage": "下次 {time} 后"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "下一次备份即将开始"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "关闭"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "在设置中打开自动备份"
-  },
-  "servers.backups.slots.auto.replaces-oldest": {
-    "defaultMessage": "将在 {time} 后替换最旧的备份"
-  },
-  "servers.backups.slots.auto.replaces-oldest-soon": {
-    "defaultMessage": "即将替换最早的备份"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "自动备份"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, one {# 个槽位} other {# 个槽位}}"
-  },
-  "servers.backups.slots.manual.kept-until-deleted": {
-    "defaultMessage": "保留直到你删除它们"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "手动备份"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "创建备份"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "更多备份选项"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "正在创建备份"
@@ -7156,24 +7030,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "SFTP凭据已更换"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "定期自动备份您的服务器。"
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "自动备份"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "备份间隔"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "指定从 {limit} 个备份槽位中拿出多少个用于手动和自动备份。"
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "手动备份槽位"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "更新备份设置失败"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "操作日志"
@@ -8693,115 +8549,10 @@
   "version.supplementary-resources.type": {
     "defaultMessage": "类型"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "已上传"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "作者"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "客户端依赖文件"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "客户端文件已保存"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "无警告"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count, plural, one {# 作者} other {# 更多作者}}"
   },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "安装 CurseForge 整合包"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "安装一个 CurseForge 整合包"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "无法通过该链接找到 CurseForge 整合包。"
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "未找到 CurseForge 整合包"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "输入链接"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "必须是 CurseForge 整合包的链接。"
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "复制版本页面的链接并粘贴到下方。"
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "复制链接"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "浏览 CurseForge 并找到你想要的整合包。"
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "找到整合包"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "进入“文件”标签页并选择要安装的版本。"
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "选择一个版本"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "禁用内容失败"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "启用内容失败"
-  },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "外部储存"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "此文件未发布于 Modrinth 平台。"
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "警告"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "该模组依赖客户端模组，启动服务器时可能出现问题"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "这是一个客户端模组，启动服务器时可能会导致问题"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "该模组是作为依赖安装的客户端模组，启动服务器时可能出现问题"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "长度限制："
-  },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "下一次：{time}"
-  },
-  "servers.backups.slots.manual.description": {
-    "defaultMessage": "手动创建"
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "他们现在可以在这里找到！"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "不再显示"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "你的服务器设置已移动"
-  },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "安装时出现了未被预料的错误。请稍后再试。"
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "安装失败"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "上传时出现了未被预料的错误。请稍后再试。"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "整合包上传失败"
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "正在上传 ({percent, number}%)"
   }
 }

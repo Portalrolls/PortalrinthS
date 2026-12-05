@@ -3326,15 +3326,6 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "Pourquoi utiliser Modrinth App"
   },
-  "modal.tabbed.collapse": {
-    "defaultMessage": "Réduire"
-  },
-  "modal.tabbed.collapse-sidebar": {
-    "defaultMessage": "Réduire la barre latérale"
-  },
-  "modal.tabbed.expand-sidebar": {
-    "defaultMessage": "Étendre la barre latérale"
-  },
   "notification.error.title": {
     "defaultMessage": "Une erreur est survenue"
   },
@@ -5684,62 +5675,14 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "Aucune sauvegarde"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Auto"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Créé"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Créé par"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Nom"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "avatar de {username}"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Support"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "Plus d'options pour {name}"
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Renommer"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Restaurer"
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "Historique des sauvegardes"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours} h"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Hebdomadaire"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Auto"
   },
   "servers.backups.rotation-modal.confirm": {
     "defaultMessage": "Sauvegarder et supprimer"
   },
-  "servers.backups.slots.auto.duration-hours-minutes": {
-    "defaultMessage": "{hours}h {minutes}m"
-  },
-  "servers.backups.slots.auto.duration-minutes": {
-    "defaultMessage": "{minutes}m"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "Sauvegardes manuelles"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Sauvegarder"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "Plus d'options de sauvegarde"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "Création d'une sauvegarde en cours"
@@ -6379,12 +6322,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "Identifiants SFTP renouvelés"
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "Sauvegardes automatiques"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "Intervalle de sauvegarde"
   },
   "servers.settings.support.resuspend.success-title": {
     "defaultMessage": "Serveur suspendu"
@@ -7706,68 +7643,11 @@
   "version.supplementary-resources.type": {
     "defaultMessage": "Type"
   },
-  "content.card.uploaded": {
-    "defaultMessage": "Importé"
-  },
-  "content.metadata-filter.author": {
-    "defaultMessage": "Auteur"
-  },
-  "content.metadata-filter.warning.client-depends": {
-    "defaultMessage": "Client dépend du fichier"
-  },
-  "content.metadata-filter.warning.client-retained": {
-    "defaultMessage": "Fichier client conservé"
-  },
-  "content.metadata-filter.warning.none": {
-    "defaultMessage": "Pas d'avertissements"
-  },
   "content.page-layout.filter.author-count": {
     "defaultMessage": "{count, plural, one {# auteur} other {# auteurs}}"
   },
-  "files.navbar.install-curseforge-pack": {
-    "defaultMessage": "Installer le pack CurseForge"
-  },
   "files.zip-url-modal.backup-name": {
     "defaultMessage": "Installer modapck CurseForge"
-  },
-  "files.zip-url-modal.cf-header": {
-    "defaultMessage": "Installer un modpack CurseForge"
-  },
-  "files.zip-url-modal.cf-not-found-text": {
-    "defaultMessage": "Impossible de trouver un modpack CurseForge à cette URL."
-  },
-  "files.zip-url-modal.cf-not-found-title": {
-    "defaultMessage": "Impossible de trouver le modpack CurseForge"
-  },
-  "files.zip-url-modal.enter-link": {
-    "defaultMessage": "Entrez un lien"
-  },
-  "files.zip-url-modal.error-cf-url": {
-    "defaultMessage": "L'URL doit être une URL de version de modpack CurseForge."
-  },
-  "files.zip-url-modal.step-copy-description": {
-    "defaultMessage": "Copiez l'URL de la page de la version et collez-la ci-dessous."
-  },
-  "files.zip-url-modal.step-copy-title": {
-    "defaultMessage": "Copier l'URL"
-  },
-  "files.zip-url-modal.step-find-description": {
-    "defaultMessage": "Parcourez CurseForge et localisez le modpack que vous cherchez."
-  },
-  "files.zip-url-modal.step-find-title": {
-    "defaultMessage": "Trouver le modpack"
-  },
-  "files.zip-url-modal.step-select-description": {
-    "defaultMessage": "Allez dans l'onglet « Fichiers » et sélectionnez la version à installer."
-  },
-  "files.zip-url-modal.step-select-title": {
-    "defaultMessage": "Sélectionner une version"
-  },
-  "hosting.content.failed-to-bulk-disable": {
-    "defaultMessage": "Impossible de désactiver le contenu"
-  },
-  "hosting.content.failed-to-bulk-enable": {
-    "defaultMessage": "Impossible d'activer le contenu"
   },
   "hosting.loader.reset-server-description": {
     "defaultMessage": "Supprime définitivement toutes les données de votre serveur, y compris vos mondes, vos mods, et vos fichiers paramètres. Les sauvegardes resteront et pourront être restaurées."
@@ -7775,35 +7655,8 @@
   "installation-settings.reinstall-modpack.description": {
     "defaultMessage": "La réinstallation du modpack réinitialise le contenu de {type} à son état d’origine, supprimant tous les mods et contenus que vous avez ajoutés."
   },
-  "instances.managed-content-modal.external-content": {
-    "defaultMessage": "Externe"
-  },
-  "instances.managed-content-modal.external-content-description": {
-    "defaultMessage": "Ce fichier n'est pas publié sur Modrinth."
-  },
-  "instances.managed-content-modal.warnings": {
-    "defaultMessage": "Avertissements"
-  },
-  "label.client-depends-warning": {
-    "defaultMessage": "Ce mod dépend d'un mod côté client et peut causer des problèmes lors du démarrage de votre serveur"
-  },
-  "label.client-only-warning": {
-    "defaultMessage": "Ce mod est côté client et peut causer des problèmes lors du démarrage de votre serveur"
-  },
-  "label.client-retained-warning": {
-    "defaultMessage": "Il s'agit d'un mod côté client qui a été installé en tant que dépendance et peut causer des problèmes lors du démarrage de votre serveur"
-  },
   "markdown-editor.max-length.label": {
     "defaultMessage": "Longueur Maximum :"
-  },
-  "servers.manage.settings-hint.description": {
-    "defaultMessage": "Ils peuvent maintenant être trouvés ici !"
-  },
-  "servers.manage.settings-hint.dismiss": {
-    "defaultMessage": "Ne plus afficher"
-  },
-  "servers.manage.settings-hint.title": {
-    "defaultMessage": "Les paramètres de votre serveur se sont déplacés"
   },
   "servers.region.australia": {
     "defaultMessage": "Australie"
@@ -7826,23 +7679,8 @@
   "servers.region.western-europe": {
     "defaultMessage": "Europe de l'Ouest"
   },
-  "servers.setup.onboarding.installation-failed.text": {
-    "defaultMessage": "Une erreur inattendue s'est produite lors de l'installation. Veuillez réessayer plus tard."
-  },
-  "servers.setup.onboarding.installation-failed.title": {
-    "defaultMessage": "L'installation a échoué"
-  },
-  "servers.setup.onboarding.modpack-upload-failed.text": {
-    "defaultMessage": "Une erreur inattendue s'est produite lors du téléchargement. Veuillez réessayer plus tard."
-  },
-  "servers.setup.onboarding.modpack-upload-failed.title": {
-    "defaultMessage": "Impossible de publier le modpack"
-  },
   "servers.setup.onboarding.step.invite-friends.description": {
     "defaultMessage": "Partagez votre serveur avec vos amis en copiant l'adresse et en leur faisant savoir de quels mods ils auront besoin pour rejoindre."
-  },
-  "servers.setup.onboarding.uploading.progress": {
-    "defaultMessage": "Publication en cours ({percent, number} %)"
   },
   "settings.social.blocked-users.restriction.hosting": {
     "defaultMessage": "Vous inviter à gérer un serveur Modrinth Hosting."

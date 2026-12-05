@@ -1444,7 +1444,6 @@ impl Process {
 				&format!("\n# Process exited with status: {mc_exit_status}\n"),
 			);
 		}
-        }
 
         emit_process(
             &instance_id,

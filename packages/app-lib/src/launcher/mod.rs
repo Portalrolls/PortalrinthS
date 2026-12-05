@@ -1478,17 +1478,20 @@ pub async fn launch_minecraft(
                             .await?;
                     }
                     rpc_server.call_method::<()>("launch").await?;
-                    Ok::<(), anyhow::Error>(())
+                    Ok::<(), crate::Error>(())
                 };
-                let outcome: anyhow::Result<()> = tokio::time::timeout(
-                    std::time::Duration::from_secs(120),
-                    handshake,
-                )
-                .await
-                .unwrap_or(Err(anyhow!(
-                    "the game did not answer the launch handshake within 120s"
-                )))
-                .and_then(|inner| inner);
+                let outcome: crate::Result<()> =
+                    match tokio::time::timeout(std::time::Duration::from_secs(120), handshake).await
+                    {
+                        Ok(result) => result,
+                        // A game that never connected - it died before its
+                        // main ran - leaves the handshake waiting on nothing;
+                        // its own log output tells the story.
+                        Err(_) => Err(ErrorKind::LauncherError(String::from(
+                            "the game did not answer the launch handshake within 120s",
+                        ))
+                        .into()),
+                    };
                 if let Err(error) = outcome {
                     tracing::warn!(
                         "Launch handshake did not complete; letting the game proceed on its own: {error:#}"

@@ -227,7 +227,11 @@ async function saveToScreenshots(target: ScreenshotTarget) {
 			type: 'success',
 		})
 	} catch (error) {
-		addNotification({ title: 'Не удалось сохранить в скриншоты', text: String(error), type: 'error' })
+		addNotification({
+			title: 'Не удалось сохранить в скриншоты',
+			text: String(error),
+			type: 'error',
+		})
 	} finally {
 		saving.value = false
 	}
@@ -307,7 +311,10 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 							</div>
 							<div v-else-if="reader.error" key="error" class="ai-reader-state">
 								<span>Страница не открылась: {{ reader.error }}</span>
-								<button class="ai-viewer-btn ai-viewer-btn--text" @click="() => openUrl(reader.url)">
+								<button
+									class="ai-viewer-btn ai-viewer-btn--text"
+									@click="() => openUrl(reader.url)"
+								>
 									<ExternalIcon class="size-4" />
 									Открыть в браузере
 								</button>
@@ -327,22 +334,36 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 		</Transition>
 
 		<Transition name="ai-viewer">
-			<div v-if="imageViewer.open" class="ai-viewer-overlay ai-image-overlay" @click.self="closeImageViewer">
+			<div
+				v-if="imageViewer.open"
+				class="ai-viewer-overlay ai-image-overlay"
+				@click.self="closeImageViewer"
+			>
 				<div class="ai-image-stage" @click.self="closeImageViewer">
 					<img
 						:src="imageViewer.src"
 						:alt="imageViewer.name"
 						class="ai-image-full"
 						:style="{ transform: `scale(${zoom})` }"
-						@wheel.prevent="(event) => (zoom = Math.min(4, Math.max(0.5, zoom - event.deltaY / 600)))"
+						@wheel.prevent="
+							(event) => (zoom = Math.min(4, Math.max(0.5, zoom - event.deltaY / 600)))
+						"
 					/>
 				</div>
 				<div class="ai-image-toolbar">
-					<button class="ai-viewer-btn" aria-label="Уменьшить" @click="zoom = Math.max(0.5, zoom - 0.25)">
+					<button
+						class="ai-viewer-btn"
+						aria-label="Уменьшить"
+						@click="zoom = Math.max(0.5, zoom - 0.25)"
+					>
 						<ZoomOutIcon class="size-4" />
 					</button>
 					<span class="ai-image-zoom">{{ Math.round(zoom * 100) }}%</span>
-					<button class="ai-viewer-btn" aria-label="Увеличить" @click="zoom = Math.min(4, zoom + 0.25)">
+					<button
+						class="ai-viewer-btn"
+						aria-label="Увеличить"
+						@click="zoom = Math.min(4, zoom + 0.25)"
+					>
 						<ZoomInIcon class="size-4" />
 					</button>
 					<span class="ai-image-sep" />
@@ -357,9 +378,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 							В скриншоты
 						</button>
 						<div v-if="chooserOpen" class="ai-screens-chooser">
-							<p class="m-0 px-2 pt-1.5 text-xs font-semibold text-secondary">
-								В какую сборку?
-							</p>
+							<p class="m-0 px-2 pt-1.5 text-xs font-semibold text-secondary">В какую сборку?</p>
 							<button
 								v-for="target in targets"
 								:key="target.id"
@@ -367,17 +386,32 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 								class="ai-screens-option"
 								@click="() => saveToScreenshots(target)"
 							>
-								<Avatar v-if="target.icon" :src="target.icon" size="22px" no-shadow class="!rounded-md" />
+								<Avatar
+									v-if="target.icon"
+									:src="target.icon"
+									size="22px"
+									no-shadow
+									class="!rounded-md"
+								/>
 								<span class="truncate">{{ target.name }}</span>
 							</button>
 						</div>
 					</div>
-					<button class="ai-viewer-btn ai-viewer-btn--text" :disabled="downloading" @click="downloadImage">
+					<button
+						class="ai-viewer-btn ai-viewer-btn--text"
+						:disabled="downloading"
+						@click="downloadImage"
+					>
 						<SpinnerIcon v-if="downloading" class="size-4 animate-spin" />
 						<DownloadIcon v-else class="size-4" />
 						Скачать
 					</button>
-					<button v-if="isRemoteImage" class="ai-viewer-btn" aria-label="Копировать ссылку" @click="copyImageLink">
+					<button
+						v-if="isRemoteImage"
+						class="ai-viewer-btn"
+						aria-label="Копировать ссылку"
+						@click="copyImageLink"
+					>
 						<CopyIcon class="size-4" />
 					</button>
 					<button

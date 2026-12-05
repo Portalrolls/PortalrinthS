@@ -8,6 +8,9 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 public final class MinecraftLaunch {
     public static void main(String[] args) throws IOException, ReflectiveOperationException {
@@ -17,14 +20,35 @@ public final class MinecraftLaunch {
         System.setProperty("modrinth.process.args", String.join("\u001f", gameArgs));
 
         final CompletableFuture<Void> waitForLaunch = new CompletableFuture<>();
-        TheseusRpc.connectAndStart(
-                System.getProperty("modrinth.internal.ipc.host"),
-                Integer.getInteger("modrinth.internal.ipc.port"),
-                new RpcHandlers()
-                        .handler("set_system_property", String.class, String.class, System::setProperty)
-                        .handler("launch", () -> waitForLaunch.complete(null)));
+        try {
+            TheseusRpc.connectAndStart(
+                    System.getProperty("modrinth.internal.ipc.host"),
+                    Integer.getInteger("modrinth.internal.ipc.port"),
+                    new RpcHandlers()
+                            .handler("set_system_property", String.class, String.class, System::setProperty)
+                            .handler("launch", () -> waitForLaunch.complete(null)));
 
-        waitForLaunch.join();
+            // The launcher sends "launch" once the process is fully registered
+            // on its side. If it never does - a dead launcher, a firewall
+            // swallowing the loopback socket, a wedged handshake - waiting
+            // forever would turn a broken connection into a game that never
+            // starts. Wait a bounded while, then start without the metadata:
+            // nothing the handshake carries is worth a launch that does not
+            // happen.
+            try {
+                waitForLaunch.get(90, TimeUnit.SECONDS);
+            } catch (ExecutionException | TimeoutException e) {
+                System.err.println("[MODRINTH] Launcher did not send the launch signal in time; starting without it");
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        } catch (Exception e) {
+            // A loopback socket the JVM cannot open (a firewall prompt, no
+            // launcher on the other end, properties lost in transit) must not
+            // stop the game from starting.
+            System.err.println("[MODRINTH] Failed to reach the launcher IPC; starting without it: " + e);
+        }
+
         relaunch(mainClass, gameArgs);
     }
 

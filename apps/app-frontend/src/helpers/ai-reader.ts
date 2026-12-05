@@ -173,13 +173,18 @@ function sanitize(root: Element, base: string, images: string[]): void {
 
 function textOf(root: Element): string {
 	const blocks: string[] = []
-	root.querySelectorAll('h1,h2,h3,h4,p,li,td,th,pre,blockquote,figcaption,dt,dd').forEach((node) => {
-		const line = node.textContent?.replace(/\s+/g, ' ').trim()
-		if (!line) return
-		const tag = node.tagName.toLowerCase()
-		blocks.push(/^h\d$/.test(tag) ? `\n## ${line}` : tag === 'li' ? `- ${line}` : line)
-	})
-	const text = blocks.join('\n').replace(/\n{3,}/g, '\n\n').trim()
+	root
+		.querySelectorAll('h1,h2,h3,h4,p,li,td,th,pre,blockquote,figcaption,dt,dd')
+		.forEach((node) => {
+			const line = node.textContent?.replace(/\s+/g, ' ').trim()
+			if (!line) return
+			const tag = node.tagName.toLowerCase()
+			blocks.push(/^h\d$/.test(tag) ? `\n## ${line}` : tag === 'li' ? `- ${line}` : line)
+		})
+	const text = blocks
+		.join('\n')
+		.replace(/\n{3,}/g, '\n\n')
+		.trim()
 	return text || (root.textContent ?? '').replace(/\s+/g, ' ').trim()
 }
 
@@ -263,7 +268,8 @@ async function readThroughJina(url: string): Promise<ReaderPage | null> {
 				return `<img src="${escape(image[2])}" alt="${escape(image[1])}" loading="lazy">`
 			}
 			const heading = /^(#{1,4})\s+(.+)$/.exec(block.trim())
-			if (heading) return `<h${heading[1].length + 1}>${escape(heading[2])}</h${heading[1].length + 1}>`
+			if (heading)
+				return `<h${heading[1].length + 1}>${escape(heading[2])}</h${heading[1].length + 1}>`
 			const linked = escape(block).replace(
 				/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,
 				(_m, text: string, href: string) => `<a href="${href}">${text}</a>`,
@@ -286,8 +292,12 @@ function markdownToHtml(markdown: string): string {
 			const block = raw.trim()
 			if (!block) return ''
 			const heading = /^(#{1,4})\s+(.+)$/.exec(block)
-			if (heading) return `<h${heading[1].length + 1}>${escape(heading[2])}</h${heading[1].length + 1}>`
-			if (/^[-*]\s+/m.test(block) && block.split('\n').every((line) => /^[-*]\s+|^$/.test(line.trim()))) {
+			if (heading)
+				return `<h${heading[1].length + 1}>${escape(heading[2])}</h${heading[1].length + 1}>`
+			if (
+				/^[-*]\s+/m.test(block) &&
+				block.split('\n').every((line) => /^[-*]\s+|^$/.test(line.trim()))
+			) {
 				const items = block
 					.split('\n')
 					.filter((line) => line.trim())
@@ -312,9 +322,10 @@ function markdownToHtml(markdown: string): string {
  */
 async function readModrinth(url: URL): Promise<ReaderPage | null> {
 	if (!/(^|\.)modrinth\.com$/.test(url.hostname)) return null
-	const match = /^\/(?:project|mod|plugin|resourcepack|shader|datapack|modpack|server)\/([^/]+)\/?$/.exec(
-		url.pathname,
-	)
+	const match =
+		/^\/(?:project|mod|plugin|resourcepack|shader|datapack|modpack|server)\/([^/]+)\/?$/.exec(
+			url.pathname,
+		)
 	if (!match) return null
 	const slug = decodeURIComponent(match[1])
 	const response = await proxiedFetch(
@@ -331,12 +342,11 @@ async function readModrinth(url: URL): Promise<ReaderPage | null> {
 	}
 	if (!project.title) return null
 	const body = (project.body ?? '').slice(0, 20000)
-	const text = [`# ${project.title}`, project.description ?? '', body]
-		.filter(Boolean)
-		.join('\n\n')
-	const images = [project.icon_url, ...(project.gallery ?? []).map((shot) => shot.url ?? '')].filter(
-		(src): src is string => !!src && /^https?:/.test(src),
-	)
+	const text = [`# ${project.title}`, project.description ?? '', body].filter(Boolean).join('\n\n')
+	const images = [
+		project.icon_url,
+		...(project.gallery ?? []).map((shot) => shot.url ?? ''),
+	].filter((src): src is string => !!src && /^https?:/.test(src))
 	return {
 		url: url.toString(),
 		title: project.title,
@@ -356,9 +366,10 @@ async function readModrinth(url: URL): Promise<ReaderPage | null> {
  */
 async function readCurseforge(url: URL): Promise<ReaderPage | null> {
 	if (!/(^|\.)curseforge\.com$/.test(url.hostname)) return null
-	const match = /^\/(?:[a-z0-9-]+)\/(?:mc-mods|modpacks|texture-packs|shaders|kbp-plugins)\/([^/]+)/.exec(
-		url.pathname,
-	)
+	const match =
+		/^\/(?:[a-z0-9-]+)\/(?:mc-mods|modpacks|texture-packs|shaders|kbp-plugins)\/([^/]+)/.exec(
+			url.pathname,
+		)
 	if (!match) return null
 	const slug = decodeURIComponent(match[1])
 	const kind = /mc-mods|kbp-plugins/.test(url.pathname)
@@ -387,7 +398,10 @@ async function readCurseforge(url: URL): Promise<ReaderPage | null> {
 		const files = await curseforgeFiles(page.id)
 		const recent = files
 			.slice(0, 8)
-			.map((file) => `- ${file.display_name} (${[file.game_version, file.loader].filter(Boolean).join(', ')})`)
+			.map(
+				(file) =>
+					`- ${file.display_name} (${[file.game_version, file.loader].filter(Boolean).join(', ')})`,
+			)
 			.join('\n')
 		if (recent) lines.push(`Последние файлы:\n${recent}`)
 	} catch {

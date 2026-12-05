@@ -73,9 +73,13 @@ export function serializeAiPings(): string {
 			)
 		} else if (ping.meta) {
 			const label = TYPE_LABELS[ping.meta.ptype] ?? ping.meta.ptype
-			lines.push(`Объект «${ping.meta.title}» (${label}, id: ${ping.meta.id}) - работай именно с ним.`)
+			lines.push(
+				`Объект «${ping.meta.title}» (${label}, id: ${ping.meta.id}) - работай именно с ним.`,
+			)
 		} else {
-			lines.push(`Объект «${ping.title}»${ping.subtitle ? ` (${ping.subtitle})` : ''} - работай именно с ним.`)
+			lines.push(
+				`Объект «${ping.title}»${ping.subtitle ? ` (${ping.subtitle})` : ''} - работай именно с ним.`,
+			)
 		}
 	}
 	return `--- Пинги игрока (обращайся в первую очередь к ним) ---\n${lines.join('\n')}\n--- конец пингов ---\n\n`

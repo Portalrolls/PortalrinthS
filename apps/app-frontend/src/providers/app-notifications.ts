@@ -1,9 +1,9 @@
-import { isCancelledError } from '@tanstack/vue-query'
 import {
 	AbstractWebNotificationManager,
 	type NotificationPanelLocation,
 	type WebNotification,
 } from '@modrinth/ui'
+import { isCancelledError } from '@tanstack/vue-query'
 import { type Ref, ref } from 'vue'
 
 export class AppNotificationManager extends AbstractWebNotificationManager {

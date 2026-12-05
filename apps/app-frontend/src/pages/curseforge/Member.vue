@@ -114,13 +114,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-	BoxIcon,
-	DownloadIcon,
-	ExternalIcon,
-	PlusIcon,
-	SpinnerIcon,
-} from '@modrinth/assets'
+import { BoxIcon, DownloadIcon, ExternalIcon, PlusIcon, SpinnerIcon } from '@modrinth/assets'
 import {
 	Avatar,
 	Button,

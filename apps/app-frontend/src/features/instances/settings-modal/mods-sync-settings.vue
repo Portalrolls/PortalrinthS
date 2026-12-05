@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { RefreshCwIcon } from '@modrinth/assets'
-import { Button, Toggle, defineMessages, useVIntl } from '@modrinth/ui'
+import { Button, defineMessages, Toggle, useVIntl } from '@modrinth/ui'
 import { ref } from 'vue'
 
 import {

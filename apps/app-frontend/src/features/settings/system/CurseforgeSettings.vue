@@ -33,7 +33,8 @@ const messages = defineMessages({
 	},
 	noKey: {
 		id: 'noctrinth.settings.curseforge.no-key',
-		defaultMessage: 'В этой сборке лаунчера нет ключа API CurseForge. Добавьте свой ниже, чтобы пользоваться CurseForge.',
+		defaultMessage:
+			'В этой сборке лаунчера нет ключа API CurseForge. Добавьте свой ниже, чтобы пользоваться CurseForge.',
 	},
 	discoverSection: {
 		id: 'noctrinth.settings.curseforge.section.discover',
@@ -63,7 +64,8 @@ const messages = defineMessages({
 	},
 	recognizeFiles: {
 		id: 'noctrinth.settings.curseforge.recognize-files',
-		defaultMessage: 'Узнавать моды, добавленные вручную или из других лаунчеров, по отпечатку файла',
+		defaultMessage:
+			'Узнавать моды, добавленные вручную или из других лаунчеров, по отпечатку файла',
 	},
 	checkUpdatesTitle: {
 		id: 'noctrinth.settings.curseforge.check-updates.title',

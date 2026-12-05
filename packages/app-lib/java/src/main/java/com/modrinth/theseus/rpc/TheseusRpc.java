@@ -108,7 +108,16 @@ public final class TheseusRpc {
             final BufferedReader reader =
                     new BufferedReader(new InputStreamReader(socket.getInputStream(), StandardCharsets.UTF_8));
             while (true) {
-                final RpcMessage message = GSON.fromJson(reader.readLine(), MESSAGE_TYPE);
+                final String line = reader.readLine();
+                // A closed stream reads as null; handing null to Gson would
+                // only make the read thread die unexplained.
+                if (line == null) {
+                    break;
+                }
+                final RpcMessage message = GSON.fromJson(line, MESSAGE_TYPE);
+                if (message == null) {
+                    break;
+                }
                 if (message.method == null) {
                     final ResponseWaiter<?> waiter = awaitingResponse.get(message.id);
                     if (waiter != null) {

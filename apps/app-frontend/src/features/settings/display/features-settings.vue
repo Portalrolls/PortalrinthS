@@ -577,7 +577,11 @@ watch(
 				</div>
 				<div class="flex shrink-0 items-center gap-3">
 					<Transition name="notes-restore">
-						<Button v-if="mutedNotes > 0 && portalrinthFeatures.notesPopup" type="quiet" @click="restoreNotes">
+						<Button
+							v-if="mutedNotes > 0 && portalrinthFeatures.notesPopup"
+							type="quiet"
+							@click="restoreNotes"
+						>
 							<StickyNotePlusIcon />
 							{{ formatMessage(messages.notesPopupRestore, { count: mutedNotes }) }}
 						</Button>
@@ -589,7 +593,6 @@ watch(
 					/>
 				</div>
 			</div>
-
 		</div>
 	</section>
 </template>

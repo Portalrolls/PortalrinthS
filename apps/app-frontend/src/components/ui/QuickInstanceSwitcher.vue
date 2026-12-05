@@ -136,7 +136,12 @@ function slotIndexAt(clientY) {
 
 function onItemPointerDown(event, instance) {
 	if (event.button !== 0 || dragging.value) return
-	reorderPointer = { id: instance.id, startY: event.clientY, pointerId: event.pointerId, target: event.currentTarget }
+	reorderPointer = {
+		id: instance.id,
+		startY: event.clientY,
+		pointerId: event.pointerId,
+		target: event.currentTarget,
+	}
 }
 
 function onItemPointerMove(event) {
@@ -598,7 +603,9 @@ function openContextMenu(event, instance) {
 	overflow: visible;
 	transform: scale(1.1);
 	opacity: 0.85;
-	transition: transform 0.15s ease, opacity 0.15s ease;
+	transition:
+		transform 0.15s ease,
+		opacity 0.15s ease;
 }
 
 .quick-instance-move {

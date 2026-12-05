@@ -52,7 +52,10 @@ export function read_instance_note(instanceId: string): InstanceNote {
 	return { text: '', neverRemind: false, tasks: [], updatedAt: 0 }
 }
 
-export function write_instance_note(instanceId: string, patch: Partial<InstanceNote>): InstanceNote {
+export function write_instance_note(
+	instanceId: string,
+	patch: Partial<InstanceNote>,
+): InstanceNote {
 	const note = { ...read_instance_note(instanceId), ...patch, updatedAt: Date.now() }
 	try {
 		localStorage.setItem(keyOf(instanceId), JSON.stringify(note))

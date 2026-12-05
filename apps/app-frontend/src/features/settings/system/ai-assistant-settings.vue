@@ -101,7 +101,9 @@ onMounted(refreshGradle)
 			</p>
 			<div class="flex items-center justify-between gap-4">
 				<label for="ai-enabled" class="flex flex-col">
-					<span class="font-semibold text-contrast">{{ formatMessage(messages.masterToggle) }}</span>
+					<span class="font-semibold text-contrast">{{
+						formatMessage(messages.masterToggle)
+					}}</span>
 					<span class="text-sm text-secondary">{{ formatMessage(messages.masterHint) }}</span>
 				</label>
 				<Toggle

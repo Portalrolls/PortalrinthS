@@ -1462,15 +1462,38 @@ pub async fn launch_minecraft(
                     ),
                     ("modrinth.profile.name", Some(&instance.name)),
                 ];
-                for (key, value) in system_properties {
-                    let Some(value) = value else {
-                        continue;
-                    };
-                    rpc_server
-                        .call_method_2::<()>("set_system_property", key, value)
-                        .await?;
+                // The handshake is best-effort: a game that never connects (it
+                // died before its main ran) or a game that never reads our
+                // answers must not wedge the launch forever, and nothing the
+                // handshake carries is worth killing a healthy game over.
+                // Whatever went wrong is visible in the game's own log output,
+                // which keeps streaming either way.
+                let handshake = async {
+                    for (key, value) in system_properties {
+                        let Some(value) = value else {
+                            continue;
+                        };
+                        rpc_server
+                            .call_method_2::<()>("set_system_property", key, value)
+                            .await?;
+                    }
+                    rpc_server.call_method::<()>("launch").await?;
+                    Ok::<(), anyhow::Error>(())
+                };
+                let outcome: anyhow::Result<()> = tokio::time::timeout(
+                    std::time::Duration::from_secs(120),
+                    handshake,
+                )
+                .await
+                .unwrap_or(Err(anyhow!(
+                    "the game did not answer the launch handshake within 120s"
+                )))
+                .and_then(|inner| inner);
+                if let Err(error) = outcome {
+                    tracing::warn!(
+                        "Launch handshake did not complete; letting the game proceed on its own: {error:#}"
+                    );
                 }
-                rpc_server.call_method::<()>("launch").await?;
                 Ok(())
             },
         )

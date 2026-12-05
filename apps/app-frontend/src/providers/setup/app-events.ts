@@ -1,13 +1,13 @@
 import { Channel } from '@tauri-apps/api/core'
 import { onScopeDispose } from 'vue'
 
+import type { AppEvent } from '@/generated/app-events/AppEvent'
 import {
 	type AppEventHandler,
 	type AppEvents,
 	type AppEventType,
 	provideAppEvents,
 } from '@/providers/app-events'
-import type { AppEvent } from '@/generated/app-events/AppEvent'
 import { decodeAppEvent } from '@/providers/setup/app-event-codec'
 
 type UntypedAppEventHandler = (payload: unknown) => void | Promise<void>

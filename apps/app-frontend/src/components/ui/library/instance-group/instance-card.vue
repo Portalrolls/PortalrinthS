@@ -125,9 +125,7 @@ const pinned = computed(() => isInstancePinned(props.instance.id))
 const { isDragging } = useDraggable({
 	id: computed(() => `instance:${props.instanceGroupId}:${props.instance.id}`),
 	element: instanceCardElement,
-	disabled: computed(
-		() => displayState.value.group !== 'Group',
-	),
+	disabled: computed(() => displayState.value.group !== 'Group'),
 	sensors: instanceCardSensors,
 	data: computed(() => ({
 		instanceId: props.instance.id,

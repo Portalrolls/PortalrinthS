@@ -393,7 +393,12 @@ defineExpose({ show, hide })
 	display: block;
 	height: 10px;
 	border-radius: 6px;
-	background: linear-gradient(90deg, var(--nf-shimmer1) 0%, var(--nf-shimmer2) 50%, var(--nf-shimmer1) 100%);
+	background: linear-gradient(
+		90deg,
+		var(--nf-shimmer1) 0%,
+		var(--nf-shimmer2) 50%,
+		var(--nf-shimmer1) 100%
+	);
 	background-size: 200% 100%;
 	animation: nf-shimmer 1.2s linear infinite;
 }

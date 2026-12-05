@@ -34,9 +34,15 @@ const KW = {
 const RULES: Record<string, TokRule[]> = {
 	python: [
 		{ re: /#.*$/y, c: 'tok-com' },
-		{ re: /(?:[rRbBfu]{0,2})("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/y, c: 'tok-str' },
+		{
+			re: /(?:[rRbBfu]{0,2})("""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/y,
+			c: 'tok-str',
+		},
 		{ re: /(?:[rRbBfu]{0,2})("""[\s\S]*$|'''[\s\S]*$)/y, c: 'tok-str' },
-		{ re: /\b(?:0[xXbBoO][0-9a-fA-F_]+|\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?)[jJ]?\b/y, c: 'tok-num' },
+		{
+			re: /\b(?:0[xXbBoO][0-9a-fA-F_]+|\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?)[jJ]?\b/y,
+			c: 'tok-num',
+		},
 		{ re: KW.py, c: 'tok-kw' },
 		{ re: /\b[a-zA-Z_]\w*(?=\s*\()/y, c: 'tok-fn' },
 		{ re: /@[a-zA-Z_][\w.]*/y, c: 'tok-typ' },
@@ -119,7 +125,10 @@ const RULES: Record<string, TokRule[]> = {
 		{ re: /"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/y, c: 'tok-str' },
 		{ re: /#\s*\w+/y, c: 'tok-kw' },
 		{ re: /\b(?:0[xX][0-9a-fA-F_]+|\d[\d_]*(?:\.\d*)?[uUlLfF]*)\b/y, c: 'tok-num' },
-		{ re: /\b(?:alignas|alignof|auto|bool|break|case|catch|char|class|const|constexpr|continue|decltype|default|delete|do|double|else|enum|explicit|export|extern|false|float|for|friend|goto|if|inline|int|long|mutable|namespace|new|noexcept|nullptr|operator|private|protected|public|register|return|short|signed|sizeof|static|struct|switch|template|this|throw|true|try|typedef|typeid|typename|union|unsigned|using|virtual|void|volatile|wchar_t|while|override|final)\b/y, c: 'tok-kw' },
+		{
+			re: /\b(?:alignas|alignof|auto|bool|break|case|catch|char|class|const|constexpr|continue|decltype|default|delete|do|double|else|enum|explicit|export|extern|false|float|for|friend|goto|if|inline|int|long|mutable|namespace|new|noexcept|nullptr|operator|private|protected|public|register|return|short|signed|sizeof|static|struct|switch|template|this|throw|true|try|typedef|typeid|typename|union|unsigned|using|virtual|void|volatile|wchar_t|while|override|final)\b/y,
+			c: 'tok-kw',
+		},
 		{ re: /\b[A-Z][\w]*\b/y, c: 'tok-typ' },
 		{ re: /\b[a-z_][\w]*(?=\s*\()/y, c: 'tok-fn' },
 	],
@@ -127,7 +136,10 @@ const RULES: Record<string, TokRule[]> = {
 		{ re: /\/\/.*$/y, c: 'tok-com' },
 		{ re: /\/\*[\s\S]*?(?:\*\/|$)/y, c: 'tok-com' },
 		{ re: /r?#*"(?:\\.|[^"\\])*"|#*/y, c: 'tok-str' },
-		{ re: /\b(?:0[xXbBoO][0-9a-fA-F_]+|\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?(?:[iuf](?:8|16|32|64|size))?)\b/y, c: 'tok-num' },
+		{
+			re: /\b(?:0[xXbBoO][0-9a-fA-F_]+|\d[\d_]*(?:\.\d*)?(?:[eE][+-]?\d+)?(?:[iuf](?:8|16|32|64|size))?)\b/y,
+			c: 'tok-num',
+		},
 		{ re: KW.rust, c: 'tok-kw' },
 		{ re: /\b[A-Z][\w]*\b/y, c: 'tok-typ' },
 		{ re: /\b[a-z_][\w]*(?=\s*[(!])/y, c: 'tok-fn' },

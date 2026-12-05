@@ -57,17 +57,24 @@ public final class TheseusAgent {
         // when the method it needs is not there.
         transformers.put("org/lwjgl/glfw/GLFW", new GlfwTransformer());
         // Only when the launcher asked for it: this one reaches out to a skin
-        // system for players the server said nothing about.
-        if (SkinSource.isEnabled()) {
-            final SessionServiceTransformer sessionService = new SessionServiceTransformer();
-            transformers.put(SessionServiceTransformer.YGGDRASIL_CLASS, sessionService);
-            transformers.put(SessionServiceTransformer.SESSION_SERVICE_CLASS, sessionService);
-            transformers.put(SessionServiceTransformer.SERVICES_SESSION_CLASS, sessionService);
-            transformers.put(SessionServiceTransformer.SESSION_SERVICE_10_CLASS, sessionService);
+        // system for players the server said nothing about. A skin system that
+        // fails to load must never take the whole launch down with it - its
+        // premain runs before anything else, and a premain that throws kills
+        // the JVM.
+        try {
+            if (SkinSource.isEnabled()) {
+                final SessionServiceTransformer sessionService = new SessionServiceTransformer();
+                transformers.put(SessionServiceTransformer.YGGDRASIL_CLASS, sessionService);
+                transformers.put(SessionServiceTransformer.SESSION_SERVICE_CLASS, sessionService);
+                transformers.put(SessionServiceTransformer.SERVICES_SESSION_CLASS, sessionService);
+                transformers.put(SessionServiceTransformer.SESSION_SERVICE_10_CLASS, sessionService);
 
-            // The player's own skin is on screen from the moment they spawn, so
-            // it is the one worth having before anything asks.
-            SkinSource.prefetch(System.getProperty("portalrinth.skins.self"));
+                // The player's own skin is on screen from the moment they spawn, so
+                // it is the one worth having before anything asks.
+                SkinSource.prefetch(System.getProperty("portalrinth.skins.self"));
+            }
+        } catch (Throwable t) {
+            t.printStackTrace();
         }
 
         instrumentation.addTransformer((loader, className, classBeingRedefined, protectionDomain, classData) -> {

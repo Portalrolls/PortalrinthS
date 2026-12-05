@@ -104,9 +104,9 @@ import { ref, watch } from 'vue'
 
 import JavaDetectionModal from '@/components/ui/JavaDetectionModal.vue'
 import useJavaTest from '@/composables/useJavaTest'
-import { playSoundEffect } from '@/helpers/portalrinth-sfx'
 import { trackEvent } from '@/helpers/analytics'
 import { auto_install_java, find_filtered_jres, get_jre } from '@/helpers/jre.js'
+import { playSoundEffect } from '@/helpers/portalrinth-sfx'
 
 const { handleError } = injectNotificationManager()
 const { formatMessage } = useVIntl()

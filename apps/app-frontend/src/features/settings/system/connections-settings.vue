@@ -4,8 +4,8 @@ import { Button, defineMessages, useVIntl } from '@modrinth/ui'
 import { ref } from 'vue'
 
 import {
-	type ConnectionEntry,
 	clearConnectionLog,
+	type ConnectionEntry,
 	connectionLog,
 } from '@/helpers/portalrinth-connections'
 
@@ -66,7 +66,10 @@ async function copyAll() {
 	try {
 		await navigator.clipboard.writeText(
 			connectionLog.value
-				.map((entry) => `${timeOf(entry)} ${entry.method} ${entry.url} → ${statusOf(entry)} (${entry.ms} мс)`)
+				.map(
+					(entry) =>
+						`${timeOf(entry)} ${entry.method} ${entry.url} → ${statusOf(entry)} (${entry.ms} мс)`,
+				)
 				.join('\n'),
 		)
 		copied.value = true
@@ -111,7 +114,10 @@ function pathOf(url: string): string {
 		<p v-if="connectionLog.length === 0" class="m-0 text-sm text-secondary">
 			{{ formatMessage(messages.empty) }}
 		</p>
-		<div v-else class="flex min-h-0 flex-col overflow-hidden rounded-xl border border-solid border-surface-5">
+		<div
+			v-else
+			class="flex min-h-0 flex-col overflow-hidden rounded-xl border border-solid border-surface-5"
+		>
 			<div class="connections-list max-h-[32rem] overflow-y-auto">
 				<div v-for="entry in connectionLog" :key="entry.id" class="connections-row">
 					<span class="connections-time">{{ timeOf(entry) }}</span>
@@ -119,7 +125,10 @@ function pathOf(url: string): string {
 					<span class="connections-url" :title="entry.url">
 						{{ hostOf(entry.url) }}<span class="text-secondary">{{ pathOf(entry.url) }}</span>
 					</span>
-					<span class="connections-status" :class="{ 'connections-fail': entry.status === 0 || entry.status >= 400 }">
+					<span
+						class="connections-status"
+						:class="{ 'connections-fail': entry.status === 0 || entry.status >= 400 }"
+					>
 						{{ statusOf(entry) }} · {{ entry.ms }} мс
 					</span>
 				</div>

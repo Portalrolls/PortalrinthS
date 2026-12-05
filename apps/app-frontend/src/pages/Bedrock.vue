@@ -682,20 +682,29 @@ function formatDate(date: string | null) {
 				<div v-if="searching" class="flex justify-center py-4">
 					<SpinnerIcon class="size-6 animate-spin text-secondary" />
 				</div>
-				<div
-						v-if="total > PAGE_SIZE"
-						class="flex items-center justify-center gap-3 py-2"
+				<div v-if="total > PAGE_SIZE" class="flex items-center justify-center gap-3 py-2">
+					<Button
+						type="outlined"
+						:disabled="searching || pageNum <= 1"
+						@click="goToPage(pageNum - 1)"
 					>
-						<Button type="outlined" :disabled="searching || pageNum <= 1" @click="goToPage(pageNum - 1)">
-							<ChevronLeftIcon />
-						</Button>
-						<span class="text-sm tabular-nums text-secondary">
-							{{ formatMessage(pageNum >= maxPage ? messages.pageLast : messages.page, { page: pageNum }) }}
-						</span>
-						<Button type="outlined" :disabled="searching || pageNum >= maxPage" @click="goToPage(pageNum + 1)">
-							<ChevronRightIcon />
-						</Button>
-					</div>
+						<ChevronLeftIcon />
+					</Button>
+					<span class="text-sm tabular-nums text-secondary">
+						{{
+							formatMessage(pageNum >= maxPage ? messages.pageLast : messages.page, {
+								page: pageNum,
+							})
+						}}
+					</span>
+					<Button
+						type="outlined"
+						:disabled="searching || pageNum >= maxPage"
+						@click="goToPage(pageNum + 1)"
+					>
+						<ChevronRightIcon />
+					</Button>
+				</div>
 			</template>
 		</template>
 

@@ -14,7 +14,6 @@ import { nextTick, type Ref, ref } from 'vue'
 import type { Router } from 'vue-router'
 
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { playSoundEffect } from '@/helpers/portalrinth-sfx'
 import { trackEvent } from '@/helpers/analytics'
 import {
 	get_organization,
@@ -49,6 +48,7 @@ import {
 	remove_project,
 	type ResolveContentPlan,
 } from '@/helpers/instance'
+import { playSoundEffect } from '@/helpers/portalrinth-sfx'
 import { get_game_versions } from '@/helpers/tags'
 import type { GameInstance, InstanceLoader } from '@/helpers/types'
 import type { AppEvents } from '@/providers/app-events'

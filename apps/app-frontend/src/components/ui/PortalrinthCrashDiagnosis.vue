@@ -958,8 +958,9 @@ async function copyFindingFile(finding: CrashFinding) {
 	const text =
 		(entry
 			? String(
-					(await get_output_by_filename(props.instanceId, entry.log_type, entry.filename).catch(() => '')) ??
-						'',
+					(await get_output_by_filename(props.instanceId, entry.log_type, entry.filename).catch(
+						() => '',
+					)) ?? '',
 				)
 			: '') || finding.evidence
 	if (!text.trim()) return
@@ -1035,22 +1036,22 @@ async function copyFindingFile(finding: CrashFinding) {
 						<div class="flex items-start justify-between gap-3">
 							<span class="font-semibold leading-snug text-contrast">{{ titleOf(finding) }}</span>
 							<div class="flex max-w-[40%] shrink-0 items-center gap-1">
-							<span
-								class="min-w-0 truncate rounded-full bg-surface-4 px-2 py-0.5 text-xs text-secondary"
-								:title="finding.source_name"
-							>
-								{{ finding.source_name }}
-							</span>
-							<button
-								v-tooltip="formatMessage(messages.copyFile)"
-								type="button"
-								class="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-secondary transition-colors hover:text-contrast"
-								:aria-label="formatMessage(messages.copyFile)"
-								@click="copyFindingFile(finding)"
-							>
-								<CopyIcon class="size-3.5" />
-							</button>
-						</div>
+								<span
+									class="min-w-0 truncate rounded-full bg-surface-4 px-2 py-0.5 text-xs text-secondary"
+									:title="finding.source_name"
+								>
+									{{ finding.source_name }}
+								</span>
+								<button
+									v-tooltip="formatMessage(messages.copyFile)"
+									type="button"
+									class="shrink-0 cursor-pointer border-0 bg-transparent p-0 text-secondary transition-colors hover:text-contrast"
+									:aria-label="formatMessage(messages.copyFile)"
+									@click="copyFindingFile(finding)"
+								>
+									<CopyIcon class="size-3.5" />
+								</button>
+							</div>
 						</div>
 						<p v-if="fixOf(finding)" class="m-0 text-sm leading-relaxed text-secondary">
 							{{ fixOf(finding) }}

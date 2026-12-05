@@ -13,30 +13,30 @@
 		>
 			<template #headerActions="{ primaryFile }">
 				<InstallProgressPopover :active="installing">
-				<Button
-					v-tooltip="
-						primaryFile?.url
-							? primaryFile.filename + ' (' + formatBytes(primaryFile.size) + ')'
-							: undefined
-					"
-					type="colored"
-					color="brand"
-					:disabled="installing || (installed && installedVersion === version.id)"
-					@click="() => version && install(version.id)"
-				>
-					<DownloadIcon v-if="!installed" />
-					<SwapIcon v-else-if="installedVersion !== version.id" />
-					<CheckIcon v-else />
-					{{
-						installing
-							? formatMessage(messages.installing)
-							: installed && installedVersion === version.id
-								? formatMessage(commonMessages.installedLabel)
-								: installed
-									? formatMessage(commonMessages.switchToVersionButton)
-									: formatMessage(commonMessages.installButton)
-					}}
-				</Button>
+					<Button
+						v-tooltip="
+							primaryFile?.url
+								? primaryFile.filename + ' (' + formatBytes(primaryFile.size) + ')'
+								: undefined
+						"
+						type="colored"
+						color="brand"
+						:disabled="installing || (installed && installedVersion === version.id)"
+						@click="() => version && install(version.id)"
+					>
+						<DownloadIcon v-if="!installed" />
+						<SwapIcon v-else-if="installedVersion !== version.id" />
+						<CheckIcon v-else />
+						{{
+							installing
+								? formatMessage(messages.installing)
+								: installed && installedVersion === version.id
+									? formatMessage(commonMessages.installedLabel)
+									: installed
+										? formatMessage(commonMessages.switchToVersionButton)
+										: formatMessage(commonMessages.installButton)
+						}}
+					</Button>
 				</InstallProgressPopover>
 				<TeleportOverflowMenu
 					type="outlined"

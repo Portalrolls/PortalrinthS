@@ -83,7 +83,8 @@ const errorText = ref('')
 const doneText = ref('')
 
 function failText(error: unknown): string {
-	if (error instanceof Error && error.message === 'instance-running') return formatMessage(messages.running)
+	if (error instanceof Error && error.message === 'instance-running')
+		return formatMessage(messages.running)
 	return `${formatMessage(messages.fail)}: ${String(error).slice(0, 200)}`
 }
 
@@ -97,7 +98,10 @@ async function refresh() {
 		for (const entry of entries) {
 			if (!entry.name?.endsWith('.zip')) continue
 			const path = `${dir}${dir.includes('\\') ? '\\' : '/'}${entry.name}`
-			const size = await fs.stat(path).then((info) => info.size ?? 0).catch(() => 0)
+			const size = await fs
+				.stat(path)
+				.then((info) => info.size ?? 0)
+				.catch(() => 0)
 			found.push({ path, name: entry.name, size, timestamp: stampOf(entry.name) })
 		}
 		found.sort((a, b) => b.timestamp - a.timestamp)
@@ -117,11 +121,12 @@ function stampOf(name: string): number {
 function labelOf(entry: BackupEntry): string {
 	const date = new Date(entry.timestamp)
 	if (Number.isNaN(date.getTime())) return entry.name
-	const size = entry.size > 1024 * 1024 * 1024
-		? `${(entry.size / 1024 / 1024 / 1024).toFixed(1)} ГБ`
-		: entry.size > 1024 * 1024
-			? `${(entry.size / 1024 / 1024).toFixed(1)} МБ`
-			: `${Math.max(1, Math.round(entry.size / 1024))} КБ`
+	const size =
+		entry.size > 1024 * 1024 * 1024
+			? `${(entry.size / 1024 / 1024 / 1024).toFixed(1)} ГБ`
+			: entry.size > 1024 * 1024
+				? `${(entry.size / 1024 / 1024).toFixed(1)} МБ`
+				: `${Math.max(1, Math.round(entry.size / 1024))} КБ`
 	return `${date.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${size}`
 }
 

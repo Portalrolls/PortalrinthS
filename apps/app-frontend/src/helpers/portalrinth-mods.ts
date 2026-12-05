@@ -243,6 +243,7 @@ export async function syncModsFrom(sourceInstanceId: string): Promise<string> {
 export async function propagateModUpdates(sourceInstanceId: string): Promise<void> {
 	if (syncRunning.value) return
 	const all = await list()
-	if (!all.some((instance) => instance.id !== sourceInstanceId && modSyncEnabled(instance.id))) return
+	if (!all.some((instance) => instance.id !== sourceInstanceId && modSyncEnabled(instance.id)))
+		return
 	await syncModsFrom(sourceInstanceId).catch(() => {})
 }

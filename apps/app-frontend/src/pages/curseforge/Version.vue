@@ -197,25 +197,25 @@ const moreOptions = computed(() =>
 		>
 			<template #headerActions>
 				<InstallProgressPopover :active="installing">
-				<Button
-					type="colored"
-					color="brand"
-					:disabled="installing || isInstalled"
-					@click="() => install(fileId)"
-				>
-					<DownloadIcon v-if="!installed" />
-					<SwapIcon v-else-if="!isInstalled" />
-					<CheckIcon v-else />
-					{{
-						installing
-							? formatMessage(messages.installing)
-							: isInstalled
-								? formatMessage(commonMessages.installedLabel)
-								: installed
-									? formatMessage(commonMessages.switchToVersionButton)
-									: formatMessage(commonMessages.installButton)
-					}}
-				</Button>
+					<Button
+						type="colored"
+						color="brand"
+						:disabled="installing || isInstalled"
+						@click="() => install(fileId)"
+					>
+						<DownloadIcon v-if="!installed" />
+						<SwapIcon v-else-if="!isInstalled" />
+						<CheckIcon v-else />
+						{{
+							installing
+								? formatMessage(messages.installing)
+								: isInstalled
+									? formatMessage(commonMessages.installedLabel)
+									: installed
+										? formatMessage(commonMessages.switchToVersionButton)
+										: formatMessage(commonMessages.installButton)
+						}}
+					</Button>
 				</InstallProgressPopover>
 				<TeleportOverflowMenu
 					v-if="moreOptions.length > 0"

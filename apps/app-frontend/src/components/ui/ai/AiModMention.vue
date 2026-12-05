@@ -134,7 +134,11 @@ export default defineComponent({
 		const desc = computed(() => props.meta.desc || remote.value?.desc || '')
 		const icon = computed(() => props.meta.icon || remote.value?.icon || '')
 		const loaders = computed(() => {
-			if (props.meta.loader) return props.meta.loader.split(',').map((l) => l.trim()).filter(Boolean)
+			if (props.meta.loader)
+				return props.meta.loader
+					.split(',')
+					.map((l) => l.trim())
+					.filter(Boolean)
 			if (remote.value?.loaders?.length) return remote.value.loaders
 			return []
 		})
@@ -179,15 +183,28 @@ export default defineComponent({
 					[
 						icon.value
 							? h('img', { src: icon.value, class: 'ai-mention-icon', alt: '', loading: 'lazy' })
-							: h('span', { class: 'ai-mention-glyph' }, (title.value || '?').slice(0, 1).toUpperCase()),
+							: h(
+									'span',
+									{ class: 'ai-mention-glyph' },
+									(title.value || '?').slice(0, 1).toUpperCase(),
+								),
 						h('span', { class: 'ai-mention-name' }, title.value),
 					],
 				),
 				h('span', { class: 'ai-mention-card' }, [
 					h('span', { class: 'ai-mention-head' }, [
 						icon.value
-							? h('img', { src: icon.value, class: 'ai-mention-card-icon', alt: '', loading: 'lazy' })
-							: h('span', { class: 'ai-mention-glyph ai-mention-glyph-big' }, (title.value || '?').slice(0, 1).toUpperCase()),
+							? h('img', {
+									src: icon.value,
+									class: 'ai-mention-card-icon',
+									alt: '',
+									loading: 'lazy',
+								})
+							: h(
+									'span',
+									{ class: 'ai-mention-glyph ai-mention-glyph-big' },
+									(title.value || '?').slice(0, 1).toUpperCase(),
+								),
 						h('span', { class: 'ai-mention-card-names' }, [
 							h('span', { class: 'ai-mention-card-title' }, title.value),
 							h(
@@ -200,28 +217,40 @@ export default defineComponent({
 					desc.value
 						? h('span', { class: 'ai-mention-card-desc' }, desc.value)
 						: slug
-							? h('span', { class: 'ai-mention-card-desc ai-mention-card-desc-dim' }, 'Загрузка описания…')
+							? h(
+									'span',
+									{ class: 'ai-mention-card-desc ai-mention-card-desc-dim' },
+									'Загрузка описания…',
+								)
 							: null,
 					loaders.value.length || downloads.value
 						? h('span', { class: 'ai-mention-card-tags' }, [
 								...loaders.value.map((loader) =>
-									h('span', { class: 'ai-mention-tag ai-mention-tag-loader', key: `l-${loader}` }, loader),
+									h(
+										'span',
+										{ class: 'ai-mention-tag ai-mention-tag-loader', key: `l-${loader}` },
+										loader,
+									),
 								),
-								h('span', { class: 'ai-mention-tag', key: 'dl' }, `${compactCount(downloads.value)} ↓`),
+								h(
+									'span',
+									{ class: 'ai-mention-tag', key: 'dl' },
+									`${compactCount(downloads.value)} ↓`,
+								),
 							])
 						: null,
-						h('span', { class: 'ai-mention-card-foot' }, [
-							h(
-								'button',
-								{
-									type: 'button',
-									class: 'ai-mention-ping',
-									title: 'Прицепить к следующему сообщению',
-									onClick: ping,
-								},
-								[h(TextQuoteIcon, { class: 'size-3' }), 'Пингануть'],
-							),
-						]),
+					h('span', { class: 'ai-mention-card-foot' }, [
+						h(
+							'button',
+							{
+								type: 'button',
+								class: 'ai-mention-ping',
+								title: 'Прицепить к следующему сообщению',
+								onClick: ping,
+							},
+							[h(TextQuoteIcon, { class: 'size-3' }), 'Пингануть'],
+						),
+					]),
 				]),
 			])
 	},
@@ -280,7 +309,11 @@ export default defineComponent({
 }
 
 .ai-mention-name {
-	background: linear-gradient(92deg, var(--color-brand), color-mix(in srgb, var(--color-brand) 55%, #7c8cff));
+	background: linear-gradient(
+		92deg,
+		var(--color-brand),
+		color-mix(in srgb, var(--color-brand) 55%, #7c8cff)
+	);
 	-webkit-background-clip: text;
 	background-clip: text;
 	-webkit-text-fill-color: transparent;

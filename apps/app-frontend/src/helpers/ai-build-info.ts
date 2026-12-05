@@ -105,7 +105,7 @@ export async function describeBuild(id: string, withList = false): Promise<strin
 		)
 		if (updates.length > 0) {
 			lines.push(
-						`Есть обновления (${updates.length}): ${updates.slice(0, 20).join(', ')}${updates.length > 20 ? '…' : ''} — все разом: <<update_mods|${id}>>, точечно: <<mod_update|${id}::мод>>.`,
+				`Есть обновления (${updates.length}): ${updates.slice(0, 20).join(', ')}${updates.length > 20 ? '…' : ''} — все разом: <<update_mods|${id}>>, точечно: <<mod_update|${id}::мод>>.`,
 			)
 		}
 		if (withList && items.length > 0) {
@@ -118,9 +118,9 @@ export async function describeBuild(id: string, withList = false): Promise<strin
 								`- ${item.project?.title ?? item.file_name}${item.version?.version_number ? ` ${item.version.version_number}` : ''} [${item.project_type}${item.enabled === false ? ', выкл' : ''}${item.has_update ? ', есть обновление' : ''}]`,
 						)
 						.join('\n') +
-(items.length > 250
-										? `\n…и ещё ${items.length - 250} — фильтруй: <<instance_mods|${id}::часть имени>>`
-										: ''),
+					(items.length > 250
+						? `\n…и ещё ${items.length - 250} — фильтруй: <<instance_mods|${id}::часть имени>>`
+						: ''),
 			)
 		}
 	} catch {

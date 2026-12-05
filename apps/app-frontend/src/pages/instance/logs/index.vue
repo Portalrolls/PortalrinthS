@@ -219,7 +219,9 @@ async function copySelectedLog() {
 	} else {
 		text =
 			getHistoricalContent(log.filename) ??
-			(await get_output_by_filename(instanceId.value, log.log_type, log.filename).catch(() => null)) ??
+			(await get_output_by_filename(instanceId.value, log.log_type, log.filename).catch(
+				() => null,
+			)) ??
 			''
 	}
 	if (!text.trim()) return

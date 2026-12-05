@@ -16,8 +16,8 @@ import { invoke } from '@tauri-apps/api/core'
 import { open } from '@tauri-apps/plugin-dialog'
 import { computed, reactive, ref, shallowRef, watch } from 'vue'
 
-import { proxiedFetch } from './proxy-fetch'
 import { bytesToBase64 } from './ai-sandbox'
+import { proxiedFetch } from './proxy-fetch'
 
 export const MUSIC_EXTENSIONS = ['mp3', 'ogg', 'oga', 'opus', 'wav', 'flac', 'm4a', 'aac', 'webm']
 

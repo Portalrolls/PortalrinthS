@@ -1271,21 +1271,15 @@ async fn launch(id: &str) -> crate::Result<()> {
                         None => std::future::pending().await,
                     }
                 } => {
-                    match child.into_std().await {
-                        Ok(_detached) => {
-                            push_log(
-                                &id,
-                                "Launcher closed: the server keeps running in the background.",
-                            );
-                        }
-                        Err(error) => {
-                            tracing::warn!(
-                                "Failed to detach hosted server {id} before exit: {error}"
-                            );
-                            // Nothing was handed over; the child is still
-                            // watched here, so keep the loop as it was.
-                        }
-                    }
+                    // Handing the server over to the operating system: a
+                    // forgotten child never drops, so kill_on_drop never
+                    // fires, and the launcher that would own the handle is on
+                    // its way out anyway.
+                    std::mem::forget(child);
+                    push_log(
+                        &id,
+                        "Launcher closed: the server keeps running in the background.",
+                    );
                     std::future::pending::<()>().await;
                     unreachable!("pending never resolves");
                 }

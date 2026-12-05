@@ -705,7 +705,15 @@ fn main() {
                             .map(|settings| settings.hosted_stop_on_exit)
                             .unwrap_or(true);
                         if !stop_on_exit {
-                            return Ok(0);
+                            // The servers outlive the launcher: hand their
+                            // processes over to plain std handles, so the
+                            // runtime's teardown cannot kill them on the way
+                            // out. Bounded like the shutdown below.
+                            return tokio::time::timeout(
+                                EXIT_HOSTED_SHUTDOWN_TIMEOUT,
+                                theseus::hosted_servers::detach_all_for_exit(),
+                            )
+                            .await;
                         }
                         tokio::time::timeout(
                             EXIT_HOSTED_SHUTDOWN_TIMEOUT,

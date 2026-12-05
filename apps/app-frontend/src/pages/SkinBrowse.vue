@@ -133,6 +133,7 @@ import {
 	similarSkinReference,
 } from '@/helpers/laby-skins'
 import { playSoundEffect } from '@/helpers/portalrinth-sfx'
+import { skinRenderUrl } from '@/helpers/skin-render-service'
 import {
 	add_and_equip_custom_skin,
 	type Cape,
@@ -693,7 +694,9 @@ function withCeiling<T>(task: Promise<T>, ms: number): Promise<T> {
 }
 
 /** One lane of the preview queue: the canvas first (racing every texture
- * road under a ceiling), then the render chain fetched by the app's own
+ * road under a ceiling), then the render service picked in the settings -
+ * SkinRender.dev by default, the road the page rode before the library's
+ * own renders took over - then the render chain fetched by the app's own
  * client - the one that follows the system proxy and knows no CORS - and
  * only then the plain image chain for `@error` to walk. */
 async function fillPreview(hash: string): Promise<void> {
@@ -711,6 +714,12 @@ async function fillPreview(hash: string): Promise<void> {
 		/* the canvas road is out - the render roads take over */
 	}
 	if (previews.value[hash] !== undefined) return
+	const serviceUrl = await servicePreview(hash)
+	if (serviceUrl) {
+		previews.value = { ...previews.value, [hash]: serviceUrl }
+		return
+	}
+	if (previews.value[hash] !== undefined) return
 	try {
 		const url = await remotePreviewDataUrl(hash)
 		previews.value = { ...previews.value, [hash]: url }
@@ -720,6 +729,29 @@ async function fillPreview(hash: string): Promise<void> {
 	}
 	if (previews.value[hash] !== undefined) return
 	previews.value = { ...previews.value, [hash]: renderChain(hash)[0] }
+}
+
+/** The render the settings' service draws for this hash, as an <img> load
+ * test under the same ceiling the other roads ride: a service that cannot
+ * see the hash (or cannot be reached) answers null, and the roads after it
+ * get their turn. */
+async function servicePreview(hash: string): Promise<string | null> {
+	const url = skinRenderUrl(hash, 360, 684)
+	if (!url) return null
+	try {
+		await withCeiling(
+			new Promise<void>((resolve, reject) => {
+				const image = new Image()
+				image.onload = () => resolve()
+				image.onerror = () => reject(new Error('service render failed'))
+				image.src = url
+			}),
+			PREVIEW_CEILING_MS,
+		)
+		return url
+	} catch {
+		return null
+	}
 }
 
 /** The page on screen is served first: hashes queued for other pages step

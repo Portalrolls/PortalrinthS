@@ -334,6 +334,23 @@ async function refreshValues() {
 				: defaultUser.value
 	writeActiveAccount(activeId ? { provider: selectedProvider.value, id: activeId } : null)
 
+	// Mirror the selection into the backend's active flags: a launch reads
+	// them from the database, so the game must run as the account the card
+	// shows, whichever provider it belongs to. Idempotent - the same account
+	// written twice changes nothing. Best-effort: a failure here must not
+	// break the card's own rendering.
+	try {
+		if (selectedProvider.value === 'ely_by' && elyDefaultUser.value) {
+			await ely_set_default_user(elyDefaultUser.value)
+		} else if (selectedProvider.value === 'offline' && offlineDefaultUser.value) {
+			await offline_set_default_user(offlineDefaultUser.value)
+		} else if (selectedProvider.value === 'microsoft' && defaultUser.value) {
+			await set_default_user(defaultUser.value)
+		}
+	} catch {
+		// The flags stay as they were; the next refresh tries again.
+	}
+
 	// The Mojang skin system only works for the active Microsoft account.
 	// Skip the call entirely when a Microsoft account is not the active one
 	// (e.g. an Ely.by account is selected) to avoid spurious backend errors.

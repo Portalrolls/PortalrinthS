@@ -64,9 +64,14 @@ pub async fn set_default_user(user: uuid::Uuid) -> crate::Result<()> {
         .context(format!("tried to get nonexistent user with ID {user}"))?;
 
     // Deactivate any Ely.by account: there is exactly one active account
-    // across both providers, so picking a Microsoft account must unselect
+    // across all providers, so picking a Microsoft account must unselect
     // any Ely.by account (and vice versa).
     sqlx::query!("UPDATE ely_users SET active = FALSE")
+        .execute(&state.pool)
+        .await?;
+
+    // ...and any offline account, for the same reason.
+    sqlx::query("UPDATE offline_users SET active = FALSE")
         .execute(&state.pool)
         .await?;
 

@@ -186,6 +186,16 @@ impl OfflineCredentials {
         uuid: Uuid,
         exec: impl sqlx::Executor<'_, Database = sqlx::Sqlite> + Copy,
     ) -> crate::Result<()> {
+        // There is exactly one active account across all three providers:
+        // picking an offline account must unselect any Microsoft or Ely.by
+        // account, or the launch would run as the one it finds first.
+        sqlx::query("UPDATE minecraft_users SET active = FALSE")
+            .execute(exec)
+            .await?;
+        sqlx::query("UPDATE ely_users SET active = FALSE")
+            .execute(exec)
+            .await?;
+
         sqlx::query("UPDATE offline_users SET active = FALSE")
             .execute(exec)
             .await?;

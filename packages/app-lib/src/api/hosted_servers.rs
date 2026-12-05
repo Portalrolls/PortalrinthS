@@ -226,6 +226,10 @@ struct Runtime {
     pid: Option<u32>,
     stdin: Option<Arc<Mutex<ChildStdin>>>,
     kill: Option<Arc<Notify>>,
+    /// Signals the watcher to hand the Java process over to a plain
+    /// `std::process::Child` and stop watching: the launcher is on its way
+    /// out with `hosted_stop_on_exit` off, and the server must outlive it.
+    detach: Option<Arc<Notify>>,
     relay: Option<PortRelay>,
 }
 
@@ -1244,13 +1248,47 @@ async fn launch(id: &str) -> crate::Result<()> {
     let id = id.to_string();
     tokio::spawn(async move {
         loop {
-            let Some(kill) = RUNTIME.get(&id).and_then(|run| run.kill.clone())
-            else {
+            let signals = {
+                let run = RUNTIME.get(&id);
+                (
+                    run.as_ref().and_then(|run| run.kill.clone()),
+                    run.as_ref().and_then(|run| run.detach.clone()),
+                )
+            };
+            let (Some(kill), detach) = signals else {
                 break;
             };
             let exited = tokio::select! {
                 status = child.wait() => Some(status.ok()),
                 () = kill.notified() => None,
+                // The launcher is exiting with `hosted_stop_on_exit` off:
+                // hand the process to a plain std handle - dropping that one
+                // kills nothing - and stop watching. The world keeps
+                // running while the launcher is gone.
+                () = async {
+                    match detach {
+                        Some(detach) => detach.notified().await,
+                        None => std::future::pending().await,
+                    }
+                } => {
+                    match child.into_std().await {
+                        Ok(_detached) => {
+                            push_log(
+                                &id,
+                                "Launcher closed: the server keeps running in the background.",
+                            );
+                        }
+                        Err(error) => {
+                            tracing::warn!(
+                                "Failed to detach hosted server {id} before exit: {error}"
+                            );
+                            // Nothing was handed over; the child is still
+                            // watched here, so keep the loop as it was.
+                        }
+                    }
+                    std::future::pending::<()>().await;
+                    unreachable!("pending never resolves");
+                }
             };
             let status = match exited {
                 Some(status) => status,
@@ -1389,6 +1427,7 @@ fn spawn_server(
         let mut run = RUNTIME.entry(id.to_string()).or_default();
         run.stdin = stdin;
         run.kill = Some(Arc::new(Notify::new()));
+        run.detach = Some(Arc::new(Notify::new()));
         run.pid = pid;
         run.started_at = Some(now_ms());
         run.boot_step = run.boot_step.max(2);
@@ -1796,6 +1835,42 @@ pub async fn stop(id: &str) -> crate::Result<HostedServerView> {
         kill_handle.notify_one();
     }
     get(id).await
+}
+
+/// Lets every live hosted server outlive the launcher.
+///
+/// With `hosted_stop_on_exit` off, the exit handler skips the shutdown - yet
+/// every child runs under `kill_on_drop(true)`, so the Tokio runtime going
+/// away with the process would still kill each one. This asks every live
+/// server's watcher to hand its process over to a plain `std::process::Child`
+/// (dropping that kills nothing) and stop watching. Returns how many live
+/// servers were let go.
+///
+/// The public relay is a part of the launcher, so an address handed out
+/// through it stops resolving once the window is gone; the world itself, and
+/// any direct-LAN path to it, keep working.
+pub async fn detach_all_for_exit() -> usize {
+    let live = |status: HostedStatus| {
+        matches!(
+            status,
+            HostedStatus::Installing
+                | HostedStatus::Starting
+                | HostedStatus::Running
+                | HostedStatus::Stopping
+        )
+    };
+    let signals: Vec<Arc<Notify>> = RUNTIME
+        .iter()
+        .filter(|entry| live(entry.value().status))
+        .filter_map(|entry| entry.value().detach.clone())
+        .collect();
+    for detach in &signals {
+        detach.notify_one();
+    }
+    // A moment for the watchers to hand their processes over before the
+    // runtime they live in starts winding down.
+    tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+    signals.len()
 }
 
 /// Stops every hosted server that is still up, before the launcher goes away.

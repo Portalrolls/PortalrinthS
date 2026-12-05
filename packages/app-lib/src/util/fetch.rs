@@ -1,9 +1,10 @@
 //! Functions for fetching information from the Internet
+mod partial;
 use super::io::{self, IOError};
 use crate::event::LoadingBarId;
 use crate::event::emit::emit_loading;
 use crate::state::content_store::ContentStore;
-use crate::util::content_hash::{ContentHasher, temporary_file};
+use crate::util::content_hash::{FileHashes, temporary_file};
 use crate::{ErrorKind, LabrinthError};
 use anyhow::{Context, bail};
 use bytes::Bytes;
@@ -11,7 +12,7 @@ use chrono::{DateTime, TimeDelta, Utc};
 use governor::clock::{Clock, DefaultClock};
 use governor::{DefaultDirectRateLimiter, Quota, RateLimiter};
 use parking_lot::Mutex;
-use rand::Rng;
+use rand::RngExt;
 use reqwest::Method;
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -22,7 +23,7 @@ use std::path::Path;
 use std::pin::Pin;
 use std::sync::{Arc, LazyLock};
 use std::time::{Duration, Instant, SystemTime};
-use tokio::sync::Semaphore;
+use tokio::sync::{Semaphore, SemaphorePermit};
 use tokio::{fs::File, io::AsyncReadExt, io::AsyncWriteExt};
 use tracing::{debug, info};
 
@@ -166,8 +167,8 @@ impl FenceInner {
             .checked_mul(self.block_factor)
             .unwrap_or(Self::BLOCK_DURATION_MAX_BASE);
 
-        let delta_seconds = (max - min).as_seconds_f64()
-            * rand::thread_rng().gen_range(0.0..=1.0);
+        let delta_seconds =
+            (max - min).as_seconds_f64() * rand::rng().random_range(0.0..=1.0);
         let duration =
             min + TimeDelta::milliseconds((delta_seconds * 1000.0) as i64);
 
@@ -223,104 +224,104 @@ pub fn effective_proxy_url() -> Option<String> {
 }
 
 const API_RETRY_AFTER_FALLBACK: Duration = Duration::from_secs(60);
+const LOCAL_API_RATE_LIMIT_WAIT: Duration = Duration::from_secs(30);
+
+tokio::task_local! {
+    static WAIT_FOR_LOCAL_API_RATE_LIMIT: ();
+}
+
+pub(crate) async fn wait_for_local_api_rate_limit<F: Future>(
+    future: F,
+) -> F::Output {
+    WAIT_FOR_LOCAL_API_RATE_LIMIT.scope((), future).await
+}
 
 // This means the unit recovery time will be:
 // replenish one unit time in seconds = (60 / (units recovered per minute))
 // smooth recovery time = replenish one unit time in seconds * API_RATE_LIMIT_RECOVERY_SIZE.
 //
-// At 20 it means (60 / 120) * 20 = 10 seconds, which is how emptying a bucket
-// that refills in half a second used to turn into "retry in 10 seconds" in the
-// middle of installing a pack. At 3 the same recovery is under a second, which
-// is long enough not to flap and short enough not to be noticed.
-const API_RATE_LIMIT_RECOVERY_SIZE: u32 = 3;
+// At 20 it means (60 / 120) * 20 = 10 seconds.
+const API_RATE_LIMIT_RECOVERY_SIZE: u32 = 20;
 
-/// How long a request will queue for the limiter before it gives up and reports
-/// the block instead.
-///
-/// Waiting is what makes installing a pack work: the requests behind it are
-/// wanted, and the only wrong answer is to fail. But a block long enough to be
-/// worth telling somebody about — the server's own `Retry-After`, usually — must
-/// not be silently sat through, so past this the caller is told.
-const API_RATE_LIMIT_MAX_WAIT: Duration = Duration::from_secs(8);
-
-/// How many API requests a minute the launcher makes for itself, and how many of
-/// them may be made at once.
-///
-/// This is the launcher's own ceiling on its own traffic, not the API's: it
-/// exists to stop a pack with sixty dependencies from opening sixty sockets at
-/// once. Modrinth's documented limit is far higher, and nothing here has ever
-/// been the reason the API refused a request — that arrives as a 429 and is
-/// handled separately.
-const API_REQUESTS_PER_MINUTE: u32 = 300;
-const API_REQUESTS_BURST: u32 = 120;
-
-/// Implements request-rate-limit handling as well as a local rate limiter.
+/// Implements request-rate-limit handling as well as a local rate limiter of 120 RPM + 50 burst.
 struct ApiRateLimit {
     block_until: Mutex<Option<Instant>>,
     check_lock: Mutex<()>,
-    local: Arc<DefaultDirectRateLimiter>,
+    local: Option<Arc<DefaultDirectRateLimiter>>,
     recovery_padding: Duration,
 }
 
 impl ApiRateLimit {
     fn new() -> Self {
-        let quota =
-            Quota::per_minute(NonZeroU32::new(API_REQUESTS_PER_MINUTE).unwrap())
-                .allow_burst(NonZeroU32::new(API_REQUESTS_BURST).unwrap());
+        let quota = Quota::per_minute(NonZeroU32::new(120).unwrap())
+            .allow_burst(NonZeroU32::new(50).unwrap());
         let recovery_size =
             API_RATE_LIMIT_RECOVERY_SIZE.min(quota.burst_size().get());
 
         Self {
             block_until: Mutex::new(None),
             check_lock: Mutex::new(()),
-            local: Arc::new(RateLimiter::direct(quota)),
+            local: Some(Arc::new(RateLimiter::direct(quota))),
             recovery_padding: quota
                 .replenish_interval()
                 .saturating_mul(recovery_size.saturating_sub(1)),
         }
     }
 
-    /// Waits for the limiter's permission to make this request.
-    ///
-    /// Every request that arrives a moment early is a request the launcher was
-    /// always going to make, so it queues rather than fails. What used to
-    /// happen instead is that emptying the bucket produced an error at an
-    /// arbitrary point in an install, which cancelled the whole thing over a
-    /// delay too short to notice.
-    async fn wait_turn(&self) -> crate::Result<()> {
+    fn response_only() -> Self {
+        Self {
+            block_until: Mutex::new(None),
+            check_lock: Mutex::new(()),
+            local: None,
+            recovery_padding: Duration::ZERO,
+        }
+    }
+
+    fn check(&self) -> crate::Result<()> {
+        let _check_guard = self.check_lock.lock();
+        self.ensure_not_blocked()?;
+
+        if let Some(local) = &self.local
+            && let Err(not_until) = local.check()
+        {
+            // Adds hysteresis to the rate limiting system, ensuring recovery happens
+            // for longer but for more units, avoiding the "flapping" effect when running
+            // out of units.
+
+            let retry_after = not_until
+                .wait_time_from(DefaultClock::default().now())
+                .saturating_add(self.recovery_padding);
+            info!(
+                ?retry_after,
+                "Hit builtin rate limiter; waiting for recovery"
+            );
+            self.block_for(retry_after);
+
+            let retry_in = self.retry_in().unwrap_or(retry_after);
+
+            bail!(ErrorKind::RateLimited { retry_in });
+        }
+
+        self.ensure_not_blocked()
+    }
+
+    /// Waits for the API quota without occupying a download slot during recovery.
+    async fn acquire<'a>(
+        &self,
+        semaphore: &'a FetchSemaphore,
+        patience: &mut Duration,
+    ) -> crate::Result<SemaphorePermit<'a>> {
         loop {
-            // A block is a decision somebody else made, and is not waited out
-            // — unless the caller asked to be patient (see [`patiently`]).
-            if is_patient()
-                && let Some(retry_in) = self.retry_in()
-            {
-                debug!(?retry_in, "Patiently waiting out an API rate limit");
-                tokio::time::sleep(retry_in).await;
-                continue;
-            }
-            self.ensure_not_blocked()?;
-
-            let wait = {
-                let _check_guard = self.check_lock.lock();
-                match self.local.check() {
-                    Ok(()) => return Ok(()),
-                    Err(not_until) => {
-                        not_until
-                            .wait_time_from(DefaultClock::default().now())
-                            .saturating_add(self.recovery_padding)
-                    }
+            let permit =
+                crate::install::control::download_step(semaphore.0.acquire())
+                    .await??;
+            match self.check() {
+                Ok(()) => return Ok(permit),
+                Err(error) => {
+                    drop(permit);
+                    wait_out_rate_limit(error, patience).await?;
                 }
-            };
-
-            if wait > API_RATE_LIMIT_MAX_WAIT && !is_patient() {
-                info!(?wait, "API rate limiter wait is too long; reporting it");
-                self.block_for(wait);
-                let retry_in = self.retry_in().unwrap_or(wait);
-                bail!(ErrorKind::RateLimited { retry_in });
             }
-
-            debug!(?wait, "Waiting for the API rate limiter");
-            tokio::time::sleep(wait).await;
         }
     }
 
@@ -383,22 +384,75 @@ impl ApiRateLimit {
     }
 }
 
-static GLOBAL_API_RATE_LIMIT: LazyLock<ApiRateLimit> =
-    LazyLock::new(ApiRateLimit::new);
+static GLOBAL_API_RATE_LIMIT: LazyLock<Arc<ApiRateLimit>> =
+    LazyLock::new(|| Arc::new(ApiRateLimit::new()));
+static RESPONSE_RATE_LIMITS: LazyLock<
+    Mutex<HashMap<String, Arc<ApiRateLimit>>>,
+> = LazyLock::new(|| Mutex::new(HashMap::new()));
+
+fn response_rate_limit(url: &str) -> crate::Result<Arc<ApiRateLimit>> {
+    let origin = url::Url::parse(url)?.origin().ascii_serialization();
+    Ok(RESPONSE_RATE_LIMITS
+        .lock()
+        .entry(origin)
+        .or_insert_with(|| Arc::new(ApiRateLimit::response_only()))
+        .clone())
+}
+
+/// How long, in all, one request from patient work may sit out rate limits
+/// before it gives up with [`ErrorKind::RateLimited`].
+const RATE_LIMIT_PATIENCE: Duration = Duration::from_secs(5 * 60);
 
 tokio::task_local! {
-    /// Set while a future runs under [`patiently`].
     static PATIENT: ();
 }
 
-fn is_patient() -> bool {
-    PATIENT.try_with(|_| ()).is_ok()
-}
-
-/// Runs a background job that nobody is waiting on so that API rate limits
-/// are sat out rather than failing it.
+/// Runs background work whose HTTP requests should wait out rate
+/// limits (honouring `Retry-After`) instead of failing fast. Install jobs are
+/// always patient; anything else fails fast, so the UI can say so at once.
 pub async fn patiently<F: Future>(future: F) -> F::Output {
     PATIENT.scope((), future).await
+}
+
+fn rate_limit_patience() -> Duration {
+    if PATIENT.try_with(|_| ()).is_ok()
+        || crate::install::control::CURRENT_INSTALL
+            .try_with(|_| ())
+            .is_ok()
+    {
+        RATE_LIMIT_PATIENCE
+    } else if WAIT_FOR_LOCAL_API_RATE_LIMIT.try_with(|_| ()).is_ok() {
+        LOCAL_API_RATE_LIMIT_WAIT
+    } else {
+        Duration::ZERO
+    }
+}
+
+/// Sleeps out a [`ErrorKind::RateLimited`] error if what is left of
+/// `patience` covers it, or hands the error back.
+async fn wait_out_rate_limit(
+    error: crate::Error,
+    patience: &mut Duration,
+) -> crate::Result<()> {
+    let wait = match error.downcast_ref::<ErrorKind>() {
+        Some(ErrorKind::RateLimited { retry_in }) => {
+            (*retry_in).max(Duration::from_secs(1))
+        }
+        _ => return Err(error),
+    };
+    if wait > *patience {
+        return Err(error);
+    }
+    *patience -= wait;
+
+    info!(?wait, "Rate limited; waiting before retrying");
+    match crate::install::control::CURRENT_INSTALL.try_with(Clone::clone) {
+        Ok(control) => control.wait_out_rate_limit(wait).await,
+        Err(_) => {
+            tokio::time::sleep(wait).await;
+            Ok(())
+        }
+    }
 }
 
 fn parse_retry_after(value: &str, now: SystemTime) -> Option<Duration> {
@@ -411,17 +465,6 @@ fn parse_retry_after(value: &str, now: SystemTime) -> Option<Duration> {
 }
 
 fn reqwest_client_builder_with_timeout() -> reqwest::ClientBuilder {
-    reqwest_client_builder().read_timeout(Duration::from_secs(30))
-}
-
-/// A client builder for an API that needs headers of its own.
-///
-/// Built from the same settings as the launcher's own clients — the proxy
-/// included — so a launcher configured to go through a proxy goes through it
-/// everywhere and not only where it happens to be remembered. A separate
-/// builder is needed only for the extra headers; anything else built from
-/// scratch would quietly ignore a setting the person deliberately made.
-pub fn api_client_builder() -> reqwest::ClientBuilder {
     reqwest_client_builder().read_timeout(Duration::from_secs(30))
 }
 
@@ -438,9 +481,195 @@ fn reqwest_client_builder() -> reqwest::ClientBuilder {
                 tracing::warn!("Ignoring invalid proxy URL {url}: {e}")
             }
         }
+    } else if !env_names_a_proxy() {
+        // Noctrinth's own: reqwest reads the system proxy once, when a
+        // client is built, and these clients live as long as the launcher.
+        // A VPN turned off after the launcher started left every request
+        // going to its dead local proxy; one turned on afterwards was never
+        // used. The system proxy is asked per request instead.
+        #[cfg(windows)]
+        {
+            builder = builder
+                .no_proxy()
+                .proxy(reqwest::Proxy::custom(windows_proxy::proxy_for));
+        }
     }
 
     builder
+}
+
+/// Whether the environment names a proxy, which reqwest then uses as it
+/// always has.
+fn env_names_a_proxy() -> bool {
+    [
+        "HTTPS_PROXY",
+        "https_proxy",
+        "ALL_PROXY",
+        "all_proxy",
+        "HTTP_PROXY",
+        "http_proxy",
+    ]
+    .into_iter()
+    .any(|name| std::env::var(name).is_ok_and(|url| !url.trim().is_empty()))
+}
+
+/// Noctrinth's own: the Windows system proxy (the one VPN clients such as
+/// v2rayN switch on and off), read from the registry every few seconds.
+#[cfg(windows)]
+mod windows_proxy {
+    use std::sync::LazyLock;
+    use std::time::{Duration, Instant};
+
+    use parking_lot::Mutex;
+
+    const REFRESH: Duration = Duration::from_secs(3);
+
+    #[derive(Clone, Debug, Default, PartialEq, Eq)]
+    pub struct SystemProxy {
+        pub http: Option<String>,
+        pub https: Option<String>,
+        pub bypass: Vec<String>,
+    }
+
+    static CURRENT: LazyLock<Mutex<(Option<Instant>, Option<SystemProxy>)>> =
+        LazyLock::new(|| Mutex::new((None, None)));
+
+    fn read() -> Option<SystemProxy> {
+        let key = winreg::RegKey::predef(winreg::enums::HKEY_CURRENT_USER)
+            .open_subkey(
+                r"Software\Microsoft\Windows\CurrentVersion\Internet Settings",
+            )
+            .ok()?;
+        let enabled: u32 = key.get_value("ProxyEnable").ok()?;
+        if enabled == 0 {
+            return None;
+        }
+        let server: String = key.get_value("ProxyServer").ok()?;
+        let bypass: String = key.get_value("ProxyOverride").unwrap_or_default();
+        parse(&server, &bypass)
+    }
+
+    /// `host:port` for every scheme, or `http=host:port;https=host:port;
+    /// socks=host:port` per scheme, as Windows stores it.
+    pub fn parse(server: &str, bypass: &str) -> Option<SystemProxy> {
+        let with_scheme = |address: &str, scheme: &str| {
+            let address = address.trim();
+            (!address.is_empty()).then(|| {
+                if address.contains("://") {
+                    address.to_string()
+                } else {
+                    format!("{scheme}://{address}")
+                }
+            })
+        };
+        let mut proxy = SystemProxy {
+            bypass: bypass
+                .split(';')
+                .map(|entry| entry.trim().to_ascii_lowercase())
+                .filter(|entry| !entry.is_empty())
+                .collect(),
+            ..SystemProxy::default()
+        };
+        if server.contains('=') {
+            let mut socks = None;
+            for part in server.split(';') {
+                let Some((scheme, address)) = part.split_once('=') else {
+                    continue;
+                };
+                match scheme.trim().to_ascii_lowercase().as_str() {
+                    "http" => proxy.http = with_scheme(address, "http"),
+                    "https" => proxy.https = with_scheme(address, "http"),
+                    "socks" => socks = with_scheme(address, "socks5"),
+                    _ => {}
+                }
+            }
+            proxy.http = proxy.http.or_else(|| socks.clone());
+            proxy.https = proxy.https.or(socks);
+        } else {
+            proxy.http = with_scheme(server, "http");
+            proxy.https = proxy.http.clone();
+        }
+        (proxy.http.is_some() || proxy.https.is_some()).then_some(proxy)
+    }
+
+    /// Whether a host is on the bypass list: Windows' own `<local>` (names
+    /// without a dot), plain names, and `*` patterns. Loopback never goes
+    /// through a proxy.
+    pub fn bypassed(host: &str, bypass: &[String]) -> bool {
+        let host = host.to_ascii_lowercase();
+        if host == "localhost" || host.starts_with("127.") || host == "[::1]" {
+            return true;
+        }
+        bypass.iter().any(|entry| {
+            if entry == "<local>" {
+                return !host.contains('.');
+            }
+            match entry.split_once('*') {
+                Some((prefix, suffix)) => {
+                    host.len() >= prefix.len() + suffix.len()
+                        && host.starts_with(prefix)
+                        && host.ends_with(suffix)
+                }
+                None => host == *entry,
+            }
+        })
+    }
+
+    fn current() -> Option<SystemProxy> {
+        let mut current = CURRENT.lock();
+        if current.0.is_none_or(|at| at.elapsed() >= REFRESH) {
+            *current = (Some(Instant::now()), read());
+        }
+        current.1.clone()
+    }
+
+    pub fn proxy_for(url: &reqwest::Url) -> Option<String> {
+        let proxy = current()?;
+        if bypassed(url.host_str()?, &proxy.bypass) {
+            return None;
+        }
+        match url.scheme() {
+            "https" => proxy.https.or(proxy.http),
+            _ => proxy.http,
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn reads_one_address_for_every_scheme() {
+            let proxy =
+                parse("127.0.0.1:10809", "localhost;127.*;<local>").unwrap();
+            assert_eq!(proxy.http.as_deref(), Some("http://127.0.0.1:10809"));
+            assert_eq!(proxy.https.as_deref(), Some("http://127.0.0.1:10809"));
+        }
+
+        #[test]
+        fn reads_addresses_per_scheme() {
+            let proxy =
+                parse("http=10.0.0.1:8080;https=10.0.0.1:8443", "").unwrap();
+            assert_eq!(proxy.http.as_deref(), Some("http://10.0.0.1:8080"));
+            assert_eq!(proxy.https.as_deref(), Some("http://10.0.0.1:8443"));
+            let socks = parse("socks=127.0.0.1:1080", "").unwrap();
+            assert_eq!(socks.https.as_deref(), Some("socks5://127.0.0.1:1080"));
+            assert_eq!(parse("", ""), None);
+        }
+
+        #[test]
+        fn honours_the_bypass_list() {
+            let bypass = parse("1.2.3.4:1", "*.local;10.*;<local>;example.org")
+                .unwrap()
+                .bypass;
+            assert!(bypassed("printer.local", &bypass));
+            assert!(bypassed("10.1.2.3", &bypass));
+            assert!(bypassed("intranet", &bypass));
+            assert!(bypassed("example.org", &bypass));
+            assert!(bypassed("localhost", &bypass));
+            assert!(!bypassed("api.modrinth.com", &bypass));
+        }
+    }
 }
 
 pub static INSECURE_REQWEST_CLIENT: LazyLock<reqwest::Client> =
@@ -472,47 +701,7 @@ pub static NO_TIMEOUT_REQWEST_CLIENT: LazyLock<reqwest::Client> =
             .expect("client configuration should be valid")
     });
 
-/// How long a file download may produce nothing before it is treated as dead.
-///
-/// The launcher's other clients give up after thirty seconds, which is right for
-/// an API call and wrong for a forty-megabyte Java runtime on a slow line:
-/// there, half a minute of silence happens routinely, and three attempts in a row
-/// all running into it fails an install that was never really broken. Long
-/// enough that a slow line survives it, finite enough that a host which has
-/// actually gone away is not waited on forever.
-const DOWNLOAD_READ_TIMEOUT: Duration = Duration::from_secs(180);
-
-/// The client every file download goes through.
-pub static DOWNLOAD_REQWEST_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(|| {
-    reqwest_client_builder()
-        .https_only(true)
-        .read_timeout(DOWNLOAD_READ_TIMEOUT)
-        .build()
-        .expect("client configuration should be valid")
-});
-
 const FETCH_ATTEMPTS: usize = 2;
-
-/// Files from Modrinth's CDN, handed out by the uprojects service. Russian
-/// ISPs drop connections to cdn.modrinth.com (it sits behind Cloudflare),
-/// while uprojects stays reachable; the file is the same, and the sha1 the
-/// caller passed in is still checked against whatever comes back.
-const CDN_RELAY: &str = "https://uprojects.site/client/api/catalog/file?url=";
-/// How long a host that failed to connect is treated as unreachable.
-const UNREACHABLE_FOR: Duration = Duration::from_secs(10 * 60);
-
-static CDN_UNREACHABLE: Mutex<Option<Instant>> = Mutex::new(None);
-static API_UNREACHABLE: Mutex<Option<Instant>> = Mutex::new(None);
-
-fn still_unreachable(flag: &Mutex<Option<Instant>>) -> bool {
-    flag.lock()
-        .is_some_and(|since| since.elapsed() < UNREACHABLE_FOR)
-}
-
-fn cdn_relay_url(method: &Method, url: &str) -> Option<String> {
-    (*method == Method::GET && url.starts_with("https://cdn.modrinth.com/"))
-        .then(|| format!("{CDN_RELAY}{}", urlencoding::encode(url)))
-}
 
 pub type FetchProgressFn<'a> = dyn FnMut(
         u64,
@@ -531,14 +720,14 @@ pub struct DownloadedFile {
 
 #[derive(Clone, Debug)]
 enum DownloadedFilePath {
-    Temporary(Arc<tempfile::TempPath>),
+    Temporary(Arc<tempfile::TempPath>, FileHashes),
     Stored(crate::state::content_store::StoredFileHandle),
 }
 
 impl DownloadedFile {
     pub fn path(&self) -> &Path {
         match &self.path {
-            DownloadedFilePath::Temporary(path) => path.as_ref().as_ref(),
+            DownloadedFilePath::Temporary(path, _) => path.as_ref().as_ref(),
             DownloadedFilePath::Stored(stored_file) => &stored_file.path,
         }
     }
@@ -556,7 +745,7 @@ impl DownloadedFile {
     }
 
     pub(crate) fn into_staged(self) -> crate::Result<StagedDownload> {
-        let DownloadedFilePath::Temporary(path) = self.path else {
+        let DownloadedFilePath::Temporary(path, hashes) = self.path else {
             bail!(ErrorKind::InputError(
                 "stored content cannot be staged again".to_string(),
             ));
@@ -567,11 +756,7 @@ impl DownloadedFile {
                     .to_string(),
             )
         })?;
-        Ok(StagedDownload {
-            path,
-            size: self.size,
-            sha512: self.sha512,
-        })
+        Ok(StagedDownload { path, hashes })
     }
 
     pub(crate) async fn store_file(
@@ -580,7 +765,7 @@ impl DownloadedFile {
     ) -> crate::Result<crate::state::content_store::StoredFileHandle> {
         match &self.path {
             DownloadedFilePath::Stored(stored_file) => Ok(stored_file.clone()),
-            DownloadedFilePath::Temporary(_) => {
+            DownloadedFilePath::Temporary(_, _) => {
                 content_store.store_file(self.path()).await
             }
         }
@@ -618,8 +803,7 @@ impl DownloadedFile {
 #[derive(Debug)]
 pub(crate) struct StagedDownload {
     pub(crate) path: tempfile::TempPath,
-    pub(crate) size: u64,
-    pub(crate) sha512: String,
+    pub(crate) hashes: FileHashes,
 }
 
 enum FetchBody {
@@ -662,6 +846,19 @@ pub async fn fetch_file(
     }
 }
 
+#[cfg(test)]
+tokio::task_local! {
+    pub(crate) static TEST_FILE_DOWNLOAD_CLIENT: reqwest::Client;
+}
+
+fn file_download_client() -> reqwest::Client {
+    #[cfg(test)]
+    if let Ok(client) = TEST_FILE_DOWNLOAD_CLIENT.try_with(Clone::clone) {
+        return client;
+    }
+    REQWEST_CLIENT.clone()
+}
+
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn fetch_file_mirrors_in(
     mirrors: &[&str],
@@ -676,6 +873,7 @@ pub(crate) async fn fetch_file_mirrors_in(
     if mirrors.is_empty() {
         bail!(ErrorKind::InputError("no mirrors provided".to_string()));
     }
+    let client = file_download_client();
     for (index, mirror) in mirrors.iter().enumerate() {
         let body = fetch_advanced_with_target(
             Method::GET,
@@ -689,7 +887,7 @@ pub(crate) async fn fetch_file_mirrors_in(
             uri_path,
             semaphore,
             exec,
-            &DOWNLOAD_REQWEST_CLIENT,
+            &client,
             progress.as_deref_mut(),
             true,
             staging,
@@ -707,44 +905,10 @@ pub(crate) async fn fetch_file_mirrors_in(
     unreachable!()
 }
 
-async fn read_file_response(
-    response: reqwest::Response,
-    mut progress: Option<&mut FetchProgressFn<'_>>,
-    staging: Option<&Path>,
-) -> crate::Result<DownloadedFile> {
-    use futures::StreamExt;
-    let (mut file, path) = temporary_file(staging).await?;
-    let total = response.content_length().unwrap_or(0);
-    let mut stream = response.bytes_stream();
-    let mut hasher = ContentHasher::default();
-    let mut size = 0_u64;
-    while let Some(chunk) =
-        crate::install::control::download_step(stream.next()).await?
-    {
-        let chunk = chunk?;
-        file.write_all(&chunk).await?;
-        hasher.update(&chunk);
-        size += chunk.len() as u64;
-        if let Some(progress) = progress.as_mut() {
-            progress(size, total).await?;
-        }
-    }
-    file.sync_all().await?;
-    drop(file);
-    let hashes = hasher.finish(size);
-    Ok(DownloadedFile {
-        path: DownloadedFilePath::Temporary(Arc::new(path)),
-        reused: false,
-        size,
-        sha512: hashes.sha512,
-    })
-}
-
 pub(crate) async fn fetch_content_file(
     state: &crate::State,
     mirrors: &[&str],
     sha512: Option<&str>,
-    sha1: Option<&str>,
     size: Option<u64>,
     download_meta: Option<&DownloadMeta>,
     progress: Option<&mut FetchProgressFn<'_>>,
@@ -754,7 +918,6 @@ pub(crate) async fn fetch_content_file(
         .get_or_download_file(
             mirrors,
             sha512,
-            sha1,
             size,
             download_meta,
             &state.fetch_semaphore,
@@ -884,7 +1047,7 @@ where
 
 /// Downloads a file with retry and checksum functionality, and a specific
 /// [`reqwest::Client`].
-#[tracing::instrument(skip(json_body, semaphore))]
+#[tracing::instrument(skip(json_body, header, semaphore))]
 #[allow(clippy::too_many_arguments)]
 pub async fn fetch_advanced(
     method: Method,
@@ -914,7 +1077,7 @@ pub async fn fetch_advanced(
     .await
 }
 
-#[tracing::instrument(skip(body, semaphore))]
+#[tracing::instrument(skip(body, header, semaphore))]
 #[allow(clippy::too_many_arguments)]
 pub async fn fetch_advanced_bytes(
     method: Method,
@@ -943,7 +1106,7 @@ pub async fn fetch_advanced_bytes(
     .await
 }
 
-#[tracing::instrument(skip(json_body, semaphore, progress))]
+#[tracing::instrument(skip(json_body, header, semaphore, progress))]
 #[allow(clippy::too_many_arguments)]
 pub async fn fetch_advanced_with_progress(
     method: Method,
@@ -977,7 +1140,7 @@ pub async fn fetch_advanced_with_progress(
 }
 
 /// Downloads a file with retry and checksum functionality
-#[tracing::instrument(skip(json_body, semaphore))]
+#[tracing::instrument(skip(json_body, header, semaphore))]
 #[allow(clippy::too_many_arguments)]
 pub async fn fetch_advanced_with_client(
     method: Method,
@@ -1011,7 +1174,7 @@ pub async fn fetch_advanced_with_client(
 }
 
 #[tracing::instrument(skip(
-    json_body, bytes_body, semaphore, client, progress
+    json_body, bytes_body, header, semaphore, client, progress
 ))]
 #[allow(clippy::too_many_arguments)]
 async fn fetch_advanced_with_client_and_progress(
@@ -1053,6 +1216,17 @@ async fn fetch_advanced_with_client_and_progress(
     }
 }
 
+/// Whether `url` points at the Modrinth CDN, compared by scheme and exact
+/// domain so that look-alike hosts such as `cdn.modrinth.com.example.com`
+/// never receive the user's credentials.
+fn is_modrinth_cdn_url(url: &str) -> bool {
+    let url = url::Url::parse(url);
+
+    url.is_ok_and(|url| {
+        url.domain() == Some("cdn.modrinth.com") && url.scheme() == "https"
+    })
+}
+
 async fn fetch_advanced_with_target(
     method: Method,
     url: &str,
@@ -1070,9 +1244,6 @@ async fn fetch_advanced_with_target(
     to_file: bool,
     file_staging: Option<&Path>,
 ) -> crate::Result<FetchBody> {
-    let _permit =
-        crate::install::control::download_step(semaphore.0.acquire()).await??;
-
     let is_api_url = url.starts_with(env!("MODRINTH_API_URL"))
         || url.starts_with(env!("MODRINTH_API_URL_V3"));
     let fence_key = if is_api_url { uri_path } else { None };
@@ -1080,7 +1251,7 @@ async fn fetch_advanced_with_target(
     let creds = if header
         .as_ref()
         .is_none_or(|x| &*x.0.to_lowercase() != "authorization")
-        && (url.starts_with("https://cdn.modrinth.com") || is_api_url)
+        && (is_modrinth_cdn_url(url) || is_api_url)
     {
         crate::state::ModrinthCredentials::get_active(exec).await?
     } else {
@@ -1090,64 +1261,86 @@ async fn fetch_advanced_with_target(
     let download_meta_header = download_meta
         .map(|m| (DOWNLOAD_META_HEADER.to_string(), m.to_header_value()));
 
-    let relay_url = cdn_relay_url(&method, url);
-    let mut via_relay =
-        relay_url.is_some() && still_unreachable(&CDN_UNREACHABLE);
+    let mut patience = rate_limit_patience();
+    let mut local_patience = RATE_LIMIT_PATIENCE;
+    let rate_limit = if is_api_url {
+        GLOBAL_API_RATE_LIMIT.clone()
+    } else {
+        response_rate_limit(url)?
+    };
 
+    let mut partial = None;
     for attempt in 1..=(FETCH_ATTEMPTS + 1) {
-        if is_api_url {
-            crate::install::control::download_step(GLOBAL_API_RATE_LIMIT.wait_turn())
-                .await??;
-        }
-
-        if let Some(fence_key) = fence_key
-            && GLOBAL_FETCH_FENCE.is_blocked(fence_key)
-        {
-            bail!(ErrorKind::ApiIsDownError(
-                GLOBAL_FETCH_FENCE.latest_block_minutes(),
+        if to_file && partial.is_none() {
+            partial = Some(Box::new(
+                Box::pin(partial::PartialDownload::new(file_staging)).await?,
             ));
         }
+        let (result, _permit) = loop {
+            let permit = rate_limit
+                .acquire(
+                    semaphore,
+                    if is_api_url {
+                        &mut local_patience
+                    } else {
+                        &mut patience
+                    },
+                )
+                .await?;
+            if let Some(fence_key) = fence_key
+                && GLOBAL_FETCH_FENCE.is_blocked(fence_key)
+            {
+                bail!(ErrorKind::ApiIsDownError(
+                    GLOBAL_FETCH_FENCE.latest_block_minutes(),
+                ));
+            }
 
-        let target = match (&relay_url, via_relay) {
-            (Some(relay), true) => relay.as_str(),
-            _ => url,
+            let mut req = client.request(method.clone(), url);
+            if let Some(partial) = &partial {
+                req = partial.headers(req);
+            }
+
+            if let Some(body) = &json_body {
+                req = req.json(body);
+            } else if let Some(body) = bytes_body.clone() {
+                req = req.body(body);
+            }
+
+            if let Some(header) = header {
+                req = req.header(header.0, header.1);
+            }
+
+            if let Some(ref creds) = creds {
+                req = req.header("Authorization", &creds.session);
+            }
+
+            if let Some((name, value)) = &download_meta_header {
+                tracing::debug!("Sending download analytics: {value}");
+                req = req.header(name.as_str(), value.as_str());
+            }
+
+            let result =
+                crate::install::control::download_step(req.send()).await?;
+            if let Ok(resp) = &result
+                && let Some(error) = rate_limit.handle_response(resp)
+            {
+                drop(permit);
+                wait_out_rate_limit(error.into(), &mut patience).await?;
+                continue;
+            }
+            break (result, permit);
         };
-        let mut req = client.request(method.clone(), target);
-
-        if let Some(body) = &json_body {
-            req = req.json(body);
-        } else if let Some(body) = bytes_body.clone() {
-            req = req.body(body);
-        }
-
-        if let Some(header) = header {
-            req = req.header(header.0, header.1);
-        }
-
-        if let Some(ref creds) = creds
-            && !via_relay
-        {
-            req = req.header("Authorization", &creds.session);
-        }
-
-        if let Some((name, value)) = &download_meta_header {
-            tracing::debug!("Sending download analytics: {value}");
-            req = req.header(name.as_str(), value.as_str());
-        }
-
-        let result = crate::install::control::download_step(req.send()).await?;
         match result {
             Ok(resp) => {
-                if is_api_url {
-                    *API_UNREACHABLE.lock() = None;
-                }
-                if is_api_url
-                    && let Some(error) =
-                        GLOBAL_API_RATE_LIMIT.handle_response(&resp)
+                if resp.status() == reqwest::StatusCode::RANGE_NOT_SATISFIABLE
+                    && let Some(partial) = partial.as_mut()
+                    && partial.has_prefix()
                 {
-                    return Err(error.into());
+                    partial.reset().await?;
+                    if attempt <= FETCH_ATTEMPTS {
+                        continue;
+                    }
                 }
-
                 if resp.status().is_server_error() {
                     if let Some(fence_key) = fence_key {
                         GLOBAL_FETCH_FENCE.record_fail(fence_key);
@@ -1173,14 +1366,22 @@ async fn fetch_advanced_with_target(
                     return Err(backup_error.into());
                 }
 
-                let bytes = if to_file {
-                    read_file_response(
-                        resp,
-                        progress.as_deref_mut(),
-                        file_staging,
+                let bytes = if let Some(download) = partial.as_mut() {
+                    match Box::pin(
+                        download.read_response(resp, progress.as_deref_mut()),
                     )
                     .await
-                    .map(FetchBody::File)
+                    {
+                        Ok(()) => {
+                            let download = partial.take().ok_or_else(|| {
+                                anyhow::anyhow!("download state disappeared")
+                            })?;
+                            Box::pin((*download).finish())
+                                .await
+                                .map(FetchBody::File)
+                        }
+                        Err(error) => Err(error),
+                    }
                 } else {
                     read_memory_response(
                         resp,
@@ -1198,6 +1399,10 @@ async fn fetch_advanced_with_target(
                             FetchBody::Memory(bytes) => {
                                 sha1_async(bytes.clone()).await?
                             }
+                            FetchBody::File(DownloadedFile {
+                                path: DownloadedFilePath::Temporary(_, hashes),
+                                ..
+                            }) => hashes.sha1.clone(),
                             FetchBody::File(file) => {
                                 sha1_file_async(file.path()).await?.1
                             }
@@ -1226,34 +1431,6 @@ async fn fetch_advanced_with_target(
                 } else {
                     bytes?;
                 }
-            }
-            Err(err) if err.is_connect() || err.is_timeout() => {
-                if relay_url.is_some()
-                    && !via_relay
-                    && attempt <= FETCH_ATTEMPTS
-                {
-                    tracing::warn!(
-                        "cdn.modrinth.com is unreachable, using the relay: {err}"
-                    );
-                    *CDN_UNREACHABLE.lock() = Some(Instant::now());
-                    via_relay = true;
-                    continue;
-                }
-                if is_api_url {
-                    // Against a blocked API every retry is one more full
-                    // connect timeout the page sits through. Once it failed
-                    // to connect, the next request tries once and reports.
-                    let known = still_unreachable(&API_UNREACHABLE);
-                    *API_UNREACHABLE.lock() = Some(Instant::now());
-                    if known || attempt > FETCH_ATTEMPTS {
-                        return Err(err.into());
-                    }
-                    continue;
-                }
-                if attempt <= FETCH_ATTEMPTS {
-                    continue;
-                }
-                return Err(err.into());
             }
             Err(_) if attempt <= FETCH_ATTEMPTS => continue,
             Err(err) => {
@@ -1287,7 +1464,7 @@ pub async fn fetch_mirrors(
             uri_path,
             semaphore,
             exec,
-            &DOWNLOAD_REQWEST_CLIENT,
+            &REQWEST_CLIENT,
         )
         .await;
 
@@ -1355,6 +1532,36 @@ pub async fn write(
         .await
         .map_err(|e| IOError::with_path(e, path))?;
     tracing::trace!("Done writing file {}", path.display());
+    Ok(())
+}
+
+pub async fn write_atomic(
+    path: &Path,
+    bytes: &[u8],
+    semaphore: &IoSemaphore,
+) -> crate::Result<()> {
+    let _permit = semaphore.0.acquire().await?;
+    let parent = path.parent().ok_or(ErrorKind::InputError(
+        "write destination has no parent directory".to_string(),
+    ))?;
+    io::create_dir_all(parent).await?;
+
+    let (mut file, temporary) = temporary_file(Some(parent)).await?;
+    file.write_all(bytes)
+        .await
+        .map_err(|e| IOError::with_path(e, path))?;
+    file.flush()
+        .await
+        .map_err(|e| IOError::with_path(e, path))?;
+    drop(file);
+
+    let path = path.to_path_buf();
+    tokio::task::spawn_blocking(move || {
+        temporary
+            .persist(&path)
+            .map_err(|error| IOError::with_path(error.error, &path))
+    })
+    .await??;
     Ok(())
 }
 
@@ -1435,6 +1642,188 @@ pub async fn sha1_file_async_with_progress(
 mod tests {
     use super::*;
     use chrono::{TimeDelta, Utc};
+
+    #[tokio::test]
+    async fn response_limits_coordinate_concurrent_requests_to_one_origin() {
+        crate::install_crypto_provider();
+        let listener =
+            tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let base = format!("http://{}", listener.local_addr().unwrap());
+        let url = format!("{base}/first");
+        let other_url = format!("{base}/second");
+        let limit = response_rate_limit(&url).unwrap();
+        assert!(Arc::ptr_eq(
+            &limit,
+            &response_rate_limit(&other_url).unwrap()
+        ));
+        assert!(!Arc::ptr_eq(
+            &limit,
+            &response_rate_limit("http://example.invalid").unwrap()
+        ));
+        let server = tokio::spawn(async move {
+            let started = Instant::now();
+            let mut times = Vec::new();
+            for index in 0..3 {
+                let (mut stream, _) = listener.accept().await.unwrap();
+                let mut request = Vec::new();
+                loop {
+                    assert!(stream.read_buf(&mut request).await.unwrap() > 0);
+                    if request.windows(4).any(|bytes| bytes == b"\r\n\r\n") {
+                        break;
+                    }
+                    assert!(request.len() < 8192);
+                }
+                times.push(started.elapsed());
+                let response = if index == 0 {
+                    "HTTP/1.1 429 Too Many Requests\r\nRetry-After: 1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+                } else {
+                    "HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok"
+                };
+                stream.write_all(response.as_bytes()).await.unwrap();
+            }
+            times
+        });
+        let pool = sqlx::sqlite::SqlitePoolOptions::new()
+            .connect_lazy("sqlite::memory:")
+            .unwrap();
+        let client = reqwest::Client::builder().no_proxy().build().unwrap();
+        let semaphore = FetchSemaphore(Semaphore::new(2));
+        let first = patiently(fetch_advanced_with_client(
+            Method::GET,
+            &url,
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            &semaphore,
+            &pool,
+            &client,
+        ));
+        let second = patiently(async {
+            while limit.retry_in().is_none() {
+                tokio::task::yield_now().await;
+            }
+            let mut no_patience = Duration::ZERO;
+            assert!(limit.acquire(&semaphore, &mut no_patience).await.is_err());
+            assert_eq!(semaphore.0.available_permits(), 2);
+            fetch_advanced_with_client(
+                Method::GET,
+                &other_url,
+                None,
+                None,
+                None,
+                None,
+                None,
+                None,
+                &semaphore,
+                &pool,
+                &client,
+            )
+            .await
+        });
+        let (first, second) =
+            tokio::time::timeout(Duration::from_secs(5), async {
+                tokio::join!(first, second)
+            })
+            .await
+            .unwrap();
+        assert_eq!(first.unwrap().as_ref(), b"ok");
+        assert_eq!(second.unwrap().as_ref(), b"ok");
+        let times = server.await.unwrap();
+        assert!(times[1] >= Duration::from_millis(900));
+        assert!(times[2] >= Duration::from_millis(900));
+    }
+
+    #[tokio::test]
+    async fn test_local_quota_wait_releases_download_slot() {
+        let limit = ApiRateLimit::new();
+        for _ in 0..50 {
+            limit.check().unwrap();
+        }
+        let semaphore = FetchSemaphore(Semaphore::new(1));
+        let mut patience = RATE_LIMIT_PATIENCE;
+        let mut request =
+            std::pin::pin!(limit.acquire(&semaphore, &mut patience));
+        assert!(
+            tokio::time::timeout(Duration::from_millis(20), request.as_mut())
+                .await
+                .is_err()
+        );
+        assert_eq!(semaphore.0.available_permits(), 1);
+        let permit = tokio::time::timeout(Duration::from_secs(15), request)
+            .await
+            .expect("request should resume after quota recovery")
+            .expect("local throttling should not fail an interactive request");
+        assert_eq!(semaphore.0.available_permits(), 0);
+        drop(permit);
+        assert_eq!(semaphore.0.available_permits(), 1);
+    }
+
+    #[tokio::test]
+    async fn test_patient_requests_wait_out_rate_limit() {
+        let limit = ApiRateLimit::new();
+        limit.block_for(Duration::from_millis(1500));
+
+        // Fail fast without patience, as interactive requests do.
+        let error = limit.check().unwrap_err();
+        assert!(matches!(
+            error.downcast_ref::<ErrorKind>(),
+            Some(ErrorKind::RateLimited { .. })
+        ));
+        let mut patience = rate_limit_patience();
+        assert_eq!(patience, Duration::ZERO);
+        assert!(
+            wait_out_rate_limit(error, &mut patience).await.is_err(),
+            "a request without patience must not wait"
+        );
+
+        // Patient work waits until the block is over, then gets through.
+        let started = Instant::now();
+        patiently(async {
+            let mut patience = rate_limit_patience();
+            while let Err(error) = limit.check() {
+                wait_out_rate_limit(error, &mut patience).await.unwrap();
+            }
+            let spent = RATE_LIMIT_PATIENCE - patience;
+            assert!(
+                spent > Duration::from_secs(1)
+                    && spent <= Duration::from_millis(1500),
+                "patience spent {spent:?}"
+            );
+        })
+        .await;
+        assert!(started.elapsed() >= Duration::from_millis(1500));
+
+        // A wait longer than what is left of the patience gives up.
+        limit.block_for(Duration::from_secs(10));
+        let mut patience = Duration::from_secs(5);
+        assert!(
+            wait_out_rate_limit(limit.check().unwrap_err(), &mut patience)
+                .await
+                .is_err()
+        );
+    }
+
+    #[test]
+    fn test_modrinth_cdn_url_matches_exact_domain() {
+        assert!(is_modrinth_cdn_url(
+            "https://cdn.modrinth.com/data/AANobbMI/versions/1/sodium.jar"
+        ));
+        assert!(is_modrinth_cdn_url("https://cdn.modrinth.com:443/data/x"));
+        assert!(is_modrinth_cdn_url("https://CDN.modrinth.com/data/x"));
+
+        assert!(!is_modrinth_cdn_url(
+            "https://cdn.modrinth.com.example.com/data/x"
+        ));
+        assert!(!is_modrinth_cdn_url(
+            "https://cdn.modrinth.com@example.com/"
+        ));
+        assert!(!is_modrinth_cdn_url("https://cdn.modrinth.comexample.com/"));
+        assert!(!is_modrinth_cdn_url("http://cdn.modrinth.com/data/x"));
+        assert!(!is_modrinth_cdn_url("not a url"));
+    }
 
     #[test]
     fn test_fence_block_after_4_fails() {

@@ -1,9 +1,10 @@
 <template>
 	<div
-		class="flex min-h-0 flex-1 flex-col gap-4"
-		:class="
-			isFullscreen ? `fixed inset-0 z-[15] bg-surface-1 p-6 py-8 ${isApp ? 'pt-12' : ''}` : ''
-		"
+		class="flex flex-1 flex-col gap-2"
+		:class="[
+			minLogHeight && !isFullscreen ? 'min-h-min' : 'min-h-0',
+			isFullscreen ? `fixed inset-0 z-[15] bg-surface-1 p-6 py-8 ${isApp ? 'pt-12' : ''}` : '',
+		]"
 	>
 		<div
 			v-if="isApp && isFullscreen"
@@ -12,6 +13,7 @@
 		/>
 		<CollapsibleAdmonition
 			v-if="ctx.crashAnalysis?.value && !isFullscreen"
+			class="mb-2 shrink-0"
 			type="critical"
 			:header="crashHeader"
 			:items="crashItems"
@@ -19,7 +21,7 @@
 			@dismiss="ctx.onDismissCrash?.()"
 		/>
 
-		<div class="flex flex-col gap-2">
+		<div class="flex shrink-0 flex-col gap-2">
 			<div class="flex items-center gap-2">
 				<Input
 					v-model="searchQuery"
@@ -28,7 +30,36 @@
 					wrapper-class="flex-1"
 					size="medium"
 					clearable
-				/>
+					@keydown.enter.prevent="handleSearchEnter"
+				>
+					<template v-if="activeSearchQuery()" #trailing>
+						<div class="flex items-center gap-1 pr-1 text-xs text-secondary tabular-nums">
+							<span>
+								{{
+									searchMatchRows.length > 0
+										? `${activeSearchMatchIndex + 1} / ${searchMatchRows.length}`
+										: '0 / 0'
+								}}
+							</span>
+							<button
+								type="button"
+								class="flex size-6 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-secondary transition-colors hover:bg-surface-4 hover:text-contrast disabled:cursor-not-allowed disabled:opacity-40"
+								:disabled="searchMatchRows.length === 0"
+								@click="jumpToSearchMatch(-1)"
+							>
+								<ChevronUpIcon class="size-4" aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								class="flex size-6 cursor-pointer items-center justify-center rounded-md border-0 bg-transparent p-0 text-secondary transition-colors hover:bg-surface-4 hover:text-contrast disabled:cursor-not-allowed disabled:opacity-40"
+								:disabled="searchMatchRows.length === 0"
+								@click="jumpToSearchMatch(1)"
+							>
+								<ChevronDownIcon class="size-4" aria-hidden="true" />
+							</button>
+						</div>
+					</template>
+				</Input>
 				<div v-if="ctx.logSources?.value && ctx.activeLogSourceIndex" class="w-[220px]">
 					<Combobox
 						:model-value="ctx.activeLogSourceIndex.value"
@@ -43,11 +74,14 @@
 				<ConsoleFilterPills
 					v-model="activeFilters"
 					:present-levels="presentLevels"
+					:level-counts="levelCounts"
 					@toggle="handleFilterToggle"
 				/>
 				<ConsoleActionButtons
 					:show-clear="isLiveSource"
 					:has-logs="hasLogs"
+					:show-open-file="ctx.onOpenFile != null"
+					:open-file-label="resolvedOpenFileLabel"
 					:share-disabled="resolvedShareDisabled"
 					:sharing="isSharing"
 					:fullscreen="isFullscreen"
@@ -58,6 +92,7 @@
 					:delete-disabled-tooltip="ctx.deleteDisabledTooltip"
 					:show-copy="ctx.onCopyLog != null"
 					@clear="handleClear"
+					@open-file="handleOpenFile"
 					@share="handleShare"
 					@toggle-fullscreen="toggleFullscreen"
 					@delete="handleDelete"
@@ -66,9 +101,18 @@
 			</div>
 		</div>
 
+		<Button
+			v-if="ctx.hasEarlier?.value"
+			type="outlined"
+			:disabled="ctx.loadingEarlier?.value"
+			@click="loadEarlier"
+		>
+			{{ formatMessage(messages.loadEarlier) }}
+		</Button>
 		<BaseTerminal
 			ref="terminalRef"
-			class="min-h-0 flex-1"
+			class="flex-1"
+			:min-log-height="isFullscreen ? undefined : minLogHeight"
 			:show-input="resolvedShowInput"
 			:disable-input="resolvedInputDisabled"
 			:disable-input-tooltip="resolvedInputDisabledTooltip"
@@ -78,6 +122,9 @@
 			:loading="resolvedLoading"
 			@command="handleCommand"
 			@ready="handleTerminalReady"
+			@wheel.capture="handleHistoryWheel"
+			@pointerup.capture="maybeLoadEarlier"
+			@keyup.capture="handleHistoryKey"
 		/>
 	</div>
 	<ShareModal
@@ -113,9 +160,10 @@
 </template>
 
 <script setup lang="ts">
-import { SearchIcon, TrashIcon, XIcon } from '@modrinth/assets'
+import { alternateSearchLayout } from '#ui/utils/search-text'
+import { ChevronDownIcon, ChevronUpIcon, SearchIcon, TrashIcon, XIcon } from '@modrinth/assets'
 import type { Terminal } from '@xterm/xterm'
-import { computed, isRef, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, isRef, nextTick, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
 import Admonition from '#ui/components/base/Admonition.vue'
 import BaseTerminal from '#ui/components/base/BaseTerminal.vue'
@@ -151,6 +199,7 @@ import type { LogLevel, LogLine } from './types'
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
+	loadEarlier: { id: 'console.history.load-earlier', defaultMessage: 'Load earlier lines' },
 	searchPlaceholder: { id: 'console.search.placeholder', defaultMessage: 'Search logs' },
 	shareModalHeader: { id: 'console.share-modal.header', defaultMessage: 'Share Logs' },
 	deleteModalHeader: { id: 'console.delete-modal.header', defaultMessage: 'Delete log file' },
@@ -175,12 +224,15 @@ const messages = defineMessages({
 		defaultMessage: '{count, plural, one {# problem} other {# problems}} detected',
 	},
 })
+defineProps<{
+	minLogHeight?: string
+}>()
 
 const ctx = injectConsoleManager()
 const client = injectModrinthClient()
 const modalBehavior = injectModalBehavior()
 const pageContext = injectPageContext(null)
-const { addNotification } = injectNotificationManager()
+const { addNotification, handleError } = injectNotificationManager()
 const { hasModal } = useModalStack()
 
 const crashHeader = computed(() =>
@@ -232,7 +284,7 @@ const logSourceOptions = computed(() =>
 
 function buildCombinedPredicate(): ((line: LogLine) => boolean) | null {
 	const levelPred = buildFilterPredicate()
-	const query = searchQuery.value.trim().toLowerCase()
+	const query = activeSearchQuery()
 	if (!levelPred && !query) return null
 	return (line: LogLine) => {
 		if (levelPred && !levelPred(line)) return false
@@ -322,6 +374,74 @@ const resolvedClearDisabledTooltip = computed(() =>
 	resolvedClearDisabled.value ? unwrapMaybeRef(ctx.clearDisabledTooltip) : undefined,
 )
 
+const resolvedOpenFileLabel = computed(() => unwrapMaybeRef(ctx.openFileLabel))
+
+const levelCounts = computed(() => {
+	let error = 0
+	let warn = 0
+	for (const line of ctx.logLines.value) {
+		if (line.level === 'error') error++
+		else if (line.level === 'warn') warn++
+	}
+	return { error, warn }
+})
+
+const searchMatchRows = ref<number[]>([])
+const activeSearchMatchIndex = ref(0)
+
+function refreshSearchMatches(scrollToCurrent = false) {
+	const term = terminalRef.value?.terminal
+	const query = activeSearchQuery()
+	if (!term || !query) {
+		searchMatchRows.value = []
+		activeSearchMatchIndex.value = 0
+		return
+	}
+	const buffer = term.buffer.active
+	const rows: number[] = []
+	for (let row = 0; row < buffer.length; row++) {
+		const line = buffer.getLine(row)
+		if (!line) continue
+		if (line.translateToString(true).toLowerCase().includes(query)) {
+			rows.push(row)
+		}
+	}
+	searchMatchRows.value = rows
+	if (rows.length === 0) {
+		activeSearchMatchIndex.value = 0
+		return
+	}
+	if (activeSearchMatchIndex.value >= rows.length) {
+		activeSearchMatchIndex.value = 0
+	}
+	if (scrollToCurrent) {
+		scrollToSearchMatch(activeSearchMatchIndex.value)
+	}
+}
+
+function scrollToSearchMatch(index: number) {
+	const term = terminalRef.value?.terminal
+	const targetRow = searchMatchRows.value[index]
+	if (!term || targetRow === undefined) return
+	term.scrollToLine(Math.max(0, targetRow - Math.floor(term.rows / 3)))
+}
+
+function jumpToSearchMatch(delta: number) {
+	const total = searchMatchRows.value.length
+	if (total === 0) return
+	activeSearchMatchIndex.value = (activeSearchMatchIndex.value + delta + total) % total
+	scrollToSearchMatch(activeSearchMatchIndex.value)
+}
+
+function handleSearchEnter(event: KeyboardEvent) {
+	if (!activeSearchQuery()) return
+	jumpToSearchMatch(event.shiftKey ? -1 : 1)
+}
+
+function handleOpenFile() {
+	void ctx.onOpenFile?.()
+}
+
 function handleTerminalReady(_terminal: Terminal) {
 	rewriteFiltered()
 }
@@ -331,26 +451,44 @@ function handleFilterToggle(value: LogLevel | 'all') {
 	rewriteFiltered()
 }
 
+const resolvedSearchQuery = computed(() => {
+	const original = searchQuery.value.trim().toLowerCase()
+	const alternate = alternateSearchLayout(original)
+	if (!alternate) return original
+	const levelFilter = buildFilterPredicate()
+	const hasMatch = (text: string) =>
+		ctx.logLines.value.some(
+			(line) => (!levelFilter || levelFilter(line)) && line.text.toLowerCase().includes(text),
+		)
+	return !hasMatch(original) && hasMatch(alternate) ? alternate : original
+})
+
 function activeSearchQuery(): string {
-	return searchQuery.value.trim().toLowerCase()
+	return resolvedSearchQuery.value
 }
 
-function rewriteFiltered() {
+function rewriteFiltered(callback?: () => void) {
 	const term = terminalRef.value?.terminal
 	if (!term) return
 	const lines = ctx.logLines.value
 	if (resolvedLoading.value && lines.length === 0 && isLiveSource.value) {
 		terminalRef.value?.clearEmptyState()
 		lastWrittenIndex = 0
+		searchMatchRows.value = []
 		return
 	}
 	if (lines.length === 0 && isLiveSource.value) {
 		writeEmptyState()
+		searchMatchRows.value = []
 		return
 	}
 	terminalRef.value?.clearEmptyState()
 	const predicate = buildCombinedPredicate()
-	rewriteTerminal(term, lines, predicate, activeSearchQuery())
+	const hasQuery = !!activeSearchQuery()
+	rewriteTerminal(term, lines, predicate, activeSearchQuery(), () => {
+		refreshSearchMatches(hasQuery && !callback)
+		callback?.()
+	})
 	lastWrittenIndex = lines.length
 }
 
@@ -394,6 +532,7 @@ watch(ctx.logLines, (lines, oldLines) => {
 	if (!term) return
 
 	if (lines.length === 0 && isLiveSource.value) {
+		searchMatchRows.value = []
 		if (resolvedLoading.value) {
 			terminalRef.value?.clearEmptyState()
 			lastWrittenIndex = 0
@@ -410,7 +549,16 @@ watch(ctx.logLines, (lines, oldLines) => {
 		lines.length < lastWrittenIndex
 	) {
 		terminalRef.value?.clearEmptyState()
-		rewriteFiltered()
+		const anchor = historyAnchor
+		historyAnchor = undefined
+		rewriteFiltered(
+			anchor && anchor.source === ctx.activeLogSourceIndex?.value
+				? () =>
+						term.scrollToLine(
+							Math.max(0, anchor.position + term.buffer.active.length - anchor.length),
+						)
+				: undefined,
+		)
 		return
 	}
 
@@ -429,17 +577,60 @@ watch(ctx.logLines, (lines, oldLines) => {
 		const version = getHighlightVersion(term)
 		term.write(data, () => {
 			highlightAppendedRange(term, fromRow, version)
+			if (activeSearchQuery()) {
+				refreshSearchMatches(false)
+			}
 		})
 	}
 	lastWrittenIndex = lines.length
 })
 
 watch(searchQuery, () => {
+	activeSearchMatchIndex.value = 0
 	if (searchDebounce) clearTimeout(searchDebounce)
-	searchDebounce = setTimeout(() => {
-		rewriteFiltered()
+	searchDebounce = setTimeout(async () => {
+		try {
+			if (searchQuery.value.trim()) await ctx.loadAll?.()
+			rewriteFiltered()
+		} catch (error) {
+			handleError(error)
+		}
 	}, 200)
 })
+
+let historyLoading = false
+let historyAnchor: { length: number; position: number; source: number | undefined } | undefined
+async function loadEarlier() {
+	if (historyLoading || !ctx.hasEarlier?.value || !ctx.loadEarlier) return
+	const term = terminalRef.value?.terminal
+	historyAnchor = {
+		length: term?.buffer.active.length ?? 0,
+		position: term?.buffer.active.viewportY ?? 0,
+		source: ctx.activeLogSourceIndex?.value,
+	}
+	historyLoading = true
+	try {
+		await ctx.loadEarlier()
+		await nextTick()
+	} catch (error) {
+		handleError(error)
+	} finally {
+		historyAnchor = undefined
+		historyLoading = false
+	}
+}
+
+function maybeLoadEarlier() {
+	if ((terminalRef.value?.terminal?.buffer.active.viewportY ?? 1) === 0) void loadEarlier()
+}
+
+function handleHistoryWheel(event: WheelEvent) {
+	if (event.deltaY < 0) maybeLoadEarlier()
+}
+
+function handleHistoryKey(event: KeyboardEvent) {
+	if (['Home', 'PageUp', 'ArrowUp'].includes(event.key)) maybeLoadEarlier()
+}
 
 watch(resolvedLoading, (loading) => {
 	if (!loading) {
@@ -484,12 +675,13 @@ async function confirmDelete() {
 }
 
 async function handleShare() {
-	const predicate = buildCombinedPredicate()
-	const lines = predicate ? ctx.logLines.value.filter(predicate) : ctx.logLines.value
-	const content = lines.map((l) => l.text).join('\n')
-
 	isSharing.value = true
 	try {
+		await ctx.loadAll?.()
+		await nextTick()
+		const predicate = buildCombinedPredicate()
+		const lines = predicate ? ctx.logLines.value.filter(predicate) : ctx.logLines.value
+		const content = lines.map((line) => line.text).join('\n')
 		const data = await client.mclogs.logs_v1.create(content)
 		if (data.url) {
 			shareModal.value?.show(data.url)
@@ -505,6 +697,11 @@ async function handleShare() {
 		isSharing.value = false
 	}
 }
+onActivated(() => {
+	nextTick(() => {
+		terminalRef.value?.fit()
+	})
+})
 </script>
 
 <style>

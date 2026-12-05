@@ -4,6 +4,7 @@ use crate::state::{
     ProjectType, State,
 };
 use dashmap::DashMap;
+use std::collections::HashMap;
 
 #[tracing::instrument]
 pub async fn sync_content_files(
@@ -11,6 +12,17 @@ pub async fn sync_content_files(
 ) -> crate::Result<Vec<crate::state::instances::InstanceFile>> {
     let state = State::get().await?;
     crate::state::sync_content_files(instance_id, &state).await
+}
+
+#[tracing::instrument]
+pub async fn sync_content_files_with_changed(
+    instance_id: &str,
+) -> crate::Result<bool> {
+    let state = State::get().await?;
+    let (_, changed) =
+        crate::state::sync_content_files_with_changed(instance_id, &state)
+            .await?;
+    Ok(changed)
 }
 
 #[tracing::instrument]
@@ -106,6 +118,23 @@ pub async fn get_linked_modpack_content(
         &state,
     )
     .await
+}
+
+#[tracing::instrument]
+pub async fn get_indexed_linked_modpack_content(
+    instance_id: &str,
+) -> crate::Result<Vec<ContentItem>> {
+    let state = State::get().await?;
+    crate::state::list_indexed_linked_modpack_content(instance_id, true, &state)
+        .await
+}
+
+#[tracing::instrument]
+pub async fn get_linked_modpack_content_counts(
+    instance_id: &str,
+) -> crate::Result<HashMap<ProjectType, u32>> {
+    let state = State::get().await?;
+    crate::state::count_linked_modpack_content(instance_id, &state).await
 }
 
 #[tracing::instrument]

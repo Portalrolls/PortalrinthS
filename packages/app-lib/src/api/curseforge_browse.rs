@@ -15,6 +15,7 @@
 //! [`curseforge_blocked`]: crate::api::curseforge_blocked
 
 use std::collections::{HashMap, HashSet};
+use std::path::PathBuf;
 use std::sync::{LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
@@ -23,7 +24,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::api::curseforge_blocked::{self, BlockedFile, PendingFile};
 use crate::state::{ContentSourceKind, ModLoader, State};
-use crate::util::fetch::{fetch_advanced, fetch_mirrors};
+use crate::util::fetch::fetch_advanced;
 use crate::util::io::sanitize_filename;
 
 const API: &str = "https://api.curseforge.com/v1";
@@ -40,10 +41,8 @@ const MAX_PAGE_SIZE: u32 = 50;
 const MAX_DEPENDENCY_DEPTH: usize = 8;
 
 /// CurseForge's class ids, by the project type Modrinth calls them.
-/// "plugin" is the Self-Hosted catalog's name for Bukkit Plugins.
-const CLASSES: [(&str, i64); 6] = [
+const CLASSES: [(&str, i64); 5] = [
     ("mod", 6),
-    ("plugin", 5),
     ("modpack", 4471),
     ("resourcepack", 12),
     ("shader", 6552),
@@ -423,6 +422,18 @@ impl ApiFile {
             .map(|hash| hash.value.as_str())
     }
 
+    fn integrity(&self) -> crate::util::content_hash::FileIntegrity<'_> {
+        crate::util::content_hash::FileIntegrity {
+            sha1: self.sha1(),
+            md5: self
+                .hashes
+                .iter()
+                .find(|hash| hash.algo == 2)
+                .map(|hash| hash.value.as_str()),
+            size: self.file_length.filter(|length| *length > 0),
+        }
+    }
+
     fn as_blocked(&self) -> BlockedFile {
         BlockedFile {
             project_id: self.mod_id,
@@ -430,6 +441,7 @@ impl ApiFile {
             file_name: self.file_name.clone(),
             size: self.file_length.filter(|length| *length > 0),
             sha1: self.sha1().map(str::to_string),
+            md5: self.integrity().md5.map(str::to_string),
             source_kind: ContentSourceKind::CurseForge,
             disabled: false,
         }
@@ -459,10 +471,6 @@ pub struct SearchQuery {
     pub offset: u32,
     #[serde(default)]
     pub limit: u32,
-    /// Only projects this CurseForge member (an author or a team) worked on,
-    /// for their page in the launcher.
-    #[serde(default)]
-    pub author_id: Option<i64>,
 }
 
 /// CurseForge filters on at most this many game versions, loaders and
@@ -479,8 +487,6 @@ pub struct SearchHit {
     pub slug: Option<String>,
     pub author: String,
     pub author_id: Option<String>,
-    /// The first author's picture, drawn beside their name on the card.
-    pub author_avatar_url: Option<String>,
     pub organization: Option<String>,
     pub organization_id: Option<String>,
     pub name: String,
@@ -500,10 +506,6 @@ pub struct SearchHit {
     pub disclosure_types: Vec<String>,
     /// Not part of Labrinth's shape; where the project lives on CurseForge.
     pub website_url: Option<String>,
-    /// Not part of Labrinth's shape either: the first author's CurseForge
-    /// member id, which their page in the launcher lists projects by. Kept
-    /// apart from `author_id`, which names a Modrinth user.
-    pub curseforge_author_id: Option<String>,
 }
 
 #[derive(Serialize, Debug)]
@@ -548,9 +550,6 @@ fn search_url(query: &SearchQuery) -> crate::Result<String> {
         if let Some(text) = text {
             params.append_pair("searchFilter", text);
         }
-        if let Some(author) = query.author_id {
-            params.append_pair("authorId", &author.to_string());
-        }
         let versions = query
             .game_versions
             .iter()
@@ -589,16 +588,6 @@ fn search_url(query: &SearchQuery) -> crate::Result<String> {
         }
     }
     Ok(url.to_string())
-}
-
-/// A member's projects page on CurseForge. The API hands out the old
-/// `/members/<id>-<name>?username=` form, which no longer opens; the site's own
-/// address for an author or a team is by name.
-pub fn member_url(name: &str) -> String {
-    let name = name.trim().to_lowercase();
-    let encoded: String =
-        url::form_urlencoded::byte_serialize(name.as_bytes()).collect();
-    format!("https://www.curseforge.com/members/{encoded}/projects")
 }
 
 pub async fn search(query: SearchQuery) -> crate::Result<SearchResults> {
@@ -691,15 +680,6 @@ fn search_hit(project: ApiMod, project_type: &str) -> SearchHit {
             .map(|author| author.name.clone())
             .unwrap_or_default(),
         author_id: None,
-        curseforge_author_id: project
-            .authors
-            .first()
-            .and_then(|author| author.id)
-            .map(|id| id.to_string()),
-        author_avatar_url: project
-            .authors
-            .first()
-            .and_then(|author| https_only(author.avatar_url.clone())),
         organization: None,
         organization_id: None,
         name: project.name,
@@ -811,10 +791,8 @@ pub async fn get_project(id: &str) -> crate::Result<Project> {
             .into_iter()
             .map(|author| ProjectAuthor {
                 id: author.id.map(|id| id.to_string()),
-                url: Some(member_url(&author.name))
-                    .filter(|_| !author.name.trim().is_empty())
-                    .or_else(|| https_only(author.url)),
                 name: author.name,
+                url: https_only(author.url),
                 avatar_url: https_only(author.avatar_url),
             })
             .collect(),
@@ -1134,6 +1112,53 @@ pub async fn modpack_target(
 /// The most projects one batch lookup asks CurseForge about.
 const MAX_IDS_PER_REQUEST: usize = 500;
 
+type UpdateCacheKey = (i64, String, Option<i64>, i64);
+
+const UPDATE_CACHE_TTL: Duration = Duration::from_secs(10 * 60);
+
+static UPDATE_CACHE: LazyLock<
+    Mutex<HashMap<UpdateCacheKey, (Instant, Option<i64>)>>,
+> = LazyLock::new(|| Mutex::new(HashMap::new()));
+
+/// Pure in-memory lookup of CurseForge updates already cached by a previous
+/// background refresh. Never blocks on the network.
+pub fn cached_available_updates(
+    installed: &[(String, String)],
+    game_version: &str,
+    loader: &str,
+) -> HashMap<String, String> {
+    let options = crate::api::curseforge_metadata::options();
+    if !options.check_updates || installed.is_empty() {
+        return HashMap::new();
+    }
+    let wanted_loader = loader_id(loader);
+    let now = Instant::now();
+    let Ok(cache) = UPDATE_CACHE.lock() else {
+        return HashMap::new();
+    };
+    let mut updates = HashMap::new();
+    for (project, file) in installed {
+        let (Ok(project_id), Ok(file_id)) =
+            (project.parse::<i64>(), file.parse::<i64>())
+        else {
+            continue;
+        };
+        let key = (
+            project_id,
+            game_version.to_string(),
+            wanted_loader,
+            options.update_release_type,
+        );
+        if let Some((fetched_at, Some(newest))) = cache.get(&key)
+            && now.duration_since(*fetched_at) < UPDATE_CACHE_TTL
+            && *newest > file_id
+        {
+            updates.insert(project.clone(), newest.to_string());
+        }
+    }
+    updates
+}
+
 /// Of the given installed CurseForge files, as (project id, file id) without
 /// the `cf-` prefix, the ones with a newer file for this game version and
 /// loader, mapped to that file's id.
@@ -1162,29 +1187,86 @@ pub async fn available_updates(
     }
     let state = State::get().await?;
     let wanted_loader = loader_id(loader);
-    let mut ids = installed.keys().copied().collect::<Vec<_>>();
-    ids.sort_unstable();
+    let now = Instant::now();
 
     let mut updates = HashMap::new();
-    for chunk in ids.chunks(MAX_IDS_PER_REQUEST) {
-        let mods: Data<Vec<ApiMod>> = post(
-            &format!("{API}/mods"),
-            serde_json::json!({ "modIds": chunk }),
-            &state,
-        )
-        .await?;
-        for project in mods.data {
-            if let Some(newest) = newest_file(
+    let mut missing_ids = Vec::new();
+    if let Ok(cache) = UPDATE_CACHE.lock() {
+        for (&project_id, &file_id) in &installed {
+            let key = (
+                project_id,
+                game_version.to_string(),
+                wanted_loader,
+                options.update_release_type,
+            );
+            if let Some((fetched_at, newest)) = cache.get(&key)
+                && now.duration_since(*fetched_at) < UPDATE_CACHE_TTL
+            {
+                if let Some(newest) = newest
+                    && *newest > file_id
+                {
+                    updates.insert(project_id.to_string(), newest.to_string());
+                }
+            } else {
+                missing_ids.push(project_id);
+            }
+        }
+    } else {
+        missing_ids.extend(installed.keys().copied());
+    }
+
+    if missing_ids.is_empty() {
+        return Ok(updates);
+    }
+    missing_ids.sort_unstable();
+
+    let chunk_futs = missing_ids.chunks(MAX_IDS_PER_REQUEST).map(|chunk| {
+        let chunk_vec = chunk.to_vec();
+        let state = &state;
+        async move {
+            let mods: Data<Vec<ApiMod>> = post(
+                &format!("{API}/mods"),
+                serde_json::json!({ "modIds": chunk_vec }),
+                state,
+            )
+            .await?;
+            Ok::<Vec<ApiMod>, crate::Error>(mods.data)
+        }
+    });
+    let fetched_chunks = futures::future::try_join_all(chunk_futs).await?;
+
+    let fetched_at = Instant::now();
+    let mut fetched_newest: HashMap<i64, Option<i64>> = HashMap::new();
+    for mods in fetched_chunks {
+        for project in mods {
+            let newest = newest_file(
                 &project.latest_files_indexes,
                 game_version,
                 wanted_loader,
                 options.update_release_type,
-            ) && installed
-                .get(&project.id)
-                .is_some_and(|&file| newest > file)
+            );
+            fetched_newest.insert(project.id, newest);
+            if let Some(newest) = newest
+                && installed
+                    .get(&project.id)
+                    .is_some_and(|&file| newest > file)
             {
                 updates.insert(project.id.to_string(), newest.to_string());
             }
+        }
+    }
+    if let Ok(mut cache) = UPDATE_CACHE.lock() {
+        for &id in &missing_ids {
+            let newest = fetched_newest.get(&id).copied().flatten();
+            cache.insert(
+                (
+                    id,
+                    game_version.to_string(),
+                    wanted_loader,
+                    options.update_release_type,
+                ),
+                (fetched_at, newest),
+            );
         }
     }
     Ok(updates)
@@ -1211,11 +1293,19 @@ fn newest_file(
         .max()
 }
 
-/// Forgets every CurseForge answer kept in memory.
-pub fn clear_cache() {
+/// Forgets cached browse answers and pack-install metadata.
+pub async fn clear_cache() -> crate::Result<()> {
     if let Ok(mut cache) = CACHE.lock() {
         cache.clear();
     }
+    if let Ok(mut cache) = UPDATE_CACHE.lock() {
+        cache.clear();
+    }
+    let state = State::get().await?;
+    sqlx::query!("DELETE FROM curseforge_install_file_cache")
+        .execute(&state.pool)
+        .await?;
+    Ok(())
 }
 
 // ---------------------------------------------------------------------------
@@ -1260,6 +1350,19 @@ fn pick_file(files: Vec<ApiFile>) -> Option<ApiFile> {
 /// dependencies. `file_id` picks a file; without one, the newest file for the
 /// instance's game version and loader is used.
 pub async fn install_project(
+    instance_id: &str,
+    project_id: &str,
+    file_id: Option<String>,
+) -> crate::Result<InstallOutcome> {
+    crate::util::fetch::patiently(install_project_inner(
+        instance_id,
+        project_id,
+        file_id,
+    ))
+    .await
+}
+
+async fn install_project_inner(
     instance_id: &str,
     project_id: &str,
     file_id: Option<String>,
@@ -1378,52 +1481,25 @@ pub async fn install_project(
             }
         }
 
-        let candidates = file_download_candidates(&file);
-        match candidates.first() {
-            Some(_) => match install_file(instance_id, &file, &candidates, &state)
-                .await
-            {
-                Ok(()) => {
-                    installed_ids.insert(file.mod_id.to_string());
-                    outcome
-                        .installed
-                        .push(format!("{ID_PREFIX}{}", file.mod_id));
-                }
-                // The public CDN did not have it either: keep the old
-                // behaviour of parking the file until the player drops it
-                // into Downloads by hand.
-                Err(_error) if file.download_url.is_none() => {
-                    let pending = curseforge_blocked::settle(
-                        instance_id,
-                        vec![file.as_blocked()],
-                        &state,
-                    )
-                    .await;
-                    if pending.is_empty() {
-                        installed_ids.insert(file.mod_id.to_string());
-                        outcome
-                            .installed
-                            .push(format!("{ID_PREFIX}{}", file.mod_id));
-                    }
-                    outcome.pending.extend(pending);
-                }
-                Err(error) => return Err(error),
-            },
-            None => {
-                let pending = curseforge_blocked::settle(
-                    instance_id,
-                    vec![file.as_blocked()],
-                    &state,
-                )
-                .await;
-                if pending.is_empty() {
-                    installed_ids.insert(file.mod_id.to_string());
-                    outcome
-                        .installed
-                        .push(format!("{ID_PREFIX}{}", file.mod_id));
-                }
-                outcome.pending.extend(pending);
+        if install_file(instance_id, &file, &state).await? {
+            installed_ids.insert(file.mod_id.to_string());
+            outcome
+                .installed
+                .push(format!("{ID_PREFIX}{}", file.mod_id));
+        } else {
+            let pending = curseforge_blocked::settle(
+                instance_id,
+                vec![file.as_blocked()],
+                &state,
+            )
+            .await;
+            if pending.is_empty() {
+                installed_ids.insert(file.mod_id.to_string());
+                outcome
+                    .installed
+                    .push(format!("{ID_PREFIX}{}", file.mod_id));
             }
+            outcome.pending.extend(pending);
         }
     }
 
@@ -1497,78 +1573,48 @@ async fn remove_installed(
     Ok(())
 }
 
-/// The addresses a CurseForge file can be fetched from, the API's own URL
-/// first when it has one and the id-built public CDN path behind it.
-///
-/// A file whose author turned third-party downloads off comes back from the
-/// API with a `download_url` of `None`, yet the public CDN still serves it —
-/// the same workaround MultiMC and Prism use. It was already in place for
-/// the contents of an imported pack; this covers the pack zip itself and
-/// directly-installed files too.
-fn file_download_candidates(file: &ApiFile) -> Vec<String> {
-    let mut urls = Vec::with_capacity(4);
-    if let Some(url) = &file.download_url {
-        let encoded = crate::api::curseforge_search::encode_url_path(url);
-        if !urls.contains(&encoded) {
-            urls.push(encoded);
-        }
-    }
-    if file.id >= 1000 && !file.file_name.is_empty() {
-        for url in crate::api::curseforge_search::download_url_candidates(
-            &crate::api::curseforge_search::cdn_path(
-                file.id.max(0) as u64,
-                &file.file_name,
-            ),
-        ) {
-            if !urls.contains(&url) {
-                urls.push(url);
-            }
-        }
-    }
-    urls
-}
-
 async fn install_file(
     instance_id: &str,
     file: &ApiFile,
-    urls: &[String],
     state: &State,
-) -> crate::Result<()> {
-    let mirrors = urls.iter().map(String::as_str).collect::<Vec<_>>();
-    let bytes = fetch_mirrors(
-        &mirrors,
-        file.sha1(),
-        None,
-        None,
-        &state.fetch_semaphore,
-        &state.pool,
-    )
-    .await?;
+) -> crate::Result<bool> {
+    let mirrors = file.download_url.as_deref().into_iter().collect::<Vec<_>>();
+    let Some(acquired) = state
+        .content_store
+        .get_or_download_file_by_checksum(
+            &mirrors,
+            file.integrity(),
+            &[],
+            None,
+            &state.fetch_semaphore,
+        )
+        .await?
+    else {
+        return Ok(false);
+    };
     let project_id = file.mod_id.to_string();
     let file_id = file.id.to_string();
     let _permit = state.installs.db_semaphore.acquire().await?;
-    crate::state::instances::commands::add_project_bytes(
+    crate::state::instances::commands::add_project_file(
         instance_id,
         &sanitize_filename(&file.file_name),
-        bytes,
-        file.sha1(),
-        None,
+        &acquired.stored_file,
         ContentSourceKind::CurseForge,
         Some(&project_id),
         Some(&file_id),
         state,
     )
     .await?;
-    Ok(())
+    Ok(true)
 }
 
 /// Download a modpack's zip, for the regular CurseForge pack installer to
 /// install from. Called from inside the install job, so the download is part
 /// of the task the user sees.
-pub async fn download_modpack_bytes(
+pub async fn download_modpack_file(
     project_id: &str,
     file_id: Option<String>,
-) -> crate::Result<bytes::Bytes> {
+) -> crate::Result<crate::util::fetch::DownloadedFile> {
     let state = State::get().await?;
     let project_id = parse_project_id(project_id)?;
     let file = match file_id {
@@ -1583,40 +1629,79 @@ pub async fn download_modpack_bytes(
         None => pick_file(list_files(project_id, None, None, &state).await?)
             .ok_or_else(|| input("This modpack has no files"))?,
     };
-    let urls = file_download_candidates(&file);
-    if urls.is_empty() {
+    let mirrors = file.download_url.as_deref().into_iter().collect::<Vec<_>>();
+    let Some(acquired) = state
+        .content_store
+        .get_or_download_file_by_checksum(
+            &mirrors,
+            file.integrity(),
+            &[],
+            None,
+            &state.fetch_semaphore,
+        )
+        .await?
+    else {
         return Err(input(format!(
             "The author of {} does not allow launchers to download it; \
              download the zip from CurseForge and drop it on the launcher",
             file.file_name
         )));
+    };
+    Ok(crate::util::fetch::DownloadedFile::from_stored_file(
+        acquired.stored_file,
+        acquired.reused,
+    ))
+}
+
+/// The code out of what was pasted: the code itself, or a share link such as
+/// `https://www.curseforge.com/minecraft/share/cbGiK6Ch`.
+fn share_code_of(input: &str) -> &str {
+    let input = input.trim();
+    let code = input.rsplit_once("/share/").map_or(input, |(_, rest)| rest);
+    code.split(['/', '?', '#']).next().unwrap_or_default()
+}
+
+/// Whether `code` can be a CurseForge profile code: letters and digits only,
+/// which also keeps it from reaching anywhere but the one endpoint.
+fn is_share_code(code: &str) -> bool {
+    (1..=32).contains(&code.len())
+        && code.chars().all(|c| c.is_ascii_alphanumeric())
+}
+
+/// Downloads the modpack a CurseForge profile code was made for, and returns
+/// the zip on disk, for the regular modpack import to install from.
+///
+/// A code is what CurseForge's app makes when someone shares a profile: the
+/// profile exported as an ordinary CurseForge modpack zip, which the API hands
+/// back for the code until it expires. No account is needed to use one, and
+/// the key is sent only because the API may ask for it.
+pub async fn download_shared_profile(code: &str) -> crate::Result<PathBuf> {
+    let code = share_code_of(code);
+    if !is_share_code(code) {
+        return Err(input(
+            "A CurseForge profile code is made of letters and digits only",
+        ));
     }
 
-    let mirrors = urls.iter().map(String::as_str).collect::<Vec<_>>();
-    let bytes = match fetch_mirrors(
-        &mirrors,
-        file.sha1(),
-        None,
-        None,
-        &state.fetch_semaphore,
-        &state.pool,
-    )
-    .await
-    {
-        Ok(bytes) => bytes,
-        // The public CDN did not serve it either: explain the way out the
-        // player still has, instead of a bare fetch error.
-        Err(error) if file.download_url.is_none() => {
-            return Err(input(format!(
-                "The author of {} does not allow launchers to download it, \
-                 and the public CDN did not have it either ({}); download \
-                 the zip from CurseForge and drop it on the launcher",
-                file.file_name, error
-            )));
-        }
-        Err(error) => return Err(error),
-    };
-    Ok(bytes)
+    let state = State::get().await?;
+    let mut request = crate::util::fetch::REQWEST_CLIENT
+        .get(format!("{API}/shared-profile/{code}"));
+    if let Some(key) = crate::api::curseforge_metadata::api_key() {
+        request = request.header("x-api-key", key);
+    }
+    let response = request.send().await?;
+    if response.status() == reqwest::StatusCode::NOT_FOUND {
+        return Err(input(format!(
+            "There is no CurseForge profile with the code {code}, or it has expired"
+        )));
+    }
+    let bytes = response.error_for_status()?.bytes().await?;
+
+    let folder = state.directories.caches_dir().join("curseforge-profiles");
+    crate::util::io::create_dir_all(&folder).await?;
+    let path = folder.join(format!("{code}.zip"));
+    crate::util::io::write(&path, &bytes).await?;
+    Ok(path)
 }
 
 /// What an instance is still waiting on, described for the frontend.
@@ -1650,6 +1735,30 @@ pub async fn dismiss_pending_file(
 mod tests {
     use super::*;
 
+    #[test]
+    fn share_codes_are_letters_and_digits() {
+        assert!(is_share_code("Ab3dE9xY"));
+        assert!(!is_share_code(""));
+        assert!(!is_share_code("../mods"));
+        assert!(!is_share_code("abc def"));
+        assert!(!is_share_code(&"a".repeat(33)));
+    }
+
+    #[test]
+    fn share_links_give_their_code() {
+        assert_eq!(share_code_of(" cbGiK6Ch "), "cbGiK6Ch");
+        assert_eq!(
+            share_code_of(
+                "https://www.curseforge.com/minecraft/share/cbGiK6Ch"
+            ),
+            "cbGiK6Ch"
+        );
+        assert_eq!(
+            share_code_of("curseforge.com/minecraft/share/cbGiK6Ch/?utm=x"),
+            "cbGiK6Ch"
+        );
+    }
+
     fn query(project_type: &str) -> SearchQuery {
         SearchQuery {
             query: Some(" jei ".to_string()),
@@ -1660,7 +1769,6 @@ mod tests {
             sort: "downloads".to_string(),
             offset: 40,
             limit: 20,
-            author_id: None,
         }
     }
 
@@ -1724,15 +1832,7 @@ mod tests {
 
     #[test]
     fn a_project_type_curseforge_lacks_is_refused() {
-        assert!(search_url(&query("addon")).is_err());
-    }
-
-    #[test]
-    fn a_plugin_search_asks_for_bukkit_plugins() {
-        let url = search_url(&query("plugin")).unwrap();
-        assert!(url.contains("classId=5"));
-        // Bukkit plugins have no mod loader filter.
-        assert!(!url.contains("modLoaderTypes"));
+        assert!(search_url(&query("plugin")).is_err());
     }
 
     #[test]

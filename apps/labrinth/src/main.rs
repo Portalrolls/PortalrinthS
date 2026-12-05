@@ -65,20 +65,20 @@ struct Args {
 }
 
 fn main() -> std::io::Result<()> {
-    color_eyre::install().expect("failed to install `color-eyre`");
     modrinth_util::log::init().expect("failed to initialize logging");
     env::init().expect("failed to initialize environment variables");
+    let config = env::Config::load()
+        .expect("failed to initialize application configuration");
 
     // Sentry must be set up before the async runtime is started
     // <https://docs.sentry.io/platforms/rust/guides/actix-web/>
     // DSN is from SENTRY_DSN env variable.
     // Has no effect if not set.
-    let sentry = sentry::init(sentry::ClientOptions {
-        release: sentry::release_name!(),
-        traces_sample_rate: ENV.SENTRY_TRACES_SAMPLE_RATE,
-        environment: Some((&ENV.SENTRY_ENVIRONMENT).into()),
-        ..Default::default()
-    });
+    let mut sentry_options = sentry::ClientOptions::new()
+        .traces_sample_rate(ENV.SENTRY_TRACES_SAMPLE_RATE)
+        .environment(ENV.SENTRY_ENVIRONMENT.as_str());
+    sentry_options.release = sentry::release_name!();
+    let sentry = sentry::init(sentry_options);
     if sentry.is_enabled() {
         info!("Enabled Sentry integration");
         unsafe {
@@ -87,7 +87,7 @@ fn main() -> std::io::Result<()> {
     }
 
     let system = actix_rt::System::new();
-    let app_result = system.block_on(app());
+    let app_result = system.block_on(app(config));
 
     // actix-rt drops its LocalSet before the Tokio runtime, outside any runtime
     // context. Tasks still holding a sqlx PoolConnection then panic on drop,
@@ -102,7 +102,7 @@ fn main() -> std::io::Result<()> {
     Ok(())
 }
 
-async fn app() -> std::io::Result<()> {
+async fn app(config: env::Config) -> std::io::Result<()> {
     let args = Args::parse();
 
     rustls::crypto::aws_lc_rs::default_provider()
@@ -125,12 +125,21 @@ async fn app() -> std::io::Result<()> {
     let (pool, ro_pool) = database::connect_all()
         .await
         .expect("Database connection failed");
+    let minecraft_meta_db = database::MinecraftMetaDb::connect()
+        .await
+        .expect("Minecraft metadata database connection failed");
+    let minecraft_meta = web::Data::new(
+        labrinth::util::MinecraftMeta::new(minecraft_meta_db)
+            .await
+            .expect("Minecraft metadata initialization failed"),
+    );
 
     // Redis connector
     let redis_pool = redis::from_env("").await;
 
     let kafka_client = actix_web::web::Data::new(
         labrinth::util::kafka::KafkaClientState::new()
+            .await
             .expect("Kafka connection failed"),
     );
 
@@ -198,6 +207,7 @@ async fn app() -> std::io::Result<()> {
             stripe_client,
             anrok_client.clone(),
             email_queue,
+            config,
         )
         .await
         .map_err(std::io::Error::other)?;
@@ -224,9 +234,16 @@ async fn app() -> std::io::Result<()> {
     labrinth::routes::debug::register_and_set_metrics(&prometheus.registry)
         .expect("Failed to register debug metrics");
 
+    let temporal_client = web::Data::new(
+        labrinth::util::temporal::TemporalClient::from_env()
+            .await
+            .expect("temporal connection failed"),
+    );
+
     let labrinth_config = labrinth::app_setup(
         pool.clone(),
         ro_pool.clone(),
+        minecraft_meta,
         redis_pool.clone(),
         search_backend.clone(),
         &mut clickhouse,
@@ -236,6 +253,7 @@ async fn app() -> std::io::Result<()> {
         email_queue,
         gotenberg_client,
         kafka_client,
+        temporal_client,
         !args.no_background_tasks,
     );
 
@@ -481,7 +499,8 @@ fn add_error_content(response: &mut Response) {
             "application/json".to_string(),
             Content::new(Some(utoipa::openapi::Ref::from_schema_name(
                 "ApiError",
-            ))),
+            )))
+            .into(),
         );
     }
 }

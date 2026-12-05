@@ -6,6 +6,33 @@ export class LabrinthModerationInternalModule extends AbstractModule {
 		return 'labrinth_moderation_internal'
 	}
 
+	public async cancelProjectAutoApprove(
+		projectId: string,
+	): Promise<Labrinth.Moderation.Internal.AutoApprovalStatus> {
+		return this.client.request<Labrinth.Moderation.Internal.AutoApprovalStatus>(
+			`/moderation/project-auto-approve/${projectId}/cancel`,
+			{ api: 'labrinth', version: 'internal', method: 'POST', timeout: 65 * 1000, retry: false },
+		)
+	}
+
+	public async getAutoApproveQueue(): Promise<
+		Labrinth.Moderation.Internal.AutoApprovalQueueEntry[]
+	> {
+		return this.client.request<Labrinth.Moderation.Internal.AutoApprovalQueueEntry[]>(
+			'/moderation/project-auto-approve',
+			{ api: 'labrinth', version: 'internal', method: 'GET' },
+		)
+	}
+
+	public async getProjectAutoApprove(
+		projectId: string,
+	): Promise<Labrinth.Moderation.Internal.AutoApprovalDiagnostics> {
+		return this.client.request<Labrinth.Moderation.Internal.AutoApprovalDiagnostics>(
+			`/moderation/project-auto-approve/${projectId}`,
+			{ api: 'labrinth', version: 'internal', method: 'GET' },
+		)
+	}
+
 	public async getProjects(
 		params: Labrinth.Moderation.Internal.ProjectsRequest = {},
 	): Promise<Labrinth.Moderation.Internal.ProjectsResponse> {
@@ -81,6 +108,18 @@ export class LabrinthModerationInternalModule extends AbstractModule {
 	): Promise<Labrinth.Moderation.Internal.LockStatusResponse> {
 		return this.client.request<Labrinth.Moderation.Internal.LockStatusResponse>(
 			`/moderation/lock/${projectId}`,
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'GET',
+			},
+		)
+	}
+
+	/** Lists all existing locks, including expired records, keyed by canonical project ID. */
+	public async checkLocks(): Promise<Labrinth.Moderation.Internal.LocksStatusResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.LocksStatusResponse>(
+			'/moderation/locks',
 			{
 				api: 'labrinth',
 				version: 'internal',

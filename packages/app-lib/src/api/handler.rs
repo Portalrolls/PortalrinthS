@@ -16,17 +16,52 @@ use urlencoding::decode;
 ///
 /// Kept in sync with `deep-link.desktop.schemes` in `apps/app/tauri.conf.json`
 /// and `APP_DEEP_LINK_SCHEME` in `packages/ui/src/utils/deep-link.ts`.
-pub const DEEP_LINK_SCHEME: &str = "portalrinth";
+pub const DEEP_LINK_SCHEME: &str = "noctrinth";
 
 /// Modrinth's scheme. The app registers it as well, so install links on
-/// modrinth.com open Portalrinth — the whole point of a launcher that speaks the
+/// modrinth.com open Noctrinth — the whole point of a launcher that speaks the
 /// same API. Older shortcuts written before the rename land here too.
 const MODRINTH_DEEP_LINK_SCHEME: &str = "modrinth";
+
+/// CurseForge's scheme, which its site's Install button opens. The app takes
+/// it only when asked to, in the CurseForge settings, since it belongs to
+/// CurseForge's own app.
+pub const CURSEFORGE_DEEP_LINK_SCHEME: &str = "curseforge";
+
+/// `curseforge://install?addonId=…&fileId=…`. Both ids are CurseForge's
+/// numbers; anything else is not an install link of theirs.
+fn curseforge_install_link(command_string: &str) -> Option<CommandPayload> {
+    let url = url::Url::parse(command_string).ok()?;
+    if !url
+        .scheme()
+        .eq_ignore_ascii_case(CURSEFORGE_DEEP_LINK_SCHEME)
+        || url.host_str() != Some("install")
+    {
+        return None;
+    }
+    let number = |value: &str| {
+        (!value.is_empty() && value.bytes().all(|b| b.is_ascii_digit()))
+            .then(|| value.to_string())
+    };
+    let mut project_id = None;
+    let mut file_id = None;
+    for (key, value) in url.query_pairs() {
+        match key.as_ref() {
+            "addonId" => project_id = number(&value),
+            "fileId" => file_id = number(&value),
+            _ => {}
+        }
+    }
+    Some(CommandPayload::OpenCurseforgeProject {
+        project_id: project_id?,
+        file_id,
+    })
+}
 
 /// Handles external functions (such as through URL deep linkage)
 /// Link is extracted value (link) in somewhat URL format, such as
 /// subdomain1/subdomain2
-/// (Does not include the `portalrinth://` prefix)
+/// (Does not include the `noctrinth://` prefix)
 pub async fn handle_url(sublink: &str) -> crate::Result<CommandPayload> {
     Ok(match sublink.split_once('/') {
         // /mod/{id}   -    Installs a mod of mod id
@@ -42,6 +77,31 @@ pub async fn handle_url(sublink: &str) -> crate::Result<CommandPayload> {
         // /server/{id}   -    Opens a server project page and triggers play flow
         Some(("server", id)) => {
             CommandPayload::InstallServer { id: id.to_string() }
+        }
+        // /plugin/install/{id} or /plugin/{id}
+        Some(("plugin", rest)) => {
+            let id = rest.strip_prefix("install/").unwrap_or(rest);
+            let (id, _) = id.split_once('?').unwrap_or((id, ""));
+            let id = id.trim_matches('/');
+            if id.is_empty() {
+                return Err(ErrorKind::InputError("missing plugin ID".to_string()).into());
+            }
+            CommandPayload::InstallPlugin { id: id.to_string() }
+        }
+        Some(("hosting", path)) => {
+            let (server_id, world_id) = path.split_once('/').ok_or(
+                ErrorKind::InputError("missing hosting world ID".to_string()),
+            )?;
+            let server_id = uuid::Uuid::parse_str(server_id).context(
+                ErrorKind::InputError("invalid hosting server ID".to_string()),
+            )?;
+            let world_id = uuid::Uuid::parse_str(world_id).context(
+                ErrorKind::InputError("invalid hosting world ID".to_string()),
+            )?;
+            CommandPayload::PlayHostingServer {
+                server_id: server_id.to_string(),
+                world_id: world_id.to_string(),
+            }
         }
         // /share/{invite_id}
         Some(("share", raw)) => {
@@ -136,7 +196,11 @@ pub async fn parse_command(
 ) -> crate::Result<CommandPayload> {
     tracing::debug!("Parsing external command");
 
-    // portalrinth://some-command
+    if let Some(command) = curseforge_install_link(command_string) {
+        return Ok(command);
+    }
+
+    // noctrinth://some-command
     // This occurs when following a web redirect link
     if let Some(sublink) = strip_deep_link_scheme(command_string) {
         Ok(handle_url(sublink).await?)
@@ -167,4 +231,37 @@ pub async fn parse_and_emit_command(command_string: &str) -> crate::Result<()> {
     let command = parse_command(command_string).await?;
     emit_command(command).await?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_curseforge_install_links() {
+        let Some(CommandPayload::OpenCurseforgeProject {
+            project_id,
+            file_id,
+        }) = curseforge_install_link(
+            "curseforge://install?addonId=238222&fileId=5101366",
+        )
+        else {
+            panic!("not read as an install link");
+        };
+        assert_eq!(project_id, "238222");
+        assert_eq!(file_id.as_deref(), Some("5101366"));
+
+        assert!(matches!(
+            curseforge_install_link("curseforge://install?addonId=238222"),
+            Some(CommandPayload::OpenCurseforgeProject { file_id: None, .. })
+        ));
+        assert!(
+            curseforge_install_link("curseforge://install?addonId=../x")
+                .is_none()
+        );
+        assert!(
+            curseforge_install_link("curseforge://open?addonId=1").is_none()
+        );
+        assert!(curseforge_install_link("noctrinth://mod/sodium").is_none());
+    }
 }

@@ -17,9 +17,6 @@
   "app.action-bar.install.copied-details": {
     "message": "Copiat"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Copiază detaliile"
-  },
   "app.action-bar.install.dismiss": {
     "message": "Ignoră"
   },
@@ -206,6 +203,9 @@
   "app.behavior-settings.content.title": {
     "message": "Acasă și conținut"
   },
+  "app.behavior-settings.hidden-instances.description": {
+    "message": "Instanțele pe care le-ați ascuns din biblioteca dvs. de pe acest dispozitiv. Instanțele ascunse nu sunt sincronizate cu contul dvs. Modrinth."
+  },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "Afișează aplicația Modrinth în prim-plan la închiderea Minecraft."
   },
@@ -341,17 +341,11 @@
   "app.download-manager.duplicated-instance": {
     "message": "Instanță duplicată"
   },
-  "app.download-manager.empty": {
-    "message": "Nu sunt operațiuni de instalare"
-  },
   "app.download-manager.estimated-rate": {
     "message": "Viteza estimată de descărcare"
   },
   "app.download-manager.eta": {
     "message": "Timpul estimat rămas pentru această descărcare"
-  },
-  "app.download-manager.hide": {
-    "message": "Ascunde sarcinile de instalare"
   },
   "app.download-manager.imported-instance": {
     "message": "Instanță importată"
@@ -386,17 +380,11 @@
   "app.download-manager.shared-instance-update": {
     "message": "Actualizare instanță partajată"
   },
-  "app.download-manager.show": {
-    "message": "Afișează sarcinile de instalare"
-  },
   "app.download-manager.tasks": {
     "message": "Sarcini"
   },
   "app.download-manager.title": {
     "message": "Manager de descărcări"
-  },
-  "app.download-manager.verifying": {
-    "message": "Se verifică"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Deschideți folderul de copii de rezervă"
@@ -427,6 +415,57 @@
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
+  },
+  "app.features-settings.instance-pages.title": {
+    "message": "Instanțe"
+  },
+  "app.features-settings.play-page.title": {
+    "message": "Joacă pagină"
+  },
+  "app.features-settings.quick-instances.description": {
+    "message": "Alegeți numărul maxim de instanțe recente afișate în bara laterală din stânga. Puteți ajusta acest lucru și trăgând de separator."
+  },
+  "app.features-settings.quick-instances.title": {
+    "message": "Instanțe rapide în bara laterală"
+  },
+  "app.features-settings.show-all-screenshots.description": {
+    "message": "Afișați un buton în bara laterală din stânga pentru a vizualiza capturile de ecran din toate instanțele dvs."
+  },
+  "app.features-settings.show-all-screenshots.title": {
+    "message": "Afișați toate capturile de ecran în bara laterală"
+  },
+  "app.features-settings.show-files-tab.title": {
+    "message": "Afișează fila „Fișiere” în instanțe"
+  },
+  "app.features-settings.show-jump-in.description": {
+    "message": "Afișați lumile și instanțele jucate recent în partea de sus a paginii Joacă."
+  },
+  "app.features-settings.show-jump-in.title": {
+    "message": "Afișează salt in secțiune"
+  },
+  "app.features-settings.show-screenshots-tab.title": {
+    "message": "Afișează fila Capturi de ecran în instanțe"
+  },
+  "app.features-settings.show-skin-selector.description": {
+    "message": "Afișează un buton în bara laterală din stânga pentru a deschide selectorul de teme."
+  },
+  "app.features-settings.show-skin-selector.title": {
+    "message": "Afișează selectorul de teme în bara laterală"
+  },
+  "app.features-settings.show-worlds-tab.title": {
+    "message": "Arată tab-ul Worlds în instanțe"
+  },
+  "app.features-settings.sidebar.title": {
+    "message": "Bară laterală"
+  },
+  "app.features-settings.sync-across-devices.description": {
+    "message": "Utilizează aceste setări ale funcțiilor oriunde ești conectat. Dezactivează această opțiune pentru a păstra setări separate pe acest dispozitiv."
+  },
+  "app.features-settings.sync-across-devices.signed-out-tooltip": {
+    "message": "Conectează-te la un cont Modrinth pentru a sincroniza setările."
+  },
+  "app.features-settings.sync-across-devices.title": {
+    "message": "Funcții de sincronizare între dispozitive"
   },
   "app.home.jump-back-in.actions.label": {
     "message": "Acțiuni în instanță"
@@ -569,6 +608,9 @@
   "app.instance.admonitions.shared-instance.changes-header": {
     "message": "Modificările dvs. nu au fost încă partajate"
   },
+  "app.instance.admonitions.shared-instance.owner-update-body": {
+    "message": "Ați împins o actualizare la această instanță partajată din altă instalare a aplicației Modrinth. Descărcați cele mai recente modificări pentru a o gestiona în continuare."
+  },
   "app.instance.admonitions.shared-instance.publish-button": {
     "message": "Actualizare push"
   },
@@ -577,6 +619,9 @@
   },
   "app.instance.admonitions.shared-instance.removed-label": {
     "message": "Eliminat"
+  },
+  "app.instance.admonitions.shared-instance.restored-body": {
+    "message": "Această instanță a fost restaurată de la ultima versiune pe care ați apăsat-o. Orice nu te-ai împins încă, cum ar fi modificările de configurare sau conținutul de pe cealaltă instalare, nu este inclus."
   },
   "app.instance.admonitions.shared-instance.review-admonition-header": {
     "message": "Actualizare push"
@@ -680,6 +725,9 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Înapoi la instanță"
   },
+  "app.instance.server.offline.description": {
+    "message": "Acest server este momentan offline. Încă puteți lansa Minecraft, dar este posibil să nu vă puteți conecta."
+  },
   "app.instance.share.empty.description": {
     "message": "Poți distribui această instanță prietenilor tăi!"
   },
@@ -695,17 +743,32 @@
   "app.instance.share.invite-modal.user-limit-reached": {
     "message": "Această instanță a atins limita de utilizatori {limit}."
   },
+  "app.instance.share.remove-user-modal.warning-body": {
+    "message": "Dacă revocați accesul lui {username} la acest exemplu partajat, va trebui să îl invitați din nou înainte de a primi actualizări."
+  },
   "app.instance.share.sign-in.button": {
     "message": "Conectează-te"
   },
+  "app.instance.share.unable-to-connect.description": {
+    "message": "Serviciul de instanțe partajate nu este accesibil momentan, vă rugăm să încercați din nou mai târziu"
+  },
+  "app.instance.shared-instance-already-installed.body": {
+    "message": "Această instanță partajată este deja instalată ca <bold>{instanceName}</bold>. Sigur doriți să instalați o altă copie?"
+  },
   "app.instance.shared-instance-already-installed.instance": {
     "message": "Instanță"
+  },
+  "app.instance.shared-instance-wrong-account.owner-admonition-body-v2": {
+    "message": "pentru a gestiona această instanță partajată. Nu veți putea să împingeți actualizările către utilizatori."
   },
   "app.instance.worlds.delete-world-modal.delete-button": {
     "message": "Șterge lumea"
   },
   "app.instance.worlds.delete-world-modal.title": {
     "message": "Șterge lumea"
+  },
+  "app.instance.worlds.delete-world-modal.warning-body": {
+    "message": "Această lume va fi ștearsă definitiv din această instanță. Această acțiune nu poate fi anulată."
   },
   "app.instance.worlds.delete-world-modal.warning-header": {
     "message": "Se șterge {name}"
@@ -721,6 +784,12 @@
   },
   "app.instance.worlds.refreshing": {
     "message": "Se reîmprospătează..."
+  },
+  "app.instance.worlds.remove-server-modal.synced-description": {
+    "message": "Îl puteți elimina doar din această instanță sau din toate cazurile sincronizate. Eliminarea acesteia doar din această instanță va permite suprascrieri, iar această instanță nu va mai primi modificări de server sincronizate."
+  },
+  "app.instance.worlds.remove-server-modal.warning-body": {
+    "message": "Acest server va fi eliminat din lista ta de servere şi din lista de servere în joc. Îl puteți adăuga din nou mai târziu dacă știți adresa."
   },
   "app.java-detection.cancel": {
     "message": "Anulează"
@@ -1063,5 +1132,20 @@
   },
   "search.filter.locked.server-environment.title": {
     "message": "Numai modurile de pe partea clientului pot fi adăugate la instanța serverului"
+  },
+  "app.action-bar.install.copy-details": {
+    "message": "Copiază detaliile"
+  },
+  "app.download-manager.empty": {
+    "message": "Nu sunt operațiuni de instalare"
+  },
+  "app.download-manager.hide": {
+    "message": "Ascunde sarcinile de instalare"
+  },
+  "app.download-manager.show": {
+    "message": "Afișează sarcinile de instalare"
+  },
+  "app.download-manager.verifying": {
+    "message": "Se verifică"
   }
 }

@@ -310,8 +310,10 @@ async fn version_capability(
         option,
         SyncedOption::CreativeHotbars | SyncedOption::CommandHistory
     );
-    let is_supported_release =
-        matches!(&version.type_, daedalus::minecraft::VersionType::Release);
+    let is_supported_release = matches!(
+        &version.ty,
+        minecraft_meta_manifest::minecraft::VersionType::Release
+    );
 
     if version.release_time >= cutoff.release_time
         && (!release_only_option || is_supported_release)
@@ -1133,9 +1135,10 @@ pub async fn reconcile_changed_file(
     let state = State::get().await?;
     let _guard = state.synced_options.lock().await;
     apply_pending_changes(&state).await?;
-    let metadata = crate::state::get_instance(instance_id, &state.pool)
-        .await?
-        .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
+    let metadata = crate::state::get_instance(instance_id, &state.pool).await?;
+    let Some(metadata) = metadata else {
+        return Ok(());
+    };
     if sync_files_are_protected(&metadata) {
         return Ok(());
     }
@@ -1371,6 +1374,7 @@ async fn detach_option(
             detach_link(
                 &command_history_path(state),
                 &instance_dir.join(COMMAND_HISTORY_FILE),
+                state,
             )
             .await
         }
@@ -1382,7 +1386,7 @@ async fn detach_option(
                     generated_hotbar_path(state, family, &metadata.instance.id)
                 })
                 .unwrap_or_else(|| target.clone());
-            detach_link(&source, &target).await
+            detach_link(&source, &target, state).await
         }
         SyncedOption::MultiplayerServers => {
             synced_servers::detach_servers(metadata, state).await

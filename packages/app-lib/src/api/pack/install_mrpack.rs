@@ -18,14 +18,12 @@ use crate::state::instances::commands::{
 use crate::state::{
     CachedEntry, CachedFile, EditInstance, InstanceInstallStage, SideType,
 };
+use crate::util::content_hash::{ContentHasher, FileHashes};
 use crate::util::fetch::{
     DownloadMeta, DownloadReason, FetchProgressFn, fetch_content_file,
 };
 use crate::util::io;
-use anyhow::{Context, bail};
-use async_zip::base::read::seek::ZipFileReader as SeekZipFileReader;
-use async_zip::base::read::{WithEntry, ZipEntryReader};
-use async_zip::tokio::read::fs::ZipFileReader as FsZipFileReader;
+use anyhow::{Context, anyhow, bail};
 use futures::StreamExt;
 use path_util::SafeRelativeUtf8UnixPathBuf;
 use std::collections::{HashMap, HashSet};
@@ -38,12 +36,12 @@ use std::sync::{
 
 use super::install_from::{CreatePack, CreatePackFile, PackFormat};
 use crate::data::ProjectType;
-use std::io::{Cursor, ErrorKind};
+use std::io::{BufReader, Cursor, ErrorKind, Read, Seek, Write};
 use std::path::{Path, PathBuf};
-use tokio::io::AsyncWriteExt;
+
 use tokio::sync::Mutex;
 
-type ExtractProgressFn<'a> = dyn FnMut(u64) -> Pin<Box<dyn Future<Output = crate::Result<()>> + Send + 'a>>
+pub(crate) type ExtractProgressFn<'a> = dyn FnMut(u64) -> Pin<Box<dyn Future<Output = crate::Result<()>> + Send + 'a>>
     + Send
     + 'a;
 type HashProgressFn<'a> = dyn FnMut(u64) -> crate::Result<()> + Send + 'a;
@@ -83,7 +81,6 @@ struct ModpackContentInstallContext {
 impl ModpackContentInstallContext {
     async fn mark_downloaded(
         &self,
-        _path: &str,
         file_size: u64,
         event: InstallJobEventKind,
     ) -> crate::Result<()> {
@@ -129,76 +126,129 @@ impl ModpackContentInstallContext {
     }
 }
 
-enum MrpackZipReader {
-    Memory(async_zip::tokio::read::seek::ZipFileReader<Cursor<bytes::Bytes>>),
-    // Local imports stay on disk so large .mrpacks do not have to fit in memory.
-    File(FsZipFileReader),
+trait ZipReadSeek: Read + Seek + Send {}
+
+impl<T: Read + Seek + Send> ZipReadSeek for T {}
+
+type MrpackZipArchive = zip::ZipArchive<Box<dyn ZipReadSeek>>;
+
+#[derive(Clone)]
+pub(crate) struct MrpackZipEntry {
+    pub(crate) name: String,
+    pub(crate) size: u64,
+}
+
+pub(crate) struct MrpackZipReader {
+    archive: Arc<std::sync::Mutex<MrpackZipArchive>>,
+    entries: Vec<MrpackZipEntry>,
 }
 
 impl MrpackZipReader {
-    async fn new(file: &CreatePackFile) -> crate::Result<Self> {
-        match file {
-            CreatePackFile::Bytes(file) => Ok(Self::Memory(
-                SeekZipFileReader::with_tokio(Cursor::new(file.clone()))
-                    .await
-                    .context(crate::ErrorKind::InputError(
-                        "failed to read input modpack zip".to_string(),
-                    ))?,
-            )),
+    pub(crate) async fn new(file: &CreatePackFile) -> crate::Result<Self> {
+        let source = match file {
+            CreatePackFile::Bytes(bytes) => either::Either::Left(bytes.clone()),
             CreatePackFile::Downloaded(file) => {
-                Ok(Self::File(FsZipFileReader::new(file.path()).await?))
+                either::Either::Right(file.path().to_path_buf())
             }
-            CreatePackFile::Path(path) => {
-                Ok(Self::File(FsZipFileReader::new(path).await.context(
-                    crate::ErrorKind::InputError(
-                        "failed to read input modpack zip".to_string(),
-                    ),
-                )?))
-            }
-        }
+            CreatePackFile::Path(path) => either::Either::Right(path.clone()),
+        };
+        tokio::task::spawn_blocking(move || -> crate::Result<Self> {
+            let source: Box<dyn ZipReadSeek> = match source {
+                either::Either::Left(bytes) => Box::new(Cursor::new(bytes)),
+                either::Either::Right(path) => {
+                    Box::new(BufReader::new(std::fs::File::open(path)?))
+                }
+            };
+            let mut archive = zip::ZipArchive::new(source).context(
+                crate::ErrorKind::InputError(
+                    "failed to read input modpack zip".to_string(),
+                ),
+            )?;
+            let entries = (0..archive.len())
+                .map(|index| -> crate::Result<MrpackZipEntry> {
+                    let entry = archive.by_index_raw(index)?;
+                    Ok(MrpackZipEntry {
+                        name: entry.name()?.into_owned(),
+                        size: entry.size(),
+                    })
+                })
+                .collect::<crate::Result<Vec<_>>>()?;
+            Ok(Self {
+                archive: Arc::new(std::sync::Mutex::new(archive)),
+                entries,
+            })
+        })
+        .await?
     }
 
-    fn file(&self) -> &async_zip::ZipFile {
-        match self {
-            Self::Memory(reader) => reader.file(),
-            Self::File(reader) => reader.file(),
-        }
+    pub(crate) fn entries(&self) -> &[MrpackZipEntry] {
+        &self.entries
+    }
+
+    pub(crate) async fn read_entry_bytes(
+        &self,
+        index: usize,
+        limit: u64,
+    ) -> crate::Result<Vec<u8>> {
+        let archive = Arc::clone(&self.archive);
+        tokio::task::spawn_blocking(move || -> crate::Result<Vec<u8>> {
+            let mut archive = archive
+                .lock()
+                .map_err(|_| anyhow!("modpack ZIP reader lock poisoned"))?;
+            let entry = archive.by_index(index)?;
+            if entry.size() > limit {
+                bail!("modpack metadata exceeds its size limit");
+            }
+            let mut bytes = Vec::new();
+            entry.take(limit + 1).read_to_end(&mut bytes)?;
+            if bytes.len() as u64 > limit {
+                bail!("modpack metadata exceeds its size limit");
+            }
+            Ok(bytes)
+        })
+        .await?
     }
 
     async fn read_entry_to_string(
         &mut self,
         index: usize,
     ) -> crate::Result<String> {
-        let mut value = String::new();
-        match self {
-            Self::Memory(reader) => {
-                let mut reader = reader.reader_with_entry(index).await?;
-                reader.read_to_string_checked(&mut value).await?;
-            }
-            Self::File(reader) => {
-                let mut reader = reader.reader_with_entry(index).await?;
-                reader.read_to_string_checked(&mut value).await?;
-            }
-        }
-
-        Ok(value)
+        let archive = Arc::clone(&self.archive);
+        tokio::task::spawn_blocking(move || -> crate::Result<String> {
+            let mut archive = archive
+                .lock()
+                .map_err(|_| anyhow!("modpack ZIP reader lock poisoned"))?;
+            let mut entry = archive.by_index(index)?;
+            let mut value = String::new();
+            entry.read_to_string(&mut value)?;
+            Ok(value)
+        })
+        .await?
     }
 
     async fn hash_entry(
         &mut self,
         index: usize,
-        progress: Option<&mut HashProgressFn<'_>>,
+        mut progress: Option<&mut HashProgressFn<'_>>,
     ) -> crate::Result<(u64, String)> {
-        match self {
-            Self::Memory(reader) => {
-                hash_zip_entry(reader.reader_with_entry(index).await?, progress)
-                    .await
-            }
-            Self::File(reader) => {
-                hash_zip_entry(reader.reader_with_entry(index).await?, progress)
-                    .await
+        let archive = Arc::clone(&self.archive);
+        let (sender, mut receiver) = tokio::sync::mpsc::channel(1);
+        let task = tokio::task::spawn_blocking(move || -> crate::Result<_> {
+            let mut archive = archive
+                .lock()
+                .map_err(|_| anyhow!("modpack ZIP reader lock poisoned"))?;
+            hash_zip_entry(archive.by_index(index)?, |bytes| {
+                sender
+                    .blocking_send(bytes)
+                    .map_err(|_| anyhow!("modpack hashing cancelled"))
+            })
+        });
+        while let Some(bytes) = receiver.recv().await {
+            if let Some(progress) = progress.as_mut() {
+                progress(bytes)?;
             }
         }
+        task.await?
     }
 
     async fn extract_entry(
@@ -208,60 +258,64 @@ impl MrpackZipReader {
         semaphore: &crate::util::fetch::IoSemaphore,
         progress: Option<&mut ExtractProgressFn<'_>>,
     ) -> crate::Result<(u64, String)> {
-        match self {
-            Self::Memory(reader) => {
-                extract_zip_entry(
-                    reader.reader_with_entry(index).await?,
-                    path,
-                    semaphore,
-                    progress,
-                )
-                .await
-            }
-            Self::File(reader) => {
-                extract_zip_entry(
-                    reader.reader_with_entry(index).await?,
-                    path,
-                    semaphore,
-                    progress,
-                )
-                .await
+        let hashes = self
+            .extract_entry_hashed(index, path, semaphore, progress)
+            .await?;
+        Ok((hashes.size, hashes.sha1))
+    }
+
+    pub(crate) async fn extract_entry_hashed(
+        &mut self,
+        index: usize,
+        path: &Path,
+        semaphore: &crate::util::fetch::IoSemaphore,
+        mut progress: Option<&mut ExtractProgressFn<'_>>,
+    ) -> crate::Result<FileHashes> {
+        let _permit = semaphore.0.acquire().await?;
+        let archive = Arc::clone(&self.archive);
+        let destination = path.to_path_buf();
+        let path = destination.clone();
+        let (sender, mut receiver) = tokio::sync::mpsc::channel(1);
+        let task = tokio::task::spawn_blocking(move || -> crate::Result<_> {
+            let mut archive = archive
+                .lock()
+                .map_err(|_| anyhow!("modpack ZIP reader lock poisoned"))?;
+            extract_zip_entry(archive.by_index(index)?, &path, |bytes| {
+                sender
+                    .blocking_send(bytes)
+                    .map_err(|_| anyhow!("modpack extraction cancelled"))
+            })
+        });
+        while let Some(bytes) = receiver.recv().await {
+            if let Some(progress) = progress.as_mut() {
+                progress(bytes).await?;
             }
         }
+        let (temporary, hashes) = task.await??;
+        // Keep publication in this task so cancellation cannot detach a pending rename.
+        temporary.persist(&destination).map_err(|error| {
+            io::IOError::with_path(error.error, &destination)
+        })?;
+        Ok(hashes)
     }
 }
 
-async fn hash_zip_entry<R>(
-    mut reader: ZipEntryReader<'_, R, WithEntry<'_>>,
-    mut progress: Option<&mut HashProgressFn<'_>>,
-) -> crate::Result<(u64, String)>
-where
-    R: futures_lite::io::AsyncBufRead + Unpin,
-{
-    let expected_crc32 = reader.entry().crc32();
+fn hash_zip_entry(
+    mut reader: impl Read,
+    mut progress: impl FnMut(u64) -> crate::Result<()>,
+) -> crate::Result<(u64, String)> {
     let mut hasher = sha1_smol::Sha1::new();
     let mut size = 0;
     let mut buffer = vec![0; 262144];
-
     loop {
-        let bytes_read =
-            futures_lite::io::AsyncReadExt::read(&mut reader, &mut buffer)
-                .await?;
+        let bytes_read = reader.read(&mut buffer)?;
         if bytes_read == 0 {
             break;
         }
-
         hasher.update(&buffer[..bytes_read]);
         size += bytes_read as u64;
-        if let Some(progress) = progress.as_mut() {
-            progress(bytes_read as u64)?;
-        }
+        progress(bytes_read as u64)?;
     }
-
-    if reader.compute_hash() != expected_crc32 {
-        return Err(async_zip::error::ZipError::CRC32CheckError.into());
-    }
-
     Ok((size, hasher.digest().to_string()))
 }
 
@@ -270,10 +324,10 @@ pub(crate) async fn get_external_files_from_mrpack(
     mut progress: impl FnMut(u64, u64) -> crate::Result<()> + Send,
 ) -> crate::Result<Vec<String>> {
     let mut zip_reader = MrpackZipReader::new(file).await?;
-    let Some(manifest_idx) =
-        zip_reader.file().entries().iter().position(|entry| {
-            matches!(entry.filename().as_str(), Ok("modrinth.index.json"))
-        })
+    let Some(manifest_idx) = zip_reader
+        .entries()
+        .iter()
+        .position(|entry| matches!(entry.name.as_str(), "modrinth.index.json"))
     else {
         bail!(crate::ErrorKind::InputError(
             "no pack manifest found in mrpack".to_string(),
@@ -301,8 +355,8 @@ pub(crate) async fn get_external_files_from_mrpack(
             }
         }
     }
-    for entry in zip_reader.file().entries() {
-        let name = entry.filename().as_str()?;
+    for entry in zip_reader.entries() {
+        let name = entry.name.as_str();
         let Some(path) = name
             .strip_prefix("overrides/")
             .or_else(|| name.strip_prefix("client-overrides/"))
@@ -339,15 +393,14 @@ pub(crate) async fn get_external_files_from_mrpack(
         .collect::<Vec<_>>();
 
     let override_entries = zip_reader
-        .file()
         .entries()
         .iter()
         .enumerate()
         .filter_map(|(index, entry)| {
-            let path = entry.filename().as_str().ok()?;
+            let path = entry.name.as_str();
             let relative_path = external_override_relative_path(path)?;
             let file_name = relative_path.rsplit('/').next()?.to_string();
-            Some((index, file_name, entry.uncompressed_size()))
+            Some((index, file_name, entry.size))
         })
         .collect::<Vec<_>>();
 
@@ -371,9 +424,9 @@ pub(crate) async fn get_external_files_from_mrpack(
     };
 
     for (index, file_name, _) in override_entries {
-        let (_, hash) = crate::install::control::download_step(zip_reader
-            .hash_entry(index, Some(&mut report_progress)))
-            .await??;
+        let (_, hash) = zip_reader
+            .hash_entry(index, Some(&mut report_progress))
+            .await?;
         candidates.push((file_name, hash));
     }
 
@@ -420,13 +473,11 @@ pub(crate) async fn get_external_file_hashing_size_from_mrpack(
 ) -> crate::Result<u64> {
     let zip_reader = MrpackZipReader::new(file).await?;
     Ok(zip_reader
-        .file()
         .entries()
         .iter()
         .filter_map(|entry| {
-            let path = entry.filename().as_str().ok()?;
-            external_override_relative_path(path)
-                .map(|_| entry.uncompressed_size())
+            let path = entry.name.as_str();
+            external_override_relative_path(path).map(|_| entry.size)
         })
         .sum())
 }
@@ -441,72 +492,56 @@ fn external_override_relative_path(path: &str) -> Option<&str> {
     .then_some(relative_path)
 }
 
-async fn extract_zip_entry<R>(
-    mut reader: ZipEntryReader<'_, R, WithEntry<'_>>,
+fn is_supported_override_path(path: &str) -> bool {
+    SafeRelativeUtf8UnixPathBuf::try_from(path.to_string()).is_ok()
+        && path
+            .strip_prefix("overrides/")
+            .or_else(|| path.strip_prefix("client-overrides/"))
+            .is_some_and(|relative_path| {
+                crate::state::content_store::validate_relative(relative_path)
+                    .is_ok()
+            })
+}
+
+fn extract_zip_entry(
+    mut reader: impl Read,
     path: &Path,
-    semaphore: &crate::util::fetch::IoSemaphore,
-    mut progress: Option<&mut ExtractProgressFn<'_>>,
-) -> crate::Result<(u64, String)>
-where
-    R: futures_lite::io::AsyncBufRead + Unpin,
-{
-    let _permit = semaphore.0.acquire().await?;
-
+    mut progress: impl FnMut(u64) -> crate::Result<()>,
+) -> crate::Result<(tempfile::TempPath, FileHashes)> {
     if let Some(parent) = path.parent() {
-        io::create_dir_all(parent).await?;
+        std::fs::create_dir_all(parent)
+            .map_err(|error| io::IOError::with_path(error, parent))?;
     }
-
     let parent = path.parent().ok_or_else(|| {
         io::IOError::from(std::io::Error::other(
             "could not get parent directory for temporary file",
         ))
     })?;
-    let temp_path = tempfile::NamedTempFile::new_in(parent)
-        .map_err(|e| io::IOError::with_path(e, parent))?
-        .into_temp_path();
-
-    // Only replace the profile file after the ZIP entry has passed its CRC check.
-    let expected_crc32 = reader.entry().crc32();
-    let mut file = tokio::fs::File::create(&temp_path)
-        .await
-        .map_err(|e| io::IOError::with_path(e, &temp_path))?;
-    let mut hasher = sha1_smol::Sha1::new();
+    let mut temporary = tempfile::NamedTempFile::new_in(parent)
+        .map_err(|error| io::IOError::with_path(error, parent))?;
+    let mut hasher = ContentHasher::default();
     let mut size = 0;
     let mut buffer = vec![0; 262144];
-
     loop {
-        let bytes_read =
-            futures_lite::io::AsyncReadExt::read(&mut reader, &mut buffer)
-                .await?;
+        let bytes_read = reader.read(&mut buffer)?;
         if bytes_read == 0 {
             break;
         }
-
-        file.write_all(&buffer[..bytes_read])
-            .await
-            .map_err(|e| io::IOError::with_path(e, &temp_path))?;
+        temporary
+            .write_all(&buffer[..bytes_read])
+            .map_err(|error| io::IOError::with_path(error, temporary.path()))?;
         hasher.update(&buffer[..bytes_read]);
         size += bytes_read as u64;
-        if let Some(progress) = progress.as_mut() {
-            progress(bytes_read as u64).await?;
-        }
+        progress(bytes_read as u64)?;
     }
-
-    file.flush()
-        .await
-        .map_err(|e| io::IOError::with_path(e, &temp_path))?;
-    drop(file);
-
-    if reader.compute_hash() != expected_crc32 {
-        return Err(async_zip::error::ZipError::CRC32CheckError.into());
-    }
-
-    temp_path.persist(path).map_err(|e| {
-        let tempfile::PathPersistError { error, .. } = e;
-        io::IOError::with_path(error, path)
-    })?;
-
-    Ok((size, hasher.digest().to_string()))
+    temporary
+        .flush()
+        .map_err(|error| io::IOError::with_path(error, temporary.path()))?;
+    temporary
+        .as_file()
+        .sync_all()
+        .map_err(|error| io::IOError::with_path(error, temporary.path()))?;
+    Ok((temporary.into_temp_path(), hasher.finish(size)))
 }
 
 pub(crate) fn install_zipped_mrpack_files_with_reporter(
@@ -514,14 +549,16 @@ pub(crate) fn install_zipped_mrpack_files_with_reporter(
     ignore_lock: bool,
     reason: DownloadReason,
     reporter: InstallProgressReporter,
-    keep: Option<Vec<String>>,
+    ignore_modpack_servers: bool,
+    preserve_icon: bool,
 ) -> impl Future<Output = crate::Result<String>> + Send + 'static {
     Box::pin(install_zipped_mrpack_files_with_reporter_inner(
         create_pack,
         ignore_lock,
         reason,
         reporter,
-        keep,
+        ignore_modpack_servers,
+        preserve_icon,
     ))
 }
 
@@ -530,7 +567,8 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
     ignore_lock: bool,
     reason: DownloadReason,
     reporter: InstallProgressReporter,
-    keep: Option<Vec<String>>,
+    ignore_modpack_servers: bool,
+    preserve_icon: bool,
 ) -> crate::Result<String> {
     let state = &State::get().await?;
 
@@ -540,7 +578,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
     let project_id = create_pack.description.project_id;
     let version_id = create_pack.description.version_id;
     let instance_id = create_pack.description.instance_id;
-    let mut icon_exists = icon.is_some();
+    let mut icon_exists = preserve_icon || icon.is_some();
     let source_path = pack_source_path(&file);
 
     reporter
@@ -579,9 +617,11 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
         .await?;
 
     // Extract index of modrinth.index.json
-    let Some(manifest_idx) = zip_reader.file().entries().iter().position(|f| {
-        matches!(f.filename().as_str(), Ok("modrinth.index.json"))
-    }) else {
+    let Some(manifest_idx) = zip_reader
+        .entries()
+        .iter()
+        .position(|f| matches!(f.name.as_str(), "modrinth.index.json"))
+    else {
         bail!(crate::ErrorKind::InputError(
             "no pack manifest found in mrpack".to_string(),
         ));
@@ -591,27 +631,10 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
     manifest.push_str(&zip_reader.read_entry_to_string(manifest_idx).await?);
 
     let pack: PackFormat = serde_json::from_str(&manifest)?;
-    let mut pack = pack;
     if &*pack.game != "minecraft" {
         bail!(crate::ErrorKind::InputError(
             "pack does not support Minecraft".to_string(),
         ));
-    }
-
-    // Only what a person kept after being shown the list. The list is matched by
-    // any of the file's hashes rather than by one in particular, because the
-    // preview shows sha512 while the rest of this code path has always used
-    // sha1, and neither is the right one to insist on.
-    //
-    // Taken here rather than at each place that reads the files, so every
-    // count, every progress total and every download below sees the same list.
-    if let Some(keep) = keep {
-        let wanted: std::collections::HashSet<&str> =
-            keep.iter().map(String::as_str).collect();
-        pack.files.retain(|file| {
-            file.hashes.values().any(|hash| wanted.contains(hash.as_str()))
-                || wanted.contains(file.path.as_str())
-        });
     }
 
     reporter
@@ -634,12 +657,9 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
             ]
             .into_iter()
             .find_map(|wanted| {
-                zip_reader.file().entries().iter().enumerate().find_map(
+                zip_reader.entries().iter().enumerate().find_map(
                     |(index, entry)| {
-                        entry
-                            .filename()
-                            .as_str()
-                            .is_ok_and(|name| name == wanted)
+                        (entry.name.as_str() == wanted)
                             .then_some((index, wanted))
                     },
                 )
@@ -680,12 +700,11 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
 
         // Also hash files from overrides folders (these aren't in modrinth.index.json)
         let override_entries: Vec<usize> = zip_reader
-            .file()
             .entries()
             .iter()
             .enumerate()
             .filter_map(|(index, entry)| {
-                let filename = entry.filename().as_str().ok()?;
+                let filename = entry.name.as_str();
                 let is_override = (filename.starts_with("overrides/")
                     || filename.starts_with("client-overrides/")
                     || filename.starts_with("server-overrides/"))
@@ -695,12 +714,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
             .collect();
 
         for index in override_entries {
-            // Cancelable: hashing a multi-gigabyte override tree takes
-            // minutes, and «Canceling installation…» must not outlive the
-            // ask by that much.
-            let (_, hash) =
-                crate::install::control::download_step(zip_reader.hash_entry(index, None))
-                    .await??;
+            let (_, hash) = zip_reader.hash_entry(index, None).await?;
             file_hashes.push(hash);
         }
 
@@ -728,6 +742,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
             version_id,
             file_hashes,
             project_ids,
+            mrpack_instance_paths(&file).await?,
             &state.pool,
         )
         .await?;
@@ -848,38 +863,10 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                 {
                     content_context
                         .mark_downloaded(
-                            &project_path.clone(),
                             project_size,
                             InstallJobEventKind::ContentFileSkipped {
                                 path: project_path,
                                 reason: "unsupported on client".to_string(),
-                            },
-                        )
-                        .await?;
-                    return Ok(());
-                }
-
-                // Frozen content keeps its version: if the file is locked in
-                // the instance and still on disk, the update neither takes it
-                // again nor overwrites it.
-                if tokio::fs::symlink_metadata(&target_path)
-                    .await
-                    .is_ok()
-                    && crate::state::instances::commands::is_project_locked(
-                        &content_context.instance_id,
-                        &project_path,
-                        state,
-                    )
-                    .await
-                    .unwrap_or(false)
-                {
-                    content_context
-                        .mark_downloaded(
-                            &project_path.clone(),
-                            project_size,
-                            InstallJobEventKind::ContentFileSkipped {
-                                path: project_path,
-                                reason: "version frozen".to_string(),
                             },
                         )
                         .await?;
@@ -962,7 +949,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                 };
                 let progress =
                     &mut report_download_progress as &mut FetchProgressFn<'_>;
-                let file = match fetch_pack_file(
+                let file = match fetch_content_file(
                     state,
                     &project
                         .downloads
@@ -972,10 +959,6 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                     project
                         .hashes
                         .get(&PackFileHash::Sha512)
-                        .map(String::as_str),
-                    project
-                        .hashes
-                        .get(&PackFileHash::Sha1)
                         .map(String::as_str),
                     Some(project_size),
                     Some(&content_context.download_meta),
@@ -1065,7 +1048,6 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
 
                 content_context
                     .mark_downloaded(
-                        &project_path.clone(),
                         project_size,
                         InstallJobEventKind::ContentFileCompleted {
                             path: project_path,
@@ -1080,12 +1062,12 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
     )
     .await?;
 
-    let has_override =
-        |path: &str| {
-            zip_reader.file().entries().iter().any(|file| {
-                file.filename().as_str().unwrap_or_default() == path
-            })
-        };
+    let has_override = |path: &str| {
+        zip_reader
+            .entries()
+            .iter()
+            .any(|file| file.name.as_str() == path)
+    };
     let has_client_options_override =
         has_override("client-overrides/options.txt");
     let has_options_override = has_override("overrides/options.txt");
@@ -1102,12 +1084,11 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
         has_override("overrides/config/defaultoptions/options.txt")
             || has_override("overrides/config/defaultoptions/keybindings.txt");
     let override_file_entries = zip_reader
-        .file()
         .entries()
         .iter()
         .enumerate()
         .filter_map(|(index, file)| {
-            let filename = file.filename().as_str().unwrap_or_default();
+            let filename = file.name.as_str();
             let is_override = (filename.starts_with("overrides/")
                 || filename.starts_with("client-overrides/"))
                 && !filename.ends_with('/');
@@ -1123,13 +1104,28 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                         ))
                         && has_override(&format!("client-overrides/{path}"))
                 });
-            (is_override && !shadowed_sync_override)
+            let ignored_servers = ignore_modpack_servers
+                && filename
+                    .strip_prefix("overrides/")
+                    .or_else(|| filename.strip_prefix("client-overrides/"))
+                    .is_some_and(|path| MODPACK_SERVER_PATHS.contains(&path));
+            let unsupported_path =
+                is_override && !is_supported_override_path(filename);
+            if unsupported_path {
+                tracing::warn!(
+                    "Skipping modpack override with an unsupported path: {filename}"
+                );
+            }
+            (is_override
+                && !shadowed_sync_override
+                && !ignored_servers
+                && !unsupported_path)
                 .then(|| (index, file.clone()))
         })
         .collect::<Vec<_>>();
     let override_total_bytes = override_file_entries
         .iter()
-        .map(|(_, file)| file.uncompressed_size())
+        .map(|(_, file)| file.size)
         .sum::<u64>();
     let servers_override_path = MODPACK_SERVER_PATHS.into_iter().find(|path| {
         has_override(&format!("client-overrides/{path}"))
@@ -1201,19 +1197,10 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
 
     for (index, file) in override_file_entries {
         let relative_override_file_path =
-            SafeRelativeUtf8UnixPathBuf::try_from(
-                file.filename()
-                    .as_str()
-                    .map_err(|_| {
-                        crate::ErrorKind::InputError(format!(
-                            "modpack override entry {index} has a non-UTF-8 name"
-                        ))
-                    })?
-                    .to_string(),
-            )?;
+            SafeRelativeUtf8UnixPathBuf::try_from(file.name.to_string())?;
         let relative_override_file_path = relative_override_file_path
-                        .strip_prefix("overrides")
-                        .or_else(|_| relative_override_file_path.strip_prefix("client-overrides"))
+			.strip_prefix("overrides")
+			.or_else(|_| relative_override_file_path.strip_prefix("client-overrides"))
             .context(format!("failed to strip override prefix from override file path {relative_override_file_path}"))?;
 
         let managed = crate::state::content_store::is_managed_content_path(
@@ -1243,7 +1230,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                 .maybe_project_id(project_id.clone())
                 .maybe_version_id(version_id.clone())
                 .source_path(source_path.clone())
-                .entry_path(file.filename().as_str().unwrap_or_default())
+                .entry_path(file.name.as_str())
                 .target_path(path.display().to_string())
                 .build();
         reporter
@@ -1253,7 +1240,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
             let progress =
                 &mut report_override_progress as &mut ExtractProgressFn<'_>;
             zip_reader
-                .extract_entry(
+                .extract_entry_hashed(
                     index,
                     &path,
                     &state.io_semaphore,
@@ -1262,26 +1249,23 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                 .await
         } else {
             zip_reader
-                .extract_entry(index, &path, &state.io_semaphore, None)
+                .extract_entry_hashed(index, &path, &state.io_semaphore, None)
                 .await
         };
-        let (size, hash) = reporter
+        let hashes = reporter
             .preserve_failure_context(override_context, extract_result)
             .await?;
         let modified_at_ns =
             crate::state::file_modified_at_ns(&io::metadata(&path).await?)?;
 
         {
-            let _permit = crate::install::control::wait_resource(
-                state.installs.db_semaphore.acquire(),
-            )
-            .await??;
+            let _permit = state.installs.db_semaphore.acquire().await?;
             let record_context =
                 InstallErrorContext::new("record modpack override")
                     .maybe_project_id(project_id.clone())
                     .maybe_version_id(version_id.clone())
                     .source_path(source_path.clone())
-                    .entry_path(file.filename().as_str().unwrap_or_default())
+                    .entry_path(file.name.as_str())
                     .target_path(path.display().to_string())
                     .build();
             reporter
@@ -1290,9 +1274,9 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                     crate::state::cache_file_hash_metadata(
                         &instance_path,
                         relative_override_file_path.as_str(),
-                        size,
+                        hashes.size,
                         modified_at_ns,
-                        hash.clone(),
+                        hashes.sha1.clone(),
                         ProjectType::get_from_parent_folder(
                             relative_override_file_path.as_str(),
                         ),
@@ -1308,7 +1292,18 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                     relative_override_file_path.as_str(),
                 )
             {
-                let stored_file = state.content_store.store_file(&path).await?;
+                let stored_file = state
+                    .content_store
+                    .save_staged_file(
+                        crate::util::fetch::StagedDownload {
+                            path: temporary.ok_or_else(|| {
+                                anyhow!("managed override has no staging file")
+                            })?,
+                            hashes,
+                        },
+                        &[],
+                    )
+                    .await?;
                 reporter
                     .preserve_failure_context(
                         record_context,
@@ -1335,11 +1330,19 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
         }
     }
 
-    crate::api::instance::synced_servers::capture_modpack_server_override(
-        &instance_id,
-        servers_override_path,
-    )
-    .await?;
+    if ignore_modpack_servers {
+        crate::api::instance::synced_servers::discard_modpack_servers(
+            &instance_id,
+            state,
+        )
+        .await?;
+    } else {
+        crate::api::instance::synced_servers::capture_modpack_server_override(
+            &instance_id,
+            servers_override_path,
+        )
+        .await?;
+    }
     if let Err(error) = crate::api::instance::capture_game_options_pack_base(
         &instance_id,
         game_options_override_source,
@@ -1389,99 +1392,17 @@ fn modpack_source_kind(version_id: Option<&str>) -> ContentSourceKind {
     }
 }
 
-/*
- * A pack file's own mirror list is not always alive: a CDN object can be
- * gone while the version the pack carries still answers through the API
- * with a current link. The download therefore retries once against the
- * API-resolved sources before giving up on the file.
- */
-
-/// Current CDN sources for a Modrinth file, resolved by the pack's own
-/// SHA-1. Empty when the API knows nothing about the hash.
-async fn resolve_pack_urls_by_sha1(state: &State, sha1: &str) -> Vec<String> {
-    let version = crate::util::fetch::fetch_json::<crate::state::Version>(
-        reqwest::Method::GET,
-        &format!(
-            "{}version_file/{sha1}?algorithm=sha1",
-            env!("MODRINTH_API_URL")
-        ),
-        None,
-        None,
-        Some("/v2/version_file/:hash"),
-        &state.api_semaphore,
-        &state.pool,
-    )
-    .await;
-    match version {
-        Ok(version) => version
-            .files
-            .into_iter()
-            .filter(|file| file.hashes.get("sha1").map(String::as_str) == Some(sha1))
-            .map(|file| file.url)
-            .collect(),
-        Err(error) => {
-            tracing::warn!("could not resolve pack file sources by sha1: {error}");
-            Vec::new()
-        }
-    }
-}
-
-/// One pack content file: the pack's mirrors first, then a retry against
-/// sources freshly resolved from the API.
-async fn fetch_pack_file(
-    state: &State,
-    mirrors: &[&str],
-    sha512: Option<&str>,
-    sha1: Option<&str>,
-    size: Option<u64>,
-    download_meta: Option<&DownloadMeta>,
-    mut progress: Option<&mut FetchProgressFn<'_>>,
-) -> crate::Result<crate::util::fetch::DownloadedFile> {
-    match fetch_content_file(
-        state,
-        mirrors,
-        sha512,
-        sha1,
-        size,
-        download_meta,
-        progress.as_mut().map(|p| &mut **p),
-    )
-    .await
-    {
-        Ok(file) => Ok(file),
-        Err(error) => {
-            let Some(sha1) = sha1 else {
-                return Err(error);
-            };
-            let fresh = resolve_pack_urls_by_sha1(state, sha1).await;
-            if fresh.is_empty() || fresh.iter().all(|url| mirrors.contains(&url.as_str())) {
-                return Err(error);
-            }
-            tracing::info!("retrying pack file {sha1} against API-resolved sources");
-            let fresh_refs: Vec<&str> = fresh.iter().map(String::as_str).collect();
-            fetch_content_file(
-                state,
-                &fresh_refs,
-                sha512,
-                Some(sha1),
-                size,
-                download_meta,
-                progress.as_mut().map(|p| &mut **p),
-            )
-            .await
-        }
-    }
-}
-
 /// Instance-relative paths installing or removing this pack can write: its
 /// manifest files, its overrides and the instance icon.
 pub(crate) async fn mrpack_instance_paths(
     mrpack_file: &CreatePackFile,
 ) -> crate::Result<Vec<String>> {
     let mut zip_reader = MrpackZipReader::new(mrpack_file).await?;
-    let Some(manifest_idx) = zip_reader.file().entries().iter().position(|f| {
-        matches!(f.filename().as_str(), Ok("modrinth.index.json"))
-    }) else {
+    let Some(manifest_idx) = zip_reader
+        .entries()
+        .iter()
+        .position(|f| matches!(f.name.as_str(), "modrinth.index.json"))
+    else {
         return Err(crate::Error::from(crate::ErrorKind::InputError(
             "No pack manifest found in mrpack".to_string(),
         )));
@@ -1491,10 +1412,8 @@ pub(crate) async fn mrpack_instance_paths(
 
     let mut paths = vec!["icon.png".to_string()];
     paths.extend(pack.files.iter().map(|file| file.path.to_string()));
-    for entry in zip_reader.file().entries() {
-        let Ok(filename) = entry.filename().as_str() else {
-            continue;
-        };
+    for entry in zip_reader.entries() {
+        let filename = entry.name.as_str();
         if filename.ends_with('/') {
             continue;
         }
@@ -1524,9 +1443,11 @@ pub async fn remove_all_related_files(
     let mut zip_reader = MrpackZipReader::new(&mrpack_file).await?;
 
     // Extract index of modrinth.index.json
-    let Some(manifest_idx) = zip_reader.file().entries().iter().position(|f| {
-        matches!(f.filename().as_str(), Ok("modrinth.index.json"))
-    }) else {
+    let Some(manifest_idx) = zip_reader
+        .entries()
+        .iter()
+        .position(|f| matches!(f.name.as_str(), "modrinth.index.json"))
+    else {
         bail!(crate::ErrorKind::InputError(
             "no pack manifest found in mrpack".to_string(),
         ));
@@ -1589,19 +1510,6 @@ pub async fn remove_all_related_files(
         if let Some(project_id) = &file.project_id
             && to_remove.contains(project_id)
         {
-            // Frozen content keeps its version: a pack update must not take
-            // it again, so the locked file stays untouched on disk and in
-            // the content set.
-            if crate::state::instances::commands::is_project_locked(
-                &metadata.instance.id,
-                &file.relative_path,
-                &state,
-            )
-            .await
-            .unwrap_or(false)
-            {
-                continue;
-            }
             crate::state::instances::commands::remove_project(
                 &metadata.instance.id,
                 &file.relative_path,
@@ -1617,21 +1525,6 @@ pub async fn remove_all_related_files(
         if crate::state::content_store::is_managed_content_path(
             file.path.as_str(),
         ) {
-            if crate::state::instances::commands::is_project_locked(
-                &instance_id,
-                file.path.as_str(),
-                &state,
-            )
-            .await
-            .unwrap_or(false)
-                && tokio::fs::symlink_metadata(
-                    instance_full_path.join(file.path.as_str()),
-                )
-                .await
-                .is_ok()
-            {
-                continue;
-            }
             crate::state::instances::commands::remove_project(
                 &instance_id,
                 file.path.as_str(),
@@ -1649,26 +1542,17 @@ pub async fn remove_all_related_files(
     }
 
     // Iterate over each 'overrides' file and remove it
-    let override_file_entries =
-        zip_reader.file().entries().iter().filter(|file| {
-            let filename = file.filename().as_str().unwrap_or_default();
-            (filename.starts_with("overrides/")
-                || filename.starts_with("client-overrides/"))
-                && !filename.ends_with('/')
-        });
+    let override_file_entries = zip_reader.entries().iter().filter(|file| {
+        let filename = file.name.as_str();
+        (filename.starts_with("overrides/")
+            || filename.starts_with("client-overrides/"))
+            && !filename.ends_with('/')
+            && is_supported_override_path(filename)
+    });
 
-    for (entry_index, file) in override_file_entries.enumerate() {
+    for file in override_file_entries {
         let relative_override_file_path =
-            SafeRelativeUtf8UnixPathBuf::try_from(
-                file.filename()
-                    .as_str()
-                    .map_err(|_| {
-                        crate::ErrorKind::InputError(format!(
-                            "modpack override entry {entry_index} has a non-UTF-8 name"
-                        ))
-                    })?
-                    .to_string(),
-            )?;
+            SafeRelativeUtf8UnixPathBuf::try_from(file.name.to_string())?;
         let relative_override_file_path = relative_override_file_path
             .strip_prefix("overrides")
             .or_else(|_| relative_override_file_path.strip_prefix("client-overrides"))
@@ -1701,4 +1585,204 @@ pub async fn remove_all_related_files(
     }
 
     Ok(())
+}
+
+pub(crate) async fn remove_recorded_pack_files(
+    instance_id: &str,
+    paths: Vec<String>,
+) -> crate::Result<()> {
+    let instance_full_path =
+        crate::api::instance::get_full_path(instance_id).await?;
+    for path in paths {
+        let Ok(path) = SafeRelativeUtf8UnixPathBuf::try_from(path) else {
+            continue;
+        };
+        if matches!(path.as_str(), "icon.png" | "options.txt")
+            || crate::state::content_store::is_managed_content_path(
+                path.as_str(),
+            )
+        {
+            continue;
+        }
+        match io::remove_file(instance_full_path.join(path.as_str())).await {
+            Ok(_) => (),
+            Err(err) if err.kind() == ErrorKind::NotFound => (),
+            Err(err) => return Err(err.into()),
+        }
+    }
+
+    Ok(())
+}
+
+#[cfg(test)]
+mod zip_reader_tests {
+    use super::*;
+
+    fn archive_bytes(contents: &[u8]) -> bytes::Bytes {
+        let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        writer
+            .start_file(
+                "overrides/mods/example.jar",
+                zip::write::SimpleFileOptions::default()
+                    .compression_method(zip::CompressionMethod::Stored),
+            )
+            .unwrap();
+        writer.write_all(contents).unwrap();
+        writer.finish().unwrap().into_inner().into()
+    }
+
+    #[tokio::test]
+    async fn extraction_produces_all_hashes_and_metadata_reads_are_bounded() {
+        let contents = vec![b'a'; 600_000];
+        let source = CreatePackFile::Bytes(archive_bytes(&contents));
+        let mut reader = MrpackZipReader::new(&source).await.unwrap();
+        assert!(reader.read_entry_bytes(0, 10).await.is_err());
+        let directory = tempfile::tempdir().unwrap();
+        let path = directory.path().join("extracted.jar");
+        let semaphore =
+            crate::util::fetch::IoSemaphore(tokio::sync::Semaphore::new(1));
+        let hashes = reader
+            .extract_entry_hashed(0, &path, &semaphore, None)
+            .await
+            .unwrap();
+        assert_eq!(
+            hashes,
+            crate::util::content_hash::hash_reader(contents.as_slice())
+                .unwrap()
+        );
+        assert_eq!(std::fs::read(path).unwrap(), contents);
+    }
+
+    #[tokio::test]
+    async fn resolves_unicode_override_names() {
+        let mut writer = zip::ZipWriter::new(Cursor::new(Vec::new()));
+        let mut options = zip::write::FullFileOptions::default();
+        let mut extra = vec![1];
+        extra.extend_from_slice(&0x4b8e39ef_u32.to_le_bytes());
+        extra.extend_from_slice("overrides/mods/日本語.jar".as_bytes());
+        options.add_extra_field(0x7075, extra, false).unwrap();
+        writer.start_file("abcdef", options).unwrap();
+        writer.write_all(b"payload").unwrap();
+        let source =
+            CreatePackFile::Bytes(writer.finish().unwrap().into_inner().into());
+        let reader = MrpackZipReader::new(&source).await.unwrap();
+        assert_eq!(reader.entries()[0].name, "overrides/mods/日本語.jar");
+    }
+
+    #[tokio::test]
+    async fn hashes_and_extracts_memory_and_disk_archives() {
+        let contents = vec![b'a'; 600_000];
+        let bytes = archive_bytes(&contents);
+        let directory = tempfile::tempdir().unwrap();
+        let archive_path = directory.path().join("pack.mrpack");
+        std::fs::write(&archive_path, &bytes).unwrap();
+        let expected_hash =
+            sha1_smol::Sha1::from(&contents).digest().to_string();
+        for source in [
+            CreatePackFile::Bytes(bytes),
+            CreatePackFile::Path(archive_path),
+        ] {
+            let mut reader = MrpackZipReader::new(&source).await.unwrap();
+            assert_eq!(reader.entries()[0].name, "overrides/mods/example.jar");
+            let mut reported = 0;
+            let mut progress = |count| {
+                reported += count;
+                Ok(())
+            };
+            let (size, hash) =
+                reader.hash_entry(0, Some(&mut progress)).await.unwrap();
+            assert_eq!(size, contents.len() as u64);
+            assert_eq!(reported, size);
+            assert_eq!(hash, expected_hash);
+
+            let destination = directory.path().join("output.jar");
+            std::fs::write(&destination, b"previous contents").unwrap();
+            let semaphore =
+                crate::util::fetch::IoSemaphore(tokio::sync::Semaphore::new(1));
+            assert_eq!(
+                reader
+                    .extract_entry(0, &destination, &semaphore, None)
+                    .await
+                    .unwrap(),
+                (size, hash)
+            );
+            assert_eq!(std::fs::read(&destination).unwrap(), contents);
+        }
+    }
+
+    #[tokio::test]
+    async fn corrupt_entries_do_not_replace_destination() {
+        let contents = b"unique stored payload for CRC validation";
+        let mut bytes = archive_bytes(contents).to_vec();
+        let offset = bytes
+            .windows(contents.len())
+            .position(|window| window == contents)
+            .unwrap();
+        bytes[offset] ^= 1;
+        let source = CreatePackFile::Bytes(bytes.into());
+        let mut reader = MrpackZipReader::new(&source).await.unwrap();
+        assert!(reader.hash_entry(0, None).await.is_err());
+
+        let directory = tempfile::tempdir().unwrap();
+        let destination = directory.path().join("output.jar");
+        std::fs::write(&destination, b"previous contents").unwrap();
+        let semaphore =
+            crate::util::fetch::IoSemaphore(tokio::sync::Semaphore::new(1));
+        assert!(
+            reader
+                .extract_entry(0, &destination, &semaphore, None)
+                .await
+                .is_err()
+        );
+        assert_eq!(std::fs::read(&destination).unwrap(), b"previous contents");
+        assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 1);
+    }
+
+    #[tokio::test]
+    async fn failed_progress_does_not_publish_extracted_entry() {
+        let source = CreatePackFile::Bytes(archive_bytes(&vec![b'a'; 600_000]));
+        let mut reader = MrpackZipReader::new(&source).await.unwrap();
+        let directory = tempfile::tempdir().unwrap();
+        let destination = directory.path().join("output.jar");
+        std::fs::write(&destination, b"previous contents").unwrap();
+        let semaphore =
+            crate::util::fetch::IoSemaphore(tokio::sync::Semaphore::new(1));
+        let mut progress: Box<ExtractProgressFn<'_>> = Box::new(|_| {
+            Box::pin(async { bail!("progress reporting stopped") })
+        });
+        assert!(
+            reader
+                .extract_entry(
+                    0,
+                    &destination,
+                    &semaphore,
+                    Some(&mut *progress)
+                )
+                .await
+                .is_err()
+        );
+        assert_eq!(std::fs::read(&destination).unwrap(), b"previous contents");
+    }
+
+    #[test]
+    fn rejects_override_paths_that_cannot_be_installed() {
+        for path in [
+            "overrides/config/example.toml",
+            "client-overrides/options.txt",
+            "overrides/.cache/resourcefullib/README.txt",
+        ] {
+            assert!(is_supported_override_path(path), "{path}");
+        }
+        for path in [
+            "overrides/CON.txt",
+            "client-overrides/config/aux.json",
+            "overrides/config/trailing.",
+            "overrides/config/trailing ",
+            "overrides/config/a:b.txt",
+            "overrides/config\\example.toml",
+            "overrides/../escape.txt",
+        ] {
+            assert!(!is_supported_override_path(path), "{path}");
+        }
+    }
 }

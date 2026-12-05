@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { IconConfig } from '@modrinth/api-client'
 import {
 	CopyIcon,
 	EditIcon,
@@ -24,10 +25,10 @@ import { useRouter } from 'vue-router'
 
 import IconEditorModal from '@/components/ui/instance_settings/InstanceIconEditorModal.vue'
 import ConfirmDeleteInstanceModal from '@/components/ui/modal/ConfirmDeleteInstanceModal.vue'
-import { trackEvent } from '@/helpers/analytics'
+import NoctrinthIconCropModal from '@/components/ui/NoctrinthIconCropModal.vue'
 import { install_duplicate_instance } from '@/helpers/install'
 import { edit, edit_icon, getInstanceIconUrl, remove } from '@/helpers/instance'
-import type { GameInstance, InstanceIconConfig } from '@/helpers/types'
+import type { GameInstance } from '@/helpers/types'
 
 import { injectInstanceSettings } from './instance-settings-context'
 
@@ -38,6 +39,7 @@ const queryClient = useQueryClient()
 
 const deleteConfirmModal = ref()
 const iconEditorModal = ref<InstanceType<typeof IconEditorModal> | null>(null)
+const iconCropModal = ref<InstanceType<typeof NoctrinthIconCropModal> | null>(null)
 
 const { instance } = injectInstanceSettings()
 type ReleaseChannel = GameInstance['update_channel']
@@ -45,7 +47,7 @@ const releaseChannelOptions: ReleaseChannel[] = ['release', 'beta', 'alpha']
 
 const title = ref(instance.value.name)
 const icon: Ref<string | undefined> = ref(instance.value.icon_path)
-const iconConfig = ref<InstanceIconConfig | null>(instance.value.icon_config ?? null)
+const iconConfig = ref<IconConfig | null>(instance.value.icon_config ?? null)
 const savingReleaseChannel = ref(false)
 const selectedReleaseChannel = ref<ReleaseChannel>(instance.value.update_channel)
 const releaseChannelDisabledItems = computed<ReleaseChannel[]>(() =>
@@ -53,6 +55,10 @@ const releaseChannelDisabledItems = computed<ReleaseChannel[]>(() =>
 )
 
 const installing = computed(() => instance.value.install_stage !== 'installed')
+const duplicateDisabledTooltip = computed(() => {
+	if (instance.value.quarantined) return formatMessage(messages.duplicateButtonTooltipLocked)
+	return installing.value ? formatMessage(messages.duplicateButtonTooltipInstalling) : null
+})
 
 watch(
 	() => [instance.value.id, instance.value.icon_path, instance.value.icon_config] as const,
@@ -64,10 +70,6 @@ watch(
 
 async function duplicateInstance() {
 	await install_duplicate_instance(instance.value.id).catch(handleError)
-	trackEvent('InstanceDuplicate', {
-		loader: instance.value.loader,
-		game_version: instance.value.game_version,
-	})
 }
 
 function formatReleaseChannelLabel(channel: ReleaseChannel) {
@@ -123,9 +125,7 @@ async function resetIcon() {
 		iconConfig.value = null
 	} catch (error) {
 		handleError(error)
-		return
 	}
-	trackEvent('InstanceRemoveIcon')
 }
 
 async function setIcon() {
@@ -134,12 +134,17 @@ async function setIcon() {
 		filters: [
 			{
 				name: 'Image',
-				extensions: ['png', 'jpeg', 'svg', 'webp', 'gif', 'jpg'],
+				extensions: ['png', 'jpeg', 'webp', 'gif', 'jpg'],
 			},
 		],
 	})
 
-	if (!value) return
+	if (!value || Array.isArray(value)) return
+
+	if (/\.(png|jpe?g|webp)$/i.test(value) && iconCropModal.value) {
+		iconCropModal.value.show(value)
+		return
+	}
 
 	try {
 		await edit_icon(instance.value.id, value)
@@ -147,21 +152,21 @@ async function setIcon() {
 		iconConfig.value = null
 	} catch (error) {
 		handleError(error)
-		return
 	}
+}
 
-	trackEvent('InstanceSetIcon')
+function onCroppedIconSaved(iconPath: string) {
+	icon.value = iconPath
+	iconConfig.value = null
 }
 
 function openIconEditor() {
 	iconEditorModal.value?.show()
-	trackEvent(iconConfig.value ? 'InstanceEditCreatedIcon' : 'InstanceCreateIcon')
 }
 
-function onGeneratedIconSaved(iconPath: string, config: InstanceIconConfig) {
+function onGeneratedIconSaved(iconPath: string, config: IconConfig) {
 	icon.value = iconPath
 	iconConfig.value = config
-	trackEvent('InstanceSaveCreatedIcon')
 }
 
 const editInstanceObject = computed(() => ({
@@ -181,11 +186,6 @@ const removing = ref(false)
 async function removeInstance() {
 	removing.value = true
 	const path = instance.value.id
-
-	trackEvent('InstanceRemove', {
-		loader: instance.value.loader,
-		game_version: instance.value.game_version,
-	})
 
 	await router.push({ path: '/' })
 	await remove(path).catch(handleError)
@@ -235,6 +235,10 @@ const messages = defineMessages({
 	duplicateButtonTooltipInstalling: {
 		id: 'instance.settings.tabs.general.duplicate-button.tooltip.installing',
 		defaultMessage: 'Cannot duplicate while installing.',
+	},
+	duplicateButtonTooltipLocked: {
+		id: 'instance.settings.tabs.general.duplicate-button.tooltip.locked',
+		defaultMessage: 'Locked instances cannot be duplicated.',
 	},
 	duplicateButton: {
 		id: 'instance.settings.tabs.general.duplicate-button',
@@ -304,6 +308,11 @@ const messages = defineMessages({
 		:config="iconConfig"
 		@saved="onGeneratedIconSaved"
 	/>
+	<NoctrinthIconCropModal
+		ref="iconCropModal"
+		:instance-id="instance.id"
+		@saved="onCroppedIconSaved"
+	/>
 	<div class="block">
 		<div class="float-end ml-10 relative group w-fit">
 			<div class="flex flex-col gap-1">
@@ -313,7 +322,6 @@ const messages = defineMessages({
 				<div class="group relative w-fit">
 					<TeleportOverflowMenu
 						:label="formatMessage(messages.editIcon)"
-						:tooltip="formatMessage(messages.editIcon)"
 						:icon-only="false"
 						type="quiet"
 						interaction="none"
@@ -382,9 +390,9 @@ const messages = defineMessages({
 					{{ formatMessage(messages.duplicateInstance) }}
 				</h2>
 				<Button
-					v-tooltip="installing ? formatMessage(messages.duplicateButtonTooltipInstalling) : null"
+					v-tooltip="duplicateDisabledTooltip"
 					aria-labelledby="duplicate-instance-label"
-					:disabled="installing"
+					:disabled="installing || instance.quarantined"
 					class="w-max"
 					@click="duplicateInstance"
 				>

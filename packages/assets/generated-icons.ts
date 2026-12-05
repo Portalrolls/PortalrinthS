@@ -529,6 +529,8 @@ import _XIcon from './icons/x.svg?component'
 import _XCircleIcon from './icons/x-circle.svg?component'
 import _ZoomInIcon from './icons/zoom-in.svg?component'
 import _ZoomOutIcon from './icons/zoom-out.svg?component'
+import _TextSearchIcon from './icons/text-search.svg?component'
+import _UserPenIcon from './icons/user-pen.svg?component'
 
 export const AffiliateIcon = _AffiliateIcon
 export const AlignLeftIcon = _AlignLeftIcon
@@ -1193,3 +1195,7 @@ export const loaderIconMap: Record<string, IconComponent> = {
 	velocity: TagLoaderVelocityIcon,
 	waterfall: TagLoaderWaterfallIcon,
 }
+
+
+export const TextSearchIcon = _TextSearchIcon
+export const UserPenIcon = _UserPenIcon

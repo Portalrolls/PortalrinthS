@@ -1,11 +1,14 @@
+use crate::util::content_hash::{ContentHasher, FileHashes};
+use crate::util::file_stamp::FileStamp;
 use parking_lot::Mutex;
+#[cfg(test)]
 use sha2::{Digest, Sha512};
 use std::collections::HashMap;
 use std::fs::File;
 use std::io::{self, Read};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
-use std::time::{Instant, SystemTime};
+use std::time::Instant;
 
 const MAX_VERIFIED_FILES: usize = 4096;
 
@@ -16,69 +19,8 @@ pub(in crate::state::content_store) struct VerifiedFiles {
 
 struct VerifiedFile {
     stamp: FileStamp,
-    sha512: String,
+    hashes: FileHashes,
     last_used: Instant,
-}
-
-#[derive(PartialEq, Eq)]
-struct FileStamp {
-    identity: (u64, u64),
-    size: u64,
-    modified: SystemTime,
-    changed: (i64, i64),
-}
-
-impl FileStamp {
-    fn read(file: &File) -> Option<Self> {
-        let metadata = file.metadata().ok()?;
-        #[cfg(unix)]
-        let (identity, changed) = {
-            use std::os::unix::fs::MetadataExt;
-            (
-                (metadata.dev(), metadata.ino()),
-                (metadata.ctime(), metadata.ctime_nsec()),
-            )
-        };
-        #[cfg(windows)]
-        let (identity, changed) = {
-            use std::os::windows::io::AsRawHandle;
-            use windows::Win32::Foundation::HANDLE;
-            use windows::Win32::Storage::FileSystem::{
-                BY_HANDLE_FILE_INFORMATION, FILE_BASIC_INFO, FileBasicInfo,
-                GetFileInformationByHandle, GetFileInformationByHandleEx,
-            };
-            let handle = HANDLE(file.as_raw_handle());
-            let mut information = BY_HANDLE_FILE_INFORMATION::default();
-            let mut basic = FILE_BASIC_INFO::default();
-            unsafe {
-                GetFileInformationByHandle(handle, &mut information).ok()?;
-                GetFileInformationByHandleEx(
-                    handle,
-                    FileBasicInfo,
-                    (&mut basic as *mut FILE_BASIC_INFO).cast(),
-                    size_of::<FILE_BASIC_INFO>() as u32,
-                )
-                .ok()?;
-            }
-            if basic.ChangeTime == 0 {
-                return None;
-            }
-            (
-                (
-                    u64::from(information.dwVolumeSerialNumber),
-                    (u64::from(information.nFileIndexHigh) << 32)
-                        | u64::from(information.nFileIndexLow),
-                ),
-                (basic.ChangeTime, 0),
-            )
-        };
-        Some(Self {
-            identity,
-            size: metadata.len(),
-            modified: metadata.modified().ok()?,
-            changed,
-        })
-    }
 }
 
 impl VerifiedFiles {
@@ -86,15 +28,31 @@ impl VerifiedFiles {
         &self,
         path: &Path,
     ) -> crate::Result<String> {
+        Ok(self.hashes_file(path).await?.sha512)
+    }
+
+    pub(in crate::state::content_store) async fn hashes_file(
+        &self,
+        path: &Path,
+    ) -> crate::Result<FileHashes> {
         let cache = self.clone();
         let path = path.to_path_buf();
         Ok(
-            tokio::task::spawn_blocking(move || cache.hash(&path, &|_| {}))
+            tokio::task::spawn_blocking(move || cache.hashes(&path, &|_| {}))
                 .await??,
         )
     }
 
+    #[cfg(test)]
     fn hash(&self, path: &Path, on_read: &dyn Fn(u64)) -> io::Result<String> {
+        Ok(self.hashes(path, on_read)?.sha512)
+    }
+
+    fn hashes(
+        &self,
+        path: &Path,
+        on_read: &dyn Fn(u64),
+    ) -> io::Result<FileHashes> {
         let mut file = File::open(path)?;
         let before = FileStamp::read(&file);
         if let Some(stamp) = &before {
@@ -103,10 +61,10 @@ impl VerifiedFiles {
                 && &verified.stamp == stamp
             {
                 verified.last_used = Instant::now();
-                return Ok(verified.sha512.clone());
+                return Ok(verified.hashes.clone());
             }
         }
-        let mut hasher = Sha512::new();
+        let mut hasher = ContentHasher::default();
         let mut buffer = vec![0; 256 * 1024];
         let mut size = 0;
         loop {
@@ -118,7 +76,7 @@ impl VerifiedFiles {
             size += read as u64;
             on_read(read as u64);
         }
-        let sha512 = format!("{:x}", hasher.finalize());
+        let hashes = hasher.finish(size);
         if let Some(stamp) = before
             && FileStamp::read(&file).as_ref() == Some(&stamp)
             && size == stamp.size
@@ -137,12 +95,12 @@ impl VerifiedFiles {
                 path.to_path_buf(),
                 VerifiedFile {
                     stamp,
-                    sha512: sha512.clone(),
+                    hashes: hashes.clone(),
                     last_used: Instant::now(),
                 },
             );
         }
-        Ok(sha512)
+        Ok(hashes)
     }
 }
 
@@ -164,6 +122,11 @@ mod tests {
         let expected = cache.hash(&path, &on_read).unwrap();
         assert_eq!(bytes.get(), 14);
         assert_eq!(cache.hash(&path, &on_read).unwrap(), expected);
+        assert_eq!(
+            cache.hashes(&path, &on_read).unwrap(),
+            crate::util::content_hash::hash_reader(&b"cached content"[..])
+                .unwrap()
+        );
         assert_eq!(bytes.get(), 14);
     }
 
@@ -228,6 +191,11 @@ mod tests {
             .hash(&path, &|read| bytes.set(bytes.get() + read))
             .unwrap();
         assert_eq!(bytes.get(), changed.len() as u64);
-        assert_eq!(actual, format!("{:x}", Sha512::digest(&changed)));
+        assert_eq!(
+            actual,
+            crate::util::content_hash::encode_hex(
+                Sha512::digest(&changed).as_slice(),
+            )
+        );
     }
 }

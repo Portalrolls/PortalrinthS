@@ -6,6 +6,7 @@ and launching Modrinth mod packs
 */
 #![warn(unused_import_braces)]
 #![deny(unused_must_use)]
+#![recursion_limit = "256"]
 
 #[macro_use]
 mod util;
@@ -39,6 +40,14 @@ pub use util::fetch::effective_proxy_url;
 /// `aws-lc-rs` end up in the dependency tree, rustls refuses to pick one
 /// implicitly, and anything building a rustls config without a provider
 /// panics until a process default is installed.
+pub fn install_crypto_provider() {
+    let _ = rustls::crypto::ring::default_provider().install_default();
+}
+
+/// Installs `ring` as the process-wide rustls crypto provider.
+///
+/// Must be called before any TLS connection is made: reqwest is built with
+/// `rustls-no-provider` and the friends socket relies on the process default.
 pub fn install_crypto_provider() {
     let _ = rustls::crypto::ring::default_provider().install_default();
 }

@@ -4,11 +4,14 @@ use crate::event::emit::{emit_instance, emit_process};
 use crate::event::{InstancePayloadType, ProcessPayloadType};
 #[cfg(feature = "tauri")]
 use crate::event::{LogEvent, LogPayload};
-use crate::util::io::IOError;
+use crate::util::io::{IOError, OpenMode, open_no_follow};
 use crate::util::rpc::RpcServer;
 use anyhow::Context;
 use chrono::{DateTime, NaiveDateTime, TimeZone, Utc};
 use dashmap::DashMap;
+use modrinth_sandbox::{
+    SandboxChild, SandboxEnv, SandboxExitStatus, minecraft::MinecraftCommand,
+};
 use quick_xml::Reader;
 use quick_xml::events::Event;
 use serde::Deserialize;
@@ -16,19 +19,22 @@ use serde::Serialize;
 use sqlx::SqlitePool;
 use std::collections::VecDeque;
 use std::fmt::Debug;
-use std::fs::OpenOptions;
+use std::fs::File;
 use std::io::Write;
-use std::path::{Path, PathBuf};
-use std::process::ExitStatus;
+use std::path::PathBuf;
 use std::sync::{Arc, LazyLock};
-use std::time::Instant;
-use tempfile::TempDir;
+use std::time::{Duration, Instant};
 use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::process::{Child, Command};
+use tokio::process::Command;
+use tracing::info;
 use uuid::Uuid;
 
-const LAUNCHER_LOG_PATH: &str = "launcher_log.txt";
+/// Relative to the instance directory.
+const LAUNCHER_LOG_PATH: [&str; 2] = ["logs", "launcher_log.txt"];
 const LOG_BUFFER_CAPACITY: usize = 50_000;
+const LAUNCH_HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(120);
+const OUTPUT_DRAIN_TIMEOUT: Duration = Duration::from_secs(5);
+const LAUNCH_FAILURE_OUTPUT_LINES: usize = 10;
 
 struct LogRingBuffer {
     lines: VecDeque<String>,
@@ -58,7 +64,7 @@ impl LogRingBuffer {
 /// One instance can be running twice, and two games writing into one buffer is
 /// a log nobody can read. Keyed by the process, therefore, with the newest one
 /// of each instance remembered below so that a page which knows only the
-/// instance still has something to show — a log outlives the game that wrote
+/// instance still has something to show Р Р†Р вЂљРІР‚Сњ a log outlives the game that wrote
 /// it, and is worth reading after it has closed.
 static LOG_BUFFERS: LazyLock<DashMap<String, LogRingBuffer>> =
     LazyLock::new(DashMap::new);
@@ -108,7 +114,7 @@ pub fn remove_instance_log_buffers(instance_id: &str) {
 /// Takes note of a copy that has just started.
 ///
 /// A launch that is not a second copy is a fresh start, and what the last one
-/// said goes with it — which is what starting the game has always done to the
+/// said goes with it Р Р†Р вЂљРІР‚Сњ which is what starting the game has always done to the
 /// live log. A second copy joins whatever is already there instead: the game
 /// that wrote it is still running and still being read.
 pub fn note_new_process(
@@ -255,15 +261,13 @@ impl ProcessManager {
         instance_path: &str,
         instance_name: &str,
         account_name: &str,
-        // Whether this instance is already running and this is a second copy of
-        // it, whose log joins the one already being written.
         additional: bool,
-        mut mc_command: Command,
+        sandbox_env: &SandboxEnv,
+        mc_command: MinecraftCommand,
+        wrapper: Option<Vec<String>>,
         post_exit_command: Option<String>,
         post_exit_env_vars: Vec<(String, String)>,
-        logs_folder: PathBuf,
         xml_logging: bool,
-        main_class_keep_alive: TempDir,
         rpc_server: RpcServer,
         state: &Arc<State>,
         post_process_init: impl AsyncFnOnce(
@@ -271,68 +275,111 @@ impl ProcessManager {
             &RpcServer,
         ) -> crate::Result<()>,
     ) -> crate::Result<ProcessMetadata> {
-        mc_command.stdout(std::process::Stdio::piped());
-        mc_command.stderr(std::process::Stdio::piped());
-        mc_command.stdin(std::process::Stdio::piped());
         let executable = mc_command
-            .as_std()
-            .get_program()
+            .jre_path
+            .join("bin/java")
             .to_string_lossy()
             .into_owned();
 
-        // Minted before the log header so the note below can name this copy;
-        // the process built after the spawn carries the same id.
-        let process_uuid = Uuid::new_v4();
-
-        if !logs_folder.exists() {
-            tokio::fs::create_dir_all(&logs_folder)
-                .await
-                .map_err(|e| IOError::with_path(e, &logs_folder))?;
-        }
-
-        let log_path = logs_folder.join(LAUNCHER_LOG_PATH);
+        let instance_dir =
+            state.directories.instances_dir().join(instance_path);
+        let relative_log_path = PathBuf::from_iter(LAUNCHER_LOG_PATH);
+        let log_path = instance_dir.join(&relative_log_path);
 
         // An instance has one log file, so a second copy of it joins the one
         // already being written rather than starting it over: the copy running
         // now is still writing there, and that log is not this one's to throw
         // away. Its live output, on the other hand, is its own.
-        note_new_process(instance_id, &process_uuid.to_string(), additional);
+        let process_uuid = Uuid::new_v4();
 
-        {
-            let mut log_file = OpenOptions::new()
-                .write(true)
-                .create(true)
-                .append(additional)
-                .truncate(!additional)
-                .open(&log_path)
-                .map_err(|e| IOError::with_path(e, &log_path))?;
-
-            let now = chrono::Local::now();
-            writeln!(
-                log_file,
-                "# Minecraft launcher log started at {}",
-                now.format("%Y-%m-%d %H:%M:%S")
-            )
-            .map_err(|e| IOError::with_path(e, &log_path))?;
-            writeln!(log_file, "# Instance: {instance_path} \n")
-                .map_err(|e| IOError::with_path(e, &log_path))?;
+        let log_header = format!(
+            "\n# Minecraft launcher log started at {}\n# Instance: {instance_path}\n# Run: {process_uuid} ({account_name})\n\n",
+            chrono::Local::now().format("%Y-%m-%d %H:%M:%S")
+        );
+        let log_file = open_no_follow(
+            &instance_dir,
+            &relative_log_path,
             if additional {
-                // Two games write here from now on, and whose line is whose is
-                // otherwise anybody's guess.
-                writeln!(
-                    log_file,
-                    "# A second copy, signed in as {account_name}"
-                )
-                .map_err(|e| IOError::with_path(e, &log_path))?;
-            }
-            writeln!(log_file).map_err(|e| IOError::with_path(e, &log_path))?;
-        }
+                OpenMode::Append
+            } else {
+                OpenMode::Truncate
+            },
+        )
+        .and_then(|mut file| {
+            file.write_all(log_header.as_bytes())?;
+            Ok(Arc::new(file))
+        })
+        .inspect_err(|error| {
+            tracing::warn!(
+                "Unable to write launcher log {}: {error}",
+                log_path.display()
+            );
+        })
+        .ok();
 
-        let mut mc_proc = mc_command.spawn().map_err(IOError::from)?;
+        let mut command =
+            modrinth_sandbox::minecraft::setup_minecraft_command(mc_command)
+                .await
+                .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
+        let synced_options_dir = state.directories.synced_options_dir();
+        command.ensure_dirs_exist.push(synced_options_dir.clone());
+        command.read_write_paths.push(synced_options_dir);
+        if let Some(mut wrapper) = wrapper {
+            let wrapper_executable = wrapper.remove(0);
+            let java = std::mem::replace(
+                &mut command.executable,
+                PathBuf::from(wrapper_executable),
+            );
+            let mut args =
+                Vec::with_capacity(wrapper.len() + 1 + command.args.len());
+            args.extend(wrapper.into_iter().map(Into::into));
+            args.push(java.into_os_string().into());
+            args.append(&mut command.args);
+            command.args = args;
+        }
+        info!("spawning Minecraft process using sandbox {sandbox_env:?}");
+        let mut mc_proc = sandbox_env
+            .spawn(command)
+            .await
+            .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
         let child_pid = mc_proc.id();
 
-        let stdout = mc_proc.stdout.take();
-        let stderr = mc_proc.stderr.take();
+        let stdout = mc_proc
+            .stdout
+            .take()
+            .map(|reader| {
+                #[cfg(unix)]
+                {
+                    tokio::net::unix::pipe::Receiver::from_owned_fd(
+                        reader.into(),
+                    )
+                }
+                #[cfg(windows)]
+                {
+                    Ok::<_, std::io::Error>(
+                        crate::util::blocking_reader::Blocking::new(reader),
+                    )
+                }
+            })
+            .expect("`stdout` is set to `Pipe` so should be available")?;
+        let stderr = mc_proc
+            .stderr
+            .take()
+            .map(|reader| {
+                #[cfg(unix)]
+                {
+                    tokio::net::unix::pipe::Receiver::from_owned_fd(
+                        reader.into(),
+                    )
+                }
+                #[cfg(windows)]
+                {
+                    Ok::<_, std::io::Error>(
+                        crate::util::blocking_reader::Blocking::new(reader),
+                    )
+                }
+            })
+            .expect("`stderr` is set to `Pipe` so should be available")?;
 
         let mut process = Process {
             metadata: ProcessMetadata {
@@ -345,7 +392,42 @@ impl ProcessManager {
             },
             child: mc_proc,
             rpc_server,
-            _main_class_keep_alive: main_class_keep_alive,
+        };
+        let metadata = process.metadata.clone();
+        note_new_process(instance_id, &process_uuid.to_string(), additional);
+
+        let stdout_reader = {
+            let log_file = log_file.clone();
+            let instance_id = metadata.instance_id.clone();
+            let pool = state.pool.clone();
+            tokio::spawn(async move {
+                Process::process_output(
+                    &instance_id,
+                    &process_uuid.to_string(),
+                    stdout,
+                    log_file,
+                    xml_logging,
+                    &pool,
+                )
+                .await;
+            })
+        };
+
+        let stderr_reader = {
+            let log_file = log_file.clone();
+            let instance_id = metadata.instance_id.clone();
+            let pool = state.pool.clone();
+            tokio::spawn(async move {
+                Process::process_output(
+                    &instance_id,
+                    &process_uuid.to_string(),
+                    stderr,
+                    log_file,
+                    xml_logging,
+                    &pool,
+                )
+                .await;
+            })
         };
 
         let persisted_process = child_pid.map(|pid| {
@@ -381,58 +463,95 @@ impl ProcessManager {
             }
         }
 
-        if let Err(e) =
-            post_process_init(&process.metadata, &process.rpc_server).await
-        {
-            tracing::error!("Failed to run post-process init: {e}");
+        let rpc_address = process.rpc_server.address();
+        info!(
+            %rpc_address,
+            log_path = %log_path.display(),
+            "waiting for Minecraft launcher RPC initialization"
+        );
+
+        let post_process_result = {
+            let mut child_poll =
+                tokio::time::interval(Duration::from_millis(100));
+            child_poll.set_missed_tick_behavior(
+                tokio::time::MissedTickBehavior::Skip,
+            );
+            let timeout = tokio::time::sleep(LAUNCH_HANDSHAKE_TIMEOUT);
+            tokio::pin!(timeout);
+            let initialization =
+                post_process_init(&process.metadata, &process.rpc_server);
+            tokio::pin!(initialization);
+
+            loop {
+                tokio::select! {
+                    result = &mut initialization => break result,
+                    _ = &mut timeout => {
+                        break Err(crate::ErrorKind::LauncherError(format!(
+                            "Timed out waiting for Minecraft launcher initialization at {rpc_address}; see {}",
+                            log_path.display(),
+                        )).into());
+                    }
+                    // TODO: it's not good that we're polling here. we should use `child.wait()`,
+                    // but that's not cancel-safe (bwrap's isnt cancel safe yet).
+                    _ = child_poll.tick() => {
+                        match process.child.try_wait() {
+                            Ok(Some(status)) => {
+                                break Err(crate::ErrorKind::LauncherError(format!(
+                                    "Minecraft launcher exited with {status} before initializing; see {}",
+                                    log_path.display(),
+                                )).into());
+                            }
+                            Ok(None) => {}
+                            Err(error) => break Err(anyhow::Error::from_boxed(error.into())),
+                        }
+                    }
+                }
+            }
+        };
+        if let Err(error) = post_process_result {
+            tracing::error!("Failed to launch Minecraft: {error:#}");
             clear_persisted_process(&state.pool, persisted_process).await;
-            let _ = process.child.kill().await;
-            return Err(e);
-        }
-
-        let metadata = process.metadata.clone();
-
-        if let Some(stdout) = stdout {
-            let log_path_clone = log_path.clone();
-
-            let instance_id = metadata.instance_id.clone();
-            let instance_path = metadata.instance_path.clone();
-            let process_uuid = metadata.uuid.to_string();
-            let pool = state.pool.clone();
-            tokio::spawn(async move {
-                Process::process_output(
-                    &instance_id,
-                    &instance_path,
-                    &process_uuid,
-                    stdout,
-                    log_path_clone,
-                    xml_logging,
-                    &pool,
+            let exit_status = match process.child.try_wait() {
+                Ok(Some(status)) => Some(status),
+                _ => {
+                    let _ = process.child.kill().await;
+                    process.child.wait().await.ok()
+                }
+            };
+            let mut readers = [stdout_reader, stderr_reader];
+            let _ = tokio::time::timeout(
+                OUTPUT_DRAIN_TIMEOUT,
+                futures::future::join_all(readers.iter_mut()),
+            )
+            .await;
+            for reader in &readers {
+                reader.abort();
+            }
+            if let Some(status) = exit_status
+                && let Err(e) = Process::append_to_log_file(
+                    log_file.as_deref(),
+                    &format!("\n# Process exited with status: {status}\n"),
                 )
-                .await;
-            });
-        }
+            {
+                tracing::warn!("Failed to write exit status to log file: {e}");
+            }
 
-        if let Some(stderr) = stderr {
-            let log_path_clone = log_path.clone();
-
-            let instance_id = metadata.instance_id.clone();
-            let instance_path = metadata.instance_path.clone();
-            let process_uuid = metadata.uuid.to_string();
-            let pool = state.pool.clone();
-            tokio::spawn(async move {
-                Process::process_output(
-                    &instance_id,
-                    &instance_path,
-                    &process_uuid,
-                    stderr,
-                    log_path_clone,
-                    xml_logging,
-                    &pool,
-                )
-                .await;
-            });
+            let output = get_log_buffer(instance_id);
+            let output_tail = output
+                .iter()
+                .skip(output.len().saturating_sub(LAUNCH_FAILURE_OUTPUT_LINES))
+                .map(String::as_str)
+                .collect::<Vec<_>>()
+                .join("\n");
+            if output_tail.is_empty() {
+                return Err(error);
+            }
+            return Err(ErrorKind::LauncherError(format!(
+                "{error}. Last output:\n{output_tail}"
+            ))
+            .into());
         }
+        info!(%rpc_address, "Minecraft launcher RPC initialization completed");
 
         self.processes.insert(process.metadata.uuid, process);
 
@@ -443,6 +562,7 @@ impl ProcessManager {
             post_exit_env_vars,
             metadata.uuid,
             persisted_process,
+            log_file,
             Arc::clone(state),
         ));
 
@@ -475,9 +595,11 @@ impl ProcessManager {
     pub fn try_wait(
         &self,
         id: Uuid,
-    ) -> crate::Result<Option<Option<ExitStatus>>> {
+    ) -> crate::Result<Option<Option<SandboxExitStatus>>> {
         if let Some(mut process) = self.processes.get_mut(&id) {
-            Ok(Some(process.child.try_wait()?))
+            Ok(Some(process.child.try_wait().map_err(|error| {
+                anyhow::Error::from_boxed(error.into())
+            })?))
         } else {
             Ok(None)
         }
@@ -489,8 +611,12 @@ impl ProcessManager {
     /// map's lock for as long as the game runs, and everything else that looks
     /// at running processes, the exit watcher included, would block on it.
     pub async fn wait_for(&self, id: Uuid) -> crate::Result<()> {
-        while let Some(None) = self.try_wait(id)? {
-            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+        if let Some(mut process) = self.processes.get_mut(&id) {
+            process
+                .child
+                .wait()
+                .await
+                .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
         }
         Ok(())
     }
@@ -514,12 +640,16 @@ impl ProcessManager {
         // Stopping a run ends it with the same code a crash would, so the
         // crash reader is told which of the two this was.
         if let Ok(state) = crate::State::get().await {
-            let log_path = state
-                .directories
-                .instance_logs_dir(&instance_path)
-                .join(LAUNCHER_LOG_PATH);
+            let instance_dir =
+                state.directories.instances_dir().join(&instance_path);
+            let log = open_no_follow(
+                &instance_dir,
+                &PathBuf::from_iter(LAUNCHER_LOG_PATH),
+                OpenMode::Append,
+            )
+            .ok();
             let _ = Process::append_to_log_file(
-                &log_path,
+                log.as_ref(),
                 &format!(
                     "\n{}\n",
                     crate::api::crash_analysis::STOPPED_FROM_LAUNCHER
@@ -673,8 +803,7 @@ pub struct ProcessMetadata {
 #[derive(Debug)]
 struct Process {
     metadata: ProcessMetadata,
-    child: Child,
-    _main_class_keep_alive: TempDir,
+    child: SandboxChild,
     rpc_server: RpcServer,
 }
 
@@ -692,56 +821,18 @@ pub struct Log4jEvent {
     pub throwable: Option<String>,
 }
 
-/// The launcher's copy of what the game prints, held open for the run.
-///
-/// Opening and closing the file for every line is what it used to do, and a
-/// large pack prints tens of thousands of lines while it starts — each open
-/// one more file an antivirus stops to look at.
-struct GameLog {
-    path: std::path::PathBuf,
-    file: Option<std::fs::File>,
-}
-
-impl GameLog {
-    fn new(path: &Path) -> Self {
-        Self {
-            path: path.to_path_buf(),
-            file: None,
-        }
-    }
-
-    fn append(&mut self, line: &str) -> std::io::Result<()> {
-        let file = match &mut self.file {
-            Some(file) => file,
-            None => self.file.insert(
-                OpenOptions::new()
-                    .append(true)
-                    .create(true)
-                    .open(&self.path)?,
-            ),
-        };
-
-        // See `Process::append_to_log_file` for why this is censored.
-        file.write_all(
-            crate::api::logs::censor_session_ids(line.to_string()).as_bytes(),
-        )
-    }
-}
-
 impl Process {
     async fn process_output<R>(
         instance_id: &str,
-        _instance_path: &str,
         process_uuid: &str,
         reader: R,
-        log_path: impl AsRef<Path>,
+        log_file: Option<Arc<File>>,
         xml_logging: bool,
         pool: &SqlitePool,
     ) where
         R: tokio::io::AsyncRead + Unpin,
     {
         let mut buf_reader = BufReader::new(reader);
-        let mut log = GameLog::new(log_path.as_ref());
 
         if xml_logging {
             let mut reader = Reader::from_reader(buf_reader);
@@ -769,22 +860,17 @@ impl Process {
 
                     Ok(Event::Start(e)) => {
                         match e.name().as_ref() {
-                            b"log4j:Event" => {
+                            "log4j:Event" => {
                                 // Reset for new event
                                 current_event = Log4jEvent::default();
                                 in_event = true;
 
                                 // Extract attributes
                                 for attr in e.attributes().flatten() {
-                                    let key = String::from_utf8_lossy(
-                                        attr.key.into_inner(),
-                                    )
-                                    .to_string();
-                                    let value =
-                                        String::from_utf8_lossy(&attr.value)
-                                            .to_string();
+                                    let key = attr.key.into_inner();
+                                    let value = attr.value.into_owned();
 
-                                    match key.as_str() {
+                                    match key {
                                         "logger" => {
                                             current_event.logger_name =
                                                 Some(value)
@@ -804,11 +890,11 @@ impl Process {
                                     }
                                 }
                             }
-                            b"log4j:Message" => {
+                            "log4j:Message" => {
                                 in_message = true;
                                 current_content = String::new();
                             }
-                            b"log4j:Throwable" => {
+                            "log4j:Throwable" => {
                                 in_throwable = true;
                                 current_content = String::new();
                             }
@@ -817,12 +903,12 @@ impl Process {
                     }
                     Ok(Event::End(e)) => {
                         match e.name().as_ref() {
-                            b"log4j:Message" => {
+                            "log4j:Message" => {
                                 in_message = false;
                                 current_event.message =
                                     Some(current_content.clone());
                             }
-                            b"log4j:Throwable" => {
+                            "log4j:Throwable" => {
                                 in_throwable = false;
                                 current_event.throwable =
                                     if current_content.is_empty() {
@@ -835,7 +921,10 @@ impl Process {
                                 if let Some(formatted_log) =
                                     Self::format_log4j_entry(&current_event)
                                 {
-                                    if let Err(e) = log.append(&formatted_log) {
+                                    if let Err(e) = Process::append_to_log_file(
+                                        log_file.as_deref(),
+                                        &formatted_log,
+                                    ) {
                                         tracing::error!(
                                             "Failed to write to log file: {}",
                                             e
@@ -844,7 +933,11 @@ impl Process {
 
                                     if let Some(ref throwable) =
                                         current_event.throwable
-                                        && let Err(e) = log.append(throwable)
+                                        && let Err(e) =
+                                            Process::append_to_log_file(
+                                                log_file.as_deref(),
+                                                throwable,
+                                            )
                                     {
                                         tracing::error!(
                                             "Failed to write throwable to log file: {}",
@@ -859,7 +952,7 @@ impl Process {
                                     &current_event,
                                 );
                             }
-                            b"log4j:Event" => {
+                            "log4j:Event" => {
                                 in_event = false;
                                 // If no throwable was present, write the log entry at the end of the event
                                 if current_event.message.is_some()
@@ -868,7 +961,10 @@ impl Process {
                                     if let Some(formatted_log) =
                                         Self::format_log4j_entry(&current_event)
                                         && let Err(e) =
-                                            log.append(&formatted_log)
+                                            Process::append_to_log_file(
+                                                log_file.as_deref(),
+                                                &formatted_log,
+                                            )
                                     {
                                         tracing::error!(
                                             "Failed to write to log file: {}",
@@ -920,15 +1016,17 @@ impl Process {
                     }
                     Ok(Event::Text(mut e)) => {
                         if in_message || in_throwable {
-                            if let Ok(text) = e.xml_content() {
-                                current_content.push_str(&text);
-                            }
+                            let text = e.xml11_content();
+                            current_content.push_str(&text);
                         } else if !in_event
                             && !e.inplace_trim_end()
                             && !e.inplace_trim_start()
-                            && let Ok(text) = e.xml_content()
                         {
-                            if let Err(e) = log.append(&format!("{text}\n")) {
+                            let text = e.xml11_content();
+                            if let Err(e) = Process::append_to_log_file(
+                                log_file.as_deref(),
+                                &format!("{text}\n"),
+                            ) {
                                 tracing::error!(
                                     "Failed to write to log file: {}",
                                     e
@@ -941,12 +1039,9 @@ impl Process {
                             );
                         }
                     }
-                    Ok(Event::CData(e)) => {
-                        if (in_message || in_throwable)
-                            && let Ok(text) = e.xml_content()
-                        {
-                            current_content.push_str(&text);
-                        }
+                    Ok(Event::CData(e)) if in_message || in_throwable => {
+                        let text = e.xml11_content();
+                        current_content.push_str(&text);
                     }
                     _ => (),
                 }
@@ -962,7 +1057,9 @@ impl Process {
                 }
 
                 if !line.is_empty() {
-                    if let Err(e) = log.append(&line) {
+                    if let Err(e) =
+                        Self::append_to_log_file(log_file.as_deref(), &line)
+                    {
                         tracing::warn!("Failed to write to log file: {}", e);
                     }
                     Self::emit_legacy_log(
@@ -1110,21 +1207,13 @@ impl Process {
     }
 
     fn append_to_log_file(
-        path: impl AsRef<Path>,
+        log_file: Option<&File>,
         line: &str,
     ) -> std::io::Result<()> {
-        let mut file =
-            OpenOptions::new().append(true).create(true).open(path)?;
-
-        // The game writes its session id into its own output on every launch,
-        // and that is a working credential. It is taken out on the way past
-        // rather than on the way out to a screen, so that the copy kept on disk
-        // does not hold one either — whoever opens that file, or attaches it
-        // somewhere, gets a log and not an account.
-        file.write_all(
-            crate::api::logs::censor_session_ids(line.to_string()).as_bytes(),
-        )?;
-        Ok(())
+        let Some(mut log_file) = log_file else {
+            return Ok(());
+        };
+        log_file.write_all(line.as_bytes())
     }
 
     async fn maybe_handle_server_join_logging(
@@ -1237,6 +1326,7 @@ impl Process {
         post_exit_env_vars: Vec<(String, String)>,
         uuid: Uuid,
         persisted_process: Option<(i64, i64)>,
+        log_file: Option<Arc<File>>,
         state: Arc<State>,
     ) -> crate::Result<()> {
         async fn update_playtime(
@@ -1278,7 +1368,7 @@ impl Process {
                     break;
                 }
             } else {
-                mc_exit_status = ExitStatus::default();
+                mc_exit_status = SandboxExitStatus::default();
                 break;
             }
 
@@ -1313,35 +1403,47 @@ impl Process {
 
         // Written before the finish is announced: the crash reader is asked
         // about this run the moment it is, and reads how it ended from here.
-        let logs_folder = state.directories.instance_logs_dir(&instance_path);
-        let log_path = logs_folder.join(LAUNCHER_LOG_PATH);
+		let instance_dir =
+			state.directories.instances_dir().join(&instance_path);
+		let log_path = instance_dir.join(LAUNCHER_LOG_PATH);
 
-        let instance_running =
-            state.process_manager.get_all().iter().any(|process| {
-                process.instance_path == instance_path
-            });
-        let restored = if instance_running {
-            Vec::new()
-        } else {
-            crate::api::config_guard::protect(&instance_path).await
-        };
-        for file in restored {
-            let _ = Process::append_to_log_file(
-                &log_path,
-                &format!(
-                    "\n# Portalrinth: {file} was left empty, \
-                     the last good copy was restored\n"
-                ),
-            );
-        }
-
-        if log_path.exists()
-            && let Err(e) = Process::append_to_log_file(
-                &log_path,
-                &format!("\n# Process exited with status: {mc_exit_status}\n"),
-            )
-        {
-            tracing::warn!("Failed to write exit status to log file: {}", e);
+		let instance_running =
+			state.process_manager.get_all().iter().any(|process| {
+				process.instance_path == instance_path
+			});
+		let restored = if instance_running {
+			Vec::new()
+		} else {
+			crate::api::config_guard::protect(&instance_path).await
+		};
+		if let Ok(log) = open_no_follow(
+			&instance_dir,
+			&PathBuf::from_iter(LAUNCHER_LOG_PATH),
+			OpenMode::Append,
+		) {
+			for file in restored {
+				let _ = Process::append_to_log_file(
+					Some(&log),
+					&format!(
+						"\n# Portalrinth: {file} was left empty, \
+						 the last good copy was restored\n"
+					),
+				);
+			}
+			if let Err(error) = Process::append_to_log_file(
+				Some(&log),
+				&format!("\n# Process exited with status: {mc_exit_status}\n"),
+			) {
+				tracing::warn!(
+					"Failed to write exit status to log file: {error}"
+				);
+			}
+		} else if log_path.exists() {
+			let _ = Process::append_to_log_file(
+				None,
+				&format!("\n# Process exited with status: {mc_exit_status}\n"),
+			);
+		}
         }
 
         emit_process(
@@ -1379,6 +1481,14 @@ impl Process {
                 );
             }
         });
+
+        if let Err(e) = Process::append_to_log_file(
+            log_file.as_deref(),
+            &format!("\n# Process exited with status: {mc_exit_status}\n"),
+        ) {
+            tracing::warn!("Failed to write exit status to log file: {}", e);
+        }
+        drop(log_file);
 
         let _ = state
             .presence

@@ -157,6 +157,8 @@ export interface SharedInstanceUpdateDiff {
 export const SHARED_INSTANCE_UNAVAILABLE_ERROR_CODE = 'shared_instance_unavailable'
 export const SHARED_INSTANCES_API_ERROR_CODE = 'shared_instances_api_error'
 export const SHARED_INSTANCE_FILE_NOT_ALLOWED_ERROR_CODE = 'shared_instance_file_not_allowed'
+export const SHARED_INSTANCE_LIMIT_REACHED_ERROR_CODE = 'shared_instance_limit_reached'
+export const SHARED_INSTANCE_OWNER_BEHIND_ERROR_CODE = 'shared_instance_owner_behind'
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null
@@ -172,6 +174,12 @@ export function isSharedInstancesApiError(error: unknown) {
 
 export function isSharedInstanceFileNotAllowedError(error: unknown) {
 	return isRecord(error) && error.code === SHARED_INSTANCE_FILE_NOT_ALLOWED_ERROR_CODE
+}
+export function isSharedInstanceLimitReachedError(error: unknown) {
+	return isRecord(error) && error.code === SHARED_INSTANCE_LIMIT_REACHED_ERROR_CODE
+}
+export function isSharedInstanceOwnerBehindError(error: unknown) {
+	return isRecord(error) && error.code === SHARED_INSTANCE_OWNER_BEHIND_ERROR_CODE
 }
 
 export function getSharedInstanceUnavailableReason(
@@ -400,5 +408,17 @@ export async function wait_for_install_job(events: AppEvents, jobId: string) {
 
 		unlisten = events.on('install_job', resolveJob)
 		install_job_get(jobId).then(resolveJob).catch(rejectWait)
+	})
+}
+
+export async function install_get_shared_instance_invite_preview(inviteId: string) {
+	return await invoke<SharedInstanceInviteInstallPreview>(
+		'plugin:install|install_get_shared_instance_invite_preview',
+		{ inviteId },
+	)
+}
+export async function install_accept_pending_shared_instance_invite(sharedInstanceId: string) {
+	return await invoke<void>('plugin:install|install_accept_pending_shared_instance_invite', {
+		sharedInstanceId,
 	})
 }

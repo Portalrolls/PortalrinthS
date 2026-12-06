@@ -41,6 +41,9 @@ impl ContentStore {
             &self.staging,
             &self.pool,
             mirrors,
+            // The store keys everything by SHA-512; the mirror fetcher's
+            // optional SHA-1 check has nothing to pin here.
+            None,
             download_meta,
             semaphore,
             progress,

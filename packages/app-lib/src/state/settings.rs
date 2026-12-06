@@ -128,6 +128,33 @@ pub struct Settings {
     /// interface owns the list and caches the choice, as it does the accent.
     pub interface_font: String,
 
+    /// Whether the DNS-over-HTTPS fallback (Quad9/Cloudflare/Google address
+    /// lookup after a direct request already failed) is allowed. Off by
+    /// default — the network path stays exactly as it always was until the
+    /// player turns this on in Settings → Resource management. Takes effect
+    /// immediately: the fallback reads this at failure time, not client
+    /// build time.
+    #[serde(default)]
+    pub doh_fallback: bool,
+
+    /// Whether hosted servers are stopped when the launcher exits.
+    ///
+    /// Default on: quitting the window asks every live Self-Hosted server to
+    /// stop (and force-kills what ignores it), so the task manager is not left
+    /// with a Java process the launcher no longer shows. Off, servers keep
+    /// running in the background after the launcher closes, like before.
+    #[serde(default = "default_true")]
+    pub hosted_stop_on_exit: bool,
+
+    /// The person's own CurseForge API key. Some endpoints of CurseForge do
+    /// not answer anonymous clients at all, and a build can arrive with one
+    /// compiled in, but a key baked into a distributed binary belongs to
+    /// whoever distributed it rather than to whoever is using it, so the
+    /// person using it can set their own. This is that key, and it takes
+    /// precedence over the compiled-in one.
+    #[serde(default)]
+    pub curseforge_api_key: Option<String>,
+
     pub version: usize,
 }
 
@@ -190,6 +217,27 @@ impl Settings {
 
         let interface_font: String =
             sqlx::query_scalar("SELECT interface_font FROM settings")
+                .fetch_one(exec)
+                .await?;
+
+        // Fork-only column, so it is read at runtime rather than through the
+        // sqlx offline cache, for the same reason as proxy_url above.
+        let doh_fallback: i64 =
+            sqlx::query_scalar("SELECT doh_fallback FROM settings")
+                .fetch_one(exec)
+                .await?;
+
+        // Fork-only column, so it is read at runtime rather than through the
+        // sqlx offline cache, for the same reason as proxy_url above.
+        let hosted_stop_on_exit: i64 =
+            sqlx::query_scalar("SELECT hosted_stop_on_exit FROM settings")
+                .fetch_one(exec)
+                .await?;
+
+        // Fork-only column, so it is read at runtime rather than through the
+        // sqlx offline cache, for the same reason as proxy_url above.
+        let curseforge_api_key: Option<String> =
+            sqlx::query_scalar("SELECT curseforge_api_key FROM settings")
                 .fetch_one(exec)
                 .await?;
 
@@ -326,6 +374,9 @@ impl Settings {
                 == 1,
             show_skin_selector_in_sidebar: res.show_skin_selector_in_sidebar
                 == 1,
+            doh_fallback: doh_fallback == 1,
+            hosted_stop_on_exit: hosted_stop_on_exit == 1,
+            curseforge_api_key,
             version: res.version as usize,
         })
     }
@@ -513,6 +564,21 @@ impl Settings {
 
         sqlx::query("UPDATE settings SET background_dim = $1")
             .bind(i64::from(self.background_dim.min(100)))
+            .execute(exec)
+            .await?;
+
+        sqlx::query("UPDATE settings SET doh_fallback = $1")
+            .bind(i64::from(self.doh_fallback))
+            .execute(exec)
+            .await?;
+
+        sqlx::query("UPDATE settings SET hosted_stop_on_exit = $1")
+            .bind(i64::from(self.hosted_stop_on_exit))
+            .execute(exec)
+            .await?;
+
+        sqlx::query("UPDATE settings SET curseforge_api_key = $1")
+            .bind(&self.curseforge_api_key)
             .execute(exec)
             .await?;
 

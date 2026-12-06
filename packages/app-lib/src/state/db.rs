@@ -108,6 +108,8 @@ fn tolerant_migrator() -> Migrator {
         ignore_missing: true,
         locking: MIGRATOR.locking,
         no_tx: MIGRATOR.no_tx,
+        create_schemas: MIGRATOR.create_schemas,
+        table_name: MIGRATOR.table_name.clone(),
     }
 }
 

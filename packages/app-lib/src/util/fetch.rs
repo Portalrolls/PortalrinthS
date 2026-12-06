@@ -468,6 +468,25 @@ fn reqwest_client_builder_with_timeout() -> reqwest::ClientBuilder {
     reqwest_client_builder().read_timeout(Duration::from_secs(30))
 }
 
+/// The API client builder the fork's callers go through (bedrock, CurseForge
+/// search, DoH fallback and the app plugin). Same shape as before the sync:
+/// a builder with the standard read timeout, so each caller can add what it
+/// needs (headers, https_only, its own timeout).
+pub fn api_client_builder() -> reqwest::ClientBuilder {
+    reqwest_client_builder_with_timeout()
+}
+
+/// The client every file download goes through (fork's JRE probing and
+/// downloads in the java_providers path).
+pub static DOWNLOAD_REQWEST_CLIENT: LazyLock<reqwest::Client> =
+    LazyLock::new(|| {
+        reqwest_client_builder()
+            .https_only(true)
+            .read_timeout(Duration::from_secs(180))
+            .build()
+            .expect("client configuration should be valid")
+    });
+
 fn reqwest_client_builder() -> reqwest::ClientBuilder {
     let mut builder = reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(15))

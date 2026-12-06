@@ -31,3 +31,4 @@ pub use runner::{
     set_job_support_paste_url, update_shared_instance,
 };
 pub(crate) use shared_instance::instance_has_shared_file;
+pub(crate) use runner::spawn_stuck_job_sweeper;

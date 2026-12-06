@@ -702,9 +702,9 @@ impl ProcessManager {
 
         if let Some(mut process) = self.processes.get_mut(&id) {
             // Already gone with the tree is fine; anything else is not.
-            if let Err(error) = process.child.start_kill()
-                && error.kind() != std::io::ErrorKind::InvalidInput
-            {
+            // SandboxChild's kill is async and reports any outcome as an
+            // anyhow error — no io::ErrorKind to filter on.
+            if let Err(error) = process.child.kill().await {
                 tracing::warn!("Could not stop process {id}: {error}");
             }
         }
@@ -1405,7 +1405,8 @@ impl Process {
         // about this run the moment it is, and reads how it ended from here.
 		let instance_dir =
 			state.directories.instances_dir().join(&instance_path);
-		let log_path = instance_dir.join(LAUNCHER_LOG_PATH);
+		let log_path =
+			instance_dir.join(PathBuf::from_iter(LAUNCHER_LOG_PATH));
 
 		let instance_running =
 			state.process_manager.get_all().iter().any(|process| {

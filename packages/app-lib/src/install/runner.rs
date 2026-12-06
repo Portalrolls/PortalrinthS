@@ -2073,6 +2073,7 @@ async fn install_pack_inner(
         CreatePackLocation::FromFile {
             path,
             curseforge_api_key,
+            ..
         } => {
             // The user's own key, when there is one, before the build's.
             let curseforge_api_key =
@@ -2691,4 +2692,186 @@ pub(super) fn modpack_details(
             title: None,
         },
     }
+}
+
+/// How long a job's row may sit unchanged while its worker cannot be
+/// controlled before the job is treated as stuck. A healthy finishing
+/// stretch between the last progress write and the terminal status takes
+/// milliseconds, so ten seconds is generous.
+fn stuck_job_staleness() -> chrono::Duration {
+    chrono::Duration::seconds(10)
+}
+
+/// A background safety net so no install row can hang forever, even when the
+/// player never presses cancel: an active job whose worker is gone (or one
+/// whose cancellation was accepted but never acted on) can never terminalize
+/// itself, so the sweep terminalizes it as canceled without rollback.
+/// Fork's own: the sync's install pipeline has no equivalent sweeper.
+pub(crate) fn spawn_stuck_job_sweeper() {
+    tokio::spawn(async {
+        let mut interval =
+            tokio::time::interval(std::time::Duration::from_secs(60));
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        loop {
+            interval.tick().await;
+            if let Err(error) = sweep_stuck_jobs().await {
+                tracing::warn!("The stuck install-job sweep failed: {error}");
+            }
+        }
+    });
+}
+
+async fn sweep_stuck_jobs() -> crate::Result<()> {
+    let state = crate::state::State::get().await?;
+    let candidates = store::list_interrupted_candidates(&state.pool).await?;
+    for job in candidates {
+        if chrono::Utc::now() - job.modified < stuck_job_staleness() {
+            continue;
+        }
+        match super::control::get(job.id) {
+            // A worker that is still reachable owns its fate: cancel and pause
+            // work on it, and its heartbeats keep the row fresh. Only one
+            // whose cancellation was accepted but never acted on is swept.
+            Some(control) => {
+                if control.is_canceling() {
+                    tracing::warn!(
+                        "Sweeping install job {}: its cancellation was accepted long ago but the worker never finished it",
+                        job.id
+                    );
+                    heal_stuck_job(job.id, &state).await?;
+                }
+            }
+            // No worker at all behind an active row: nobody will ever
+            // terminalize it, so the sweep does it instead.
+            None => {
+                tracing::warn!(
+                    "Sweeping install job {}: its worker is gone but the row is still active",
+                    job.id
+                );
+                heal_stuck_job(job.id, &state).await?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Terminalizes a stuck job as canceled **without any rollback**: by the time
+/// a job wedges in the finishing stretch its work is already published, so
+/// running the cleanup would delete a finished, playable install. Leftover
+/// staging files are still cleared, and the dismissed row stops weighing on
+/// the download manager.
+async fn heal_stuck_job(job_id: Uuid, state: &crate::state::State) -> crate::Result<()> {
+    let job = store::get_required(job_id, &state.pool).await?;
+    if !matches!(
+        job.status,
+        InstallJobStatus::Queued | InstallJobStatus::Running
+    ) {
+        return Ok(());
+    }
+    let mut job_state = job.state;
+    tracing::warn!("Healing stuck install job {job_id}: terminalizing as canceled without rollback");
+    // Neutralize the cleanup: the instance the install may have published
+    // must survive, whatever the original cleanup plan was.
+    job_state.cleanup = InstallCleanup::DeleteNewInstance { instance_id: None };
+    let error_view = InstallErrorView::from_message(
+        "canceled",
+        job_state.progress.phase,
+        "install was canceled",
+    );
+    terminalize_failed_job(job_id, job_state, error_view, state).await?;
+    if let Err(error) = store::dismiss(job_id, &state.pool).await {
+        tracing::warn!("Failed to dismiss healed install job {job_id}: {error}");
+    }
+    Ok(())
+}
+
+/// How long a job's row may sit unchanged while its worker cannot be
+/// controlled before the job is treated as stuck. A healthy finishing
+/// stretch between the last progress write and the terminal status takes
+/// milliseconds, so ten seconds is generous.
+fn stuck_job_staleness() -> chrono::Duration {
+    chrono::Duration::seconds(10)
+}
+
+/// A background safety net so no install row can hang forever, even when the
+/// player never presses cancel: an active job whose worker is gone (or one
+/// whose cancellation was accepted but never acted on) can never terminalize
+/// itself, so the sweep terminalizes it as canceled without rollback.
+/// Fork's own: the sync's install pipeline has no equivalent sweeper.
+pub(crate) fn spawn_stuck_job_sweeper() {
+    tokio::spawn(async {
+        let mut interval =
+            tokio::time::interval(std::time::Duration::from_secs(60));
+        interval.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Skip);
+        loop {
+            interval.tick().await;
+            if let Err(error) = sweep_stuck_jobs().await {
+                tracing::warn!("The stuck install-job sweep failed: {error}");
+            }
+        }
+    });
+}
+
+async fn sweep_stuck_jobs() -> crate::Result<()> {
+    let state = crate::state::State::get().await?;
+    let candidates = store::list_interrupted_candidates(&state.pool).await?;
+    for job in candidates {
+        if chrono::Utc::now() - job.modified < stuck_job_staleness() {
+            continue;
+        }
+        match super::control::get(job.id) {
+            // A worker that is still reachable owns its fate: cancel and pause
+            // work on it, and its heartbeats keep the row fresh. Only one
+            // whose cancellation was accepted but never acted on is swept.
+            Some(control) => {
+                if control.is_canceling() {
+                    tracing::warn!(
+                        "Sweeping install job {}: its cancellation was accepted long ago but the worker never finished it",
+                        job.id
+                    );
+                    heal_stuck_job(job.id, &state).await?;
+                }
+            }
+            // No worker at all behind an active row: nobody will ever
+            // terminalize it, so the sweep does it instead.
+            None => {
+                tracing::warn!(
+                    "Sweeping install job {}: its worker is gone but the row is still active",
+                    job.id
+                );
+                heal_stuck_job(job.id, &state).await?;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Terminalizes a stuck job as canceled **without any rollback**: by the time
+/// a job wedges in the finishing stretch its work is already published, so
+/// running the cleanup would delete a finished, playable install. Leftover
+/// staging files are still cleared, and the dismissed row stops weighing on
+/// the download manager.
+async fn heal_stuck_job(job_id: Uuid, state: &crate::state::State) -> crate::Result<()> {
+    let job = store::get_required(job_id, &state.pool).await?;
+    if !matches!(
+        job.status,
+        InstallJobStatus::Queued | InstallJobStatus::Running
+    ) {
+        return Ok(());
+    }
+    let mut job_state = job.state;
+    tracing::warn!("Healing stuck install job {job_id}: terminalizing as canceled without rollback");
+    // Neutralize the cleanup: the instance the install may have published
+    // must survive, whatever the original cleanup plan was.
+    job_state.cleanup = InstallCleanup::DeleteNewInstance { instance_id: None };
+    let error_view = InstallErrorView::from_message(
+        "canceled",
+        job_state.progress.phase,
+        "install was canceled",
+    );
+    terminalize_failed_job(job_id, job_state, error_view, state).await?;
+    if let Err(error) = store::dismiss(job_id, &state.pool).await {
+        tracing::warn!("Failed to dismiss healed install job {job_id}: {error}");
+    }
+    Ok(())
 }

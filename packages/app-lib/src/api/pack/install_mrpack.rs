@@ -71,24 +71,45 @@ struct ModpackContentInstallContext {
     reporter: InstallProgressReporter,
     modpack_details: InstallPhaseDetails,
     content_progress: Arc<AtomicU64>,
-    content_bytes_progress: Arc<AtomicU64>,
-    active_download_bytes: Arc<Mutex<HashMap<String, u64>>>,
+    /// Completed bytes and in-flight bytes under one lock: between a file
+    /// finishing and its size being added there used to be a window where its
+    /// bytes were counted nowhere, other files' reports read a smaller sum,
+    /// and the bar visibly jumped back on fast connections - completions
+    /// overlap there, on a slow one they never do.
+    byte_ledger: Arc<Mutex<ByteLedger>>,
     file_infos_by_hash: Arc<HashMap<String, CachedFile>>,
     num_files: usize,
     content_total_bytes: u64,
 }
 
+/// What has fully landed and what is still in the air, counted together so
+/// no byte is ever missing from a progress report.
+#[derive(Default)]
+struct ByteLedger {
+    completed: u64,
+    active: HashMap<String, u64>,
+}
+
+impl ByteLedger {
+    fn current_bytes(&self) -> u64 {
+        self.completed + self.active.values().sum::<u64>()
+    }
+}
+
 impl ModpackContentInstallContext {
     async fn mark_downloaded(
         &self,
+        path: &str,
         file_size: u64,
         event: InstallJobEventKind,
     ) -> crate::Result<()> {
         let current = self.content_progress.fetch_add(1, Ordering::Relaxed) + 1;
-        let current_bytes = self
-            .content_bytes_progress
-            .fetch_add(file_size, Ordering::Relaxed)
-            + file_size;
+        let current_bytes = {
+            let mut ledger = self.byte_ledger.lock().await;
+            ledger.active.remove(path);
+            ledger.completed += file_size;
+            ledger.current_bytes()
+        };
 
         self.reporter
             .update_with_events(
@@ -111,18 +132,19 @@ impl ModpackContentInstallContext {
     }
 
     async fn remove_active_download(&self, path: &str) {
-        let mut active_download_bytes = self.active_download_bytes.lock().await;
-        active_download_bytes.remove(path);
+        self.byte_ledger.lock().await.active.remove(path);
     }
 
+    /// Records a file's in-flight size and returns the whole conversation's
+    /// byte total as it stands: completed plus every active download.
     async fn update_active_download(
         &self,
         path: String,
         downloaded: u64,
     ) -> u64 {
-        let mut active_download_bytes = self.active_download_bytes.lock().await;
-        active_download_bytes.insert(path, downloaded);
-        active_download_bytes.values().sum::<u64>()
+        let mut ledger = self.byte_ledger.lock().await;
+        ledger.active.insert(path, downloaded);
+        ledger.current_bytes()
     }
 }
 
@@ -801,9 +823,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
         )
         .await?;
     let content_progress = Arc::new(AtomicU64::new(0));
-    let content_bytes_progress = Arc::new(AtomicU64::new(0));
-    let active_download_bytes =
-        Arc::new(Mutex::new(HashMap::<String, u64>::new()));
+    let byte_ledger = Arc::new(Mutex::new(ByteLedger::default()));
     let file_info_hashes = pack
         .files
         .iter()
@@ -833,8 +853,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
         reporter: reporter.clone(),
         modpack_details: modpack_details.clone(),
         content_progress,
-        content_bytes_progress,
-        active_download_bytes,
+        byte_ledger,
         file_infos_by_hash,
         num_files,
         content_total_bytes,
@@ -863,6 +882,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                 {
                     content_context
                         .mark_downloaded(
+                            &project_path,
                             project_size,
                             InstallJobEventKind::ContentFileSkipped {
                                 path: project_path,
@@ -915,13 +935,9 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                     let progress_context = progress_context.clone();
                     let progress_key = progress_key.clone();
                     Box::pin(async move {
-                        let active_bytes = progress_context
-                            .update_active_download(progress_key, downloaded)
-                            .await;
                         let current_bytes = progress_context
-                            .content_bytes_progress
-                            .load(Ordering::Relaxed)
-                            .saturating_add(active_bytes)
+                            .update_active_download(progress_key, downloaded)
+                            .await
                             .min(progress_context.content_total_bytes);
                         progress_context
                             .reporter
@@ -967,9 +983,11 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                 .await
                 {
                     Ok(file) => {
-                        content_context
-                            .remove_active_download(&project_path)
-                            .await;
+                        // The ledger entry goes away in mark_downloaded below,
+                        // under the same lock that adds the completed size -
+                        // removing it here would leave the file's bytes
+                        // counted nowhere while it is being stored or copied,
+                        // and the bar would jump back.
                         file
                     }
                     Err(error) => {
@@ -1048,6 +1066,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
 
                 content_context
                     .mark_downloaded(
+                        &project_path,
                         project_size,
                         InstallJobEventKind::ContentFileCompleted {
                             path: project_path,

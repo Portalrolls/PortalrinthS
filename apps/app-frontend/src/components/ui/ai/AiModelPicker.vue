@@ -1,19 +1,28 @@
 <script setup lang="ts">
 import {
+	BotIcon,
 	CheckIcon,
+	CloudIcon,
+	CpuIcon,
 	ExternalIcon,
 	EyeIcon,
 	EyeOffIcon,
+	FlameIcon,
+	GlobeIcon,
 	KeyIcon,
+	LayersIcon,
 	SearchIcon,
 	ServerIcon,
 	SettingsIcon,
 	SignalIcon,
+	SparklesIcon,
 	SpinnerIcon,
+	TagCategoryZapIcon,
+	WandSparklesIcon,
 	XIcon,
 } from '@modrinth/assets'
 import { Input, Toggle, useVIntl } from '@modrinth/ui'
-import { computed, ref, watch } from 'vue'
+import { type Component, computed, ref, watch } from 'vue'
 
 import {
 	AI_PROVIDERS,
@@ -21,6 +30,7 @@ import {
 	aiSettings,
 	chosenModel,
 	isModelEnabled,
+	resetAiProviderBlocks,
 	saveAiSettings,
 	testProvider,
 	zaiPeakHoursLabel,
@@ -97,12 +107,23 @@ function hasKey(p: AiProvider): boolean {
 	return !p.needsKey || keyOf(p.id).trim().length > 0
 }
 
-function providerTags(p: AiProvider): { label: string; warn?: boolean }[] {
-	if (p.needsKey && !hasKey(p)) return [{ label: formatMessage(messages.needKey), warn: true }]
-	const tags: { label: string }[] = []
-	if (p.fromRussia) tags.push({ label: formatMessage(messages.russia) })
-	if (!p.needsKey) tags.push({ label: formatMessage(messages.free) })
-	return tags
+// One small glyph to the left of every provider name: the rail is scanned
+// visually, and identical text-only rows blur together.
+const PROVIDER_ICONS: Record<string, Component> = {
+	pixi: SparklesIcon,
+	zai: TagCategoryZapIcon,
+	genapi: GlobeIcon,
+	kilo: LayersIcon,
+	ovh: CloudIcon,
+	nvidia: CpuIcon,
+	pollinations: WandSparklesIcon,
+	llm7: BotIcon,
+	openrouter: FlameIcon,
+	custom: ServerIcon,
+}
+
+function providerIcon(id: string): Component | undefined {
+	return PROVIDER_ICONS[id]
 }
 
 function modelOn(p: AiProvider, modelId: string): boolean {
@@ -125,6 +146,9 @@ function isCurrent(p: AiProvider, modelId: string): boolean {
 function selectModel(p: AiProvider, modelId: string) {
 	aiSettings.value.provider = p.id
 	aiSettings.value.models = { ...aiSettings.value.models, [p.id]: modelId }
+	// A deliberate pick means deliberate retry: yesterday's failures must not
+	// keep the chain short - the player chose this model to make it work.
+	resetAiProviderBlocks()
 	saveAiSettings()
 	if (hasKey(p)) {
 		emit('picked')
@@ -253,7 +277,6 @@ async function runTest() {
 				>
 					<span class="min-w-0 grow">
 						<span class="ai-picker-model-name">{{ catalog.label(model.label) }}</span>
-						<span class="ai-picker-model-id">{{ model.id }}</span>
 					</span>
 					<CheckIcon
 						v-if="isCurrent(group.provider, model.id)"
@@ -277,6 +300,7 @@ async function runTest() {
 					@click="viewedId = p.id"
 				>
 					<span class="ai-picker-provider-row">
+						<component :is="providerIcon(p.id)" class="ai-picker-provider-icon" />
 						<span class="ai-picker-provider-name">{{ catalog.label(p.label) }}</span>
 						<span
 							v-if="aiSettings.provider === p.id"
@@ -284,23 +308,12 @@ async function runTest() {
 							class="ai-picker-dot"
 						/>
 					</span>
-					<span class="ai-picker-tags">
-						<span
-							v-for="tag in providerTags(p)"
-							:key="tag.label"
-							class="ai-picker-tag"
-							:class="{ 'ai-picker-tag--warn': tag.warn }"
-						>
-							{{ tag.label }}
-						</span>
-					</span>
 				</button>
 			</nav>
 
 			<section class="ai-picker-detail">
 				<div class="ai-picker-detail-head">
 					<span class="ai-picker-detail-title">{{ catalog.label(viewed.label) }}</span>
-					<p v-if="viewed.note" class="ai-picker-note">{{ catalog.note(viewed) }}</p>
 				</div>
 
 				<div v-if="viewed.needsKey" class="ai-picker-key">
@@ -329,9 +342,6 @@ async function runTest() {
 						</button>
 					</div>
 					<div class="flex items-center justify-between gap-2">
-						<span v-if="!hasKey(viewed)" class="ai-picker-warn">
-							{{ formatMessage(messages.keyMissing) }}
-						</span>
 						<button v-if="viewed.keyUrl" type="button" class="ai-picker-link" @click="openKeyPage">
 							<span class="truncate">{{
 								formatMessage(messages.getKey, { domain: keyDomain })
@@ -384,7 +394,6 @@ async function runTest() {
 						<label v-for="model in visibleModels" :key="model.id" class="ai-picker-model">
 							<span class="min-w-0 grow">
 								<span class="ai-picker-model-name">{{ catalog.label(model.label) }}</span>
-								<span class="ai-picker-model-id">{{ model.id }}</span>
 							</span>
 							<Toggle
 								small
@@ -404,7 +413,6 @@ async function runTest() {
 						>
 							<span class="min-w-0 grow">
 								<span class="ai-picker-model-name">{{ catalog.label(model.label) }}</span>
-								<span class="ai-picker-model-id">{{ model.id }}</span>
 							</span>
 							<CheckIcon v-if="isCurrent(viewed, model.id)" class="size-4 shrink-0 text-brand" />
 						</button>
@@ -560,6 +568,12 @@ async function runTest() {
 	gap: 0.4rem;
 	min-width: 0;
 }
+.ai-picker-provider-icon {
+	width: 1rem;
+	height: 1rem;
+	flex-shrink: 0;
+	color: var(--color-secondary);
+}
 
 .ai-picker-provider-name {
 	display: -webkit-box;
@@ -580,12 +594,6 @@ async function runTest() {
 	border-radius: 999px;
 	background: var(--color-brand);
 	box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand) 22%, transparent);
-}
-
-.ai-picker-tags {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.2rem;
 }
 
 .ai-picker-tag {
@@ -621,13 +629,6 @@ async function runTest() {
 	font-size: 0.9375rem;
 	font-weight: 700;
 	color: var(--color-contrast);
-}
-
-.ai-picker-note {
-	margin: 0;
-	font-size: 0.75rem;
-	line-height: 1.35;
-	color: var(--color-secondary);
 }
 
 .ai-picker-key,
@@ -669,12 +670,6 @@ async function runTest() {
 
 .ai-picker-icon-btn:hover {
 	color: var(--color-contrast);
-}
-
-.ai-picker-warn {
-	font-size: 0.6875rem;
-	line-height: 1.3;
-	color: var(--color-orange);
 }
 
 .ai-picker-link {
@@ -776,16 +771,6 @@ async function runTest() {
 	font-size: 0.8125rem;
 	font-weight: 600;
 	color: var(--color-contrast);
-	white-space: nowrap;
-	text-overflow: ellipsis;
-}
-
-.ai-picker-model-id {
-	display: block;
-	overflow: hidden;
-	font-family: var(--mono-font, ui-monospace, monospace);
-	font-size: 0.6875rem;
-	color: var(--color-secondary);
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }

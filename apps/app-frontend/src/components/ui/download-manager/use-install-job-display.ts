@@ -392,10 +392,24 @@ export function useInstallJobDisplay() {
 		return job.progress
 	}
 
+	// Bytes land in bursts and the byte counter behind the bar is rebuilt as
+	// files complete: on a fast connection the bar used to jump backwards in
+	// flurries. A running job never paints itself going back within a phase.
+	const lastFractions = new Map<string, number>()
+
 	function getProgress(job: InstallJobSnapshot): number {
 		const progress = getEffectiveProgress(job)
 		if (!progress || progress.total <= 0) return 0
-		return Math.max(0, Math.min(1, progress.current / progress.total))
+		const fraction = Math.max(0, Math.min(1, progress.current / progress.total))
+		const key = `${job.job_id}:${job.phase}`
+		if (job.status === 'running') {
+			const last = lastFractions.get(key)
+			if (last !== undefined && fraction < last) return last
+			lastFractions.set(key, fraction)
+			return fraction
+		}
+		lastFractions.delete(key)
+		return fraction
 	}
 
 	function getUnitIndex(bytes: number): number {

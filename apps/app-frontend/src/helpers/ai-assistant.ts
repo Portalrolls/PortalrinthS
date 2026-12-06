@@ -206,6 +206,7 @@ export const AI_PROVIDERS: AiProvider[] = [
 	{
 		id: 'pollinations',
 		label: 'Pollinations',
+		ctxChars: 28_000,
 		baseUrl: 'https://text.pollinations.ai/openai',
 		needsKey: false,
 		models: [
@@ -2028,15 +2029,17 @@ const HISTORY_KEEP_MIN = 20
     подробнее, простыни файлов и дампы инструментов — одной строкой сути.
     Агент держит нить («о чём говорили, что обещал, какие координаты и
     версии») и не тащит мегабайты старых текстов в каждый запрос. */
-function fitHistory(messages: ChatMessagePayload[]): ChatMessagePayload[] {
+function fitHistory(
+	messages: ChatMessagePayload[],
+	budget: number = HISTORY_CHAR_BUDGET,
+): ChatMessagePayload[] {
 	const sizeOf = (message: ChatMessagePayload) =>
 		typeof message.content === 'string'
 			? message.content.length
 			: JSON.stringify(message.content ?? '').length
 	const total = messages.reduce((sum, message) => sum + sizeOf(message), 0)
-	if (total <= HISTORY_CHAR_BUDGET) return messages
+	if (total <= budget) return messages
 	const capOf = (message: ChatMessagePayload) => (message.role === 'user' ? 260 : 110)
-	let budget = HISTORY_CHAR_BUDGET
 	let cut = messages.length
 	for (let index = messages.length - 1; index >= 0; index--) {
 		const size = sizeOf(messages[index])
@@ -2639,9 +2642,21 @@ export async function testProvider(): Promise<string> {
 // waits out its retries, and the answer comes from a fallback anyway. Blocked
 // providers sit out for ten minutes, then quietly get their chance back.
 
+/** The provider's way of saying "this conversation does not fit my window":
+ * prompt/context length complaints come in many wordings, and every one of
+ * them is fixed by sending less history, not by giving up on the chat. */
+const CONTEXT_OVERFLOW_RE =
+	/context[^\n]{0,40}(length|window|exceed)|maximum[^\n]{0,20}tokens|too many tokens|prompt is too long|input length exceeds|context_length_exceeded/i
+
 const BLOCK_TTL = 10 * 60 * 1000
 const UNREACHABLE_TTL = 2 * 60 * 1000
 const blockedProviders = new Map<string, { at: number; ttl: number }>()
+
+/** The player switched models or pressed retry on purpose: give every
+ * provider a clean slate, so the chain is tried at full length again. */
+export function resetAiProviderBlocks(): void {
+	blockedProviders.clear()
+}
 
 function blockProvider(providerId: string, ttl = BLOCK_TTL): void {
 	blockedProviders.set(providerId, { at: Date.now(), ttl })
@@ -3073,9 +3088,14 @@ async function aiCompleteTurn(request: AiRequest): Promise<AiResult> {
 	// the sessions overview: a greeting needs none of them, and reading them
 	// costs seconds the player watches a spinner.
 	const fastPath = Boolean(request.fastPath) && !(request.images && request.images.length > 0)
+	// The chosen provider's own window sizes the history: a big old chat used
+	// to go out in full and die on the smallest free model with a hard 400 -
+	// and with every fallback sharing the same oversized context, every turn
+	// in that chat failed until the player started a fresh one.
+	const historyBudget = providerById(settings.provider)?.ctxChars ?? HISTORY_CHAR_BUDGET
 	const history = fastPath
 		? smallTalkHistory(request.messages ?? [])
-		: fitHistory(request.messages ?? [])
+		: fitHistory(request.messages ?? [], historyBudget)
 	const system = fastPath
 		? buildSmallTalkPrompt(request.kind, await playerIdentity())
 		: buildSystemPrompt(request.kind, request.systemExtra) +
@@ -3140,6 +3160,24 @@ async function aiCompleteTurn(request: AiRequest): Promise<AiResult> {
 	// the turn with the rest still open — pushed back to the plan (three
 	// at most, then the answer passes as-is).
 	let planNudges = 0
+	// A provider that answers "context too long" gets one honest retry with
+	// the history cut to a quarter of its window: the chat keeps working
+	// instead of the player having to start a new one.
+	let historyShrunk = false
+	const shrinkHistory = () => {
+		historyShrunk = true
+		const quarter = Math.max(8_000, Math.floor(historyBudget / 4))
+		const shrunk = fitHistory(request.messages ?? [], quarter)
+		const base = [
+			{
+				role: 'system' as const,
+				content: (presearch ? `${system}\n${presearch}` : system) + turnNote,
+			},
+			...shrunk,
+		]
+		payload = withImages(base, request.images)
+	}
+
 	// The honest story of who answered: the first provider that gave up
 	// rides along on the reply, so the label never lies about the source.
 	let failedProviderLabel = ''
@@ -3590,6 +3628,13 @@ async function aiCompleteTurn(request: AiRequest): Promise<AiResult> {
 				} catch (error) {
 					lastError = error
 					if (request.signal?.aborted) throw error
+					if (
+						!historyShrunk &&
+						CONTEXT_OVERFLOW_RE.test(String((error as Error)?.message ?? error))
+					) {
+						shrinkHistory()
+						continue
+					}
 					if ((error as Error & { missingKey?: boolean }).missingKey) {
 						// A provider without its key is skipped, not fatal: the
 						// chain's next candidate answers, and the final message

@@ -228,20 +228,31 @@ fn open_auth_in_browser<R: Runtime>(
                     .spawn();
                 match started {
                     Ok(_) => Ok(()),
-                    Err(_) => app
-                        .opener()
-                        .open_url(url, None::<&str>)
-                        .or_else(|_| {
-                            std::process::Command::new("explorer").arg(url).spawn()
-                        })
-                        .map_err(|_| {
-                            (
+                    Err(_) => {
+                        // Second chance through the plugin, then explorer.exe.
+                        // bool instead of `or_else` on Results: the opener and
+                        // spawn report different error types, but both only
+                        // need to answer "did anything open the link".
+                        let reopened = app
+                            .opener()
+                            .open_url(url, None::<&str>)
+                            .is_ok();
+                        let explorer_opened = reopened
+                            || std::process::Command::new("explorer")
+                                .arg(url)
+                                .spawn()
+                                .is_ok();
+                        if explorer_opened {
+                            Ok(())
+                        } else {
+                            Err((
                                 ModrinthSignInFailureReason::BrowserOpenFailed,
                                 theseus::Error::from(anyhow::anyhow!(
                                     "failed to open auth request URI: {error}"
                                 )),
-                            )
-                        }),
+                            ))
+                        }
+                    }
                 }
             }
             #[cfg(not(windows))]

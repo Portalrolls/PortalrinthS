@@ -885,7 +885,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                             &project_path,
                             project_size,
                             InstallJobEventKind::ContentFileSkipped {
-                                path: project_path,
+                                path: project_path.clone(),
                                 reason: "unsupported on client".to_string(),
                             },
                         )
@@ -1069,7 +1069,7 @@ async fn install_zipped_mrpack_files_with_reporter_inner(
                         &project_path,
                         project_size,
                         InstallJobEventKind::ContentFileCompleted {
-                            path: project_path,
+                            path: project_path.clone(),
                             bytes: downloaded_bytes,
                             reused: file.reused,
                         },

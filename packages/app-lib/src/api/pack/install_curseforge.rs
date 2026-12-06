@@ -38,16 +38,14 @@ use crate::install::{
     InstallProgressReporter,
 };
 use crate::state::content_store::StoredFileHandle;
-use crate::util::fetch::{
-    DownloadMeta, DownloadReason, fetch_advanced, fetch_mirrors,
-};
-use crate::util::io::sanitize_filename;
 use crate::state::{
     AppliedContentSetPatch, ContentSourceKind, EditInstance,
     InstanceInstallStage, InstanceLink, ModLoader, State,
 };
 use crate::util::content_hash::FileHashes;
-use crate::util::fetch::{DownloadMeta, DownloadReason, fetch_advanced};
+use crate::util::fetch::{
+    DownloadMeta, DownloadReason, fetch_advanced, fetch_mirrors,
+};
 use crate::util::io::sanitize_filename;
 
 const MAX_PACK_METADATA_BYTES: u64 = 16 * 1024 * 1024;
@@ -1093,6 +1091,8 @@ mod tests {
             file_name: "mod.jar".into(),
             download_url: Some("https://example.invalid/mod.jar".into()),
             file_length: Some(3),
+            game_versions: Vec::new(),
+            loaders: Vec::new(),
             hashes: vec![CfFileHash {
                 algo: 1,
                 value: sha1_smol::Sha1::from(b"abc").hexdigest(),

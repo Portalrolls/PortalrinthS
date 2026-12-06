@@ -1,3 +1,15 @@
+pluginManagement {
+    // Aliyun first: Maven Central and the Gradle Plugin Portal answer 429 to
+    // GitHub runners (and to Russian networks) often enough to break whole
+    // builds; the mirror carries the very same artifacts and is tried first.
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
 plugins {
     // Allows automatic download of JDKs
     id "org.gradle.toolchains.foojay-resolver-convention" version "1.0.0"

@@ -1,5 +1,8 @@
 buildscript {
     repositories {
+        // Mirrors first: 429 from Central/Portal used to kill the whole build.
+        maven { url 'https://maven.aliyun.com/repository/gradle-plugin' }
+        maven { url 'https://maven.aliyun.com/repository/public' }
         mavenCentral()
         gradlePluginPortal()
     }
@@ -17,6 +20,7 @@ group = "com.modrinth"
 version = "1.0.0"
 
 repositories {
+    maven { url 'https://maven.aliyun.com/repository/public' }
     mavenCentral()
 }
 

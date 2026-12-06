@@ -573,8 +573,8 @@ pub async fn add_and_equip_custom_skin(
     // Unique per install: putting a skin on that is already in the list
     // saves it as another entry instead of refreshing the first one.
     let local_texture_key = Arc::from(format!(
-        "local-{:x}-{:x}",
-        sha2::Sha256::digest(&texture_blob),
+        "local-{}-{:x}",
+        crate::util::content_hash::encode_hex(sha2::Sha256::digest(&texture_blob).as_slice()),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
             .map(|since| since.as_millis())

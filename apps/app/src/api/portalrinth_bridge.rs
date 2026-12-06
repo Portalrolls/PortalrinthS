@@ -12,7 +12,6 @@
 use std::sync::{Arc, Mutex, OnceLock};
 
 use async_tungstenite::tungstenite::Message;
-use base64::Engine as _;
 use serde::Deserialize;
 use tauri::{AppHandle, Emitter};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -52,9 +51,11 @@ fn existing_state() -> Option<Arc<BridgeState>> {
 /// A random connection key: enough for a localhost door that the launcher
 /// opens on demand and shows only to its player.
 fn generate_key() -> String {
-    // rand 0.10: the old thread_rng()/fill_bytes pairing is gone; an
-    // Alphanumeric sample is URL-safe on its own and needs no trait imports.
+    // rand 0.10: the old thread_rng()/fill_bytes pairing is gone;
+    // sample_iter lives in the RngExt trait and Alphanumeric is already
+    // URL-safe on its own (no base64 step needed).
     use rand::distr::Alphanumeric;
+    use rand::RngExt;
     rand::rng()
         .sample_iter(&Alphanumeric)
         .take(32)

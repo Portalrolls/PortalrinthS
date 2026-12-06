@@ -34,9 +34,16 @@ pub async fn modrinth_login<R: Runtime>(
     app: tauri::AppHandle<R>,
     flow: mr_auth::ModrinthAuthFlow,
     add_account: Option<bool>,
+    in_app: Option<bool>,
 ) -> Result<ModrinthCredentials> {
     let started_at = Instant::now();
-    let result = sign_in(&app, flow, add_account.unwrap_or(false)).await;
+    let result = sign_in(
+        &app,
+        flow,
+        add_account.unwrap_or(false),
+        in_app.unwrap_or(false),
+    )
+    .await;
     let duration_ms = analytics::elapsed_ms(started_at);
 
     match result {
@@ -64,6 +71,7 @@ async fn sign_in<R: Runtime>(
     app: &tauri::AppHandle<R>,
     flow: mr_auth::ModrinthAuthFlow,
     add_account: bool,
+    in_app: bool,
 ) -> std::result::Result<
     ModrinthCredentials,
     (ModrinthSignInFailureReason, theseus::Error),
@@ -88,14 +96,42 @@ async fn sign_in<R: Runtime>(
     )
     .map_err(|error| (ModrinthSignInFailureReason::Other, error))?;
 
-    app.opener()
-        .open_url(auth_request_uri, None::<&str>)
-        .context("failed to open auth request URI")
+    // Two ways to the same door: the system browser (the default) or a
+    // window over the launcher, the way the Ely.by sign-in works. Both land
+    // on the same reply socket, so everything downstream is shared.
+    if !in_app {
+        open_auth_in_browser(app, &auth_request_uri)?;
+    }
+    if in_app {
+        let url: tauri::Url = auth_request_uri
+            .parse()
+            .context("failed to parse auth request URI")
+            .map_err(|error| {
+                (ModrinthSignInFailureReason::Other, error)
+            })?;
+        tauri::WebviewWindowBuilder::new(
+            app,
+            "modrinth-login",
+            tauri::WebviewUrl::External(url),
+        )
+        .title("Modrinth — вход")
+        .inner_size(1024.0, 760.0)
+        .center()
+        .build()
+        .context("failed to open the in-app sign-in window")
         .map_err(|error| {
             (ModrinthSignInFailureReason::BrowserOpenFailed, error)
         })?;
+    }
 
-    let auth_code = match reply.wait().await {
+    let auth_code_result = reply.wait().await;
+
+    // Whatever the answer was, the window's job is done.
+    if in_app && let Some(window) = app.get_webview_window("modrinth-login") {
+        window.close().ok();
+    }
+
+    let auth_code = match auth_code_result {
         Ok(Some(auth_code)) => auth_code,
         Ok(None) => {
             return Err((
@@ -169,6 +205,56 @@ pub async fn remove_account(
 #[tauri::command]
 pub fn cancel_modrinth_login() {
     oauth_utils::auth_code_reply::cancel_pending_auth();
+}
+
+/// Opens the auth URL with the system's own association. The opener plugin
+/// occasionally comes back with nothing opened (Edge as the default browser
+/// has been seen to swallow it), so Windows gets a `start` fallback before
+/// the failure is reported: the same link, offered to the shell again, the
+/// way a browser would receive it.
+fn open_auth_in_browser<R: Runtime>(
+    app: &tauri::AppHandle<R>,
+    url: &str,
+) -> std::result::Result<(), (ModrinthSignInFailureReason, theseus::Error)> {
+    match app.opener().open_url(url, None::<&str>) {
+        Ok(()) => Ok(()),
+        Err(error) => {
+            #[cfg(windows)]
+            {
+                // `start` hands the link to the default browser association
+                // directly; explorer.exe is the second chance on the same road.
+                let started = std::process::Command::new("cmd")
+                    .args(["/C", "start", "", url])
+                    .spawn();
+                match started {
+                    Ok(_) => Ok(()),
+                    Err(_) => app
+                        .opener()
+                        .open_url(url, None::<&str>)
+                        .or_else(|_| {
+                            std::process::Command::new("explorer").arg(url).spawn()
+                        })
+                        .map_err(|_| {
+                            (
+                                ModrinthSignInFailureReason::BrowserOpenFailed,
+                                theseus::Error::from(anyhow::anyhow!(
+                                    "failed to open auth request URI: {error}"
+                                )),
+                            )
+                        }),
+                }
+            }
+            #[cfg(not(windows))]
+            {
+                Err((
+                    ModrinthSignInFailureReason::BrowserOpenFailed,
+                    theseus::Error::from(anyhow::anyhow!(
+                        "failed to open auth request URI: {error}"
+                    )),
+                ))
+            }
+        }
+    }
 }
 
 fn auth_request_url(

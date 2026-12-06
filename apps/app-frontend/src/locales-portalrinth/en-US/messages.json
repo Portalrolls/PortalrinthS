@@ -5674,5 +5674,17 @@
 	},
 	"app.server-hosting.stop-on-exit-description": {
 		"message": "Quitting the launcher stops every running server: no Java is left behind in the task manager, and friends no longer see the world as shared. Turn this off to keep servers running in the background after the launcher is gone."
+	},
+	"friends.login-choice-browser": {
+		"message": "Open the sign-in page in your browser"
+	},
+	"friends.login-choice-window": {
+		"message": "Open the sign-in window over the launcher"
+	},
+	"modal.modrinth-account-required.login-choice-browser": {
+		"message": "Open the sign-in page in your browser"
+	},
+	"modal.modrinth-account-required.login-choice-window": {
+		"message": "Open the sign-in window over the launcher"
 	}
 }

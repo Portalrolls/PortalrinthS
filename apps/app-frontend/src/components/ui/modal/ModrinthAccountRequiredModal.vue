@@ -29,10 +29,25 @@
 						class="w-full"
 						native-type="button"
 						@click="authenticate('sign-in')"
+						@contextmenu.prevent="openLoginChoice($event, 'sign-in')"
 					>
 						<LogInIcon aria-hidden="true" />
 						{{ formatMessage(messages.signInButton) }}
 					</Button>
+					<Teleport to="body">
+						<div
+							v-if="loginChoice"
+							class="mr-login-choice"
+							:style="{ top: `${loginChoice.y}px`, left: `${loginChoice.x}px` }"
+						>
+							<button type="button" class="mr-login-choice__item" @click="pickLogin(false)">
+								{{ formatMessage(messages.loginChoiceBrowser) }}
+							</button>
+							<button type="button" class="mr-login-choice__item" @click="pickLogin(true)">
+								{{ formatMessage(messages.loginChoiceWindow) }}
+							</button>
+						</div>
+					</Teleport>
 				</div>
 
 				<p class="m-0 text-center text-base font-medium leading-6 text-primary">
@@ -120,7 +135,7 @@ import { ref } from 'vue'
 import { cancelLogin, type ModrinthAuthFlow } from '@/helpers/mr_auth'
 
 const props = defineProps<{
-	requestAuth: (flow: ModrinthAuthFlow, addAccount?: boolean) => Promise<boolean>
+	requestAuth: (flow: ModrinthAuthFlow, addAccount?: boolean, inApp?: boolean) => Promise<boolean>
 }>()
 
 const { formatMessage } = useVIntl()
@@ -144,9 +159,14 @@ function show(event?: MouseEvent) {
 	})
 }
 
-function showSigningIn(flow: ModrinthAuthFlow = 'sign-in', addAccount = false, event?: MouseEvent) {
+function showSigningIn(
+	flow: ModrinthAuthFlow = 'sign-in',
+	addAccount = false,
+	inApp = false,
+	event?: MouseEvent,
+) {
 	const result = show(event)
-	authenticate(flow, addAccount)
+	authenticate(flow, addAccount, inApp)
 	return result
 }
 
@@ -155,14 +175,14 @@ function finish(signedIn: boolean) {
 	resolveShow = undefined
 }
 
-function authenticate(flow: ModrinthAuthFlow, addAccount = false) {
+function authenticate(flow: ModrinthAuthFlow, addAccount = false, inApp = false) {
 	const id = ++authenticationId
 	authenticating.value = flow
 	addingAccount = addAccount
 
 	const authentication = (async () => {
 		try {
-			if ((await props.requestAuth(flow, addAccount)) && authenticationId === id) {
+			if ((await props.requestAuth(flow, addAccount, inApp)) && authenticationId === id) {
 				authenticating.value = null
 				activeAuthentication = undefined
 				finish(true)
@@ -190,13 +210,35 @@ async function reopenBrowser() {
 	try {
 		await cancelLogin()
 		await previousAuthentication?.catch(() => undefined)
-		if (authenticating.value === flow) authenticate(flow, addingAccount)
+		if (authenticating.value === flow) authenticate(flow, addingAccount, inAppChoice.value)
 	} finally {
 		reopeningBrowser.value = false
 	}
 }
 
+// Вход двумя способами: обычный клик открывает браузер, правый клик по
+// кнопке входа предлагает выбор — браузер или окно поверх лаунчера.
+const loginChoice = ref<{ x: number; y: number; flow: ModrinthAuthFlow } | null>(null)
+const inAppChoice = ref(false)
+
+function openLoginChoice(event: MouseEvent, flow: ModrinthAuthFlow) {
+	loginChoice.value = { x: event.clientX, y: event.clientY, flow }
+	window.setTimeout(() => document.addEventListener('click', closeLoginChoice, { once: true }), 0)
+}
+
+function closeLoginChoice() {
+	loginChoice.value = null
+}
+
+function pickLogin(inApp: boolean) {
+	const choice = loginChoice.value
+	loginChoice.value = null
+	inAppChoice.value = inApp
+	if (choice) authenticate(choice.flow, false, inApp)
+}
+
 function resetAuthentication(cancelActive: boolean) {
+	loginChoice.value = null
 	const wasAuthenticating = authenticating.value !== null
 	++authenticationId
 	activeAuthentication = undefined
@@ -236,6 +278,14 @@ const messages = defineMessages({
 	createAccountButton: {
 		id: 'modal.modrinth-account-required.create-account-button',
 		defaultMessage: 'Create an account',
+	},
+	loginChoiceBrowser: {
+		id: 'modal.modrinth-account-required.login-choice-browser',
+		defaultMessage: 'Открыть страницу входа в браузере',
+	},
+	loginChoiceWindow: {
+		id: 'modal.modrinth-account-required.login-choice-window',
+		defaultMessage: 'Открыть окно входа поверх лаунчера',
 	},
 	signInButton: {
 		id: 'modal.modrinth-account-required.sign-in-button',

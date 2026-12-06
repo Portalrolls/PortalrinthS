@@ -8273,5 +8273,17 @@
 	},
 	"app.server-hosting.stop-on-exit-description": {
 		"message": "Выход из лаунчера останавливает все запущенные серверы: Java не останется висеть в диспетчере задач, а друзья перестанут видеть мир открытым. Выключи ползунок, если хочешь, чтобы серверы работали в фоне и после закрытия лаунчера."
+	},
+	"friends.login-choice-browser": {
+		"message": "Открыть страницу входа в браузере"
+	},
+	"friends.login-choice-window": {
+		"message": "Открыть окно входа поверх лаунчера"
+	},
+	"modal.modrinth-account-required.login-choice-browser": {
+		"message": "Открыть страницу входа в браузере"
+	},
+	"modal.modrinth-account-required.login-choice-window": {
+		"message": "Открыть окно входа поверх лаунчера"
 	}
 }

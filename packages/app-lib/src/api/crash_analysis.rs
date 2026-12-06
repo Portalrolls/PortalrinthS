@@ -562,7 +562,12 @@ static RULES: &[Rule] = &[
     Rule {
         id: "opengl_unsupported",
         severity: CrashSeverity::Critical,
-        pattern: r"(?:GLFW error 6554[0-9]|WGL: The driver does not appear to support OpenGL|Pixel format not accelerated|Failed to create window|OpenGL 3\.2|GL_ARB_framebuffer_object)",
+        // Only the game's own window/GLFW failure lines. The informational
+        // "GL Caps" section of every crash report mentions OpenGL 3.2 and
+        // GL_ARB_framebuffer_object, and rendering mods quote the same words
+        // in their traces - neither is the driver's fault, so neither is
+        // matched here.
+        pattern: r"(?:GLFW error 6554[0-9]|WGL: The driver does not appear to support OpenGL|Pixel format not accelerated|Failed to create window)",
         also: None,
         unless: None,
         kinds: &[],
@@ -1854,6 +1859,37 @@ mod tests {
 
         assert_eq!(finding.values["class_version"], "65");
         assert_eq!(finding.values["runtime_version"], "61");
+    }
+
+    #[test]
+    fn informational_gl_lines_do_not_blame_the_driver() {
+        // Every crash report carries a GL Caps section that lists what the
+        // driver DOES support; a driver fault it is not.
+        let gl_caps = "GL Caps: Using framebuffer using OpenGL 3.2 core format\nGLCaps: GL_ARB_framebuffer_object, GL_ARB_shader_objects";
+        let findings = findings_in(gl_caps, CrashSourceKind::CrashReport, "crash.txt");
+        assert!(findings
+            .iter()
+            .all(|finding| finding.rule != "opengl_unsupported"));
+
+        // A rendering mod going down quotes the same words in its own trace;
+        // the driver is still not the one to blame.
+        let modded = "Description: Rendering overlay\njava.lang.NullPointerException: Cannot invoke \"net.minecraft.client.renderer...\"\n\tat net.adriantodt.fallingleaves.SomeMixin.handler$zzf$render";
+        let findings = findings_in(modded, CrashSourceKind::CrashReport, "crash.txt");
+        assert!(findings
+            .iter()
+            .all(|finding| finding.rule != "opengl_unsupported"));
+    }
+
+    #[test]
+    fn a_real_gl_window_failure_is_still_the_driver() {
+        for line in [
+            "GLFW error 65543: WGL: The driver does not appear to support OpenGL",
+            "Pixel format not accelerated",
+            "Failed to create window: GLFW error 65543",
+        ] {
+            assert!(rules_matching(line, CrashSourceKind::CrashReport)
+                .contains(&"opengl_unsupported".to_string()));
+        }
     }
 
     #[test]

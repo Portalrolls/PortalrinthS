@@ -60,6 +60,19 @@ export interface BrowseManagerContext {
 
 	variant: 'app' | 'web'
 
+	/**
+	 * Whether browse cards show a Minecraft-framed screenshot preview of the
+	 * project. The launcher turns this on from its own settings; the website
+	 * leaves it out, which keeps the preview off.
+	 */
+	previewScreenshots?: Ref<boolean>
+	/**
+	 * Full project bodies by id, for cards whose gallery is empty: the preview
+	 * then falls back to the first picture found in the description. Absent,
+	 * that fallback stays empty and such cards keep their icon colours.
+	 */
+	fetchProjectBodies?: (ids: string[]) => Promise<Record<string, string | null>>
+
 	getCardActions?: (
 		result: Labrinth.Search.v3.ResultSearchProject,
 		projectType: string,

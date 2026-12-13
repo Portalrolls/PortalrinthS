@@ -24,6 +24,7 @@ import { type GlobalSyncedOptions, set_global_synced_option } from '@/helpers/in
 import {
 	BROWSE_PAGE_SIZES,
 	browsePageSize,
+	browseScreenshotPreviews,
 	type BrowseScrollScope,
 	browseScrollScope,
 } from '@/helpers/portalrinth-browse.ts'
@@ -78,6 +79,15 @@ const messages = defineMessages({
 		id: 'app.features.browse.page-size.description',
 		defaultMessage:
 			'How many results are on a page. More of them means fewer pages, since the same list is divided up differently.',
+	},
+	screenshotPreviewsTitle: {
+		id: 'app.features.browse.screenshot-previews.title',
+		defaultMessage: 'Screenshot previews',
+	},
+	screenshotPreviewsDescription: {
+		id: 'app.features.browse.screenshot-previews.description',
+		defaultMessage:
+			'Each card shows how the project looks: the first gallery screenshot in a Minecraft-style frame. No screenshots — the frame keeps the icon colours; nothing in the gallery — the first picture from the description is used. Off by default.',
 	},
 	syncAcrossDevicesTitle: {
 		id: 'app.features-settings.sync-across-devices.title',
@@ -490,9 +500,9 @@ watch(
 		</div>
 	</section>
 	<!--
-		Portalrinth's own: how the list of results is paged. The shared layout
-		knows about both ways of doing it and is told which one is wanted.
-	-->
+                Portalrinth's own: how the list of results is paged. The shared layout
+                knows about both ways of doing it and is told which one is wanted.
+        -->
 	<section class="border-0 border-b border-solid border-surface-4 pb-6">
 		<div class="flex flex-col gap-2">
 			<h3 id="browse-scroll-pages-label" class="m-0 text-lg font-semibold text-contrast">
@@ -546,9 +556,31 @@ watch(
 	</section>
 
 	<!--
-		Portalrinth's own: the desktop widgets and windows that can be
-		switched off entirely. They save instantly, no unsaved-changes gate.
-	-->
+                Portalrinth's own: a screenshot preview on each browse card, in a
+                Minecraft-style frame. Saves instantly, off until it is asked for.
+        -->
+	<section class="border-0 border-b border-solid border-surface-4 pb-6">
+		<div class="flex items-center justify-between gap-4">
+			<div>
+				<h3 id="browse-screenshot-previews-label" class="m-0 text-lg font-semibold text-contrast">
+					{{ formatMessage(messages.screenshotPreviewsTitle) }}
+				</h3>
+				<p class="m-0 text-secondary">
+					{{ formatMessage(messages.screenshotPreviewsDescription) }}
+				</p>
+			</div>
+			<Toggle
+				id="browse-screenshot-previews"
+				v-model="browseScreenshotPreviews"
+				:aria-label="formatMessage(messages.screenshotPreviewsTitle)"
+			/>
+		</div>
+	</section>
+
+	<!--
+                Portalrinth's own: the desktop widgets and windows that can be
+                switched off entirely. They save instantly, no unsaved-changes gate.
+        -->
 	<section class="mt-8 border-0 border-t border-solid border-surface-4 pt-6">
 		<h2 class="m-0 text-xl font-semibold text-contrast">
 			{{ formatMessage(messages.widgetsTitle) }}

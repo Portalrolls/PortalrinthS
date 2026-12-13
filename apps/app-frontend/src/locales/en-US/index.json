@@ -6493,5 +6493,11 @@
   },
   "settings.sidebar.label.display": {
     "message": "Display"
+  },
+  "app.features.browse.screenshot-previews.title": {
+    "message": "Screenshot previews"
+  },
+  "app.features.browse.screenshot-previews.description": {
+    "message": "Each card shows how the project looks: the first gallery screenshot in a Minecraft-style frame. No screenshots — the frame keeps the icon colours; nothing in the gallery — the first picture from the description is used. Off by default."
   }
 }

@@ -93,6 +93,7 @@ import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref, watch } from 'vue'
 
 import {
+	HOSTED_SOFTWARE,
 	type HostedServerView,
 	type HostedSoftware,
 	hosting_create,

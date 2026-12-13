@@ -15,10 +15,12 @@ export type BrowseScrollScope = 'off' | 'discover' | 'both'
 
 export const BROWSE_PAGE_SIZES = [10, 20, 30, 50, 100]
 
-function read(): { scope: BrowseScrollScope; pageSize: number } {
+function read(): { scope: BrowseScrollScope; pageSize: number; screenshotPreviews: boolean } {
 	try {
 		const raw = localStorage.getItem(CACHE_KEY)
-		const cached = raw ? (JSON.parse(raw) as { scope?: unknown; pageSize?: unknown }) : null
+		const cached = raw
+			? (JSON.parse(raw) as { scope?: unknown; pageSize?: unknown; screenshotPreviews?: unknown })
+			: null
 		const scope =
 			cached?.scope === 'off' || cached?.scope === 'discover' || cached?.scope === 'both'
 				? cached.scope
@@ -27,9 +29,10 @@ function read(): { scope: BrowseScrollScope; pageSize: number } {
 			typeof cached?.pageSize === 'number' && BROWSE_PAGE_SIZES.includes(cached.pageSize)
 				? cached.pageSize
 				: 20
-		return { scope, pageSize }
+		const screenshotPreviews = cached?.screenshotPreviews === true
+		return { scope, pageSize, screenshotPreviews }
 	} catch {
-		return { scope: 'off', pageSize: 20 }
+		return { scope: 'off', pageSize: 20, screenshotPreviews: false }
 	}
 }
 
@@ -40,13 +43,25 @@ export const browseScrollScope = ref<BrowseScrollScope>(cached.scope)
 /** How many results are on a page. */
 export const browsePageSize = ref<number>(cached.pageSize)
 
+/**
+ * Whether each browse card shows a preview of how the project looks: the first
+ * screenshot of its gallery in a Minecraft-style frame. Without screenshots,
+ * the frame keeps the project's icon colours, and a project whose gallery is
+ * empty lends the first picture of its description. Off by default.
+ */
+export const browseScreenshotPreviews = ref<boolean>(cached.screenshotPreviews)
+
 watch(
-	[browseScrollScope, browsePageSize],
+	[browseScrollScope, browsePageSize, browseScreenshotPreviews],
 	() => {
 		try {
 			localStorage.setItem(
 				CACHE_KEY,
-				JSON.stringify({ scope: browseScrollScope.value, pageSize: browsePageSize.value }),
+				JSON.stringify({
+					scope: browseScrollScope.value,
+					pageSize: browsePageSize.value,
+					screenshotPreviews: browseScreenshotPreviews.value,
+				}),
 			)
 		} catch (error) {
 			console.warn('Failed to remember how results are paged:', error)

@@ -65,6 +65,7 @@ import { injectSettingsActions } from '@/features/settings/settings-actions'
 import {
 	get_organization_many,
 	get_project,
+	get_project_many,
 	get_search_results_v3,
 	get_user_many,
 	get_version_many,
@@ -97,6 +98,7 @@ import { get_loader_versions as getLoaderManifest } from '@/helpers/metadata'
 import {
 	BROWSE_PAGE_SIZES,
 	browsePageSize,
+	browseScreenshotPreviews,
 	browseScrollScope,
 } from '@/helpers/portalrinth-browse.ts'
 import { layoutFor } from '@/helpers/portalrinth-layouts.ts'
@@ -1991,6 +1993,21 @@ function getAuthorAvatar(result: Labrinth.Search.v3.ResultSearchProject): string
 	return null
 }
 
+/**
+ * Bodies of projects by id, for the screenshot previews: a card whose gallery
+ * is empty borrows the first picture of its description. One batched call per
+ * page of results; a failure leaves those cards their icon colours.
+ */
+async function fetchProjectBodies(ids: string[]): Promise<Record<string, string | null>> {
+	try {
+		const projects = await get_project_many(ids, 'must_revalidate')
+		return Object.fromEntries(projects.map((project) => [project.id, project.body ?? null]))
+	} catch (error) {
+		debugLog('failed to load project bodies for screenshot previews', error)
+		return {}
+	}
+}
+
 provideBrowseManager({
 	getAuthorAvatar,
 	tags: browseTags,
@@ -2019,6 +2036,8 @@ provideBrowseManager({
 	selectableProjectTypes,
 	showProjectTypeTabs: computed(() => !isServerContext.value),
 	variant: 'app',
+	previewScreenshots: browseScreenshotPreviews,
+	fetchProjectBodies,
 	getCardActions,
 	getCardSources,
 	installContext,

@@ -12,6 +12,7 @@
 			<div
 				:style="{ '--_project-color': cssColor }"
 				class="relative bg-project-gradient overflow-clip aspect-[2/1] w-full border-0 border-b-[1px] border-solid border-surface-4"
+				:class="{ 'mc-frame-banner': framed }"
 			>
 				<img
 					v-if="banner"
@@ -20,7 +21,7 @@
 					class="absolute w-full h-full inset-0 object-cover object-center"
 				/>
 				<img
-					v-else
+					v-else-if="!bannerPureColor"
 					src="https://cdn.modrinth.com/landing-new/landing.webp"
 					alt=""
 					class="absolute w-full h-full inset-0 object-cover object-center placeholder-banner scale-[200%]"
@@ -121,6 +122,20 @@
 				<div class="project-card-summary m-0 font-normal line-clamp-2">
 					{{ summary }}
 				</div>
+			</div>
+
+			<!--
+                                The screenshot preview, when the launcher asks for one: the first
+                                gallery picture in a Minecraft-style frame, or the project's icon
+                                colours in the same frame when there is no picture to show.
+                        -->
+			<div
+				v-if="preview || previewFrameColor"
+				class="mc-frame grid-project-card-list__preview"
+				:class="{ 'bg-project-gradient': !preview }"
+				:style="previewFrameColor ? { '--_project-color': previewFrameColor } : undefined"
+			>
+				<img v-if="preview" :src="preview" alt="" loading="lazy" class="mc-frame__image" />
 			</div>
 
 			<div
@@ -256,6 +271,14 @@ const props = defineProps<{
 	}
 	isServerProject?: boolean
 	banner?: string
+	/** Show only the project colour where the banner would be, without the placeholder picture. */
+	bannerPureColor?: boolean
+	/** Give the banner area the bevelled Minecraft-style frame. */
+	framed?: boolean
+	/** A screenshot preview drawn in a Minecraft-style frame beside the info (list layout). */
+	preview?: string
+	/** The project colour an empty preview frame keeps when there is no picture (icon colours). */
+	previewColor?: string | number
 	color?: string | number
 	environment?: ProjectCardEnvironmentValue
 	status?: ProjectStatus
@@ -295,16 +318,30 @@ const date = computed(() => {
 
 const extraTags = computed(() => props.allTags?.filter((tag) => !props.tags?.includes(tag)))
 
-const cssColor = computed(() => {
-	if (props.color === undefined || typeof props.color === 'string') {
-		return props.color
+/** A project colour, given as a string or a packed RGB number, as CSS. */
+function toCssColor(value: string | number): string {
+	if (typeof value === 'string') {
+		return value
 	}
-
-	const color = props.color >>> 0
+	const color = value >>> 0
 	const b = color & 0xff
 	const g = (color & 0xff00) >>> 8
 	const r = (color & 0xff0000) >>> 16
 	return 'rgba(' + [r, g, b, 1].join(',') + ')'
+}
+
+const cssColor = computed(() => {
+	if (props.color === undefined) {
+		return props.color
+	}
+	return toCssColor(props.color)
+})
+
+const previewFrameColor = computed(() => {
+	if (props.previewColor === undefined) {
+		return undefined
+	}
+	return toCssColor(props.previewColor)
 })
 </script>
 <style scoped>
@@ -318,22 +355,30 @@ const cssColor = computed(() => {
 
 .grid-project-card-list {
 	grid-template:
-		'icon info stats stats'
-		'icon info stats stats'
+		'icon info preview stats'
+		'icon info preview stats'
 		'icon tags tags tags';
 	grid-template-columns: auto 1fr auto auto;
 }
 
 .grid-project-card-list.has-actions {
 	grid-template:
-		'icon info actions actions'
-		'icon info dummy stats'
+		'icon info preview actions'
+		'icon info preview stats'
 		'icon tags tags stats';
 	grid-template-columns: auto 1fr auto auto;
 }
 
 .grid-project-card-list__icon {
 	grid-area: icon;
+}
+
+.grid-project-card-list__preview {
+	grid-area: preview;
+	width: 160px;
+	align-self: center;
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
 }
 
 .grid-project-card-list__info {
@@ -355,6 +400,11 @@ const cssColor = computed(() => {
 @container (width < 850px) {
 	.project-card__icon {
 		--_override-size: 64px;
+	}
+
+	/* The preview needs room the narrow cards do not have. */
+	.grid-project-card-list__preview {
+		display: none;
 	}
 
 	.grid-project-card-list {
@@ -428,5 +478,39 @@ const cssColor = computed(() => {
 
 .placeholder-banner {
 	opacity: 0.7;
+}
+
+/*
+ * A Minecraft-style frame: the grey bevelled slot edge of the inventory
+ * panels, squared corners and a hard dark outline, drawn around whatever the
+ * frame holds — a screenshot or, empty, the project's icon colours.
+ */
+.mc-frame {
+	background-color: #8b8b8b;
+	padding: 3px;
+	box-shadow:
+		inset 2px 2px 0 rgba(0, 0, 0, 0.5),
+		inset -2px -2px 0 rgba(255, 255, 255, 0.55),
+		0 0 0 2px rgba(0, 0, 0, 0.6);
+}
+
+.mc-frame__image {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	image-rendering: pixelated;
+}
+
+/* The same bevels drawn over the grid card's banner picture. */
+.mc-frame-banner::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	box-shadow:
+		inset 3px 3px 0 rgba(0, 0, 0, 0.45),
+		inset -3px -3px 0 rgba(255, 255, 255, 0.3),
+		inset 0 0 0 2px rgba(0, 0, 0, 0.55);
 }
 </style>

@@ -20,12 +20,41 @@ import type { SortType } from '#ui/utils/search'
 
 import CardSourcePicker from './components/CardSourcePicker.vue'
 import SelectedProjectsFloatingBar from './components/SelectedProjectsFloatingBar.vue'
+import { useScreenshotPreviews } from './composables/use-screenshot-previews'
 import BrowseInstallHeader from './header.vue'
 import { injectBrowseManager } from './providers/browse-manager'
 import type { CardAction } from './types'
 
 const ctx = injectBrowseManager()
 const { formatMessage } = useVIntl()
+
+/**
+ * The screenshot preview cards can show, when the launcher turns the feature
+ * on: the first gallery picture in a Minecraft-style frame, falling back to
+ * the first picture of the description, and then to the icon colours.
+ */
+const previewsOn = computed(() => ctx.previewScreenshots?.value ?? false)
+const { previewImageFor } = useScreenshotPreviews({
+	enabled: previewsOn,
+	hits: ctx.projectHits,
+	fetchProjectBodies: ctx.fetchProjectBodies,
+})
+
+function previewBannerFor(result: Labrinth.Search.v3.ResultSearchProject): string | undefined {
+	return previewsOn.value
+		? (previewImageFor(result) ?? undefined)
+		: (result.featured_gallery ?? undefined)
+}
+
+function previewColorsOnlyFor(result: Labrinth.Search.v3.ResultSearchProject): boolean {
+	return previewsOn.value && !previewImageFor(result) && result.color != null
+}
+
+function previewColorFor(
+	result: Labrinth.Search.v3.ResultSearchProject,
+): string | number | undefined {
+	return previewsOn.value && !previewImageFor(result) ? (result.color ?? undefined) : undefined
+}
 
 /**
  * The end of the list, watched.
@@ -214,7 +243,7 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 	<SelectedProjectsFloatingBar v-if="ctx.installContext?.value && ctx.variant !== 'web'" />
 
 	<!-- Noctrinth's own: a place beside the type tabs for the app to choose
-	     where results come from. Renders exactly as before when unused. -->
+             where results come from. Renders exactly as before when unused. -->
 	<div v-if="$slots['tabs-end']" class="flex flex-wrap items-center justify-between gap-2">
 		<NavTabs
 			v-if="ctx.showProjectTypeTabs.value"
@@ -297,10 +326,10 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 		</Combobox>
 
 		<!--
-			The filters are an icon in the bar rather than a word: the word took
-			more room than the thing it opened, and the thing it opens is a
-			panel, not a page.
-		-->
+                        The filters are an icon in the bar rather than a word: the word took
+                        more room than the thing it opened, and the thing it opens is a
+                        panel, not a page.
+                -->
 		<div v-if="ctx.filtersMenuOpen && !ctx.filtersMenuOpen.value">
 			<IconButton
 				:label="formatMessage(messages.filterResults)"
@@ -393,7 +422,11 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 					is-server-project
 					exclude-loaders
 					:color="result.color ?? undefined"
-					:banner="result.featured_gallery ?? undefined"
+					:banner="previewBannerFor(result)"
+					:banner-pure-color="previewColorsOnlyFor(result)"
+					:preview="previewsOn ? previewImageFor(result) : undefined"
+					:preview-color="previewColorFor(result)"
+					:framed="previewsOn"
 					@contextmenu.prevent.stop="(event: MouseEvent) => ctx.onContextMenu?.(event, result)"
 					@mouseenter="ctx.onServerProjectHover?.(result)"
 					@mouseleave="ctx.onProjectHoverEnd?.()"
@@ -479,7 +512,11 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 					:deprioritized-tags="ctx.deprioritizedTags.value"
 					:exclude-loaders="ctx.excludeLoaders.value"
 					:followers="result.follows"
-					:banner="result.featured_gallery ?? undefined"
+					:banner="previewBannerFor(result)"
+					:banner-pure-color="previewColorsOnlyFor(result)"
+					:preview="previewsOn ? previewImageFor(result) : undefined"
+					:preview-color="previewColorFor(result)"
+					:framed="previewsOn"
 					:color="result.color ?? undefined"
 					:environment="
 						['mod', 'modpack'].includes(ctx.projectType.value)
@@ -561,9 +598,9 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 		</div>
 
 		<!--
-			One long scroll: the end of the list is where the next page is
-			asked for, and a spinner is there while it comes.
-		-->
+                        One long scroll: the end of the list is where the next page is
+                        asked for, and a spinner is there while it comes.
+                -->
 		<div v-else ref="scrollEndRef" class="flex justify-center py-6">
 			<LoadingIndicator v-if="ctx.loadingMore?.value" />
 		</div>

@@ -64,6 +64,34 @@ export async function packBuild(instance: GameInstance): Promise<PendingAttachme
 /** Полученную сборку скачиваем во временную папку и ставим как новую установку.
     Качаем тем же клиентом, что и весь API: голый fetch из вебвью режется CSP —
     домена сервиса нет в connect-src, установка сборки всегда падала. */
+/** Кладёт полученное вложение во входящие лаунчера и возвращает абсолютный
+ * путь — для пикера сборок (мод/шейдер/ресурс-пак/датапак). Скачивает сам,
+ * если байтов ещё нет (обычные вложения); P2P-файл уже передан байтами. */
+export async function saveIncomingAttachment(
+	name: string,
+	bytes?: Uint8Array,
+	url?: string,
+): Promise<string | null> {
+	try {
+		let data = bytes
+		if (!data) {
+			if (!url) return null
+			const response = await proxiedFetch(rebaseServiceUrl(url), {
+				headers: { 'User-Agent': 'Undefined-Client' },
+				connectTimeout: 12000,
+			})
+			if (!response.ok) return null
+			data = new Uint8Array(await response.arrayBuffer())
+		}
+		const { dir, sep } = await buildsDir('incoming')
+		const path = `${dir}${sep}${Date.now()}_${safeName(name)}`
+		await fs.writeFile(path, data)
+		return path
+	} catch {
+		return null
+	}
+}
+
 export async function installBuild(url: string, name: string): Promise<boolean> {
 	try {
 		const response = await proxiedFetch(rebaseServiceUrl(url), {

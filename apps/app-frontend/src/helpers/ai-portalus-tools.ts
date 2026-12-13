@@ -120,8 +120,9 @@ function buildZip(entries: { name: string; data: Uint8Array }[]): Uint8Array {
 	return out
 }
 
-/** Every file of a sandbox folder, with paths relative to that folder. */
-async function readFolder(folderRel: string): Promise<{ name: string; data: Uint8Array }[]> {
+/** Every file under a sandbox folder, read as bytes: the shared pair of eyes
+ * for pack inspection (content-inspect) and the packing tools. */
+export async function readFolder(folderRel: string): Promise<{ name: string; data: Uint8Array }[]> {
 	const base = await sandboxAbsolutePath(folderRel)
 	const separator = base.includes('\\') ? '\\' : '/'
 	const out: { name: string; data: Uint8Array }[] = []
@@ -238,7 +239,15 @@ async function download(urlRaw: string, pathRaw: string, depth = 0): Promise<str
 			: `image/${(path.split('.').pop() ?? 'png').replace('jpg', 'jpeg')}`
 		return `${line}@@IMG@@data:${mime};base64,${bytesToBase64(bytes)}`
 	}
-	return line
+	// Архив-контент (мод/шейдер/ресурс-пак/сборка) сразу едет игроку как
+	// вложение с кнопкой «Установить»: карточку в чате разбирает сам чат
+	// (тип, версия, лого) без выписывания путей руками.
+	const attachable = /\.(zip|jar|mrpack)$/i.test(path)
+	return `${line}${
+		attachable
+			? `@@FILE@@${JSON.stringify({ path, name: path.split('/').pop() ?? path, size: bytes.length })}`
+			: ''
+	}`
 }
 
 // ---- Appearance -----------------------------------------------------------

@@ -937,7 +937,7 @@ function useAi() {
 	queuedUserMessage.value = [
 		`Лаунчер сам разобрал краш сборки (id: ${props.instanceId}) — это разбор первого ИИ-движка. Проверь его выводы сам по логам и почини сборку.`,
 		lines.join('\n'),
-		`Как чинить: сначала <<instance_logs|${props.instanceId}::краш>> и <<instance_logs|${props.instanceId}>> — убедись в виновнике сам. Библиотеки, на которых держатся другие моды (Fabric API, GeckoLib, Moonlight Lib и всё с Lib/API/Core/Config в имени), НЕ выключать и НЕ удалять — чини только зависимый мод. Починил — запусти <<launch_instance|${props.instanceId}>> и проверь, что краш ушёл.`,
+		`Как чинить: сначала <<instance_logs|${props.instanceId}::краш>> и <<instance_logs|${props.instanceId}>> — убедись в виновнике сам. WARN и «Failed/Missing recipe» игнорируй — это шум, есть почти в каждом логе; определи, краш это или ошибка живого клиента (игра не закрылась — уже хорошо). Библиотека — не табу: трогать её можно только ВМЕСТЕ со всеми модами, которые от неё зависят (mod_deps покажет список) — поодиночке они «требуют друг друга» и крашнутся. Починил — запусти <<launch_instance|${props.instanceId}>> и проверь, что краш ушёл.`,
 	].join('\n\n')
 	void router.push('/ai')
 }

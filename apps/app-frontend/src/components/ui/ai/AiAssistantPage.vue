@@ -45,6 +45,7 @@ import { useRouter } from 'vue-router'
 
 import AiActivity from '@/components/ui/ai/AiActivity.vue'
 import AiComposerMenu from '@/components/ui/ai/AiComposerMenu.vue'
+import AiFileInstallPicker from '@/components/ui/ai/AiFileInstallPicker.vue'
 import AiModelPicker from '@/components/ui/ai/AiModelPicker.vue'
 import AiRichText from '@/components/ui/ai/AiRichText.vue'
 import AiSteps from '@/components/ui/ai/AiSteps.vue'
@@ -55,8 +56,10 @@ import {
 	agentBusy,
 	agentPhase,
 	agentQueue,
+	agentReasoning,
 	agentStreaming,
 	agentTurn,
+	type AiFileCard,
 	type AiFocus,
 	aiHistory,
 	type AiJarCard,
@@ -222,6 +225,16 @@ const messages = {
 	skinInstall: { id: 'app.ai.cards.skin-install', defaultMessage: 'Поставить' },
 	skinInstalled: { id: 'app.ai.cards.skin-installed', defaultMessage: 'Надет' },
 	jarsTitle: { id: 'app.ai.cards.jars', defaultMessage: 'Файлы' },
+	filesTitle: { id: 'app.ai.cards.files', defaultMessage: 'Вложения' },
+	fileInstall: { id: 'app.ai.cards.file-install', defaultMessage: 'Установить' },
+	fileInstallHint: {
+		id: 'app.ai.cards.file-install-hint',
+		defaultMessage: 'Выбрать сборку и поставить файл',
+	},
+	thinkingTitle: {
+		id: 'app.ai.thinking.title',
+		defaultMessage: 'Порталус думает — можно заглянуть в мысли',
+	},
 	open: { id: 'app.ai.cards.open', defaultMessage: 'Открыть' },
 	install: { id: 'app.ai.cards.install', defaultMessage: 'В сборку' },
 	installed: { id: 'app.ai.cards.installed', defaultMessage: 'Установлено' },
@@ -269,7 +282,15 @@ const input = ref('')
  * not the page's own. */
 const sending = agentBusy
 const streaming = agentStreaming
+const reasoning = agentReasoning
+const reasoningOpen = ref(true)
+/** The attachment the install picker is open for: absolute path plus a
+ * display name - both the chat's sandbox files and messenger files land
+ * here. */
+const pickerFile = ref<{ absolutePath: string; name: string; size?: number } | null>(null)
 const errorText = ref('')
+const noticeText = ref('')
+let noticeTimer: ReturnType<typeof setTimeout> | null = null
 const plusOpen = ref(false)
 const modelsOpen = ref(false)
 const scrollBox = ref<HTMLElement | null>(null)
@@ -540,6 +561,29 @@ async function openMod(mod: AiModCard) {
 		await openUrl(mod.url)
 	} catch {
 		/* the card simply did not open - nothing sensible to do */
+	}
+}
+
+/** The player pressed «Установить» on a file attachment: resolve the
+ * sandbox path and open the picker that reads the archive and installs
+ * it into the chosen build (world included for datapacks). */
+async function openFilePicker(file: AiFileCard) {
+	try {
+		const absolute = await sandboxAbsolutePath(file.path)
+		pickerFile.value = { absolutePath: absolute, name: file.name, size: file.size }
+	} catch {
+		errorText.value = `${formatMessage(messages.installFail)}: файл не найден — ${file.path}`
+	}
+}
+
+function closeFilePicker(message?: string) {
+	pickerFile.value = null
+	if (message) {
+		noticeText.value = message
+		if (noticeTimer) clearTimeout(noticeTimer)
+		noticeTimer = setTimeout(() => {
+			noticeText.value = ''
+		}, 5000)
 	}
 }
 
@@ -1994,6 +2038,34 @@ defineExpose({ send })
 							</div>
 						</div>
 
+						<div v-if="message.activity?.files?.length" class="ai-cards">
+							<button class="ai-cards-toggle" @click="() => toggleCardGroup(`f-${index}`)">
+								<span>{{ formatMessage(messages.filesTitle) }}</span>
+								<ChevronDownIcon
+									class="size-3.5 transition-transform"
+									:class="{ '-rotate-90': collapsedCards[`f-${index}`] }"
+								/>
+							</button>
+							<div v-if="!collapsedCards[`f-${index}`]" class="flex flex-col gap-1.5">
+								<div v-for="file in message.activity.files" :key="file.path" class="ai-jar-card">
+									<FileIcon class="ai-mod-icon ai-mod-icon-fallback" />
+									<div class="min-w-0 grow">
+										<p class="ai-card-title">{{ file.name }}</p>
+										<p class="ai-card-meta">
+											{{ file.size ? `вложение · ${formatSize(file.size)}` : 'вложение' }}
+										</p>
+									</div>
+									<Button
+										v-tooltip="formatMessage(messages.fileInstallHint)"
+										size="sm"
+										color="brand"
+										@click="() => openFilePicker(file)"
+									>
+										{{ formatMessage(messages.fileInstall) }}
+									</Button>
+								</div>
+							</div>
+						</div>
 						<div v-if="message.activity?.polls?.length" class="ai-cards">
 							<div
 								v-for="(poll, pollIndex) in message.activity.polls"
@@ -2120,6 +2192,51 @@ defineExpose({ send })
 					:class="{ 'ai-live-bubble': agentTurn.steps.length > 0 || agentTurn.task }"
 				>
 					<AiTaskCard v-if="agentTurn.task" :task="agentTurn.task" live class="mb-2" />
+					<div
+						v-if="reasoning && agentPhase !== 'speaking'"
+						class="ai-live-reasoning"
+						:class="{ 'ai-live-reasoning--open': reasoningOpen }"
+					>
+						<button
+							type="button"
+							class="ai-live-reasoning__head"
+							:aria-expanded="reasoningOpen"
+							@click="reasoningOpen = !reasoningOpen"
+						>
+							<SparklesIcon class="size-3.5 shrink-0" />
+							<span class="grow truncate">{{ formatMessage(messages.thinkingTitle) }}</span>
+							<ChevronDownIcon
+								class="size-3.5 shrink-0 transition-transform"
+								:class="{ 'rotate-180': !reasoningOpen }"
+							/>
+						</button>
+						<div v-if="reasoningOpen" class="ai-live-reasoning__body">
+							<template
+								v-for="(segment, thinkIndex) in parseSegments(reasoning)"
+								:key="`think-${thinkIndex}`"
+							>
+								<div v-if="segment.kind === 'code'" class="ai-code-block ai-reasoning-code">
+									<div class="ai-code-head">
+										<FileCodeIcon class="size-3.5 shrink-0" />
+										<span class="grow truncate">{{ segment.lang || 'код' }}</span>
+										<span class="ai-code-count"
+											>{{ segment.lines.length }} {{ linesWord(segment.lines.length) }}</span
+										>
+									</div>
+									<pre class="ai-code-pre m-0"><code><span
+										v-for="(line, lineIndex) in segment.lines"
+										:key="lineIndex"
+										class="ai-code-line"
+										><template v-if="segment.lang"><span
+											v-for="(token, tokenIndex) in highlightLine(line, segment.lang)"
+											:key="tokenIndex"
+											:class="token.c"
+										>{{ token.t }}</span></template><template v-else>{{ line }}</template></span></code></pre>
+								</div>
+								<AiRichText v-else :text="segment.text" @open="openLink" />
+							</template>
+						</div>
+					</div>
 					<AiSteps
 						v-if="agentTurn.steps.length > 0"
 						:steps="agentTurn.steps"
@@ -2166,6 +2283,20 @@ defineExpose({ send })
 				</button>
 			</div>
 
+			<div
+				v-if="noticeText"
+				class="ai-notice m-0 mb-2 flex items-start gap-2 rounded-xl px-3 py-2 text-sm"
+			>
+				<span class="min-w-0 grow break-words">{{ noticeText }}</span>
+				<button
+					v-tooltip="'Скрыть'"
+					class="ai-error-btn"
+					aria-label="Скрыть"
+					@click="noticeText = ''"
+				>
+					<XIcon class="size-4" />
+				</button>
+			</div>
 			<div
 				v-if="errorText"
 				class="ai-error m-0 mb-2 flex items-start gap-2 rounded-xl px-3 py-2 text-sm"
@@ -2434,6 +2565,13 @@ defineExpose({ send })
 			:label="formatMessage(messages.heading)"
 			:apply="applyDraft"
 		/>
+		<AiFileInstallPicker
+			v-if="pickerFile"
+			:absolute-path="pickerFile.absolutePath"
+			:name="pickerFile.name"
+			:size="pickerFile.size"
+			@close="closeFilePicker"
+		/>
 	</div>
 </template>
 
@@ -2539,6 +2677,15 @@ defineExpose({ send })
 .ai-build-check {
 	color: var(--color-brand);
 	font-weight: 700;
+}
+
+.ai-notice {
+	color: var(--color-green);
+	background: color-mix(in oklab, var(--color-green) 12%, transparent);
+}
+
+.ai-notice .ai-error-btn {
+	color: var(--color-green);
 }
 
 .ai-error {
@@ -3117,6 +3264,50 @@ defineExpose({ send })
 
 .ai-live-bubble {
 	min-width: min(34rem, 100%);
+}
+
+.ai-live-reasoning {
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	border: 1px solid color-mix(in oklab, var(--color-brand) 30%, transparent);
+	border-radius: 0.75rem;
+	background: color-mix(in oklab, var(--color-bg) 55%, transparent);
+	overflow: hidden;
+	margin-top: 0.3rem;
+}
+
+.ai-live-reasoning__head {
+	display: flex;
+	align-items: center;
+	gap: 0.4rem;
+	border: none;
+	background: transparent;
+	color: var(--color-secondary);
+	font-size: 0.75rem;
+	font-weight: 600;
+	padding: 0.45rem 0.6rem;
+	cursor: pointer;
+	text-align: left;
+
+	&:hover {
+		color: var(--color-contrast);
+	}
+}
+
+.ai-live-reasoning__body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.45rem;
+	max-height: 16rem;
+	overflow: auto;
+	padding: 0 0.6rem 0.6rem;
+	font-size: 0.8rem;
+}
+
+.ai-reasoning-code .ai-code-pre {
+	max-height: 12rem;
+	overflow: auto;
 }
 
 .ai-live-text {

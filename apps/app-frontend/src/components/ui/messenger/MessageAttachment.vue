@@ -10,7 +10,9 @@ import {
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-import { installBuild, isBuildFile } from './builds'
+import AiFileInstallPicker from '@/components/ui/ai/AiFileInstallPicker.vue'
+
+import { installBuild, isBuildFile, saveIncomingAttachment } from './builds'
 import { obtainXferBytes, xferProgress, xferRealSize, xferRecord, xferUrl } from './file-transfer'
 import { useMessengerT } from './i18n'
 import { downloadAttachment, mediaBlobUrl, saveBytesAs } from './media'
@@ -142,6 +144,50 @@ async function install(): Promise<void> {
 			? t('app.messenger.build.installing', 'Сборка устанавливается — она появится в библиотеке')
 			: t('app.messenger.build.installFailed', 'Не удалось установить сборку'),
 	)
+}
+
+// --- «Установить» для контента (мод .jar, шейдер/ресурс-пак .zip):
+// файл кладётся во входящие лаунчера, архив разбирает пикер сборок —
+// то же окно, что у вложений чата с Порталусом. Не-контент (архив без
+// признаков мода/пака, картинки-архивы и т.п.) пикер честно откажет и
+// предложит выбрать папку для скачивания. Сборка .mrpack ставится сразу
+// (installBuild выше) — путь через пикер для неё не меняем. ---
+const isInstallableContent = computed(
+	() => /\.(jar|zip)$/i.test(props.attachment.name) && !isBuild.value,
+)
+const preparing = ref(false)
+const pickerFile = ref<{ absolutePath: string; name: string; size?: number } | null>(null)
+
+async function installContent(): Promise<void> {
+	if (preparing.value || pickerFile.value) return
+	preparing.value = true
+	try {
+		const bytes =
+			isXfer.value && props.xferId
+				? await obtainXferBytes(props.xferId, props.xferSender || '')
+				: null
+		const path = bytes
+			? await saveIncomingAttachment(props.attachment.name, bytes)
+			: await saveIncomingAttachment(props.attachment.name, undefined, props.attachment.url)
+		if (!path) {
+			showToast(t('app.messenger.content.prepareFailed', 'Не удалось получить файл для установки'))
+			return
+		}
+		pickerFile.value = {
+			absolutePath: path,
+			name: props.attachment.name,
+			size: shownSize.value || undefined,
+		}
+	} catch {
+		showToast(t('app.messenger.content.prepareFailed', 'Не удалось получить файл для установки'))
+	} finally {
+		preparing.value = false
+	}
+}
+
+function closePicker(message?: string) {
+	pickerFile.value = null
+	if (message) showToast(message)
 }
 
 const progress = computed(() => (duration.value ? Math.min(1, position.value / duration.value) : 0))
@@ -395,6 +441,20 @@ onBeforeUnmount(() => audio.value?.pause())
 				}}
 			</button>
 			<button
+				v-else-if="isInstallableContent"
+				type="button"
+				class="msgr-att__download is-install"
+				:disabled="preparing"
+				@click="installContent"
+			>
+				<PackageIcon />
+				{{
+					preparing
+						? t('app.messenger.content.preparing', 'Читаю файл…')
+						: t('app.messenger.build.install', 'Установить')
+				}}
+			</button>
+			<button
 				v-if="!isBuild"
 				type="button"
 				class="msgr-att__download"
@@ -410,6 +470,13 @@ onBeforeUnmount(() => audio.value?.pause())
 			</button>
 		</div>
 	</div>
+	<AiFileInstallPicker
+		v-if="pickerFile"
+		:absolute-path="pickerFile.absolutePath"
+		:name="pickerFile.name"
+		:size="pickerFile.size"
+		@close="closePicker"
+	/>
 </template>
 
 <style scoped>

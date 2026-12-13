@@ -531,6 +531,9 @@ export interface AiActivity {
 	mods?: AiModCard[]
 	/** .jar files the agent built this reply, installable in one click. */
 	jars?: AiJarCard[]
+	/** Files the agent downloaded or packed this reply, installable
+	 * attachments the player can drop into a build. */
+	files?: AiFileCard[]
 	/** Polls the agent put up during this reply. */
 	polls?: AiPoll[]
 	/** Skins the agent recommended, as installable cards. */
@@ -586,6 +589,16 @@ export interface AiJarCard {
 	iconDataUrl?: string
 	/** Sandbox-relative path, resolvable in front of any instance. */
 	path: string
+}
+
+/** A file the agent downloaded or packed, shown as an installable
+ * attachment: the chat reads the archive (type, version, logo) and the
+ * player drops it into a build with one click. */
+export interface AiFileCard {
+	/** Sandbox-relative path, resolvable in front of any instance. */
+	path: string
+	name: string
+	size?: number
 }
 
 /** A folder the agent handed to the player, with a one-line what's-inside. */
@@ -963,6 +976,11 @@ const SKIN_MARKER = /@@SKIN@@(\{.*\})/g
 const WIKI_MARKER = /@@WIKI@@(\{.*\})/g
 const SITE_MARKER = /@@SITE@@(\{.*\})/g
 
+/** A file the agent hands the player as an attachment: a sandbox path
+ * plus a name. The chat inspects the archive (mod/shader/pack/build) and
+ * installs it into the chosen build with one click. */
+const FILE_MARKER = /@@FILE@@(\{.*\})/g
+
 /** A poll the agent set up, with clickable answer buttons. */
 export interface AiPoll {
 	text: string
@@ -990,6 +1008,8 @@ export interface ParsedCards {
 	text: string
 	mods: AiModCard[]
 	jars: AiJarCard[]
+	/** Files the agent handed over as installable attachments. */
+	files: AiFileCard[]
 	polls: AiPoll[]
 	skins: AiSkinCard[]
 	wikis: AiWikiCard[]
@@ -1002,6 +1022,7 @@ export interface ParsedCards {
 export function extractCards(result: string): ParsedCards {
 	const mods: AiModCard[] = []
 	const jars: AiJarCard[] = []
+	const files: AiFileCard[] = []
 	const polls: AiPoll[] = []
 	const skins: AiSkinCard[] = []
 	const wikis: AiWikiCard[] = []
@@ -1036,6 +1057,14 @@ export function extractCards(result: string): ParsedCards {
 				jars.push(JSON.parse(json) as AiJarCard)
 			} catch {
 				/* same here */
+			}
+			return ''
+		})
+		.replace(FILE_MARKER, (_match, json: string) => {
+			try {
+				files.push(JSON.parse(json) as AiFileCard)
+			} catch {
+				/* a broken card is just dropped */
 			}
 			return ''
 		})
@@ -1079,7 +1108,17 @@ export function extractCards(result: string): ParsedCards {
 			return ''
 		})
 		.trim()
-	return { text, mods, jars, polls, skins, wikis, sites, image: IMAGE_MARKER.exec(result)?.[1] }
+	return {
+		text,
+		mods,
+		jars,
+		files,
+		polls,
+		skins,
+		wikis,
+		sites,
+		image: IMAGE_MARKER.exec(result)?.[1],
+	}
 }
 
 // ---- Walking the launcher alongside the player -----------------------------
@@ -1167,7 +1206,8 @@ export const AI_TOOLS_HINT = [
 	'- <<open_creation_modal|>> — открыть окно создания сборки вручную (обычно лучше сразу <<create_instance|…>>)',
 	'- <<open_instance|id>> — открыть сборку по id',
 	'- <<list_instances|>> — получить список сборок игрока; <<instance_search|запрос>> — найти сборки игрока по названию, версии или ядру (пусто — все), вернёт кликабельные ссылки',
-	'- <<instance_logs|сборка::файл (необязательно, «краш» — краш-репорт)>> — прочитать лог сборки: ошибки, предупреждения и конец лога (для огромного latest.log — сразу хвост, быстро); в конце выдачи — справочник сокращений модов, чьи имена/инициалы/файлы встречаются в логе (FTBQ = FTB Quests и т.п.); сам разбери причину краша',
+	'- <<instance_logs|сборка::файл (необязательно, «краш» — краш-репорт)>> — прочитать лог сборки: ошибки, предупреждения и конец лога (для огромного latest.log — сразу хвост, быстро); в конце выдачи — справочник сокращений модов, чьи имена/инициалы/файлы встречаются в логе (FTBQ = FTB Quests и т.п.); сам разбери причину краша. Жалоба на вылет/краш без приложенного лога — НЕ проси лог прислать: сам возьми <<instance_logs|сборка::краш>> и <<instance_logs|сборка>>',
+	'- <<system_status|>> — живой статус: запущена ли игра (какие сборки, какой аккаунт) и список серверов со статусами. Перед действиями со сборкой, файлами или сервером — загляни сюда первым: не «лечи» запущенное и не ставь файлы в сборку, в которой идёт игра, без предупреждения',
 	'- <<instance_files|сборка::папка>> — посмотреть файлы в папке сборки (mods, config, resourcepacks, saves, shaderpacks…); <<instance_read|сборка::путь::с символа (необязательно)>> — прочитать текстовый файл сборки (конфиг, options.txt, json); большой файл отдаётся по страницам по 7000 символов — читай дальше через ::смещение',
 	'- <<instance_write|сборка::путь::текст>> — записать текстовый файл в сборку (config/*.toml, *.json, *.properties): сам правь конфиги под задачу, не спрашивая; пишешь УРЕЗАННЫЙ вариант файла, который не читал целиком, — инструмент откажет и подскажет дочитать (защита от потери текста, прежняя версия ещё и бэкапится); бинарные (jar, png, dat) писать нельзя.',
 	'- <<instance_unpack|сборка::путь/к/архиву.zip>> — распаковать архив ПРЯМО ИЗ СБОРКИ (ресурс-пак, шейдер-пак, мод .jar) в песочницу: правь файлы внутри (sandbox_read/sandbox_write, картинки — gen_image или sandbox_download), собери обратно (<<sandbox_pack|имя.zip::unpacked/имя>>) и поставь поверх (<<install_to_instance|файл::тип::сборка>>). Так правят текстуры и шейдеры уже существующих паков, не пересоздавая их с нуля',
@@ -1265,16 +1305,17 @@ export const AI_LAUNCHER_HINT = [
 	'- <<build_modpack|название::версия::ядро::мод1;;мод2;;…::rp:ресурс-пак;;shader:шейдер>> — СОБРАТЬ СВОЮ СБОРКУ целиком одной командой: создаст сборку и поставит все моды (по названиям, найдёт сам под версию и ядро), ресурс-паки и шейдеры (Iris/Oculus добавится сам), дожидается установки каждого. Версию можно оставить пустой — возьмётся последняя. Оптимизация (Sodium/Embeddium, Lithium, FerriteCore) добавится сама, если её нет в списке. Пример: <<build_modpack|Магия и техно::1.20.1::forge::create;;botania;;jei;;sodium::rp:fresh animations;;shader:complementary>>',
 	'Сборка по описанию: когда игрок описывает идею словами, одним словом («космос», «хоррор», «средневековье»), текстом или картинкой — сам продумай тему и собери. СНАЧАЛА <<sysinfo|>>: железо задаёт размер сборки — слабый ПК: 10–18 модов и усиленная оптимизация (Sodium/Embeddium, Lithium, ModernFix, FerriteCore), средний: 15–25, мощный: до 30–40; слабому — без тяжёлых шейдеров и лишних измерений. Атмосфера цельная, не переполненная: каждый мод работает на тему и дополняет остальные, а не сваливается кучей; всё под ОДНО ядро и версию, без известных конфликтов и дублей по назначению. Подбери 10–30 совместимых модов (основа + оптимизация + QoL: JEI/EMI, мини-карта, Sodium/Embeddium), ресурс-пак и шейдер под атмосферу, коротко объясни выбор и сразу вызывай build_modpack. По картинке: определи стиль/биом/эпоху и подбери под него. Дополнительно рекомендуй: обои (find_wallpaper), цвет/градиент лаунчера под тему, ссылки на вики модов.',
 	'Сборки без дублей: перед созданием глянь <<list_instances|>> — если сборка с таким именем уже есть, работай с ней (create_instance и install_modpack сами находят её по имени и НЕ создают вторую). Готовая сборка используется сразу, без всякого ожидания; если она ещё скачивается — инструменты вернут статус и НЕ зависнут: не жди сам, скажи игроку, что продолжишь после загрузки, и проверь <<instance_info|id>>. НИКОГДА не создавай сборку заново из-за ожидания.',
+	'Деликатность к железу: перед тяжёлой работой глянь <<sysinfo|>> (GPU, RAM) и объём сборок игрока (<<list_instances|>>). Под слабый ПК — оптимизация в первой пачке, лёгкие шейдеры (или без них), 8-15 модов вместо 25, и честное предупреждение: риск просадки FPS, сборка такого объёма качается и собирается не мгновенно. Тяжёлый запрос («максимальная графика», 200+ модов) — сначала скажи, потянет ли машина по sysinfo, и предложи разумный максимум, а потом делай',
 	'Стандарт сборки: моды РАЗНЫЕ по назначению — основа геймплея под тему (биомы, мобы, магия, техника), оптимизация (Sodium/Embeddium, Lithium), QoL (JEI/EMI, мини-карта), а не одна оптимизация; ядро подбирай под тему (магия — forge/neoforge, техно и лёгкость — fabric). После установки загляни в конфиги (<<instance_files|сборка::config>>, <<instance_read|…>>) и поправь ключевое через <<instance_write|…>> — большой файл сначала читай ЦЕЛИКОМ постранично (instance_read отдаёт по страницам: <<instance_read|сборка::файл::смещение>>), запись урезанного файла не пройдёт и конфиг не потеряет текст. Потом предложи запуск: <<launch_instance|…>>; если краш — сразу <<instance_logs|сборка::краш>>, найди виновника, выключи (<<mod_toggle|…::выкл>>) или замени — удаляй (<<mod_delete|…>>) только если крайне необходимо — и собери заново. Итог — работающая сборка, а не список названий.',
 	'Модификации на заказ: датапак, ресурс-пак или простой мод собери в песочнице (sandbox_write, scaffold), упакуй и поставь в сборку <<install_to_instance|файл::тип::сборка>>; Java-мод — <<launcher_compile_java|файлы>>. Настройками лаунчера управляй сам: launcher_set_accent, launcher_set_gradient, launcher_set_background, launcher_set_theme, launcher_save_theme, open_settings.',
 	'- <<launch_instance|id или название>> — запустить игру; <<stop_instance|id>> — закрыть игру',
 	'- <<update_mods|id>> — обновить ВСЕ моды сборки, у которых есть обновления. Точечно: <<mod_update|сборка::мод1;;мод2>> — обновить только названные. Правило больших сборок: если чинишь краш/лаг/конфликт — НЕ трогай остальные моды, найди подозреваемого через <<instance_mods|сборка::обновления>> или <<instance_mods|сборка::часть имени>> и обнови/выключи/замени только его; массовое обновление — только когда игрок просит обновить сборку целиком (сотня модов после апдейта = новые конфликты, и виноватым окажешься ты).',
 	'- <<instance_mods|id или название::фильтр>> — список контента сборки: моды, ресурс-паки, шейдеры, датапаки — с версиями и состоянием вкл/выкл. Фильтр — часть имени, слово «обновления» (только то, что устарело) или «выкл» (только выключенное). Пусто — выбранная сборка. В большой сборке ВСЕГДА работай через фильтр: <<instance_mods|сборка::optimiz>>, <<instance_mods|сборка::обновления>>.',
 	'- <<mod_toggle|сборка::мод::вкл или выкл>> — включить/выключить мод (состояние можно не указывать — тогда просто переключится; инструмент сам перепроверяет, что состояние реально изменилось). Если игрок жалуется, что моды не работают или игра крашится — сам прочитай лог (<<instance_logs|сборка>>), найди виновника, выключи его через mod_toggle и честно расскажи, что и почему выключил.',
-	'Библиотеки НЕ трогаешь: моды, на которых держатся другие (Fabric API, Kotlin for Forge, GeckoLib, Moonlight Lib, Citadel, Collective, Architectury, Balm, Bookshelf, Cloth Config, Configured, Iceberg, Puzzles Lib — и вообще всё с Lib/Library/API/Core/Config в имени), при разборе краша НЕ выключать и НЕ удалять — на них завязаны другие моды, и без них сборка сломается сильнее самого краша. Краш указывает на библиотеку? Настоящий виновник — обычный мод, который использует её не той версией: ищи его через <<instance_mods|сборка::часть имени>> и чини ТОЛЬКО его (обнови, выключи или замени). Трогать библиотеку можно только когда игрок сам прямо попросил.',
+	'Зависимости — связка, а не табу. Библиотека (Fabric API, Kotlin for Forge, GeckoLib, Moonlight Lib, Citadel, Collective, Architectury, Balm, Bookshelf, Cloth Config, Configured, Iceberg, Puzzles Lib — и вообще всё с Lib/Library/API/Core/Config в имени) нужна другим модам: если её выключить — выключи ВМЕСТЕ с ней все моды, которые от неё зависят (кто именно — даёт <<mod_deps|сборка::мод>>). Поодиночке они «требуют друг друга» и крашнутся — слово «зависимые» само это означает. И наоборот: выключаешь мод — его личную библиотеку можно выключить тоже, если она больше никому не нужна. Краш указывает на библиотеку? Сначала проверь виновника — обычный мод не той версии (<<instance_mods|сборка::часть имени>>); виновник не ясен или игрок просит именно библиотеку — выключай связкой целиком и честно перечисли, что ещё встало',
 	'ВЫКЛЮЧАЙ, А НЕ УДАЛЯЙ: mod_toggle «выкл» обратим — мод возвращается одним вызовом «вкл», mod_delete стирает файлы навсегда. При разборе крашей, чистке дублей и любой уборке в сборке виновника по умолчанию ВЫКЛЮЧАЙ (<<mod_toggle|сборка::мод::выкл>>); удаление — только крайняя необходимость (битый файл, дубль, ломающий загрузку сборки, прямой приказ игрока стереть) и только после подтверждения игрока. Удалил лишнее — сборка сломана окончательно, выключил лишнее — вернул и всё живо.',
 	'- <<mod_delete|сборка::мод1;;мод2>> — удалить моды из сборки НАВСЕГДА (файлы стираются безвозвратно). Сначала всегда проверь, нельзя ли решить выключением: <<mod_toggle|сборка::мод::выкл>> — обратимо и в большинстве случаев достаточно. Удаление — только крайняя необходимость. И тогда СНАЧАЛА спроси игрока: <<ask_user|Удалить из «сборка» моды: …? Это необратимо.::Да, удалить;;Отмена>> — по клику «Да, удалить» лаунчер сам выполнит удаление и покажет итог, повторно вызывать mod_delete не нужно (вызов <<mod_delete|сборка::мод1;;мод2::да>> тоже работает: без «да» инструмент откажется удалять).',
-	'- <<mod_deps|сборка::мод>> — зависимости мода: что он ТРЕБУЕТ и КТО ОТ НЕГО ЗАВИСИТ (кто сломается при его выключении/удалении). ПЕРЕД тем как выключать или удалять ЛЮБОЙ мод — сначала <<mod_deps|сборка::мод>>: если на нём держатся другие — не трогай его, чини зависимого виновника (обнови, выключи или замени ЕГО), а не общую зависимость',
+	'- <<mod_deps|сборка::мод>> — зависимости мода: что он ТРЕБУЕТ и КТО ОТ НЕГО ЗАВИСИТ. ПЕРЕД выключением/удалением ЛЮБОГО мода — сначала <<mod_deps|сборка::мод>>: держатся другие — трогай только ВСЕЙ СВЯЗКОЙ (библиотека + все зависимые), поодиночке они сами будут требовать друг друга и крашнутся; чинить можно и зависимого виновника (обнови/замени ЕГО) — это тоже выправит связку',
 	'Живой клиент (игра уже запущена): текстуры и шейдеры меняются НА МЕСТЕ — распакуй пак (<<instance_unpack|сборка::путь>>), поправь/добавь файлы, собери (<<sandbox_pack|…>>) и поставь поверх (<<install_to_instance|файл::тип>>); затем скажи игроку ОДНОЙ строкой, что нажать: ресурс-пак — F3+T прямо в игре (без перезапуска), шейдер — заново выбрать пак в настройках шейдеров (Iris/Oculus), конфиги и моды — только после перезапуска игры. Горячей перезагрузки модов не существует — не обещай её',
 	'- <<open_settings|>> — открыть настройки лаунчера',
 	'Установка контента: launcher_install ставит ТОЛЬКО версию под Minecraft и ядро сборки, сама подтягивает зависимости (как кнопка «Установить» в лаунчере). Id с Modrinth — как есть, с CurseForge — cf:ID (их даёт launcher_search_mods). Если ответ «НЕ установлено» — мод не вышел под эту версию: честно скажи и предложи аналог; НИКОГДА не пиши «установил», если инструмент ответил ошибкой. После установки проверь <<instance_mods|сборка>> — файл должен быть в списке; ответ «пока НЕ появился» — повтори установку. Свежесозданная сборка готовится не мгновенно: create_instance ответил «ещё создаётся» — дождись готовности и только потом ставь контент, сразу после создания ставить бесполезно.',
@@ -1470,7 +1511,7 @@ export const AI_KNOWLEDGE_HINT = [
 	'Загрузчики: Fabric — лёгкий, быстрый, моды через fabric.mod.json + Mixins; Forge — тяжёлый, моды через mods.toml, его API для 1.17+; NeoForge — форк Forge после 1.20.1, свежие версии; Quilt — совместим с Fabric. Моды НЕ взаимозаменяемы между загрузчиками.',
 	'Оптимизация: Sodium (рендер, Fabric/NeoForge), Lithium (логика), FerriteCore (память), ImmediatelyFast, Entity Culling, ModernFix — надёжный набор; OptiFine — устаревший путь, конфликтует с Sodium. Шейдеры — Iris + Oculus (Forge) или Oculus Embedded.',
 	'Частые сбои запуска и что смотреть в логах: «UnsupportedClassVersionError» — нужна новее Java (1.17–1.20.4 → Java 17, 1.20.5+ → Java 21); «NoSuchMethodError»/«NoClassDefFoundError» — несовпадение версий мода и загрузчика; краши с mixins — конфликт модов, читай самый последний caused-by; вылет при загрузке мира — часто повреждённый чанк или датапак; «incompatible mod set» — лаунчер показывает список, снимай галочки конфликтов.',
-	'Краш внутри кода библиотеки (в трейсе geckolib, moonlight, architectury, citadel…) — почти всегда сломанная версия зависимого мода, а не сама библиотека: чини зависимый мод. Библиотеки (в имени Lib/Library/API/Core/Config) при разборе краша не выключают и не удаляют — на них держатся другие моды.',
+	'Краш внутри кода библиотеки (в трейсе geckolib, moonlight, architectury, citadel…) — почти всегда сломанная версия зависимого мода, а не сама библиотека: чини зависимый мод. Но библиотека — не табу: при необходимости её выключают ВМЕСТЕ со всеми модами, которые от неё зависят (связкой), иначе зависимые будут требовать её и крашнутся.',
 	'Java: лаунчер ставит нужную сам; Java 8 — старьё до 1.16, Java 17 — 1.17–1.20.4, Java 21 — 1.20.5+. Рекомендуемая память для модовых сборок — 4–6 ГБ, больше 8 обычно вредно.',
 	'Карты, миры: папка saves/ внутри сборки; уровень.dat повреждён — бэкапы папки спасают. Сервера: адрес, версии должны совпадать с клиентом.',
 	'Стиль ответов о версиях и фактах: если не уверен в актуальном — web_search, а потом отвечай с указанием, где проверил.',
@@ -1734,6 +1775,8 @@ export function buildSystemPrompt(kind: 'tab' | 'mascot', extra?: string): strin
 		AI_NAVIGATION_HINT,
 		AI_TOOLS_HINT,
 		AI_LAUNCHER_HINT,
+		AI_LOG_SCHOOL,
+		AI_BUILD_HINT,
 		AI_SUPER_HINT,
 		AI_LAUNCHER_KNOWLEDGE,
 		AI_SLANG_HINT,
@@ -1767,6 +1810,18 @@ export function buildSystemPrompt(kind: 'tab' | 'mascot', extra?: string): strin
 	if (extra) lines.push(extra)
 	return lines.join('\n')
 }
+
+const AI_LOG_SCHOOL = [
+	'РАЗБОР ЛОГОВ — школа. 1) Сначала определи: КРАШ это или просто ошибка? Краш = краш-репорт в crash-reports/, игра закрылась с нестандартным кодом выхода, stack trace в конце latest.log. Ошибка без краша (ERROR/WARN в логе живого клиента, игра продолжает работать) — это ЧАСТИЧНО ХОРОШО: прямо скажи игроку «игра жива, краша нет», чини без перезапуска, если можно. 2) Предупреждения (WARN) и «Failed to load recipe / Missing recipe / Parsing error loading recipe» — ванильный шум датапаков и модов, есть почти в КАЖДОМ логе: НЕ причина краша, не выдавай их за виновника и не выключай моды из-за них. 3) Виновник — самый ранний ERROR с трейсом: имя мода ищи в трейсе (пакет com.<автор>.<мод>, Mixin, Mod File, LoadingError). 4) Убедился — чини: обнови (launcher_install), выключи (<<mod_toggle|сборка::мод::выкл>>) или замени; удаление — крайний случай. 5) Починил — запусти <<launch_instance|…>> и проверь лог заново',
+	'Логи не выпрашивай: жалоба «крашится/вылетает» при известной сборке = сам возьми <<instance_logs|сборка::краш>> и <<instance_logs|сборка>> и работай. Приложенный в чат лог читай прямо из сообщения, повторно просить его не надо',
+].join('\n')
+
+const AI_BUILD_HINT = [
+	'СТРОЙКА НА СЕРВЕРЕ — школа строителя. Ты строишь ЦЕЛОЕ: замок, дом, крепость с интерьером и лутом — не куб и не голый каркас. Порядок всегда один: 1) короткий план по этапам (3-5 строк игроку); 2) площадка: fill площадки, разметь углы; 3) фундамент и пол — постройка НЕ висит в воздухе; 4) стены с окнами и дверями (не глухая коробка), высота этажа 3-4 блока; 5) крыша — ступени лесенкой, фронтон, свес над стеной; 6) декор: факелы и фонари ТОЛЬКО на опорах (стена, забор, ступень), никогда в воздухе; дорожки, забор, цветник; 7) интерьер: мебель из ступеней/люков/ковров, освещение внутри; 8) лут: сундуки НЕ пустые (ниже); 9) доклад игроку: координаты, что внутри. Высота под размер игрока: проходы 2-3 блока, потолок первого этажа 3-4',
+	'ЛУТ-СУНДУКИ: 1) /setblock X Y Z chest, затем /data merge block X Y Z {Items:[{id:"minecraft:diamond",Slot:0b,Count:16b},…]} — синтаксис NBT зависит от версии сервера (1.20.5+ — id/count/slot в нижнем регистре): проверь версию через <<hosting_list|>> и после записи проверь содержимое <<hosting_chest|X Y Z>>; 2) без NBT — /loot insert X Y Z loot minecraft:chests/… (ванильные таблицы лута); 3) свой лут — датапаком с loot_table. СПАВНЕРЫ: /setblock X Y Z spawner{SpawnData:{entity:{id:"minecraft:zombie"}}} (1.20.5+) либо {SpawnData:{id:"minecraft:zombie"}} (старее) — сверься с версией и проверь ответ консоли',
+	'Масштаб и проверка: <<hosting_build|…>> держит до 600 setblock/fill за вызов — строй пачками по этапам (стены одним вызовом, крыша другим), между пачками глянь <<hosting_console|…>> на ошибки. Мир не знает «~»-координат игрока: либо execute as <ник> at @s run …, либо абсолютные координаты из <<hosting_player|::ник>>. Всё через hosting_cmd/hosting_build — консоль сервера и есть твой строительный инструмент',
+	'WorldEdit (есть ли — hosting_plugins покажет «worldedit»): //wand, //pos1 //pos2, //set stone, //walls <блок>, //outline, //hollow, //cyl <блок> 5 8, //sphere <блок> 4, //stack, //replace air torch, //forest, //schem list / //schem load <имя> / //paste -o. Тысячу блоков — одна команда WorldEdit вместо пачки setblock. Готовую постройку из интернета можно скачать .schem/.nbt (sandbox_download) и поставить <<hosting_structure|…>>. Предметы /give, мобы /summon, телепорт /tp — тоже hosting_cmd',
+].join('\n')
 
 const AI_FOCUS_HINTS: Record<AiFocus, string> = {
 	any: '',
@@ -1950,6 +2005,27 @@ async function buildLiveContext(): Promise<string> {
 		lines.push(
 			'Выбран режим «Без сборки»: ты не привязан к одной сборке — уточняй, куда ставить контент, или выбери сам через <<list_instances|>> и скажи, что выбрал.',
 		)
+	}
+	// Живая картина процессов: «лечить» работающее — типовая ошибка, и
+	// ставить контент в запущенную сборку тоже. Модель видит это заранее.
+	try {
+		const processes = (await invoke('plugin:process|process_get_all')) as {
+			instance_name: string
+			account_name: string
+			start_time: string
+		}[]
+		if (processes.length > 0) {
+			lines.push(
+				`Сейчас запущено Minecraft (${processes.length}): ${processes
+					.map((p) => `«${p.instance_name}» (аккаунт ${p.account_name})`)
+					.join('; ')}` +
+					' Файлы этой сборки на ходу не менять: моды и конфиги — только с перезапуском (предупреди игрока), текстуры/шейдеры можно поверх (F3+T).',
+			)
+		} else {
+			lines.push('Minecraft сейчас не запущен.')
+		}
+	} catch {
+		/* процессов не видно — не беда */
 	}
 	const memory = await readMemory()
 	if (memory) {
@@ -2192,6 +2268,7 @@ async function callProvider(
 	onDelta?: (chunk: string, full: string) => void,
 	fastPath = false,
 	ceilingMs?: number,
+	onReasoning?: (piece: string, full: string) => void,
 ): Promise<string> {
 	const settings = aiSettings.value
 	const provider = providerById(providerId)
@@ -2248,7 +2325,12 @@ async function callProvider(
 	}
 	if (providerId === 'openrouter') {
 		headers['X-Title'] = 'Portalrinth Launcher'
-		body.reasoning = fastPath ? { effort: 'low', exclude: true } : { effort }
+		// With a live-thinking panel the reasoning ships with the answer
+		// (exclude:false) instead of being thrown away on the wire.
+		body.reasoning =
+			fastPath || !onReasoning
+				? { effort: fastPath ? 'low' : effort, exclude: true }
+				: { effort, exclude: false }
 	}
 	if (providerId === 'zai') {
 		// GLM's reasoning is the quiet speed killer: 4.5 Flash can switch it
@@ -2317,10 +2399,15 @@ async function callProvider(
 		let streamed = false
 		let content: string | null
 		try {
-			content = await readStreamedContent(response, onDelta, () => {
-				streamed = true
-				watchdog.rearm(idleCeiling)
-			})
+			content = await readStreamedContent(
+				response,
+				onDelta,
+				() => {
+					streamed = true
+					watchdog.rearm(idleCeiling)
+				},
+				onReasoning,
+			)
 		} catch (error) {
 			watchdog.dispose()
 			const partial = (error as { partial?: string } | null)?.partial
@@ -2446,6 +2533,7 @@ async function readStreamedContent(
 	response: Response,
 	onDelta: (chunk: string, full: string) => void,
 	onActivity?: () => void,
+	onReasoning?: (piece: string, full: string) => void,
 ): Promise<string | null> {
 	const contentType = (response.headers.get('content-type') ?? '').toLowerCase()
 	if (contentType.includes('application/json')) return null
@@ -2454,6 +2542,7 @@ async function readStreamedContent(
 	let buffer = ''
 	let raw = ''
 	let full = ''
+	let fullReasoning = ''
 	// A stream that simply ends without [DONE] or a finish_reason was cut
 	// off mid-generation: such text is shown but never trusted as a
 	// completed answer, so no launcher action runs out of it.
@@ -2474,7 +2563,7 @@ async function readStreamedContent(
 		try {
 			const parsed = JSON.parse(data) as {
 				choices?: {
-					delta?: { content?: string }
+					delta?: { content?: string; reasoning?: string; reasoning_content?: string }
 					message?: { content?: string }
 					finish_reason?: string | null
 				}[]
@@ -2483,6 +2572,14 @@ async function readStreamedContent(
 			if (choice?.finish_reason) sawTerminal = true
 			if (choice?.finish_reason === 'length') hitLimit = true
 			const piece = choice?.delta?.content ?? choice?.message?.content
+			// Reasoning tokens (OpenRouter `reasoning`, GLM `reasoning_content`)
+			// ride the same stream: the player may unfold the model's thinking
+			// while it is still being written.
+			const reasonPiece = choice?.delta?.reasoning ?? choice?.delta?.reasoning_content
+			if (reasonPiece) {
+				fullReasoning += reasonPiece
+				onReasoning?.(reasonPiece, fullReasoning)
+			}
 			if (piece) {
 				full += piece
 				onDelta(piece, full)
@@ -2576,6 +2673,7 @@ async function callProviderWithRetry(
 	onDelta?: (chunk: string, full: string) => void,
 	fastPath = false,
 	ceilingMs?: number,
+	onReasoning?: (piece: string, full: string) => void,
 ): Promise<string> {
 	const peak = providerId === 'zai' && zaiPeakHoursNow() && !fastPath
 	// Small talk never waits out a queue: no retries at all - one attempt
@@ -2597,6 +2695,7 @@ async function callProviderWithRetry(
 				stitched,
 				fastPath,
 				ceilingMs,
+				onReasoning,
 			)
 			return prefix + text
 		} catch (error) {
@@ -2644,6 +2743,7 @@ function hedgedCall(
 	fastPath: boolean,
 	delayMs: number,
 	ceilingMs?: number,
+	onReasoning?: (piece: string, full: string) => void,
 ): Promise<{ text: string; provider: string }> {
 	return new Promise((resolve, reject) => {
 		const racers = new Map<string, AbortController>()
@@ -2670,7 +2770,12 @@ function hedgedCall(
 						if (full && claim(id)) onDelta(chunk, full)
 					}
 				: undefined
-			callProviderWithRetry(id, payload, controller.signal, delta, fastPath, ceilingMs)
+			const reasoning = onReasoning
+				? (piece: string, full: string) => {
+						if (claim(id)) onReasoning(piece, full)
+					}
+				: undefined
+			callProviderWithRetry(id, payload, controller.signal, delta, fastPath, ceilingMs, reasoning)
 				.then((text) => {
 					if (claim(id)) resolve({ text, provider: id })
 				})
@@ -2812,6 +2917,8 @@ export interface AiRequest {
 	onThought?: (text: string) => void
 	/** Live text as it is generated, so the chat can draw the reply in flight. */
 	onDelta?: (chunk: string, full: string) => void
+	/** Live reasoning tokens while the model thinks, for the thinking panel. */
+	onReasoning?: (piece: string, full: string) => void
 	/** Small talk: pocket prompt, short ceiling, no tool catalogue. */
 	fastPath?: boolean
 }
@@ -3314,6 +3421,7 @@ async function aiCompleteTurn(request: AiRequest): Promise<AiResult> {
 									fastPath,
 									fastPath ? 3500 : round > 0 ? 12000 : 8000,
 									ceiling,
+									request.onReasoning,
 								)
 								raw = answer.text
 								if (answer.provider !== providerId) {
@@ -3332,6 +3440,7 @@ async function aiCompleteTurn(request: AiRequest): Promise<AiResult> {
 									request.onDelta,
 									fastPath,
 									ceiling,
+									request.onReasoning,
 								)
 							}
 						} catch (error) {
@@ -3347,6 +3456,7 @@ async function aiCompleteTurn(request: AiRequest): Promise<AiResult> {
 									turnSignal,
 									request.onDelta,
 									fastPath,
+									request.onReasoning,
 								)
 							} else {
 								throw error
@@ -4693,6 +4803,34 @@ registerAiToolHandler(async (tool, args) => {
 			return `Не установилось: ${String(error).slice(0, 200)}`
 		}
 	}
+	if (tool === 'system_status') {
+		const lines: string[] = []
+		try {
+			const processes = (await invoke('plugin:process|process_get_all')) as {
+				instance_name: string
+				account_name: string
+				start_time: string
+			}[]
+			if (processes.length > 0) {
+				lines.push(
+					`Игра запущена (${processes.length}): ${processes
+						.map((p) => `«${p.instance_name}» (аккаунт ${p.account_name})`)
+						.join('; ')}`,
+				)
+			} else {
+				lines.push('Игра НЕ запущена (Minecraft закрыт)')
+			}
+		} catch (error) {
+			lines.push(`Запущенные игры не узнал: ${String(error).slice(0, 120)}`)
+		}
+		try {
+			const hosting = await runTool('hosting_list', '')
+			lines.push(`Серверы: ${hosting.slice(0, 600)}`)
+		} catch {
+			lines.push('Серверы не опросились')
+		}
+		return lines.join('\n')
+	}
 	if (tool === 'list_instances') {
 		const instances = await list()
 		if (instances.length === 0) return 'Сборок пока нет'
@@ -5302,6 +5440,8 @@ export interface AgentTurnState {
 	images: string[]
 	mods: AiModCard[]
 	jars: AiJarCard[]
+	/** Files the agent handed over as installable attachments. */
+	files: AiFileCard[]
 	polls: AiPoll[]
 	skins: AiSkinCard[]
 	wikis: AiWikiCard[]
@@ -5316,6 +5456,7 @@ export const agentTurn = ref<AgentTurnState>({
 	images: [],
 	mods: [],
 	jars: [],
+	files: [],
 	polls: [],
 	skins: [],
 	wikis: [],
@@ -5334,6 +5475,24 @@ export const agentQueue = ref<QueuedTurn[]>([])
  * live in the "Процесс размышления" card - the model's own words between
  * tool rounds plus one short line per finished tool call. */
 export const agentThoughts = ref<string[]>([])
+
+/** What the model is thinking this very moment (reasoning tokens): the
+ * chat draws it live in the thinking panel while the run works. */
+export const agentReasoning = ref('')
+let reasoningRoundBreak = false
+
+/** Appends one reasoning piece; a long run keeps a readable tail. */
+export function noteAgentReasoning(piece: string): void {
+	if (!piece) return
+	const prefix = reasoningRoundBreak ? '\n\n' : ''
+	reasoningRoundBreak = false
+	agentReasoning.value = (agentReasoning.value + prefix + piece).slice(-60000)
+}
+
+/** The next reasoning block belongs to a new round of the run. */
+export function breakAgentReasoning(): void {
+	reasoningRoundBreak = true
+}
 
 /** Appends one thought line, keeping the buffer small. */
 export function noteAgentThought(line: string): void {
@@ -5504,6 +5663,7 @@ function resetTurnState(): void {
 		images: [],
 		mods: [],
 		jars: [],
+		files: [],
 		polls: [],
 		skins: [],
 		wikis: [],
@@ -5511,6 +5671,8 @@ function resetTurnState(): void {
 		task: null,
 	}
 	agentThoughts.value = []
+	agentReasoning.value = ''
+	reasoningRoundBreak = false
 }
 
 async function runAgentTurn(text: string, files: AttachedFile[]): Promise<void> {
@@ -5629,9 +5791,14 @@ async function runAgentTurn(text: string, files: AttachedFile[]): Promise<void> 
 				// and a turn with no commands leaves nothing behind.
 				if (visible && agentTurn.value.steps.length > 0) stepThoughtLive(visible)
 			},
+			onReasoning: (piece) => {
+				agentPhase.value = 'thinking'
+				noteAgentReasoning(piece)
+			},
 			onThought: (thought) => stepThought(thought),
 			onActionStart: (tool, args) => {
 				agentPhase.value = 'working'
+				breakAgentReasoning()
 				// What streamed before the command is now a thought of this
 				// round, drawn in the steps - not a reply half-written.
 				agentStreaming.value = ''
@@ -5674,6 +5841,12 @@ async function runAgentTurn(text: string, files: AttachedFile[]): Promise<void> 
 						(jar) => !agentTurn.value.jars.some((existing) => existing.path === jar.path),
 					)
 					agentTurn.value = { ...agentTurn.value, jars: [...agentTurn.value.jars, ...fresh] }
+				}
+				if (cards.files.length > 0) {
+					const fresh = cards.files.filter(
+						(file) => !agentTurn.value.files.some((existing) => existing.path === file.path),
+					)
+					agentTurn.value = { ...agentTurn.value, files: [...agentTurn.value.files, ...fresh] }
 				}
 				if (cards.polls.length > 0) {
 					agentTurn.value = {
@@ -5735,6 +5908,7 @@ async function runAgentTurn(text: string, files: AttachedFile[]): Promise<void> 
 						images: agentTurn.value.images,
 						mods: agentTurn.value.mods,
 						jars: agentTurn.value.jars,
+						files: agentTurn.value.files,
 						polls: agentTurn.value.polls,
 						skins: agentTurn.value.skins,
 						wikis: agentTurn.value.wikis,

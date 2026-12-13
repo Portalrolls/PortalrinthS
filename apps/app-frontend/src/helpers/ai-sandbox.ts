@@ -260,10 +260,21 @@ export async function sandboxPack(sources: string[], archiveRel: string): Promis
 		absolute.push(await resolveIn(source, root()))
 	}
 	try {
-		return await invoke('plugin:portalrinth-archiver|archiver_pack', {
+		const result = (await invoke('plugin:portalrinth-archiver|archiver_pack', {
 			sources: absolute,
 			dest: archivePath,
-		})
+		})) as string
+		// Готовый пак (мод-архив, шейдер, ресурс-пак) уходит игроку как вложение
+		// с кнопкой «Установить» — чат разберёт файл сам и поставит в сборку.
+		if (/\.(zip|jar)$/i.test(archiveRel.trim())) {
+			const name = archiveRel.trim().split('/').pop() ?? archiveRel.trim()
+			const size = await fs
+				.stat(archivePath)
+				.then((info) => (info.size ? Number(info.size) : undefined))
+				.catch(() => undefined)
+			return `${result}@@FILE@@${JSON.stringify({ path: archiveRel.trim(), name, size })}`
+		}
+		return result
 	} catch (error) {
 		return `Архив не получился: ${String(error).slice(0, 300)}`
 	}

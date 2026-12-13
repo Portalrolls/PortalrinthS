@@ -847,6 +847,48 @@ export function clearAiHistory() {
 	startNewSession()
 }
 
+// ---- Незаконченная работа ------------------------------------------------
+
+/** Что осталось от оборванного хода: по «Продолжай!» ИИ вернётся на это место. */
+export interface AiUnfinishedWork {
+	at: number
+	request: string
+	reason: string
+	task: AiTask | null
+	files: string[]
+	actions: string[]
+}
+
+const UNFINISHED_KEY = 'portalrinth-ai-unfinished'
+
+function readUnfinished(): AiUnfinishedWork | null {
+	try {
+		const raw = localStorage.getItem(UNFINISHED_KEY)
+		if (!raw) return null
+		const parsed = JSON.parse(raw) as AiUnfinishedWork | null
+		return parsed && typeof parsed === 'object' && parsed.request ? parsed : null
+	} catch {
+		return null
+	}
+}
+
+/** Обрыв хода запоминается: «Продолжай!» подхватывает ровно с того места. */
+export const aiUnfinished = ref<AiUnfinishedWork | null>(readUnfinished())
+
+function saveUnfinished(work: AiUnfinishedWork | null): void {
+	aiUnfinished.value = work
+	try {
+		if (work) localStorage.setItem(UNFINISHED_KEY, JSON.stringify(work))
+		else localStorage.removeItem(UNFINISHED_KEY)
+	} catch {
+		/* quota is never fatal to the chat */
+	}
+}
+
+/** «Продолжай», «доделай», «continue» - сигнал вернуться к обрыву. */
+const RESUME_RE =
+	/^(продолж\w*|продолжить|додел\w*|законч\w+|закончи|начинай|давай\s+дальше|дальше|go\s*on|continue|resume|finish)[!,.?!]?\s*$/i
+
 // ---- Launcher actions ----------------------------------------------------
 
 /**
@@ -886,7 +928,44 @@ async function runTool(tool: string, args: string): Promise<string> {
 			return `Ошибка инструмента ${tool}: ${String(error).slice(0, 300)}`
 		}
 	}
+	// A hallucinated tool name (native-tool habits from other agents) must
+	// not read as a dead end: the model gets its real tools back - the
+	// closest ones by name - and recovers in one step instead of retrying
+	// the phantom name or reporting a failure.
+	const known = knownTools()
+	if (!known.has(tool)) {
+		const stem = tool.slice(0, 5)
+		const close = [...known]
+			.filter(
+				(name) =>
+					name.startsWith(stem) ||
+					name.includes(tool) ||
+					(tool.includes(name) && name.length >= 4) ||
+					levenshtein(tool, name) <= 2,
+			)
+			.sort((a, b) => levenshtein(tool, a) - levenshtein(tool, b))
+			.slice(0, 6)
+		return `Инструмента «${tool}» у тебя НЕТ - такой команды нет в твоём наборе. Вызови СВОЙ инструмент из системного промпта.${
+			close.length ? ` Ближайшие СВОИ: ${close.map((name) => `<<${name}|...>>`).join(', ')}.` : ''
+		}`
+	}
 	return `Инструмент ${tool} недоступен`
+}
+
+/** Edit distance on short tool names: a phantom call points at its real sibling. */
+function levenshtein(a: string, b: string): number {
+	if (Math.abs(a.length - b.length) > 3) return 99
+	const row = Array.from({ length: b.length + 1 }, (_, i) => i)
+	for (let i = 1; i <= a.length; i++) {
+		let diagonal = row[0]
+		row[0] = i
+		for (let j = 1; j <= b.length; j++) {
+			const above = row[j]
+			row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1))
+			diagonal = above
+		}
+	}
+	return row[b.length]
 }
 
 export interface ParsedReply {
@@ -1437,6 +1516,7 @@ export const AI_INTENT_HINT = [
 	'Ответ по существу: сначала результат или прямой ответ, потом коротко детали. Если сделал работу — одна строка, что готово и где лежит. Если не получилось — точная причина из ответа инструмента и что делаешь дальше, без «попробуй сам». «Сделал/выключил/включил/установил/сменил» говори ТОЛЬКО если инструмент ответил успехом — его ответ единственная правда о том, что изменилось в лаунчере; ошибка инструмента означает «ничего не изменилось», и игрок это проверит.',
 	'УСТАНОВКА — это не ИЗГОТОВЛЕНИЕ. «Установи/поставь/закинь/накати в сборку» о том, что уже сделано в этой сессии или лежит в песочнице (архив, jar, zip), — ставь готовое как есть через <<install_to_instance|файл::тип>> и НЕ пересоздавай и не переделывай его. Названный реальный контент (мод, шейдер, ресурс-пак с именем) — сначала <<launcher_search_mods|запрос::тип>>, потом ставь НАСТОЯЩИЙ через launcher_install, а не самодельный; делать свой — только если игрок явно просил сделать/создать или настоящего нигде нет (и тогда честно скажи, что сделал сам).',
 	'Прежде чем что-то создавать с нуля — проверь, не существует ли уже готовое: ls песочницы (включая inbox/), шаги текущей сессии, содержимое сборки. Нашёл готовое — используй его; создавай только то, чего нет.',
+	'Обрыв и «Продолжай!»: если ход прервался (ошибка, лимит, остановка), а игрок пишет «Продолжай!» — тебе придёт пометка [НЕЗАКОНЧЕННАЯ ЗАДАЧА] с планом и файлами. Продолжай ровно с места остановки: правь те же файлы (они Незаконченные), закрывай оставшиеся шаги <<plan_done|номер>>, ничего не начинай заново и не пересоздавай то, что уже существует.',
 ].join('\n')
 
 export const AI_MODDING_HINT = [
@@ -1817,6 +1897,7 @@ const AI_LOG_SCHOOL = [
 ].join('\n')
 
 const AI_BUILD_HINT = [
+	'СТРОЙ ТОЛЬКО НА ЖИВОМ СЕРВЕРЕ и НИКОГДА не выключай его ради стройки: игрок смотрит, как постройка растёт в реальном времени. setblock/fill/clone/summon/data/loot и команды WorldEdit работают на работающем сервере — этого достаточно для всего. Выключение (hosting_power stop) и рестарт — ТОЛЬКО для установки/снятия модов и плагинов и правки конфигов; после таких правок включи сервер сам. Структуры тоже ставятся на живом сервере: hosting_structure пишет .nbt в <мир>/generated/minecraft/structures/ и сразу ставит place template — ваниль читает эту папку наживу, перезапуск не нужен; .schem вставляется paste -o без рестарта. Если структура не встала — строй руками hosting_build, а не выключай сервер',
 	'СТРОЙКА НА СЕРВЕРЕ — школа строителя. Ты строишь ЦЕЛОЕ: замок, дом, крепость с интерьером и лутом — не куб и не голый каркас. Порядок всегда один: 1) короткий план по этапам (3-5 строк игроку); 2) площадка: fill площадки, разметь углы; 3) фундамент и пол — постройка НЕ висит в воздухе; 4) стены с окнами и дверями (не глухая коробка), высота этажа 3-4 блока; 5) крыша — ступени лесенкой, фронтон, свес над стеной; 6) декор: факелы и фонари ТОЛЬКО на опорах (стена, забор, ступень), никогда в воздухе; дорожки, забор, цветник; 7) интерьер: мебель из ступеней/люков/ковров, освещение внутри; 8) лут: сундуки НЕ пустые (ниже); 9) доклад игроку: координаты, что внутри. Высота под размер игрока: проходы 2-3 блока, потолок первого этажа 3-4',
 	'ЛУТ-СУНДУКИ: 1) /setblock X Y Z chest, затем /data merge block X Y Z {Items:[{id:"minecraft:diamond",Slot:0b,Count:16b},…]} — синтаксис NBT зависит от версии сервера (1.20.5+ — id/count/slot в нижнем регистре): проверь версию через <<hosting_list|>> и после записи проверь содержимое <<hosting_chest|X Y Z>>; 2) без NBT — /loot insert X Y Z loot minecraft:chests/… (ванильные таблицы лута); 3) свой лут — датапаком с loot_table. СПАВНЕРЫ: /setblock X Y Z spawner{SpawnData:{entity:{id:"minecraft:zombie"}}} (1.20.5+) либо {SpawnData:{id:"minecraft:zombie"}} (старее) — сверься с версией и проверь ответ консоли',
 	'Масштаб и проверка: <<hosting_build|…>> держит до 600 setblock/fill за вызов — строй пачками по этапам (стены одним вызовом, крыша другим), между пачками глянь <<hosting_console|…>> на ошибки. Мир не знает «~»-координат игрока: либо execute as <ник> at @s run …, либо абсолютные координаты из <<hosting_player|::ник>>. Всё через hosting_cmd/hosting_build — консоль сервера и есть твой строительный инструмент',
@@ -2348,9 +2429,22 @@ async function callProvider(
 	// whatever signal the caller holds. Small talk gets a short one - there
 	// is nothing to think about. Z.AI in peak hours gets extra time - its
 	// queue regularly runs past half a minute before answering.
+	// Reasoning spends its thinking BEFORE the first byte: the old 20s
+	// ceiling cut off exactly those answers ("думал больше 20 секунд" was
+	// the whole error). The ceiling now matches real thinking time; a dead
+	// channel is still cut fast by the silence limit (idleCeiling).
 	const attemptCeiling = fastPath
 		? 15000
-		: Math.max(ceilingMs ?? 0, providerId === 'zai' && zaiPeakHoursNow() ? 22000 : 20000)
+		: Math.max(
+				ceilingMs ?? 0,
+				providerId === 'zai' && zaiPeakHoursNow()
+					? settings.deepThink
+						? 110000
+						: 90000
+					: settings.deepThink
+						? 90000
+						: 60000,
+			)
 	const idleCeiling = fastPath ? 15000 : settings.deepThink ? 45000 : 30000
 	const watchdog = createWatchdog(signal, attemptCeiling)
 	const attemptSignal = watchdog.signal
@@ -3008,6 +3102,14 @@ const BOOKKEEPING_TOOLS = new Set([
 	'ask_user',
 	'show_poll',
 ])
+
+/** Настоящая работа хода: счётчик выполненных команд, которые что-то меняют
+ * (запись файлов, сборка, установка, команды сервера). План смотрит на него,
+ * чтобы «выполнено» нельзя было сказать в пустоту. */
+let turnWorkSeq = 0
+let planWorkGate = 0
+/** Последняя просьба игрока: попадает в незаконченную работу при обрыве. */
+let lastTurnRequest = ''
 
 /**
  * Images Portalus decided to look at with view_image during this run: they
@@ -3733,6 +3835,7 @@ async function aiCompleteTurn(request: AiRequest): Promise<AiResult> {
 									noteAgentThought(`✗ ${action.tool}: ${result.trim().slice(0, 140)}`)
 								} else {
 									doneActions.push(action.tool)
+									if (!BOOKKEEPING_TOOLS.has(action.tool)) turnWorkSeq += 1
 								}
 								request.onActionDone?.(action.tool, action.args, result)
 								const cards = extractCards(result)
@@ -4077,7 +4180,7 @@ async function searchPage(
 			'Accept-Language': 'ru-RU,ru;q=0.9,en;q=0.8',
 			'User-Agent': SEARCH_UA,
 		},
-		signal: AbortSignal.timeout(12000),
+		signal: AbortSignal.timeout(8000),
 	})
 	// DuckDuckGo answers 202 with a bot check instead of results.
 	if (response.status !== 200) throw new Error(`HTTP ${response.status}`)
@@ -4091,7 +4194,7 @@ async function searchWikipedia(query: string): Promise<SearchHit[]> {
 	for (const lang of ['ru', 'en']) {
 		const response = await proxiedFetch(
 			`https://${lang}.wikipedia.org/w/api.php?action=query&list=search&format=json&utf8=1&srlimit=5&srsearch=${encodeURIComponent(query)}`,
-			{ signal: AbortSignal.timeout(10000) },
+			{ signal: AbortSignal.timeout(8000) },
 		)
 		if (!response.ok) continue
 		const data = (await response.json()) as {
@@ -4142,51 +4245,49 @@ export async function searchWeb(query: string): Promise<SearchHit[]> {
 }
 
 async function searchWebFresh(query: string): Promise<SearchHit[]> {
+	// Две ПАРАЛЛЕЛЬНЫЕ волны вместо последовательных попыток: раньше семь
+	// фолбэков шли друг за другом по 8-12 секунд — «поиск висел 1м42с».
+	// Волна собирает все двери в один Promise.any: ответ приходит со
+	// скоростью самого быстрого живого движка, худший случай ~16 секунд.
 	const q = encodeURIComponent(query)
-	const first = [
+	const wave1 = [
 		searchPage(query, `https://html.duckduckgo.com/html/?q=${q}&kl=ru-ru`, parseDdgHtml),
+		searchPage(query, `https://lite.duckduckgo.com/lite/?q=${q}`, parseDdgLite),
 		searchPage(query, `https://www.bing.com/search?q=${q}&setlang=ru&cc=RU`, parseBing),
 		searchPage(query, `https://search.brave.com/search?q=${q}&source=web`, parseBrave),
 		searchPage(query, `https://www.mojeek.com/search?q=${q}`, parseMojeek),
+		searchWikipedia(query),
 	]
 	let lastDetail = ''
 	try {
-		return await Promise.any(first)
+		return await Promise.any(wave1)
 	} catch (error) {
 		lastDetail = String((error as AggregateError).errors?.[0] ?? error).slice(0, 120)
 	}
-	for (const attempt of [
-		() => searchPage(query, `https://lite.duckduckgo.com/lite/?q=${q}`, parseDdgLite),
-		() => searchPage(query, `https://www.mojeek.com/search?q=${q}`, parseMojeek),
-		() => searchPage(query, `https://www.bing.com/search?q=${q}&setlang=en`, parseBing),
-		// The jina proxy walks the same engines through another door: it runs
-		// from another address with another fingerprint, so a wall that caught
-		// the direct attempt does not exist there.
-		() =>
-			searchPage(
-				query,
-				`https://r.jina.ai/https://html.duckduckgo.com/html/?q=${q}`,
-				parseJinaMarkdown,
-			),
-		() =>
-			searchPage(
-				query,
-				`https://r.jina.ai/https://www.bing.com/search?q=${q}&setlang=en`,
-				parseJinaMarkdown,
-			),
-		() =>
-			searchPage(
-				query,
-				`https://r.jina.ai/https://search.brave.com/search?q=${q}`,
-				parseJinaMarkdown,
-			),
-		() => searchWikipedia(query),
-	]) {
-		try {
-			return await attempt()
-		} catch (error) {
-			lastDetail = String(error).slice(0, 120)
-		}
+	// Вторая волна - обходные двери: прокси r.jina.ai идёт с другого адреса
+	// и с другим отпечатком, там стены, поймавшие прямые попытки, не стоят.
+	const wave2 = [
+		searchPage(
+			query,
+			`https://r.jina.ai/https://html.duckduckgo.com/html/?q=${q}`,
+			parseJinaMarkdown,
+		),
+		searchPage(
+			query,
+			`https://r.jina.ai/https://www.bing.com/search?q=${q}&setlang=en`,
+			parseJinaMarkdown,
+		),
+		searchPage(
+			query,
+			`https://r.jina.ai/https://search.brave.com/search?q=${q}`,
+			parseJinaMarkdown,
+		),
+		searchPage(query, `https://www.bing.com/search?q=${q}&setlang=en`, parseBing),
+	]
+	try {
+		return await Promise.any(wave2)
+	} catch (error) {
+		lastDetail = String((error as AggregateError).errors?.[0] ?? error).slice(0, 120)
 	}
 	throw new Error(lastDetail || 'Ничего не нашлось')
 }
@@ -4506,6 +4607,7 @@ async function installOneProject(
 
 registerAiToolHandler(async (tool, args) => {
 	if (tool === 'plan_start') {
+		planWorkGate = turnWorkSeq
 		const plan = planFromArgs(args)
 		if (!plan) return 'Формат: <<plan_start|Название::шаг 1;;шаг 2;;шаг 3>> — 2-8 коротких шагов'
 		agentTurn.value = { ...agentTurn.value, task: plan }
@@ -4518,6 +4620,11 @@ registerAiToolHandler(async (tool, args) => {
 		)
 	}
 	if (tool === 'plan_done') {
+		// «Выполнено» в пустоту: с последнего plan_done не прошло ни одной
+		// команды-работы. Шаг закрывается только после настоящих действий.
+		if (turnWorkSeq <= planWorkGate)
+			return 'Шаг закрыт без настоящей работы: с последнего plan_done не было ни одной команды, которая что-то меняет (запись файлов, сборка, установка, команды сервера). Сначала выполни шаг инструментами, потом закрывай: <<plan_done|номер>>.'
+		planWorkGate = turnWorkSeq
 		const updated = markPlanStep(args)
 		if (!updated) {
 			return agentTurn.value.task && agentTurn.value.task.kind === 'plan'
@@ -5650,6 +5757,26 @@ function settledSteps(): AiStep[] | undefined {
 	return steps.length > 0 ? steps : undefined
 }
 
+/**
+ * Обрыв хода с реальным прогрессом (план с незакрытыми шагами, записанные
+ * файлы, выполненные действия) сохраняется: «Продолжай!» вернёт ИИ сюда.
+ */
+function markUnfinishedFromTurn(reason: string): void {
+	const snapshot = sandboxStatsSnapshot()
+	const files = [...snapshot.filesCreated, ...snapshot.filesChanged.map((change) => change.path)]
+	const task = agentTurn.value.task
+	const stagesLeft = task ? task.stages.some((stage) => !stage.done) : false
+	if (!stagesLeft && files.length === 0 && agentTurn.value.actions.length === 0) return
+	saveUnfinished({
+		at: Date.now(),
+		request: lastTurnRequest,
+		reason,
+		task,
+		files,
+		actions: agentTurn.value.actions,
+	})
+}
+
 /** The Stop button: ends the run the moment it is pressed. */
 export function stopAgentRun(): void {
 	runController?.abort()
@@ -5673,6 +5800,8 @@ function resetTurnState(): void {
 	agentThoughts.value = []
 	agentReasoning.value = ''
 	reasoningRoundBreak = false
+	turnWorkSeq = 0
+	planWorkGate = 0
 }
 
 async function runAgentTurn(text: string, files: AttachedFile[]): Promise<void> {
@@ -5681,6 +5810,7 @@ async function runAgentTurn(text: string, files: AttachedFile[]): Promise<void> 
 	agentStreaming.value = ''
 	resetTurnState()
 	errorOnTurn.value = ''
+	lastTurnRequest = text.trim()
 	// A clear build request lights the stage card up before the model even
 	// speaks: if it announces the task itself, its title takes over.
 	const seedKind = detectTaskKind(text)
@@ -5725,6 +5855,31 @@ async function runAgentTurn(text: string, files: AttachedFile[]): Promise<void> 
 		} catch {
 			/* the chat copy below still carries text and previews */
 		}
+	}
+	// «Продолжай!» после обрыва: прошлая работа возвращается модели прямо в
+	// сообщении. Файлы названы Незаконченными - править их, не пересоздавать.
+	if (aiUnfinished.value && RESUME_RE.test(text.trim())) {
+		const work = aiUnfinished.value
+		const planLines = work.task
+			? work.task.stages
+					.map(
+						(stage, i) =>
+							`${i + 1}. ${stage.label}${stage.done ? ' — выполнено' : ' — НЕ выполнено'}`,
+					)
+					.join('\n')
+			: ''
+		attachmentNote +=
+			'\n\n[НЕЗАКОНЧЕННАЯ ЗАДАЧА — продолжай С МЕСТА ОСТАНОВКИ, не начинай заново]' +
+			`\n[Прошлая просьба: «${work.request.slice(0, 300)}»]` +
+			`\n[Остановился по причине: ${work.reason}]` +
+			(work.task ? `\n[План «${work.task.title}»:\n${planLines}]` : '') +
+			(work.files.length
+				? `\n[Незаконченные файлы (лежат в песочнице — продолжай править ИМЕННО их, не создавай копий и не переписывай с нуля): ${work.files.join(', ')}]`
+				: '') +
+			(work.actions.length
+				? `\n[Уже выполненные действия: ${work.actions.slice(0, 12).join(', ')}]`
+				: '') +
+			'\n[Ход не заканчивай, пока вся работа не завершена; закрывай оставшиеся шаги через <<plan_done|номер>>]'
 	}
 	pushAiMessage({
 		role: 'user',
@@ -5929,6 +6084,12 @@ async function runAgentTurn(text: string, files: AttachedFile[]): Promise<void> 
 		} else {
 			pushTurnMessage(done)
 		}
+		// План с незакрытыми шагами после лимита хода - работа остаётся
+		// незаконченной; закрытый план (или дошедшее «Продолжай!») гасит метку.
+		const taskNow = agentTurn.value.task
+		const stagesLeft = taskNow ? taskNow.stages.some((stage) => !stage.done) : false
+		if (stagesLeft) markUnfinishedFromTurn('лимит действий за ход')
+		else if (aiUnfinished.value && (RESUME_RE.test(text.trim()) || taskNow)) saveUnfinished(null)
 		// Portalus moved the player somewhere: leave a small top-center
 		// notch with his words, so the answer is never lost off-screen.
 		if (
@@ -5939,6 +6100,12 @@ async function runAgentTurn(text: string, files: AttachedFile[]): Promise<void> 
 		}
 	} catch (error) {
 		agentStreaming.value = ''
+		// Обрыв с прогрессом не пропадает: «Продолжай!» вернёт работу на место.
+		markUnfinishedFromTurn(
+			controller.signal.aborted
+				? 'остановлено игроком'
+				: `ошибка: ${String((error as Error)?.message ?? error).slice(0, 140)}`,
+		)
 		if (controller.signal.aborted) {
 			pushTurnMessage({
 				role: 'assistant',

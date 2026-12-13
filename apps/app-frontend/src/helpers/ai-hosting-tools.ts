@@ -958,12 +958,14 @@ registerAiToolHandler(async (tool, args) => {
 				].join('\n')
 			}
 
-			// .nbt/.mcstructure — ванильная структура: в <мир>/structures, затем place template
+			// .nbt/.mcstructure — ванильная структура. Папка <мир>/generated/minecraft/structures/
+			// читается ванилью НАЖИВУ: /place template находит файл сразу после записи, рестарт
+			// не нужен и сервер не выключаем — игрок видит, как постройка появляется в мире.
 			if (/\.(nbt|mcstructure)$/.test(path)) {
 				const world = await findWorldFolder(server)
 				if (!world)
 					return `Не нашёл папку мира на «${server.name}» (ищу level.dat). Список папок: <<hosting_files|${server.id}::.>>.`
-				const structures = `${world}/structures`
+				const structures = `${world}/generated/minecraft/structures`
 				await hosting_file_create_dir(server.id, structures).catch(() => undefined)
 				const written = await hosting_file_write(
 					server.id,
@@ -988,25 +990,32 @@ registerAiToolHandler(async (tool, args) => {
 					}
 				}
 				if (!at)
-					return `Структура ${name}.nbt записана в ${structures}/. Куда ставить? Дай координаты: <<hosting_structure|${server.id}::${url}::${name}::x y z>> (позицию игрока знает hosting_player).`
+					return `Структура ${name}.nbt записана в ${structures}/ (сервер продолжает работать). Куда ставить? Дай координаты: <<hosting_structure|${server.id}::${url}::${name}::x y z>> (позицию игрока знает hosting_player).`
 				const [x, y, z] = at
-				let answer = (
-					await runCommands(server, [`place template ${name} ${x} ${y} ${z}`], 300)
-				).map(stripHead)
-				if (answer.some((line) => COMMAND_ERROR_RE.test(line))) {
-					// Версии 1.19.4–1.20.1 называют ту же команду «place structure».
-					answer = (await runCommands(server, [`place structure ${name} ${x} ${y} ${z}`], 300)).map(
-						stripHead,
-					)
+				// Современные версии: place template minecraft:<имя>. Старые 1.19.4–1.20.1
+				// называют команду place structure и/или требуют имя без namespace.
+				const variants = [
+					`place template minecraft:${name} ${x} ${y} ${z}`,
+					`place template ${name} ${x} ${y} ${z}`,
+					`place structure minecraft:${name} ${x} ${y} ${z}`,
+					`place structure ${name} ${x} ${y} ${z}`,
+				]
+				let answer: string[] = []
+				for (const variant of variants) {
+					answer = (await runCommands(server, [variant], 300)).map(stripHead)
+					if (!answer.some((line) => COMMAND_ERROR_RE.test(line))) break
 				}
 				const errors = answer.filter((line) => COMMAND_ERROR_RE.test(line))
 				return [
-					`Структура ${name}.nbt → ${structures}/ на «${server.name}», ставлю в ${x} ${y} ${z}.`,
+					`Структура ${name}.nbt → ${structures}/ на «${server.name}», ставлю в ${x} ${y} ${z} на ЖИВОМ сервере — рестарт не нужен, игрок видит каждый блок.`,
 					answer.length ? `Консоль:\n${answer.slice(-6).join('\n')}` : '(сервер ничего не ответил)',
 					...(errors.length ? ['Ошибки:', ...errors.slice(0, 6)] : []),
-					'«Unknown template» — файл не ванильный .nbt; «Unknown command» у обоих вариантов — версия старше 1.19.4, тогда только hosting_build. Повернуть: <<hosting_cmd|сервер::place template ' +
-						`${name} ${x} ${y} ${z} 90` +
-						'>>.',
+					...(errors.length
+						? [
+								'Ни один вариант не прошёл: «Unknown template» — файл не ванильный .nbt (или structure-пак); тогда строй эту постройку hosting_build по её виду (view_image по картинке постройки). «Unknown command» у всех вариантов — версия старше 1.19.4, тогда только hosting_build.',
+							]
+						: []),
+					`Повернуть уже поставленную: <<hosting_cmd|сервер::place template minecraft:${name} ${x} ${y} ${z} 90>>.`,
 				].join('\n')
 			}
 

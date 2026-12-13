@@ -45,7 +45,12 @@ import {
 } from './ai-sandbox'
 import { bytesToBase64 } from './ai-sandbox'
 import { get_default_user, users } from './auth'
-import { curseforgeFiles, installCurseforgeMod, searchCurseforge } from './curseforge-api'
+import {
+	curseforgeFiles,
+	curseforgeKindFor,
+	installCurseforgeMod,
+	searchCurseforge,
+} from './curseforge-api'
 import { get, list } from './instance'
 import {
 	add_project_from_version,
@@ -1150,7 +1155,7 @@ export const AI_TOOLS_HINT = [
 	'Не обещай действия — выполняй. Любое «сейчас проверю», «давай посмотрю», «сделаю» должно идти ВМЕСТЕ с вызовом команды <<инструмент|аргумент>> в этом же ответе: вызвал команду — сам получишь результат и продолжай работу дальше. Ответ-обещание без команды — ошибка: игрок ждёт действие, а не слова. Не спрашивай разрешения сделать очевидное — просто делай и рассказывай, что получилось. Просьба из нескольких частей — это несколько задач подряд В ОДНОМ ходе: сделал первую — сразу делай вторую и остальные; ход не заканчивается, пока не сделано всё (или честно не объяснено, почему дальше нельзя). Заканчивать ход словами «сейчас посмотрю», «дальше сделаю» — провал: работай командами сейчас.',
 	'Свои интернет-инструменты (это ТВОИ инструменты, как у настоящего агента — через них ищи и изучай всё, что вне лаунчера; по умолчанию DuckDuckGo):',
 	'У ТЕБЯ ЕСТЬ ИНТЕРНЕТ. Никогда не пиши «у меня нет доступа к интернету», «я не могу искать» или «не могу открыть ссылку» — вызывай инструмент. Если поиск вернул мало — переформулируй запрос (короче, на английском) и ищи снова.',
-	'- <<web_search|запрос>> — поиск в интернете (DuckDuckGo + Bing + Brave + Wikipedia), вернёт ссылки, заголовки и описания; всегда проверяй факты поиском, не выдумывай. Результаты поиска ты видишь сам — опирайся на них и давай ссылки. Запрос — ключевые слова, не фраза игрока: «sodium 1.21 fabric`, «pack_format 1.21.4», а не «слушай а как сделать чтобы». Для модов/шейдеров добавляй версию и ядро; незнакомый exception ищи точным именем класса',
+	'- <<web_search|запрос>> — поиск в интернете (DuckDuckGo + Bing + Brave + Mojeek + Wikipedia), вернёт ссылки, заголовки и описания; всегда проверяй факты поиском, не выдумывай. Результаты поиска ты видишь сам — опирайся на них и давай ссылки. Запрос — ключевые слова, не фраза игрока: «sodium 1.21 fabric`, «pack_format 1.21.4», а не «слушай а как сделать чтобы». Для модов/шейдеров добавляй версию и ядро; незнакомый exception ищи точным именем класса',
 	'- <<web_fetch|url>> — прочитать страницу по ссылке (текст статьи + список картинок со ссылками)',
 	'- <<open_page|url>> — открыть страницу в браузере на компьютере игрока и одновременно получить её текст; используй, когда игрок просит «открой», «покажи статью», а также для Fandom/Minecraft Wiki. Ссылки на моды (Modrinth, CurseForge) в ответах открывает сам лаунчер — давай их обычными markdown-ссылками',
 	'- <<sandbox_download|url::путь в песочнице (необязательно)>> — скачать ЛЮБОЙ файл из интернета в песочницу (картинку, видео .mp4/.webm, музыку, архив, .jar, текстуру) до 300 МБ; если дать ссылку на страницу — сам найдёт на ней видео/картинку (og:video, og:image). Картинку игрок сразу увидит в чате. Видео с YouTube/TikTok напрямую не скачиваются — честно скажи и попроси прямую ссылку',
@@ -1256,6 +1261,7 @@ export const AI_LAUNCHER_HINT = [
 	'- <<instance_info|id или название>> — всё о сборке: версия Minecraft, ядро (лоадер) и его версия, откуда сборка (модпак Modrinth/CurseForge/вручную), сколько модов/ресурс-паков/шейдеров, с какого CDN файлы (cdn.modrinth.com, edge.forgecdn.net, локальные), что можно обновить, полный список. Пусто — выбранная сборка.',
 	'- <<create_instance|название::версия::ядро>> — создать сборку (ядро: fabric, forge, neoforge, quilt, vanilla), например <<create_instance|Выживание::1.21.1::fabric>>; дожидается полной установки и возвращается уже готовой',
 	'- <<install_modpack|id>> — поставить модпак как новую сборку (id с Modrinth или cf:ID с CurseForge); дожидается конца скачивания — после ответа сборка готова',
+	'СБОРКА ПОД ТЕМУ («собери сборку на хоррор», «сделай магическую сборку») — собирай САМ, это твоя работа: 1) create_instance (версию и ядро подбери сам: хоррор чаще Forge/NeoForge, магия Forge, лёгкое выживание Fabric — свежая версия лучше старой, если моды темы есть); 2) база всегда: оптимизация (Sodium/Embeddium + Lithium + FerriteCore, по ядру) — ищи и ставь первыми; 3) тему раскрывай поиском В ОБЕИХ платформах <<launcher_search_mods|запрос::mod>> — запросы пиши ПО-АНГЛИЙСКИ («horror mod», «cave dweller», «the knocker», «magic mod»), англ. выдача в разы богаче; ставь пачками <<launcher_install|id1,cf:123::тип>>, после каждой пачки проверяй <<instance_mods|сборка>>; 4) держи сборку цельной: 8-20 модов, всё ✓ под одну версию и ядро, ключевые моды темы + немного общего (еда, декор); 5) доклад: что поставлено списком-карточками [od|...]], какая версия и ядро, как запускать. Готовый большой модпак под тему — ищи <<launcher_search_mods|запрос::modpack>> и ставь целиком <<install_modpack|id>>.',
 	'- <<build_modpack|название::версия::ядро::мод1;;мод2;;…::rp:ресурс-пак;;shader:шейдер>> — СОБРАТЬ СВОЮ СБОРКУ целиком одной командой: создаст сборку и поставит все моды (по названиям, найдёт сам под версию и ядро), ресурс-паки и шейдеры (Iris/Oculus добавится сам), дожидается установки каждого. Версию можно оставить пустой — возьмётся последняя. Оптимизация (Sodium/Embeddium, Lithium, FerriteCore) добавится сама, если её нет в списке. Пример: <<build_modpack|Магия и техно::1.20.1::forge::create;;botania;;jei;;sodium::rp:fresh animations;;shader:complementary>>',
 	'Сборка по описанию: когда игрок описывает идею словами, одним словом («космос», «хоррор», «средневековье»), текстом или картинкой — сам продумай тему и собери. СНАЧАЛА <<sysinfo|>>: железо задаёт размер сборки — слабый ПК: 10–18 модов и усиленная оптимизация (Sodium/Embeddium, Lithium, ModernFix, FerriteCore), средний: 15–25, мощный: до 30–40; слабому — без тяжёлых шейдеров и лишних измерений. Атмосфера цельная, не переполненная: каждый мод работает на тему и дополняет остальные, а не сваливается кучей; всё под ОДНО ядро и версию, без известных конфликтов и дублей по назначению. Подбери 10–30 совместимых модов (основа + оптимизация + QoL: JEI/EMI, мини-карта, Sodium/Embeddium), ресурс-пак и шейдер под атмосферу, коротко объясни выбор и сразу вызывай build_modpack. По картинке: определи стиль/биом/эпоху и подбери под него. Дополнительно рекомендуй: обои (find_wallpaper), цвет/градиент лаунчера под тему, ссылки на вики модов.',
 	'Сборки без дублей: перед созданием глянь <<list_instances|>> — если сборка с таким именем уже есть, работай с ней (create_instance и install_modpack сами находят её по имени и НЕ создают вторую). Готовая сборка используется сразу, без всякого ожидания; если она ещё скачивается — инструменты вернут статус и НЕ зависнут: не жди сам, скажи игроку, что продолжишь после загрузки, и проверь <<instance_info|id>>. НИКОГДА не создавай сборку заново из-за ожидания.',
@@ -1371,6 +1377,8 @@ export const AI_CRAFT_HINT = [
 	'МОД (Fabric): корень проекта — fabric.mod.json рядом с папкой src/main/java. fabric.mod.json: {"schemaVersion":1, "id":"латиница_низкий_регистр", "version":"1.0.0", "name":"Имя", "entrypoints":{"main":["пакет.Класс"]}, "depends":{"fabricloader":">=0.15", "minecraft":"~1.21.1"}}. Класс implements ModInitializer, метод onInitialize — точка входа. Хуки в чужой код — Mixins (mixins.<id>.json + поле "mixins"). Forge — mods.toml в src/main/resources/META-INF, NeoForge — neoforge.mods.toml. Java 17 для MC 1.17-1.20.4, Java 21 для 1.20.5+. Скомпилируй: <<launcher_compile_java|папка-проекта::мод.jar::1.21.1>> — третьим аргументом ВСЕГДА версия Minecraft сборки; если javac в системе нет — собери .jar как zip через sandbox_pack и честно скажи, что для скомпилированного мода нужен JDK.',
 	'ШЕЙДЕР (Iris/OptiFine): в корне архива папка shaders/ с программами: gbuffers_terrain.vsh/.fsh (мир), gbuffers_textured (частицы), composite.fsh и final.fsh (пост-обработка: туман, тон, блум). shaders.properties — настройки и профили. Юниформы бери готовые: gbufferModelView, worldTime, cameraPosition, texcoord. GLSL #version 120-330: каждую скобку и точку с запятой проверяй — от опечатки шейдер не загрузится. pack.mcmeta в корне добавь.',
 	'ШЕЙДЕР-ПАК — это .zip, в КОРНЕ которого папка shaders/ (самая частая ошибка — двойная вложенность shaders/shaders/ — всегда проверяй распаковкой). Внутри shaders/: программы *.vsh (вершинные) и *.fsh (фрагментные) — gbuffers_terrain (мир), gbuffers_textured (частицы), gbuffers_basic (линии), composite и final (пост-обработка); каждый fsh в конце обязан писать gl_FragData[0] или out-переменную — без этого экран чёрный. shaders.properties даёт настройки в меню шейдера (profile., screen., sliders) — минимальному паку не обязателен. Готовые юниформы и сэмплеры: gbufferModelView, gbufferProjectionInverse, worldTime, cameraPosition, texcoord, colortex0 — цвет мира до пост-обработки. GLSL не прощает опечаток: шейдер с опечаткой просто не загрузится. Идея первого шейдера: final.fsh — тёплый тон, лёгкая виньетка и дистанционный туман. МАШИННАЯ ПРОВЕРКА: <<install_to_instance|файл::shaderpack>> сам распаковывает пак и проверяет каждый .vsh/.fsh (#version первой строкой, парные скобки, запись в gl_FragData[0]/out) — битый пак НЕ установится, а в ответе придёт список проблем по файлам: чини ровно их (sandbox_write целиком), пересобирай и ставь снова, пока проверка не пройдёт.',
+	'ШКОЛА ШЕЙДЕРОВ — меню настроек и переводы (опыт настоящих паков): настройки, которые игрок крутит в меню Iris/OptiFine, = shaders.properties: screen=<option.LIST> (страницы через точку, например screen=<curse_of_laziness>), sliders=OPTION1 OPTION2 (без #define!), profile.LOW/MEDIUM/HIGH=... — профили-пресеты; каждая #define OPTION в коде со значением-комментарием // [0.0 0.5 1.0] становится слайдером с ровно этими значениями, а #define без списка — кнопкой вкл/выкл. Переводы: lang/en_US.lang + ru_RU.lang, ключи option.NAME=Название, value.NAME.0=Первый (индексы — позиции в списке // [..]). OptiFine читает имя файла РЕГИСТРОЗАВИСИМО (en_US.lang), Iris — нижний регистр: кладёшь ОБА файла с одинаковым содержимым. Язык меню шейдера меняется ТОЛЬКО языком игры — опцию «язык» в шейдер не добавляй, она обманет игрока. Материалы и блоки — block.properties/item.properties (например: block.10071=minecraft:stained_glass, item.500=minecraft:lantern) — по ним делай цветной свет и особенности поверхностей.',
+	'УРОКИ ЖИВЫХ ШЕЙДЕРОВ — чужие баги не повторять: (1) стекло/лёд/витраж в translucent — альфу держи ванильной (плюс до 0.12 на блики, потолок 0.95): френель, добивающий alpha к 1 на скользящих углах, превращает стекло в глухую плоскость, которая меняет вид с ракурсом; (2) любой засвет от ламп (emitter glow, bloom) без проверки стен светит СКВОЗЬ стены — фильтруй по теням или воксельному свету комнаты, а цвет бери у самой комнаты, не у лампы; (3) динамический свет в руке — радиус привязывай к световому уровню предмета и делай мягкий спад (smoothstep), иначе на близких стенах рисуется жёсткий круг; (4) каждый пункт меню обязан реально менять #define: фиктивная опция-заглушка — обман, игрок проверит и увидит, что ничего не изменилось; (5) после правок перечитай каждый .fsh/.vsh по своей машине проверок — компилятора GLSL в песочнице нет, битая программа не загрузится вовсе.',
 	'РЕСУРС-ПАК: pack.mcmeta {"pack":{"pack_format":N, "description":"..."}} — N из твоей таблицы pack_format под версию игрока; assets/minecraft/textures/block|item/*.png, models/, sounds/ + sounds.json, lang/ru_ru.json и en_us.json (там, где переименования). Текстуры 16x16 — <<gen_image|описание::файл.png>> или нарисуй сам по пикселям через sandbox_write (PNG писать байтами нельзя — бери gen_image или проси картинку у игрока). Анимация текстуры — вертикальная полоса кадров + .mcmeta с frames рядом.',
 	'ДАТАПАК: pack.mcmeta (pack_format ДАТАПАКОВ, он другой!) + data/<namespace>/function/*.mcfunction (команды БЕЗ слэша), автозапуск через data/minecraft/tags/function/tick.json и load.json (в 1.21+ tags/function, раньше tags/functions — в файле перечисли свои функции). Рецепты data/<ns>/recipe/*.json, лут data/<ns>/loot_table/*.json, достижения advancement/. Название namespace — латиница.',
 	'ДАТАПАК-каркас на пальцах: pack.mcmeta {"pack":{"pack_format":48,"description":"…"}} + data/имя_пака/function/tick.mcfunction (команды БЕЗ слэша: effect @a minecraft:speed 1 1 true, give, summon, tellraw, execute as @e[...] run ...) + автозапуск data/minecraft/tags/function/tick.json {"values":["имя_пака:tick"]} и load.json {"values":["имя_пака:load"]}. load выполняется один раз при загрузке мира, tick — каждый тик (не клади туда тяжёлое). Рецепты data/<ns>/recipe/<имя>.json, лут data/<ns>/loot_table/<имя>.json. После установки датапака нужен /reload или перезаход в мир — скажи об этом игроку.',
@@ -2018,7 +2026,7 @@ interface ChatMessagePayload {
 /** Порядок символов, который уходит в модель как история разговора, прежде
     чем длинная сессия начнёт душить провайдера: сотни тысяч символов старых
     ходов — это медленные ответы, отказы по контексту и потерянные ходы. */
-const HISTORY_CHAR_BUDGET = 480_000
+const HISTORY_CHAR_BUDGET = 300_000
 /** Сколько свежих сообщений остаются целиком, даже если бюджет исчерпан: у
     задачи «здесь и сейчас» всегда есть полный контекст. */
 const HISTORY_KEEP_MIN = 20
@@ -2070,6 +2078,81 @@ function fitHistory(messages: ChatMessagePayload[]): ChatMessagePayload[] {
 		},
 		...messages.slice(cut),
 	]
+}
+
+/** Потолок веса всего запроса за ход (системный промпт + история + раунды
+    с инструментами), в символах. Раунды внутри хода растут без ограничений:
+    ответ модели несёт целые файлы из <<sandbox_write|файл::текст>>, а
+    результаты инструментов — простыни cat и логов. Мегабайтный запрос
+    провайдер либо молча душит за потолок попытки, либо тащит так долго,
+    что сгорает вся цепочка фолбэков — игрок сидит в «бесконечном думании».
+    Поэтому перед каждым вызовом модели ход поджимается: старые ответы
+    теряют тела команд (файлы остались в песочнице, их видно cat'ом),
+    старые результаты инструментов — сворачиваются в одну строку сути.
+    Свежие сообщения остаются целыми: модель работает по ним. */
+const TURN_PAYLOAD_BUDGET = 300_000
+/** Сколько последних сообщений хода всегда остаются целиком. */
+const TURN_KEEP_FULL = 8
+
+const sizeOfPayload = (message: ChatMessagePayload) =>
+	typeof message.content === 'string'
+		? message.content.length
+		: JSON.stringify(message.content ?? '').length
+
+/** Тела команд в старом ответе модели сжимаются до имени и огрызка
+    аргумента: «записал файл X» остаётся, двадцать килобайт текста — нет.
+    Регулярка опирается на правило промпта «внутри аргумента нет двойных >>»,
+    поэтому ленивый захват до первого >> корректен. */
+function condenseAssistantCommands(text: string): string {
+	return text.replace(/<<([a-z_]+)\|([\s\S]*?)>>/g, (match, tool: string, args: string) =>
+		args.length > 160 ? `<<${tool}|${args.slice(0, 160)}…>>` : match,
+	)
+}
+
+/** Результат инструмента сворачивается до шапки: что вызывали и чем
+    кончилось. Полные тексты модель при нужде перечитает инструментами. */
+function condenseToolNote(text: string): string {
+	const head = text.slice(0, 240)
+	return `${head}${text.length > head.length ? `… (сжато, всего ${text.length} симв.)` : ''}`
+}
+
+/**
+ * Поджимает ход, когда запрос распух: идёт с конца, последние
+ * TURN_KEEP_FULL сообщений не трогает, у более старых — тело команд
+ * у ответов модели и текст у результатов инструментов. Однопроходно:
+ * если после сжатия всё ещё больше бюджета, старые результаты режутся
+ * сильнее (до шапки 240 символов), дальше уже нечего резать без вреда
+ * для нити разговора.
+ */
+function condenseTurnPayload(
+	messages: ChatMessagePayload[],
+	turnAppendStart: number,
+): ChatMessagePayload[] {
+	const total = messages.reduce((sum, message) => sum + sizeOfPayload(message), 0)
+	if (total <= TURN_PAYLOAD_BUDGET) return messages
+	const out = messages.slice()
+	const keepFrom = Math.max(turnAppendStart, out.length - TURN_KEEP_FULL)
+	// Первый проход: тела команд в старых ответах модели.
+	let budget = total
+	for (let i = keepFrom - 1; i >= turnAppendStart && budget > TURN_PAYLOAD_BUDGET; i--) {
+		const message = out[i]
+		if (message.role !== 'assistant' || typeof message.content !== 'string') continue
+		const slim = condenseAssistantCommands(message.content)
+		if (slim.length >= message.content.length) continue
+		budget -= message.content.length - slim.length
+		out[i] = { ...message, content: slim }
+	}
+	// Второй проход: старые результаты инструментов до строки сути.
+	for (let i = keepFrom - 1; i >= turnAppendStart && budget > TURN_PAYLOAD_BUDGET; i--) {
+		const message = out[i]
+		if (message.role !== 'user' || typeof message.content !== 'string') continue
+		if (!/^(Результат |Такой вызов|НЕ ВЫПОЛНЕНЫ)/.test(message.content)) continue
+		const slim = condenseToolNote(message.content)
+		if (slim.length >= message.content.length) continue
+		budget -= message.content.length - slim.length
+		out[i] = { ...message, content: slim }
+	}
+	return out
 }
 
 /**
@@ -3110,6 +3193,11 @@ async function aiCompleteTurn(request: AiRequest): Promise<AiResult> {
 		]
 	}
 
+	// Всё, что appended после этой отметки — раунды инструментов этого
+	// хода: именно они распухают (файлы в командах, простыни результатов)
+	// и именно их поджимает condenseTurnPayload перед каждым вызовом.
+	const turnAppendStart = payload.length
+
 	// The fast lane runs on a clock of its own: 25 seconds for the whole
 	// turn, provider switches included. When it expires the honest error
 	// comes at once - a greeting is not worth more waiting than that.
@@ -3205,6 +3293,12 @@ async function aiCompleteTurn(request: AiRequest): Promise<AiResult> {
 						let raw: string
 						try {
 							agentPhase.value = 'thinking'
+							// Раунды накапливают простыни: перед каждым вызовом
+							// модели ход поджимается до бюджета, иначе длинная
+							// работа превращается в «бесконечное думание» —
+							// мегабайтный запрос душится потолком попытки на
+							// каждом провайдере цепочки.
+							payload = condenseTurnPayload(payload, turnAppendStart)
 							// Rounds after tools carry the search results in the
 							// payload and the model composes the answer from them:
 							// the default 30s ceiling kept killing these calls.
@@ -3797,6 +3891,29 @@ function parseBrave(html: string): SearchHit[] {
 	return hits
 }
 
+/**
+ * Mojeek: an independent engine with its own index, no bot wall for plain
+ * requests — the third door when DuckDuckGo shows a bot check and Bing and
+ * Brave answer empty. Result links are direct, snippet sits in p.s.
+ */
+function parseMojeek(html: string): SearchHit[] {
+	const hits: SearchHit[] = []
+	const pattern =
+		/<a[^>]*class="[^"]*\bob\b[^"]*"[^>]*href="(https?:\/\/[^"]+)"[^>]*>([\s\S]*?)<\/a>/g
+	let match = pattern.exec(html)
+	while (match && hits.length < 8) {
+		const rest = html.slice(pattern.lastIndex, pattern.lastIndex + 1200)
+		const snippet = /<p[^>]*class="s"[^>]*>([\s\S]*?)<\/p>/.exec(rest)
+		hits.push({
+			title: stripHtml(match[2]),
+			url: match[1].replace(/&amp;/g, '&'),
+			snippet: snippet ? stripHtml(snippet[1]).slice(0, 220) : undefined,
+		})
+		match = pattern.exec(html)
+	}
+	return hits
+}
+
 /** r.jina.ai returns DuckDuckGo results as Markdown: "[Title](url)" lines. */
 function parseJinaMarkdown(text: string): SearchHit[] {
 	const hits: SearchHit[] = []
@@ -3920,6 +4037,7 @@ async function searchWebFresh(query: string): Promise<SearchHit[]> {
 		searchPage(query, `https://html.duckduckgo.com/html/?q=${q}&kl=ru-ru`, parseDdgHtml),
 		searchPage(query, `https://www.bing.com/search?q=${q}&setlang=ru&cc=RU`, parseBing),
 		searchPage(query, `https://search.brave.com/search?q=${q}&source=web`, parseBrave),
+		searchPage(query, `https://www.mojeek.com/search?q=${q}`, parseMojeek),
 	]
 	let lastDetail = ''
 	try {
@@ -3929,11 +4047,27 @@ async function searchWebFresh(query: string): Promise<SearchHit[]> {
 	}
 	for (const attempt of [
 		() => searchPage(query, `https://lite.duckduckgo.com/lite/?q=${q}`, parseDdgLite),
+		() => searchPage(query, `https://www.mojeek.com/search?q=${q}`, parseMojeek),
 		() => searchPage(query, `https://www.bing.com/search?q=${q}&setlang=en`, parseBing),
+		// The jina proxy walks the same engines through another door: it runs
+		// from another address with another fingerprint, so a wall that caught
+		// the direct attempt does not exist there.
 		() =>
 			searchPage(
 				query,
 				`https://r.jina.ai/https://html.duckduckgo.com/html/?q=${q}`,
+				parseJinaMarkdown,
+			),
+		() =>
+			searchPage(
+				query,
+				`https://r.jina.ai/https://www.bing.com/search?q=${q}&setlang=en`,
+				parseJinaMarkdown,
+			),
+		() =>
+			searchPage(
+				query,
+				`https://r.jina.ai/https://search.brave.com/search?q=${q}`,
 				parseJinaMarkdown,
 			),
 		() => searchWikipedia(query),
@@ -4957,10 +5091,26 @@ registerAiToolHandler(async (tool, args) => {
 			/* Modrinth is down - CurseForge still gets asked below */
 		}
 		try {
-			const page = await searchCurseforge({ filter: query, pageSize: 4 })
+			// The build's version and loader ride along, so CurseForge answers
+			// with files that would actually run there — and every hit carries
+			// the same ✓/✗ verdict the Modrinth results do: latest_file exists
+			// only when CurseForge has a release for that exact version.
+			const cfKind = curseforgeKindFor(projectType)
+			const page = await searchCurseforge({
+				filter: query,
+				pageSize: 4,
+				...(cfKind ? { kind: cfKind } : {}),
+				...(build
+					? {
+							gameVersion: build.game_version,
+							loader: build.loader === 'vanilla' ? null : build.loader,
+						}
+					: {}),
+			})
 			for (const hit of page.hits ?? []) {
+				const fits = build ? hit.latest_file != null : null
 				lines.push(
-					`[CurseForge] ${hit.name} — id: cf:${hit.id}; автор: ${hit.author_name ?? '?'}; ${hit.summary?.slice(0, 100) ?? ''} (загрузок: ${hit.download_count ?? 0}); открыть: <<navigate|/curseforge/${hit.id}>>`,
+					`[CurseForge] ${hit.name} — id: cf:${hit.id}; автор: ${hit.author_name ?? '?'}; ${hit.summary?.slice(0, 100) ?? ''} (загрузок: ${hit.download_count ?? 0})${fits === null ? '' : fits ? ` ✓ подходит к «${build!.name}»` : ` ✗ НЕ подходит к «${build!.name}» (${build!.game_version} ${build!.loader})`}; открыть: <<navigate|/curseforge/${hit.id}>>`,
 				)
 				cards.push({
 					source: 'CurseForge',

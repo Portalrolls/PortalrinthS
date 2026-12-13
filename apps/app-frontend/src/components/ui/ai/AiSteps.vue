@@ -231,6 +231,9 @@ function subtitleOf(step: AiStep): string {
 		case 'gen_image':
 			return head(args)
 		case 'sandbox_write':
+		case 'sandbox_edit':
+		case 'sandbox_image_edit':
+		case 'instance_edit':
 		case 'sandbox_pack':
 		case 'sandbox_unpack':
 			return head(args)
@@ -277,6 +280,20 @@ function detailOf(step: AiStep): Detail {
 				output,
 			}
 		}
+		case 'sandbox_edit': {
+			const file = head(args)
+			const ext = file.split('.').pop()?.toLowerCase() ?? ''
+			return {
+				kind: 'code',
+				label: file || 'файл',
+				lang: LANGS[ext] ?? ext,
+				code: rest(args).replace(/^\n/, ''),
+				output,
+			}
+		}
+		case 'sandbox_image_edit':
+		case 'instance_edit':
+			return { kind: 'code', label: head(args) || 'правка', lang: 'bash', code: args, output }
 		case 'sandbox_read': {
 			const ext = head(args).split('.').pop()?.toLowerCase() ?? ''
 			return output

@@ -212,6 +212,72 @@ export async function sandboxWrite(rel: string, content: string): Promise<string
 	return verb
 }
 
+function registerChange(rel: string, added: number, removed: number, created: boolean): void {
+	if (created) {
+		if (!stats.value.filesCreated.includes(rel)) {
+			stats.value = {
+				...stats.value,
+				filesCreated: [...stats.value.filesCreated, rel],
+			}
+		}
+		return
+	}
+	const existing = stats.value.filesChanged.find((change) => change.path === rel)
+	const change = { path: rel, added, removed }
+	stats.value = existing
+		? {
+				...stats.value,
+				filesChanged: stats.value.filesChanged.map((c) => (c.path === rel ? change : c)),
+			}
+		: { ...stats.value, filesChanged: [...stats.value.filesChanged, change] }
+}
+
+/** Правка бинарного файла (редактор текстур): диффа в строках нет, но файл
+ * честно попадает в отчёт хода и в «Незаконченные» при обрыве. */
+export function noteSandboxBinaryChange(rel: string, created: boolean): void {
+	registerChange(rel, created ? 0 : 1, created ? 0 : 1, created)
+}
+
+/**
+ * Точечная правка текстового файла - «найти и заменить» как у больших
+ * редакторов кода: файл не перечитывается целиком и не переписывается,
+ * меняется ровно один уникальный фрагмент. Пустая правка («старый» равен
+ * «новому») отклоняется так же, как пустая запись: «выполнено» нельзя
+ * закрыть правкой, которая ничего не меняет.
+ */
+export async function sandboxEdit(
+	rel: string,
+	anchor: string,
+	replacement: string,
+): Promise<string> {
+	countCommand()
+	if (anchor === replacement) {
+		return 'СТОП: «старый» и «новый» фрагменты одинаковы - это пустая правка. «Выполнено» так не закрывается: внеси НАСТОЯЩЕЕ изменение или переходи к следующему шагу.'
+	}
+	const path = await resolveIn(rel, root())
+	let text: string
+	try {
+		text = await fs.readTextFile(path)
+	} catch {
+		return `Файла ${rel} в песочнице нет - создай его через <<sandbox_write|${rel}::...>>`
+	}
+	const occurrences = text.split(anchor).length - 1
+	if (occurrences === 0) {
+		return `СТОП: фрагмент не найден в ${rel} - файл НЕ тронут. Перечитай его (cat) и скопируй «старый» фрагмент точь-в-точь, с отступами и пробелами.`
+	}
+	if (occurrences > 1) {
+		return `СТОП: фрагмент встречается в ${rel} ${occurrences} раза - неясно, какое именно место менять, файл НЕ тронут. Добавь в «старый» соседние строки, чтобы он стал уникальным.`
+	}
+	const updated = text.replace(anchor, replacement)
+	const key = norm(rel)
+	knownContents.set(key, updated)
+	seenContents.set(key, updated.length)
+	await fs.writeTextFile(path, updated)
+	const { added, removed } = diffLines(text, updated)
+	registerChange(rel, added, removed, false)
+	return `изменён файл ${rel} (+${added}/−${removed}) - точечная правка, остальной текст не тронут`
+}
+
 /** Binary writes come straight from downloads (e.g. a background picture). */
 export async function sandboxWriteBinary(rel: string, bytes: Uint8Array): Promise<string> {
 	countCommand()

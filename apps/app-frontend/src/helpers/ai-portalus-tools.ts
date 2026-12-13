@@ -1181,7 +1181,7 @@ async function buildWrite(raw: string): Promise<string> {
 	if (current !== null && current.length > text.length + 200 && !instanceFullyRead(path, current)) {
 		return [
 			`СТОП: «${relRaw}» сейчас ${current.length} символов, а ты пишешь ${text.length} — ты видел не весь файл, и такая запись стёрла бы его конец. Файл НЕ тронут.`,
-			`Прочитай файл целиком (<<instance_read|${buildRaw || build.name}::${relRaw}>> и следующие страницы до конца) и запиши ПОЛНЫЙ текст, либо правь только дописыванием/частичными заменами через тот же instance_write с полным содержимым.`,
+			`Прочитай файл целиком (<<instance_read|${buildRaw || build.name}::${relRaw}>> и следующие страницы до конца) и запиши ПОЛНЫЙ текст, либо правь ТОЧЕЧНО: <<instance_edit|сборка::файл::старый-фрагмент::новый-фрагмент>> — заменит один уникальный фрагмент, не трогая остальной файл.`,
 		].join('\n')
 	}
 	try {
@@ -1196,6 +1196,49 @@ async function buildWrite(raw: string): Promise<string> {
 	}
 	instanceReadProgress.set(path, { total: text.length, sawStart: true, sawEnd: true })
 	return `Записал ${relRaw} в ${buildLink(build)} (${text.length} символов). Прежняя версия сохранена в portalrinth-backups/ai-edits. Если игра была запущена, конфиг подхватится после её перезапуска.`
+}
+/** Точечная правка файла в сборке: заменяет ровно один уникальный фрагмент,
+ * не трогая остальной текст. Конфиг большого мода больше не нужно перечитывать
+ * и переписывать целиком; пустая правка и неуникальный якорь отклоняются. */
+async function buildEdit(raw: string): Promise<string> {
+	const first = raw.indexOf('::')
+	const second = first < 0 ? -1 : raw.indexOf('::', first + 2)
+	const third = second < 0 ? -1 : raw.indexOf('::', second + 2)
+	if (second < 0 || third < 0)
+		return 'Формат: <<instance_edit|сборка::путь::старый-фрагмент::новый-фрагмент>>'
+	const buildRaw = raw.slice(0, first).trim()
+	const relRaw = raw.slice(first + 2, second).trim()
+	const anchor = raw.slice(second + 2, third).replace(/\\n/g, '\n')
+	const replacement = raw.slice(third + 2).replace(/\\n/g, '\n')
+	if (!relRaw || !anchor)
+		return 'Формат: <<instance_edit|сборка::путь::старый-фрагмент::новый-фрагмент>>'
+	const build = await pickBuild(buildRaw)
+	if (typeof build === 'string') return build
+	if (
+		/\.(jar|zip|png|jpe?g|gif|webp|dat|mca|7z|exe|dll|msi|nbt|litematic|ogg|mp3)$/i.test(relRaw)
+	) {
+		return `${relRaw} — бинарный файл: картинки правит <<sandbox_image_edit|файл.png::операция::значение>> в песочнице (instance_unpack → правка → sandbox_pack)`
+	}
+	const path = insideBuild(await get_full_path(build.id), relRaw)
+	if (anchor === replacement) {
+		return 'СТОП: «старый» и «новый» фрагменты одинаковы - пустая правка, «выполнено» так не закрывается.'
+	}
+	let text: string
+	try {
+		text = await fs.readTextFile(path)
+	} catch {
+		return `Файла ${relRaw} в ${buildLink(build)} нет - создай его через <<instance_write|...>>`
+	}
+	const occurrences = text.split(anchor).length - 1
+	if (occurrences === 0) {
+		return `СТОП: фрагмент не найден в ${relRaw} (${buildLink(build)}) - файл НЕ тронут. Перечитай его (instance_read) и скопируй «старый» фрагмент точь-в-точь, с отступами.`
+	}
+	if (occurrences > 1) {
+		return `СТОП: фрагмент встречается в ${relRaw} ${occurrences} раза - файл НЕ тронут. Добавь в «старый» соседние строки, чтобы он стал уникальным.`
+	}
+	await backupInstanceFile(build.id, relRaw, path)
+	await atomicWriteText(path, text.replace(anchor, replacement))
+	return `Точечная правка ${relRaw} в ${buildLink(build)}: фрагмент заменён, остальной файл не тронут. Прежняя версия сохранена в portalrinth-backups/ai-edits. Если игра была запущена, конфиг подхватится после её перезапуска.`
 }
 registerAiToolHandler(async (tool, args) => {
 	try {
@@ -1214,6 +1257,8 @@ registerAiToolHandler(async (tool, args) => {
 				return await buildWrite(args)
 			case 'instance_unpack':
 				return await buildUnpack(args)
+			case 'instance_edit':
+				return await buildEdit(args)
 		}
 	} catch (error) {
 		return `Не получилось: ${String(error).slice(0, 240)}`

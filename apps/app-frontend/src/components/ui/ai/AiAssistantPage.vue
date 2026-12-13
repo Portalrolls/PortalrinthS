@@ -414,6 +414,7 @@ function actionName(tool: string) {
 		instance_logs: 'читал логи',
 		instance_files: 'смотрел файлы сборки',
 		instance_read: 'читал файл сборки',
+		instance_edit: 'правил конфиг сборки',
 		instance_worlds: 'смотрел миры',
 		build_modpack: 'собрал сборку',
 		scaffold: 'создал проект',

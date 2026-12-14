@@ -1,6 +1,7 @@
 use std::ffi::OsString;
 use std::path::PathBuf;
 use std::process::{Command, exit};
+use std::time::Duration;
 use std::{env, fs};
 
 fn main() {
@@ -48,31 +49,74 @@ fn build_java_jars() {
 
     let mut build_dir_str = OsString::from("-Dorg.gradle.project.buildDir=");
     build_dir_str.push(out_dir.join("java"));
-    let exit_status = Command::new(gradle_path)
-        .arg(build_dir_str)
-        .arg("build")
-        // The Java tests are not run as part of building the launcher.
-        //
-        // They are timing-sensitive tests that stand up sockets on the loopback
-        // address and wait for them, and they fail on machines they pass on and
-        // the other way round - which is how a build of the Rust app that has
-        // nothing to do with Java came to fail on a skin test. A failing test
-        // that is really a statement about the machine stops being evidence
-        // about the code, and it was stopping every build.
-        //
-        // Run them the way they are meant to be run: `gradlew test` in
-        // `packages/app-lib/java`. The jar the launcher ships is still built
-        // and checked here; only the tests are held back.
-        .arg("-x")
-        .arg("test")
-        .arg("--no-daemon")
-        .arg("--console=rich")
-        .current_dir(dunce::canonicalize("java").unwrap())
-        .status()
-        .expect("Failed to wait on Gradle build");
 
-    if !exit_status.success() {
-        println!("cargo::error=Gradle build failed with {exit_status}");
-        exit(exit_status.code().unwrap_or(1));
+    // Maven Central and plugins.gradle.org throttle shared CI runners with
+    // HTTP 429, and then the dependency resolution inside Gradle fails even
+    // though nothing is wrong with the code. A network-shaped failure is
+    // retried after a pause; a real compile error fails immediately.
+    const NETWORK_MARKERS: [&str; 7] = [
+        "429",
+        "Too Many Requests",
+        "Could not resolve",
+        "Could not GET",
+        "Could not get resource",
+        "Connection reset",
+        "timed out",
+    ];
+    let run_build = |attempt: u32| {
+        let mut command = Command::new(&gradle_path);
+        command
+            .arg(&build_dir_str)
+            .arg("build")
+            // The Java tests are not run as part of building the launcher.
+            //
+            // They are timing-sensitive tests that stand up sockets on the loopback
+            // address and wait for them, and they fail on machines they pass on and
+            // the other way round - which is how a build of the Rust app that has
+            // nothing to do with Java came to fail on a skin test. A failing test
+            // that is really a statement about the machine stops being evidence
+            // about the code, and it was stopping every build.
+            //
+            // Run them the way they are meant to be run: `gradlew test` in
+            // `packages/app-lib/java`. The jar the launcher ships is still built
+            // and checked here; only the tests are held back.
+            .arg("-x")
+            .arg("test")
+            .arg("--no-daemon");
+        if attempt > 1 {
+            // The previous attempt may have left a half-written resolution state.
+            command.arg("--refresh-dependencies");
+        }
+        command
+            .arg("--console=rich")
+            .current_dir(dunce::canonicalize("java").unwrap())
+            .output()
+            .expect("Failed to wait on Gradle build")
+    };
+    for attempt in 1..=3 {
+        let output = run_build(attempt);
+        let combined = format!(
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+        if output.status.success() {
+            return;
+        }
+        println!("{}", combined.trim_end());
+        let network = NETWORK_MARKERS.iter().any(|marker| combined.contains(marker));
+        if !network {
+            println!("cargo::error=Gradle build failed with {}", output.status);
+            exit(output.status.code().unwrap_or(1));
+        }
+        if attempt < 3 {
+            println!(
+                "cargo::warning=Maven не отвечает (рейтлимит), \
+                 попытка {attempt} не удалась - жду 30 секунд и повторяю"
+            );
+            std::thread::sleep(Duration::from_secs(30));
+        }
     }
+    println!("cargo::error=Gradle build failed: Maven не ответил после 3 попыток");
+    exit(1);
 }

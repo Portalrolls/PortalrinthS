@@ -424,6 +424,7 @@ async function remove() {
 						v-model="draft.software"
 						:options="coreOptions"
 						:disabled="active"
+						show-icon-in-selected
 						:aria-label="formatMessage(messages.core)"
 					/>
 				</label>

@@ -30,6 +30,7 @@
 					v-model="software"
 					:options="softwareOptions"
 					:disabled="creating"
+					show-icon-in-selected
 					:aria-label="formatMessage(messages.software)"
 				/>
 			</div>

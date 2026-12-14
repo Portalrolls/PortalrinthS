@@ -255,7 +255,7 @@ export async function installToHostedServer(
 }
 
 /** Releases first, newest first; a beta only when nothing stable fits. */
-async function pickModrinthVersion(
+export async function pickModrinthVersion(
 	server: HostedServerView,
 	projectId: string,
 ): Promise<ModrinthVersion | null> {

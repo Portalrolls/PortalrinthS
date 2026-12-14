@@ -447,6 +447,7 @@ function actionName(tool: string) {
 		launcher_install: 'установил контент в сборку',
 		music_add_url: 'скачал трек в плейлист',
 		find_wallpaper: 'искал обои',
+		web_image: 'искал картинки',
 		view_image: 'посмотрел картинку',
 		skill_save: 'сохранил навык',
 		show_poll: 'устроил опрос',
@@ -461,6 +462,10 @@ function actionName(tool: string) {
 		launcher_get_settings: 'смотрел настройки',
 		launcher_set_memory: 'настроил память игры',
 		launcher_set_setting: 'поменял настройку игры',
+		hosting_set: 'настроил сервер',
+		hosting_icon: 'поставил иконку сервера',
+		hosting_upgrade: 'переехал на другое ядро',
+		hosting_update: 'обновил моды сервера',
 	}
 	return map[tool] ?? tool
 }
@@ -2225,14 +2230,14 @@ defineExpose({ send })
 										>
 									</div>
 									<pre class="ai-code-pre m-0"><code><span
-										v-for="(line, lineIndex) in segment.lines"
-										:key="lineIndex"
-										class="ai-code-line"
-										><template v-if="segment.lang"><span
-											v-for="(token, tokenIndex) in highlightLine(line, segment.lang)"
-											:key="tokenIndex"
-											:class="token.c"
-										>{{ token.t }}</span></template><template v-else>{{ line }}</template></span></code></pre>
+                                                                                v-for="(line, lineIndex) in segment.lines"
+                                                                                :key="lineIndex"
+                                                                                class="ai-code-line"
+                                                                                ><template v-if="segment.lang"><span
+                                                                                        v-for="(token, tokenIndex) in highlightLine(line, segment.lang)"
+                                                                                        :key="tokenIndex"
+                                                                                        :class="token.c"
+                                                                                >{{ token.t }}</span></template><template v-else>{{ line }}</template></span></code></pre>
 								</div>
 								<AiRichText v-else :text="segment.text" @open="openLink" />
 							</template>

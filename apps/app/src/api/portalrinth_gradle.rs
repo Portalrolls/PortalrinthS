@@ -24,19 +24,19 @@ const GRADLE_SHA256: &str =
 const BUILD_TIMEOUT: Duration = Duration::from_secs(20 * 60);
 
 const INIT_SCRIPT: &str = r#"initscript {
-	repositories {
-		gradlePluginPortal()
-	}
-	dependencies {
-		classpath 'org.gradle.toolchains:foojay-resolver:1.0.0'
-	}
+        repositories {
+                gradlePluginPortal()
+        }
+        dependencies {
+                classpath 'org.gradle.toolchains:foojay-resolver:1.0.0'
+        }
 }
 
 settingsEvaluated { settings ->
-	if (!settings.pluginManager.hasPlugin('org.gradle.toolchains.foojay-resolver-convention') &&
-		!settings.pluginManager.hasPlugin('org.gradle.toolchains.foojay-resolver')) {
-		settings.pluginManager.apply(org.gradle.toolchains.foojay.FoojayToolchainsConventionPlugin)
-	}
+        if (!settings.pluginManager.hasPlugin('org.gradle.toolchains.foojay-resolver-convention') &&
+                !settings.pluginManager.hasPlugin('org.gradle.toolchains.foojay-resolver')) {
+                settings.pluginManager.apply(org.gradle.toolchains.foojay.FoojayToolchainsConventionPlugin)
+        }
 }
 "#;
 
@@ -265,6 +265,52 @@ fn tail(text: &str, count: usize) -> String {
     lines[start..].join("\n")
 }
 
+/// Gradle with `--console=plain` prints its own diagnosis (the FAILURE block,
+/// the failing task, the cause) to stdout, stderr stays empty - a failure
+/// report built from stderr only would read as a compile error with no text.
+fn failure_report(stdout: &str, stderr: &str) -> String {
+    let errors: Vec<&str> = stdout
+        .lines()
+        .chain(stderr.lines())
+        .filter(|line| line.contains("error:") || line.starts_with("e: "))
+        .take(25)
+        .collect();
+    let failed_tasks: Vec<&str> = stdout
+        .lines()
+        .filter(|line| line.trim_start().starts_with("> Task") && line.contains("FAILED"))
+        .take(8)
+        .collect();
+    let failure_block = stdout
+        .split_once("FAILURE:")
+        .map(|(_, block)| {
+            let lines: Vec<&str> = block
+                .lines()
+                .take(40)
+                .filter(|line| !line.trim().is_empty())
+                .collect();
+            lines.join("\n")
+        })
+        .unwrap_or_default();
+    let stderr_tail = tail(stderr, 25);
+    let mut parts: Vec<String> = Vec::new();
+    if !errors.is_empty() {
+        parts.push(format!("ошибки компиляции:\n{}", errors.join("\n")));
+    }
+    if !failed_tasks.is_empty() {
+        parts.push(format!("упавшие задачи:\n{}", failed_tasks.join("\n")));
+    }
+    if !failure_block.is_empty() {
+        parts.push(failure_block);
+    }
+    if !stderr_tail.is_empty() {
+        parts.push(stderr_tail);
+    }
+    if parts.is_empty() {
+        parts.push(format!("вывод сборки (хвост):\n{}", tail(stdout, 25)));
+    }
+    parts.join("\n")
+}
+
 /// `gradle_build`: runs Gradle tasks (default `build`) in a project inside
 /// the sandbox. A project with a complete wrapper uses its own `gradlew`;
 /// any other gets the launcher's Gradle. Returns the jars from build/libs.
@@ -351,20 +397,9 @@ pub async fn gradle_build<R: tauri::Runtime>(
     let stdout = String::from_utf8_lossy(&output.stdout);
     let stderr = String::from_utf8_lossy(&output.stderr);
     if !output.status.success() {
-        let errors: Vec<&str> = stdout
-            .lines()
-            .chain(stderr.lines())
-            .filter(|line| line.contains("error:") || line.starts_with("e: "))
-            .take(25)
-            .collect();
         return Err(error(format!(
-            "сборка Gradle упала:\n{}{}",
-            if errors.is_empty() {
-                String::new()
-            } else {
-                format!("{}\n...\n", errors.join("\n"))
-            },
-            tail(&stderr, 25)
+            "сборка Gradle упала:\n{}",
+            failure_report(&stdout, &stderr)
         )));
     }
     let jars = collect_jars(&project.join("build").join("libs")).await;

@@ -89,6 +89,7 @@ const TOOL_LABELS: Record<string, string> = {
 	sandbox_unpack: 'распаковываю архив',
 	sandbox_delete: 'удаляю',
 	find_wallpaper: 'ищу обои',
+	web_image: 'ищу картинки',
 	launcher_set_accent: 'меняю акцент',
 	launcher_set_gradient: 'меняю градиент',
 	launcher_set_background: 'ставлю фон',
@@ -104,6 +105,10 @@ const TOOL_LABELS: Record<string, string> = {
 	mod_toggle: 'переключаю мод',
 	mod_update: 'обновляю моды',
 	launcher_gradle_build: 'собираю мод',
+	hosting_set: 'меняю настройки сервера',
+	hosting_icon: 'ставлю иконку сервера',
+	hosting_upgrade: 'переезжаю на другое ядро',
+	hosting_update: 'обновляю моды сервера',
 }
 
 function toolLabel(tool: string): string {

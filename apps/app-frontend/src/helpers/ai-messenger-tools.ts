@@ -29,6 +29,7 @@ import {
 	updateServer,
 } from '../components/ui/messenger/store'
 import { registerAiToolHandler } from './ai-assistant'
+import { errorText } from './ai-error-text'
 import { bytesToBase64, sandboxAbsolutePath } from './ai-sandbox'
 import { proxiedFetch } from './proxy-fetch'
 
@@ -467,7 +468,7 @@ registerAiToolHandler(async (tool, args) => {
 			}
 		}
 	} catch (error) {
-		return `Не получилось: ${String(error).slice(0, 240)}`
+		return `Не получилось: ${errorText(error).slice(0, 240)}`
 	}
 	return null
 })

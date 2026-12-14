@@ -27,6 +27,7 @@ import {
 } from '../composables/use-accent'
 import { isDarkTheme, THEME_OPTIONS, useTheme } from '../composables/use-theme'
 import { registerAiToolHandler } from './ai-assistant'
+import { errorText } from './ai-error-text'
 import {
 	bytesToBase64,
 	sandboxAbsolutePath,
@@ -950,7 +951,7 @@ async function buildUnpack(raw: string): Promise<string> {
 	try {
 		await invoke('plugin:portalrinth-archiver|archiver_unpack', { archive, destDir: dest })
 	} catch (error) {
-		return `Распаковка не удалась: ${String(error).slice(0, 200)}`
+		return `Распаковка не удалась: ${errorText(error).slice(0, 200)}`
 	}
 	const entries = await fs.readDir(dest).catch(() => [])
 	return [
@@ -1261,7 +1262,7 @@ registerAiToolHandler(async (tool, args) => {
 				return await buildEdit(args)
 		}
 	} catch (error) {
-		return `Не получилось: ${String(error).slice(0, 240)}`
+		return `Не получилось: ${errorText(error).slice(0, 240)}`
 	}
 	return null
 })
@@ -1275,7 +1276,7 @@ registerAiToolHandler(async (tool, args) => {
 			try {
 				return await download(url, path)
 			} catch (error) {
-				return `Не скачалось: ${String(error).slice(0, 200)}`
+				return `Не скачалось: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'sandbox_show': {
@@ -1284,7 +1285,7 @@ registerAiToolHandler(async (tool, args) => {
 			try {
 				return `Показываю ${path}@@IMG@@${await sandboxReadDataUrl(path)}`
 			} catch (error) {
-				return `Не открылась: ${String(error).slice(0, 160)}`
+				return `Не открылась: ${errorText(error).slice(0, 160)}`
 			}
 		}
 		case 'launcher_appearance':
@@ -1449,7 +1450,7 @@ registerAiToolHandler(async (tool, args) => {
 				)
 				return `Сохранил текущий вид как тему «${theme.name}»`
 			} catch (error) {
-				return `Не сохранилась: ${String(error).slice(0, 160)} (тем может быть не больше 8)`
+				return `Не сохранилась: ${errorText(error).slice(0, 160)} (тем может быть не больше 8)`
 			}
 		}
 		case 'scaffold': {
@@ -1469,7 +1470,7 @@ registerAiToolHandler(async (tool, args) => {
 			try {
 				return await scaffold(type, name, version, loader.toLowerCase())
 			} catch (error) {
-				return `Заготовка не создалась: ${String(error).slice(0, 200)}`
+				return `Заготовка не создалась: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'install_to_instance': {
@@ -1540,7 +1541,7 @@ registerAiToolHandler(async (tool, args) => {
 				await add_project_from_path(target.id, absolute, kind)
 				return `Поставил ${path} как ${kind} в сборку «${target.name}» (Minecraft ${target.game_version}, ${target.loader})`
 			} catch (error) {
-				return `Не поставилось: ${String(error).slice(0, 200)}`
+				return `Не поставилось: ${errorText(error).slice(0, 200)}`
 			}
 		}
 	}

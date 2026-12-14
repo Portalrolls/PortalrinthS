@@ -19,6 +19,7 @@ import {
 	searchWeb,
 } from './ai-assistant'
 import { describeBuild, loaderLabel } from './ai-build-info'
+import { errorText } from './ai-error-text'
 import { setPendingConfirm } from './ai-pending-confirm'
 import { sandboxAbsolutePath, sandboxRead } from './ai-sandbox'
 import {
@@ -228,7 +229,7 @@ async function wikiLookup(raw: string): Promise<string> {
 		}
 		return `Статья «${realTitle}» — ${url}\n${text.slice(0, 3600)}\n@@WIKI@@${JSON.stringify(card)}`
 	} catch (error) {
-		return `Вики ${target.base} не ответила (${String(error).slice(0, 100)}). Попробуй web_fetch по ссылке или другой запрос.`
+		return `Вики ${target.base} не ответила (${errorText(error).slice(0, 100)}). Попробуй web_fetch по ссылке или другой запрос.`
 	}
 }
 
@@ -505,7 +506,7 @@ async function jarDependencies(
 		await invoke('plugin:portalrinth-archiver|archiver_unpack', { archive: jarPath, destDir: tmp })
 	} catch (error) {
 		if (tmp) await fs.remove(tmp, { recursive: true }).catch(() => {})
-		return `не смог вскрыть jar: ${String(error).slice(0, 140)}`
+		return `не смог вскрыть jar: ${errorText(error).slice(0, 140)}`
 	}
 	const sep = tmp.includes('\\') ? '\\' : '/'
 	const read = async (rel: string): Promise<string | null> => {
@@ -640,7 +641,7 @@ registerAiToolHandler(async (tool, args) => {
 				await run(build.id)
 				return `Запустил «${build.name}» — игра загружается. Для игры с друзьями: в игре Esc → «Открыть для сети», потом <<lan_publish|${build.id}>>.`
 			} catch (error) {
-				return `Не запустилась «${build.name}»: ${String(error).slice(0, 300)}`
+				return `Не запустилась «${build.name}»: ${errorText(error).slice(0, 300)}`
 			}
 		}
 		case 'stop_instance': {
@@ -650,7 +651,7 @@ registerAiToolHandler(async (tool, args) => {
 				await kill(build.id)
 				return `Закрыл игру «${build.name}».`
 			} catch (error) {
-				return `Не получилось закрыть: ${String(error).slice(0, 200)}`
+				return `Не получилось закрыть: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'lan_status': {
@@ -704,7 +705,7 @@ registerAiToolHandler(async (tool, args) => {
 					? `Готово, мир открыт для друзей. Адрес: \`${live.public_host}:${live.public_port}\` — пусть добавят его как сервер (дай адрес игроку в обратных кавычках — он копируется кликом). Экран: [LAN](/lan)`
 					: `Публикую мир «${relay.instance_name}»… Адрес появится на экране [LAN](/lan) через пару секунд — потом снова <<lan_status|>>.`
 			} catch (error) {
-				return `Не удалось открыть мир: ${String(error).slice(0, 300)}. Экран /lan покажет подробности.`
+				return `Не удалось открыть мир: ${errorText(error).slice(0, 300)}. Экран /lan покажет подробности.`
 			}
 		}
 		case 'update_mods': {
@@ -729,7 +730,7 @@ registerAiToolHandler(async (tool, args) => {
 					.map((item) => item.project?.title ?? item.file_name)
 					.join(', ')} — идёт в фоне. Точечно (один-два мода) — <<mod_update|сборка::мод>>.`
 			} catch (error) {
-				return `Обновление не удалось: ${String(error).slice(0, 300)}`
+				return `Обновление не удалось: ${errorText(error).slice(0, 300)}`
 			}
 		}
 		case 'mod_update': {
@@ -789,7 +790,7 @@ registerAiToolHandler(async (tool, args) => {
 					fresh.length ? ` Уже свежие, не трогал: ${fresh.join(', ')}.` : ''
 				}${missing.length ? ` Не нашёл в сборке: ${missing.join(', ')}.` : ''}`
 			} catch (error) {
-				return `Обновление не удалось: ${String(error).slice(0, 300)}`
+				return `Обновление не удалось: ${errorText(error).slice(0, 300)}`
 			}
 		}
 		case 'create_instance': {
@@ -834,7 +835,7 @@ registerAiToolHandler(async (tool, args) => {
 				if (outcome === 'остановлено') return outcome
 				return `Сборка «${finalName}» (id: ${id}) ещё скачивается (${outcome}) — проверь позже через <<instance_info|${id}>>, новую не создавай.`
 			} catch (error) {
-				return `Не создалась: ${String(error).slice(0, 300)}`
+				return `Не создалась: ${errorText(error).slice(0, 300)}`
 			}
 		}
 		case 'install_modpack': {
@@ -920,7 +921,7 @@ registerAiToolHandler(async (tool, args) => {
 				if (outcome === 'остановлено') return outcome
 				return `Модпак «${project.title}» ещё ставится (${outcome}), сборка (id: ${mid}) — проверь <<instance_info|${mid}>>, новую не создавай.`
 			} catch (error) {
-				return `Модпак не установился: ${String(error).slice(0, 300)}`
+				return `Модпак не установился: ${errorText(error).slice(0, 300)}`
 			}
 		}
 		case 'instance_mods': {
@@ -969,7 +970,7 @@ registerAiToolHandler(async (tool, args) => {
 						: ''
 				return `Контент «${build.name}»${filter ? ` (фильтр: «${filterRaw}»)` : ''} — ${filtered.length} из ${items.length}:\n${lines.join('\n')}${tail}\nОбновить названные: <<mod_update|сборка::мод1;;мод2>>. Выключить/включить — <<mod_toggle|…>>, удалить — <<mod_delete|…>>. Зависимости мода — <<mod_deps|сборка::мод>>.${glossary ? `\n${glossary}` : ''}`
 			} catch (error) {
-				return `Список контента не получился: ${String(error).slice(0, 300)}`
+				return `Список контента не получился: ${errorText(error).slice(0, 300)}`
 			}
 		}
 		case 'mod_toggle': {
@@ -1021,7 +1022,7 @@ registerAiToolHandler(async (tool, args) => {
 				}
 				return `${wantOn ? 'Включил' : 'Выключил'} «${item.project?.title ?? item.file_name}» в «${build.name}» — проверил, состояние применилось.`
 			} catch (error) {
-				return `Не получилось переключить: ${String(error).slice(0, 300)}`
+				return `Не получилось переключить: ${errorText(error).slice(0, 300)}`
 			}
 		}
 		case 'mod_delete': {
@@ -1059,7 +1060,7 @@ registerAiToolHandler(async (tool, args) => {
 						results.push(`- удалил «${item.project?.title ?? item.file_name}»`)
 					} catch (error) {
 						results.push(
-							`- «${item.project?.title ?? item.file_name}»: ${String(error).slice(0, 160)}`,
+							`- «${item.project?.title ?? item.file_name}»: ${errorText(error).slice(0, 160)}`,
 						)
 					}
 				}
@@ -1221,7 +1222,7 @@ registerAiToolHandler(async (tool, args) => {
 				const title = /<title>([^<]*)<\/title>/i.exec(html)?.[1]?.trim() || path
 				return `Предпросмотр сайта готов: ${path} — игрок видит его карточкой в чате.\n@@SITE@@${JSON.stringify({ path, title })}`
 			} catch (error) {
-				return `Нет файла ${path} в песочнице (${String(error).slice(0, 120)})`
+				return `Нет файла ${path} в песочнице (${errorText(error).slice(0, 120)})`
 			}
 		}
 		default:

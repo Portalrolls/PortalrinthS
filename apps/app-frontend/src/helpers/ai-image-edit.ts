@@ -12,6 +12,7 @@
 import * as fs from '@tauri-apps/plugin-fs'
 
 import { registerAiToolHandler } from './ai-assistant'
+import { errorText } from './ai-error-text'
 import { noteSandboxBinaryChange, sandboxAbsolutePath } from './ai-sandbox'
 
 const NAMED_COLORS: Record<string, [number, number, number, number]> = {
@@ -540,6 +541,6 @@ registerAiToolHandler(async (tool, args) => {
 	try {
 		return await runImageEdit(args)
 	} catch (error) {
-		return `Правка текстуры не удалась: ${String(error).slice(0, 240)}`
+		return `Правка текстуры не удалась: ${errorText(error).slice(0, 240)}`
 	}
 })

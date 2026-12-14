@@ -3,9 +3,19 @@
  * start and stop them, read the console and type commands into it, exactly
  * as the player would on the server's console tab.
  */
+import * as fs from '@tauri-apps/plugin-fs'
+
 import { noteAgentThought, registerAiFinishHandler, registerAiToolHandler } from './ai-assistant'
-import { installToHostedServer, NoFittingVersionError, searchHostedContent } from './hosted-content'
+import { errorText } from './ai-error-text'
+import { sandboxAbsolutePath } from './ai-sandbox'
 import {
+	installToHostedServer,
+	NoFittingVersionError,
+	pickModrinthVersion,
+	searchHostedContent,
+} from './hosted-content'
+import {
+	HOSTED_SOFTWARE,
 	hostedAddress,
 	type HostedServerView,
 	hosting_command,
@@ -14,15 +24,20 @@ import {
 	hosting_file_write,
 	hosting_files,
 	hosting_get,
+	hosting_install_core,
 	hosting_list,
 	hosting_log,
+	hosting_plugin_download,
 	hosting_plugin_remove,
 	hosting_plugin_toggle,
 	hosting_plugins,
 	hosting_restart,
 	hosting_start,
 	hosting_stop,
+	hosting_update,
+	hosting_versions,
 	isHostedActive,
+	toHostedServer,
 } from './hosting'
 import { proxiedFetch } from './proxy-fetch'
 
@@ -217,6 +232,109 @@ function formatSize(size: number): string {
 		: size >= 1024
 			? `${(size / 1024).toFixed(1)} КБ`
 			: `${size} Б`
+}
+
+/** Сравнение версий «1.21.4»/«26.1»: −1 — первая старее. */
+function versionCompare(a: string, b: string): number {
+	const parse = (v: string) => v.split(/[.-]/).map((part) => Number.parseInt(part, 10) || 0)
+	const va = parse(a)
+	const vb = parse(b)
+	for (let i = 0; i < 3; i++) {
+		const x = va[i] ?? 0
+		const y = vb[i] ?? 0
+		if (x !== y) return x > y ? 1 : -1
+	}
+	return 0
+}
+
+/** on/off для настроек сервера — по-русски и по-английски. */
+function parseOnOff(raw: string): boolean | null {
+	const value = raw.trim().toLowerCase()
+	if (['on', 'вкл', 'true', 'да', '1', 'yes'].includes(value)) return true
+	if (['off', 'выкл', 'false', 'нет', '0', 'no'].includes(value)) return false
+	return null
+}
+
+/** Семья ядра: Bukkit-плагины или моды — они между семьями не переезжают. */
+const PAPER_FAMILY = new Set(['paper', 'purpur', 'folia', 'leaves', 'spigot', 'craftbukkit'])
+const MOD_FAMILY = new Set(['fabric', 'quilt'])
+
+function upgradeRisks(server: HostedServerView, software: string, pluginCount: number): string[] {
+	const from = PAPER_FAMILY.has(server.software)
+		? 'paper'
+		: MOD_FAMILY.has(server.software)
+			? 'mod'
+			: 'vanilla'
+	const to = PAPER_FAMILY.has(software) ? 'paper' : MOD_FAMILY.has(software) ? 'mod' : 'vanilla'
+	const risks: string[] = []
+	if (from !== to) {
+		if (from === 'paper' && to === 'mod')
+			risks.push(
+				`Плагины (${pluginCount} шт. в plugins/) на Fabric/Quilt НЕ работают — Bukkit/Spigot/Paper-плагины нужно заменить модами (hosting_install). Их конфиги останутся в папке, но использоваться не будут.`,
+			)
+		else if (from === 'mod' && to !== 'mod')
+			risks.push(
+				`Моды (${pluginCount} шт. в mods/) на ${software} НЕ работают — их нужно заменить плагинами или выключить (hosting_plugin::disable). Блоки/предметы из модов в мире станут заглушками: сначала убедись, что мир без них цел.`,
+			)
+		else if (from === 'vanilla' && to === 'mod')
+			risks.push(
+				'На Fabric/Quilt контент добавляется модами: поставь их через hosting_install. Мир, сундуки и постройки переедут без потерь.',
+			)
+		else if (from === 'vanilla' && to === 'paper')
+			risks.push('Плагины ставятся в plugins/ через hosting_install. Мир переедет без потерь.')
+		else if (from === 'paper' && to === 'vanilla')
+			risks.push(
+				'На ванильном ядре плагины и их команды исчезнут: миры переедут, но всё, что делали плагины (приваты, экономика), перестанет работать.',
+			)
+		else
+			risks.push(
+				'Смена семейства ядра: плагины и моды между семьями не переносятся — переустанови контент под новое ядро.',
+			)
+	} else if (pluginCount > 0) {
+		risks.push(
+			`Семья та же (${pluginCount} шт. контента): скорее всего совместимо, но под новую версию Minecraft контент может захотеть обновлений — после запуска проверь консоль hosting_console и обнови через <<hosting_update|${server.id}>>.`,
+		)
+	}
+	if (server.hardcore) risks.push('Hardcore включён — мир без бэкапа не откатить.')
+	return risks
+}
+
+/** Из имени файла в slug для точного поиска на Modrinth (как у иконок). */
+function jarSlug(filename: string): string {
+	return filename
+		.replace(/\.jar$/i, '')
+		.split(/[-_.+]/)
+		.filter((part) => part && !/^\d/.test(part))
+		.join('-')
+		.toLowerCase()
+}
+
+/** server-icon.png обязан быть PNG 64×64 — приводим любую картинку сами. */
+async function icon64(bytes: Uint8Array): Promise<Uint8Array> {
+	const bitmap = await createImageBitmap(new Blob([bytes.buffer as ArrayBuffer]))
+	const canvas = document.createElement('canvas')
+	canvas.width = 64
+	canvas.height = 64
+	const context = canvas.getContext('2d')
+	if (!context) throw new Error('canvas недоступен')
+	const side = Math.min(bitmap.width, bitmap.height)
+	context.drawImage(
+		bitmap,
+		(bitmap.width - side) / 2,
+		(bitmap.height - side) / 2,
+		side,
+		side,
+		0,
+		0,
+		64,
+		64,
+	)
+	bitmap.close()
+	const blob = await new Promise<Blob | null>((resolve) =>
+		canvas.toBlob((result) => resolve(result), 'image/png'),
+	)
+	if (!blob) throw new Error('PNG не собрался')
+	return new Uint8Array(await blob.arrayBuffer())
 }
 
 function pickPlayer(server: HostedServerView, wanted: string): string {
@@ -644,8 +762,8 @@ registerAiToolHandler(async (tool, args) => {
 			try {
 				if (/^[\w-]{3,64}$/.test(wanted)) return await attempt(wanted, wanted)
 			} catch (error) {
-				if (!(error instanceof NoFittingVersionError) && !/HTTP 404/.test(String(error)))
-					return `Не установилось: ${String(error).slice(0, 200)}`
+				if (!(error instanceof NoFittingVersionError) && !/HTTP 404/.test(errorText(error)))
+					return `Не установилось: ${errorText(error).slice(0, 200)}`
 			}
 			const { hits } = await searchHostedContent(server, wanted, 0).catch(() => ({ hits: [] }))
 			const hit = hits[0]
@@ -656,7 +774,7 @@ registerAiToolHandler(async (tool, args) => {
 			} catch (error) {
 				return error instanceof NoFittingVersionError
 					? `У «${hit.title}» нет файла под ${server.software} ${server.game_version}.`
-					: `Не установилось: ${String(error).slice(0, 200)}`
+					: `Не установилось: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'hosting_plugins': {
@@ -700,7 +818,7 @@ registerAiToolHandler(async (tool, args) => {
 							: 'выключен'
 				return `Плагин ${name} на «${server.name}»: ${state}. Сервер включится сам, когда задача будет закончена.`
 			} catch (error) {
-				return `Не получилось: ${String(error).slice(0, 200)}`
+				return `Не получилось: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'hosting_files': {
@@ -758,7 +876,7 @@ registerAiToolHandler(async (tool, args) => {
 				await hosting_file_write(server.id, path, new TextEncoder().encode(content))
 				return `Записано «${path}» на «${server.name}» (${content.length} символов). Сервер включится сам, когда задача будет закончена.`
 			} catch (error) {
-				return `Не удалось записать: ${String(error).slice(0, 200)}`
+				return `Не удалось записать: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'hosting_console': {
@@ -866,7 +984,7 @@ registerAiToolHandler(async (tool, args) => {
 					'Сервер включится сам, когда задача будет закончена.',
 				].join('\n')
 			} catch (error) {
-				return `Не удалось записать: ${String(error).slice(0, 200)}`
+				return `Не удалось записать: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'hosting_house': {
@@ -1020,6 +1138,353 @@ registerAiToolHandler(async (tool, args) => {
 			}
 
 			return 'Не понял формат файла. Поддерживаю .nbt (ванильная структура) и .schem/.schematic (WorldEdit). Прямая ссылка должна вести на сам файл, а не на страницу.'
+		}
+		case 'hosting_set': {
+			const parts = args.split('::').map((part) => part.trim())
+			const server = await resolveServer(parts[0] ?? '')
+			if (typeof server === 'string') return server
+			const pairs: [string, string][] = []
+			for (let i = 1; i + 1 < parts.length; i += 2) {
+				if (parts[i]) pairs.push([parts[i].toLowerCase(), parts[i + 1]])
+			}
+			if (pairs.length === 0)
+				return 'Формат: <<hosting_set|сервер::ключ::значение::…>> (несколько пар подряд). Ключи: name, motd, gamemode (survival/creative/adventure/spectator), difficulty (peaceful/easy/normal/hard), pvp, white_list, online_mode, max_players, memory_mb, view_distance, simulation_distance, spawn_protection, allow_flight, command_blocks, hardcore, idle_timeout, jvm_args, port.'
+			const fresh = await hosting_get(server.id)
+			const patch = toHostedServer(fresh)
+			const report: string[] = []
+			let bad = ''
+			for (const [key, rawValue] of pairs) {
+				const value = rawValue.trim()
+				const flag = parseOnOff(value)
+				const num = Math.round(Number(value.replace(/\s/g, '')))
+				switch (key) {
+					case 'name':
+						if (!value) bad = 'имя не может быть пустым'
+						else {
+							patch.name = value.slice(0, 48)
+							report.push(`name → «${patch.name}»`)
+						}
+						break
+					case 'motd':
+						patch.motd = value.slice(0, 120)
+						report.push(`motd → «${patch.motd}»`)
+						break
+					case 'gamemode':
+						if (!['survival', 'creative', 'adventure', 'spectator'].includes(value.toLowerCase()))
+							bad = `gamemode: survival/creative/adventure/spectator, а не «${value}»`
+						else {
+							patch.gamemode = value.toLowerCase() as typeof patch.gamemode
+							report.push(`gamemode → ${value.toLowerCase()}`)
+						}
+						break
+					case 'difficulty':
+						if (!['peaceful', 'easy', 'normal', 'hard'].includes(value.toLowerCase()))
+							bad = `difficulty: peaceful/easy/normal/hard, а не «${value}»`
+						else {
+							patch.difficulty = value.toLowerCase() as typeof patch.difficulty
+							report.push(`difficulty → ${value.toLowerCase()}`)
+						}
+						break
+					case 'pvp':
+						if (flag === null) bad = `pvp: on/off, а не «${value}»`
+						else {
+							patch.pvp = flag
+							report.push(`pvp → ${flag ? 'вкл' : 'выкл'}`)
+						}
+						break
+					case 'white_list':
+					case 'whitelist':
+						if (flag === null) bad = `white_list: on/off, а не «${value}»`
+						else {
+							patch.white_list = flag
+							report.push(`white_list → ${flag ? 'вкл' : 'выкл'}`)
+						}
+						break
+					case 'online_mode':
+						if (flag === null)
+							bad = `online_mode: on/off, а не «${value}» (off = пускает офлайн-аккаунты/Ely.by)`
+						else {
+							patch.online_mode = flag
+							report.push(`online_mode → ${flag ? 'только лицензия' : 'лицензия не нужна'}`)
+						}
+						break
+					case 'allow_flight':
+						if (flag === null) bad = `allow_flight: on/off, а не «${value}»`
+						else {
+							patch.allow_flight = flag
+							report.push(`allow_flight → ${flag ? 'вкл' : 'выкл'}`)
+						}
+						break
+					case 'command_blocks':
+						if (flag === null) bad = `command_blocks: on/off, а не «${value}»`
+						else {
+							patch.command_blocks = flag
+							report.push(`command_blocks → ${flag ? 'вкл' : 'выкл'}`)
+						}
+						break
+					case 'hardcore':
+						if (flag === null)
+							bad = `hardcore: on/off, а не «${value}» (внимание: hardcore — одна жизнь, смерть = бан)`
+						else {
+							patch.hardcore = flag
+							report.push(`hardcore → ${flag ? 'вкл' : 'выкл'}`)
+						}
+						break
+					case 'whitelist_names':
+						patch.whitelist_names = value
+						report.push(`whitelist_names → «${value}» (ники через запятую)`)
+						break
+					case 'jvm_args':
+						patch.jvm_args = value
+						report.push(`jvm_args → «${value}»`)
+						break
+					case 'max_players':
+						if (!Number.isFinite(num) || num < 1 || num > 1000)
+							bad = `max_players: число 1–1000, а не «${value}»`
+						else {
+							patch.max_players = num
+							report.push(`max_players → ${num}`)
+						}
+						break
+					case 'memory_mb':
+						if (!Number.isFinite(num) || num < 512 || num > 32768)
+							bad = `memory_mb: число 512–32768 МБ, а не «${value}»`
+						else {
+							patch.memory_mb = num
+							report.push(`memory_mb → ${num} МБ`)
+						}
+						break
+					case 'view_distance':
+						if (!Number.isFinite(num) || num < 3 || num > 32)
+							bad = `view_distance: число 3–32 чанков, а не «${value}»`
+						else {
+							patch.view_distance = num
+							report.push(`view_distance → ${num}`)
+						}
+						break
+					case 'simulation_distance':
+						if (!Number.isFinite(num) || num < 5 || num > 32)
+							bad = `simulation_distance: число 5–32, а не «${value}»`
+						else {
+							patch.simulation_distance = num
+							report.push(`simulation_distance → ${num}`)
+						}
+						break
+					case 'spawn_protection':
+						if (!Number.isFinite(num) || num < 0 || num > 64)
+							bad = `spawn_protection: число 0–64, а не «${value}»`
+						else {
+							patch.spawn_protection = num
+							report.push(`spawn_protection → ${num}`)
+						}
+						break
+					case 'idle_timeout':
+						if (!Number.isFinite(num) || num < 0 || num > 240)
+							bad = `idle_timeout: число минут 0–240, а не «${value}»`
+						else {
+							patch.idle_timeout = num
+							report.push(`idle_timeout → ${num}`)
+						}
+						break
+					case 'port':
+						if (!Number.isFinite(num) || num < 1024 || num > 65535 || num === 25565)
+							bad = `port: число 1024–65535, кроме 25565 (зарезервирован для LAN), а не «${value}»`
+						else {
+							patch.port = num
+							report.push(`port → ${num}`)
+						}
+						break
+					default:
+						bad = `ключ «${key}» не знаю. Список ключей: name, motd, gamemode, difficulty, pvp, white_list, online_mode, max_players, memory_mb, view_distance, simulation_distance, spawn_protection, allow_flight, command_blocks, hardcore, idle_timeout, jvm_args, port.`
+				}
+				if (bad) break
+			}
+			if (bad) return `Ошибка: ${bad} — ничего не изменено.`
+			await hosting_update(server.id, patch)
+			const note = isHostedActive(fresh.status)
+				? `Сервер работает — имя/motd/режимы/память применятся после рестарта: <<hosting_power|${server.id}::restart>>.`
+				: 'Настройки применятся при следующем запуске сервера.'
+			return [
+				`Настройки «${server.name}» сохранены:`,
+				...report.map((line) => `- ${line}`),
+				note,
+			].join('\n')
+		}
+		case 'hosting_icon': {
+			const [target, raw] = splitArgs(args)
+			const server = await resolveServer(target)
+			if (typeof server === 'string') return server
+			const source = raw.trim()
+			if (!source)
+				return 'Нужна ссылка на картинку или путь в песочнице: <<hosting_icon|сервер::https://…>>.'
+			let bytes: Uint8Array
+			if (/^https?:\/\//i.test(source)) {
+				let response: Response
+				try {
+					response = await proxiedFetch(source, { signal: AbortSignal.timeout(30000) })
+				} catch {
+					try {
+						response = await fetch(source, { signal: AbortSignal.timeout(30000) })
+					} catch {
+						return 'Картинка не скачалась — сеть не пустила. Попробуй другой источник.'
+					}
+				}
+				if (!response.ok)
+					return `Картинка ответила HTTP ${response.status}. Нужна прямая ссылка на сам файл.`
+				bytes = new Uint8Array(await response.arrayBuffer())
+			} else {
+				try {
+					bytes = new Uint8Array(await fs.readFile(await sandboxAbsolutePath(source)))
+				} catch {
+					return `Не нашёл файл «${source}» в песочнице. Нужна ссылка на картинку или путь в песочнице (скачать в песочницу: <<sandbox_download|url::icon.png>>).`
+				}
+			}
+			if (bytes.length < 64) return 'Файл не похож на картинку.'
+			if (bytes.length > 10 * 1024 * 1024) return 'Картинка больше 10 МБ — не осилю.'
+			let icon: Uint8Array
+			try {
+				icon = await icon64(bytes)
+			} catch (error) {
+				return `Картинку не разобрал: ${errorText(error).slice(0, 160)}`
+			}
+			await stopForChange(server)
+			try {
+				await hosting_file_write(server.id, 'server-icon.png', icon)
+				return `Иконка «${server.name}» поставлена (server-icon.png, 64×64 PNG). Сервер включится сам в конце хода — новая иконка появится в списке серверов лаунчера и в окне выбора сервера у игроков.`
+			} catch (error) {
+				return `Не удалось записать server-icon.png: ${errorText(error).slice(0, 200)}`
+			}
+		}
+		case 'hosting_upgrade': {
+			const [target, raw] = splitArgs(args)
+			const server = await resolveServer(target)
+			if (typeof server === 'string') return server
+			const parts = raw
+				.split('::')
+				.map((part) => part.trim())
+				.filter(Boolean)
+			const software = (parts[0] ?? '').toLowerCase() as (typeof HOSTED_SOFTWARE)[number]
+			if (!HOSTED_SOFTWARE.includes(software))
+				return `Какое ядро? Доступны: ${HOSTED_SOFTWARE.join(', ')}. Формат: <<hosting_upgrade|сервер::paper::1.21.4>> (версию можно не называть — возьму последнюю стабильную).`
+			const list = await hosting_versions(software).catch(() => [] as string[])
+			if (list.length === 0)
+				return `Не удалось получить список версий ${software} (сеть?). Попробуй позже или смени ядро на экране Self-Hosted → «Настройки».`
+			let chosen = parts[1] ?? ''
+			if (chosen && !list.includes(chosen))
+				return `У ${software} нет версии «${chosen}». Свежие: ${list.slice(0, 8).join(', ')}.`
+			if (!chosen) chosen = list[0]
+			const same = software === server.software && chosen === server.game_version
+			if (same) return `«${server.name}» уже на ${software} ${chosen}.`
+			if (software === server.software && versionCompare(chosen, server.game_version) < 0)
+				return `Понизить версию с ${server.game_version} на ${chosen} на том же ядре — откат мира: мир, открытый более новой версией, на старом ядре НЕ загрузится. Нужен бэкап мира (hosting_files → папка мира) и честное предупреждение игроку о потере свежих изменений.`
+			const pluginList = await hosting_plugins(server.id).catch(() => [])
+			const risks = upgradeRisks(server, software, pluginList.length)
+			noteAgentThought(
+				`Меняю ядро «${server.name}»: ${server.software} ${server.game_version} → ${software} ${chosen}`,
+			)
+			await stopForChange(server)
+			try {
+				const patch = toHostedServer(await hosting_get(server.id))
+				patch.software = software
+				patch.game_version = chosen
+				await hosting_update(server.id, patch)
+				await hosting_install_core(server.id)
+			} catch (error) {
+				return [
+					`Переезд не дошёл до конца: ${errorText(error).slice(0, 220)}.`,
+					`Настройки уже сменены на ${software} ${chosen} — докачать ядро: <<hosting_upgrade|${server.id}::${software}::${chosen}>> ещё раз или кнопкой «Установить ядро» на экране Self-Hosted → «Настройки».`,
+					...(risks.length ? ['Что учесть:', ...risks.map((risk) => `- ${risk}`)] : []),
+				].join('\n')
+			}
+			const fresh = await hosting_get(server.id).catch(() => null)
+			return [
+				`Ядро «${server.name}» сменено: ${server.software} ${server.game_version} → ${fresh?.software ?? software} ${fresh?.game_version ?? chosen}; ядро скачано.`,
+				...(fresh && !fresh.core_ready
+					? [`Ядро ещё не готово — проверь <<hosting_status|${server.id}>>.`]
+					: []),
+				...(risks.length ? ['Что учесть:', ...risks.map((risk) => `- ${risk}`)] : []),
+				`После запуска: глянь консоль <<hosting_console|${server.id}::60>> на ошибки контента и обнови моды/плагины <<hosting_update|${server.id}>>.`,
+			].join('\n')
+		}
+		case 'hosting_update': {
+			const [target, wanted] = splitArgs(args)
+			const server = await resolveServer(target)
+			if (typeof server === 'string') return server
+			const plugins = await hosting_plugins(server.id).catch(() => null)
+			if (!plugins) return `Не удалось прочитать плагины «${server.name}».`
+			if (plugins.length === 0)
+				return `На «${server.name}» нет плагинов/модов — обновлять нечего. Ставить: <<hosting_install|${server.id}::название>>.`
+			const needle = wanted.trim().toLowerCase()
+			const targets = needle
+				? plugins.filter((plugin) => plugin.name.toLowerCase().includes(needle))
+				: plugins
+			if (targets.length === 0)
+				return `Похожих на «${wanted.trim()}» нет. Есть: ${plugins.map((plugin) => plugin.name).join(', ')}.`
+			noteAgentThought(`Обновляю контент «${server.name}»: ${targets.length} шт.`)
+			await stopForChange(server)
+			const updated: string[] = []
+			const fresh: string[] = []
+			const unknown: string[] = []
+			const failed: string[] = []
+			for (const plugin of targets) {
+				const slug = jarSlug(plugin.name)
+				if (!slug || slug.length < 3) {
+					unknown.push(plugin.name)
+					continue
+				}
+				const params = new URLSearchParams({ query: slug, limit: '3', index: 'relevance' })
+				const data = await fetch(`https://api.modrinth.com/v2/search?${params}`, {
+					headers: { Accept: 'application/json' },
+					signal: AbortSignal.timeout(15000),
+				})
+					.then((response) => (response.ok ? response.json() : null))
+					.catch(() => null)
+				const flat = slug.replace(/-/g, '')
+				const hits = (data as { hits?: { project_id: string; slug: string }[] } | null)?.hits ?? []
+				const hit = hits.find((candidate) => {
+					const normalized = candidate.slug.toLowerCase().replace(/[-_]/g, '')
+					return normalized === flat || normalized.startsWith(flat)
+				})
+				if (!hit) {
+					unknown.push(plugin.name)
+					continue
+				}
+				let file: { url: string; filename: string } | null = null
+				try {
+					const version = await pickModrinthVersion(server, hit.project_id)
+					file = version?.files.find((entry) => entry.primary) ?? version?.files[0] ?? null
+				} catch {
+					file = null
+				}
+				if (!file) {
+					unknown.push(plugin.name)
+					continue
+				}
+				if (file.filename.toLowerCase() === plugin.name.toLowerCase()) {
+					fresh.push(`${plugin.name} — уже последняя`)
+					continue
+				}
+				try {
+					await hosting_plugin_download(server.id, file.url, file.filename)
+					await hosting_plugin_remove(server.id, plugin.name).catch(() => undefined)
+					updated.push(`${plugin.name} → ${file.filename}`)
+				} catch (error) {
+					failed.push(`${plugin.name}: ${errorText(error).slice(0, 120)}`)
+				}
+			}
+			return [
+				`Обновление контента «${server.name}» (${targets.length} шт., Modrinth):`,
+				...(updated.length ? ['Обновлено:', ...updated.map((line) => `- ${line}`)] : []),
+				...(fresh.length ? ['Уже последняя версия:', ...fresh.map((line) => `- ${line}`)] : []),
+				...(unknown.length
+					? [
+							'Не распознаны на Modrinth (НЕ тронуты — возможно, чужие или самодельные):',
+							...unknown.map((line) => `- ${line}`),
+						]
+					: []),
+				...(failed.length ? ['Не удалось:', ...failed.map((line) => `- ${line}`)] : []),
+				`Сервер включится сам в конце хода. После запуска глянь <<hosting_console|${server.id}::60>> — не просит ли что-то новую зависимость (тогда выключи пару мод-зависимость или доставь её через hosting_install).`,
+			].join('\n')
 		}
 		default:
 			return null

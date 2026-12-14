@@ -8,6 +8,7 @@
  */
 import { reactive } from 'vue'
 
+import { errorText } from './ai-error-text'
 import { curseforgeFiles, searchCurseforge } from './curseforge-api'
 import { proxiedFetch } from './proxy-fetch'
 
@@ -553,7 +554,7 @@ export async function openReader(url: string): Promise<void> {
 		const page = await readPage(url)
 		if (reader.url === url) reader.page = page
 	} catch (error) {
-		if (reader.url === url) reader.error = String(error).replace(/^Error:\s*/, '')
+		if (reader.url === url) reader.error = errorText(error).replace(/^Error:\s*/, '')
 	} finally {
 		if (reader.url === url) reader.loading = false
 	}

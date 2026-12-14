@@ -46,6 +46,7 @@ import {
 	PaintbrushIcon,
 	PaletteIcon,
 	PlayIcon,
+	RefreshCwIcon,
 	ScanEyeIcon,
 	SearchIcon,
 	ServerIcon,
@@ -161,6 +162,11 @@ const TOOLS: Record<string, ToolMeta> = {
 	hosting_player: { title: 'Игрок на сервере', icon: ScanEyeIcon },
 	hosting_chest: { title: 'Содержимое сундука', icon: PackageOpenIcon },
 	hosting_install: { title: 'Плагин на сервер', icon: BoxPlusIcon },
+	hosting_update: { title: 'Обновление контента сервера', icon: RefreshCwIcon },
+	hosting_set: { title: 'Настройки сервера', icon: ServerIcon },
+	hosting_icon: { title: 'Иконка сервера', icon: ImagesIcon },
+	hosting_upgrade: { title: 'Смена ядра/версии', icon: ServerIcon },
+	web_image: { title: 'Поиск картинок', icon: ImagesIcon },
 }
 
 function metaOf(step: AiStep): ToolMeta {

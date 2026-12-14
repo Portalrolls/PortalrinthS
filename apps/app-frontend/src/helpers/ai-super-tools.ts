@@ -12,6 +12,7 @@ import { openPath } from '@tauri-apps/plugin-opener'
 
 import { readSelectedBuild, registerAiToolHandler } from './ai-assistant'
 import { describeBuild } from './ai-build-info'
+import { errorText } from './ai-error-text'
 import { get_content_items, get_full_path, list } from './instance'
 import { get_game_versions, get_loader_versions } from './metadata'
 import type { LooseRecord } from './uprojects-service'
@@ -73,7 +74,7 @@ registerAiToolHandler(async (tool, args) => {
 				const base = (await get_full_path(build.id)).replace(/[\\/]+$/, '')
 				return `Сборка «${build.name}»\nПолный путь: ${base}\nПапки:\n${await folderMap(base)}`
 			} catch (error) {
-				return `Путь не получился: ${String(error).slice(0, 200)}`
+				return `Путь не получился: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'instance_ensure_dirs': {
@@ -95,7 +96,7 @@ registerAiToolHandler(async (tool, args) => {
 					? `Создал папки в «${build.name}»: ${made.join(', ')}.`
 					: `Все стандартные папки «${build.name}» уже на месте (${INSTANCE_DIRS.map(([dir]) => dir).join(', ')}).`
 			} catch (error) {
-				return `Папки не создались: ${String(error).slice(0, 200)}`
+				return `Папки не создались: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'open_build_folder': {
@@ -105,7 +106,7 @@ registerAiToolHandler(async (tool, args) => {
 				await openPath(await get_full_path(build.id))
 				return `Открыл папку сборки «${build.name}» в проводнике.`
 			} catch (error) {
-				return `Не открылось: ${String(error).slice(0, 200)}`
+				return `Не открылось: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'open_build_subfolder': {
@@ -130,7 +131,7 @@ registerAiToolHandler(async (tool, args) => {
 				await openPath(base)
 				return `Открыл папку лаунчера: ${base}`
 			} catch (error) {
-				return `Не открылось: ${String(error).slice(0, 200)}`
+				return `Не открылось: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'find_mod_in_build': {
@@ -178,7 +179,7 @@ registerAiToolHandler(async (tool, args) => {
 				})
 				return `Установленные Java:\n${lines.join('\n') || '— системных записей нет'}\nУстановить под версию: <<launcher_install|версия>> не нужно — лаунчер сам ставит нужную Java при создании сборки.`
 			} catch (error) {
-				return `Список Java не получился: ${String(error).slice(0, 200)}`
+				return `Список Java не получился: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'list_mc_versions': {
@@ -192,7 +193,7 @@ registerAiToolHandler(async (tool, args) => {
 					)
 					.join('\n')}\nСоздать сборку под версию: <<create_instance|название::версия::ядро>>`
 			} catch (error) {
-				return `Список версий не получился: ${String(error).slice(0, 200)}`
+				return `Список версий не получился: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'list_loader_versions': {
@@ -204,7 +205,7 @@ registerAiToolHandler(async (tool, args) => {
 				const tail = versions.slice(-12) as LooseRecord[]
 				return `Версии ${loader} (последние 12):\n${tail.map((row) => `- ${String((row as LooseRecord)?.version ?? (row as LooseRecord)?.id ?? row)}`).join('\n')}`
 			} catch (error) {
-				return `Версии ${loader} не получились: ${String(error).slice(0, 200)}`
+				return `Версии ${loader} не получились: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'list_configs': {
@@ -219,7 +220,7 @@ registerAiToolHandler(async (tool, args) => {
 				const dirs = entries.filter((entry) => entry.isDirectory).slice(0, 30)
 				return `Конфиги «${build.name}» (config/):\n${dirs.map((entry) => `- ${entry.name}/`).join('\n')}\n${files.map((entry) => `- ${entry.name}`).join('\n')}\nЧитать: <<instance_read|${build.name}::config/файл>>, править: <<instance_write|сборка::config/файл::текст>>.`
 			} catch (error) {
-				return `Конфиги не прочитались: ${String(error).slice(0, 200)}`
+				return `Конфиги не прочитались: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		case 'launcher_info': {
@@ -238,7 +239,7 @@ registerAiToolHandler(async (tool, args) => {
 					.map((instance) => `«${instance.name}»`)
 					.join(', ')}${all.length > 10 ? ' и др.' : ''}\n${selectedLine}`
 			} catch (error) {
-				return `Инфо не собралось: ${String(error).slice(0, 200)}`
+				return `Инфо не собралось: ${errorText(error).slice(0, 200)}`
 			}
 		}
 		default:

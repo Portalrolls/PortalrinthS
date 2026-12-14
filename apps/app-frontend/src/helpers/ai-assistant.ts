@@ -20,6 +20,7 @@ import { addCustomAccentColor, setCustomAccentColor } from '../composables/use-a
 import { useTheme } from '../composables/use-theme'
 import i18n from '../i18n.config'
 import { describeBuild } from './ai-build-info'
+import { errorText } from './ai-error-text'
 import { takePendingConfirm } from './ai-pending-confirm'
 import {
 	type AttachedFile,
@@ -928,7 +929,7 @@ async function runTool(tool: string, args: string): Promise<string> {
 			const result = await toolHandlers[i](tool, args)
 			if (result !== null && result !== undefined) return result
 		} catch (error) {
-			return `Ошибка инструмента ${tool}: ${String(error).slice(0, 300)}`
+			return `Ошибка инструмента ${tool}: ${errorText(error).slice(0, 300)}`
 		}
 	}
 	// A hallucinated tool name (native-tool habits from other agents) must
@@ -1319,6 +1320,7 @@ export const AI_TOOLS_HINT = [
 	'Честность о песочнице: мини-shell НЕ запускает внешние программы (java, npm, python, pip и т.п.) — не пытайся и не обещай. Java-код компилируется через launcher_compile_java, архивы — через sandbox_pack/unpack, скачивание (вместо wget/curl) — через sandbox_download, показ картинок — sandbox_show. Песочница работает: файлы, папки, архивы — всё получается. Никогда не говори «песочница не работает» или «у меня нет доступа» — есть только список команд выше.',
 	'Компьютер игрока не трогаем: не открывай проводник и папки, не запускай терминалы и внешние окна — всё, что ты делаешь, живёт в песочнице и показывается в чате. Готовый результат (мод, ресурс-пак, шейдер, датапак) сразу ставь в сборку <<install_to_instance|файл::тип>> сам, без вопросов и без «нажмите кнопку» — игроку просто сообщи, что поставлено.',
 	'- <<view_image|url>> — посмотреть картинку из интернета своими глазами (и показать её игроку в чате); пользуйся, когда нужно разглядеть скриншот, схему или текстуру',
+	'- <<web_image|запрос>> — поиск КАРТИНОК в интернете (DuckDuckGo Images + Bing Images + Openverse): вернёт прямые ссылки с размерами и названиями. «Найди/покажи картинку X», «референс для стройки», «ищу изображение» — сначала web_image, потом лучшие 1-4 покажи через <<view_image|url>> — они появятся в чате по-настоящему (оттуда можно скачать, в скриншоты сборки, на фон), а обои лаунчера ставь сразу <<launcher_set_background|url>>. Запрос — ключевые слова, лучше по-английски',
 	'Архиватор и компилятор (встроенные, как 7-zip и javac):',
 	'- <<sandbox_pack|архив.zip::путь1::путь2>> — упаковать файлы/папки в .zip, .7z или .jar (ресурс-пак, шейдерпак, датапак)',
 	'- <<sandbox_unpack|архив.zip::папка>> — распаковать архив (в том числе присланный игроком)',
@@ -1405,7 +1407,7 @@ export const AI_LAUNCHER_HINT = [
 	'- <<open_settings|>> — открыть настройки лаунчера',
 	'Установка контента: launcher_install ставит ТОЛЬКО версию под Minecraft и ядро сборки, сама подтягивает зависимости (как кнопка «Установить» в лаунчере). Id с Modrinth — как есть, с CurseForge — cf:ID (их даёт launcher_search_mods). Если ответ «НЕ установлено» — мод не вышел под эту версию: честно скажи и предложи аналог; НИКОГДА не пиши «установил», если инструмент ответил ошибкой. После установки проверь <<instance_mods|сборка>> — файл должен быть в списке; ответ «пока НЕ появился» — повтори установку. Свежесозданная сборка готовится не мгновенно: create_instance ответил «ещё создаётся» — дождись готовности и только потом ставь контент, сразу после создания ставить бесполезно.',
 	'Сервер/LAN — думай логично, что к чему относится. «Открыть мир для сети», «игра по сети», «сервер мир», «лан», «друг заходит в мой мир» — это LAN (бесплатно): 1) <<launch_instance|сборка>>; 2) в игре Esc → «Открыть для сети» — ЭТО КЛИКАЕТ ИГРОК: ты не можешь нажимать внутри запущенной игры, честно скажи одной строкой, куда нажать, и подожди, пока игрок откроет мир; 3) <<lan_status|>> — если ответ «мир для сети ещё не открыт», НЕ публиковай и не паникуй: скажи игроку открыть мир и жди, когда он скажет «готово»; когда мир открыт — <<lan_publish|сборка>> даст адрес для друзей (дай адрес в обратных кавычках); <<lan_stop|сборка>> — закрыть. А вот «постоянный сервер», «сервер 24/7», «чтобы работало всегда», «хостинг» — это уже НЕ LAN: либо Modrinth Hosting (платно, экран /hosting/manage), либо Self-Hosted — свой сервер, который лаунчер запускает на компьютере игрока (бесплатно, экран /server-hosting; им ты управляешь сам инструментами hosting_*). Объясни разницу честно: LAN бесплатен, но живёт только пока открыт мир и запущена игра; Hosting платный, но сервер работает всегда. Не смешивай эти вещи и не обещай LAN то, что умеет только Hosting. Экран LAN: /lan.',
-	'Self-Hosted (свои серверы игрока, экран /server-hosting) — ты управляешь ими сам через консоль лаунчера: <<hosting_list|>> — все серверы со статусом, адресом и игроками онлайн; <<hosting_status|сервер>> — подробно (CPU/RAM, настройки, причина падения); <<hosting_power|сервер::start>> (или stop, restart); <<hosting_console|сервер::50>> — последние строки консоли; <<hosting_cmd|сервер::команда;;команда>> — выполнить команды в консоли сервера (без «/», до 20 за раз, ответ сервера вернётся); <<hosting_build|сервер::setblock …;;fill …;;…>> — стройка пачкой до 600 команд (setblock/fill/clone/summon), вернёт число ошибок и сами ошибки; <<hosting_player|сервер::ник>> — где игрок (Pos, измерение, поворот), что у него в руке и экипировка; <<hosting_chest|сервер::x y z>> — содержимое сундука/бочки/любого контейнера; <<hosting_install|сервер::название или id>> — поставить плагин (Paper/Purpur/Folia) или мод (Fabric/Quilt) с Modrinth под ядро и версию сервера; <<hosting_plugins|сервер>> — список плагинов/модов и включены ли они; <<hosting_plugin|сервер::plugin.jar::enable>> (или disable, remove) — включить/выключить/удалить плагин; <<hosting_files|сервер::папка>> — файлы и папки в директории сервера (plugins, world, …); <<hosting_read|сервер::путь>> — прочитать файл (server.properties, конфиги плагинов configs/*.yml); <<hosting_write|сервер::путь::текст>> — записать файл целиком (можно создать новый). Сервер можно указать именем или id; если сервер один (или один запущен) — можно оставить пусто: <<hosting_cmd|::say Привет>>; <<hosting_give|сервер::ник::предмет::количество>> — выдать предметы (id с префиксом мода: create:wrench; @a — всем онлайн); <<hosting_config|сервер::путь::ключ=значение;;ключ: значение>> — ТОЧЕЧНО править конфиги (server.properties — через «=», yaml — через «:»): правит только названные ключи, остальной файл сохраняет, сервер сам выключится на запись и включится в конце хода; <<hosting_house|сервер::ник::start/cozy/modern>> — экспресс-домик-шаблон (стили: start, cozy, modern) в 2 блоках перед игроком, лицом к нему; используй ТОЛЬКО когда игрок просит именно «быстрый простой домик» и ничего больше — по умолчанию любую постройку делай сам через hosting_build по школе архитектора (см. ниже), шаблон — на крайний случай; <<hosting_structure|сервер::прямая ссылка::имя::x y z>> — скачать готовую постройку из интернета (.nbt — ванильная структура, .schem/.schematic — схематик WorldEdit, он должен стоять на сервере) и поставить её в мир: папку мира и позицию узнаёт сам (у одного игрока в сети — прямо перед ним);',
+	'Self-Hosted (свои серверы игрока, экран /server-hosting) — ты управляешь ими сам через консоль лаунчера: <<hosting_list|>> — все серверы со статусом, адресом и игроками онлайн; <<hosting_status|сервер>> — подробно (CPU/RAM, настройки, причина падения); <<hosting_power|сервер::start>> (или stop, restart); <<hosting_console|сервер::50>> — последние строки консоли; <<hosting_cmd|сервер::команда;;команда>> — выполнить команды в консоли сервера (без «/», до 20 за раз, ответ сервера вернётся); <<hosting_build|сервер::setblock …;;fill …;;…>> — стройка пачкой до 600 команд (setblock/fill/clone/summon), вернёт число ошибок и сами ошибки; <<hosting_player|сервер::ник>> — где игрок (Pos, измерение, поворот), что у него в руке и экипировка; <<hosting_chest|сервер::x y z>> — содержимое сундука/бочки/любого контейнера; <<hosting_install|сервер::название или id>> — поставить плагин (Paper/Purpur/Folia) или мод (Fabric/Quilt) с Modrinth под ядро и версию сервера; <<hosting_plugins|сервер>> — список плагинов/модов и включены ли они; <<hosting_plugin|сервер::plugin.jar::enable>> (или disable, remove) — включить/выключить/удалить плагин; <<hosting_files|сервер::папка>> — файлы и папки в директории сервера (plugins, world, …); <<hosting_read|сервер::путь>> — прочитать файл (server.properties, конфиги плагинов configs/*.yml); <<hosting_write|сервер::путь::текст>> — записать файл целиком (можно создать новый). Сервер можно указать именем или id; если сервер один (или один запущен) — можно оставить пусто: <<hosting_cmd|::say Привет>>; <<hosting_give|сервер::ник::предмет::количество>> — выдать предметы (id с префиксом мода: create:wrench; @a — всем онлайн); <<hosting_config|сервер::путь::ключ=значение;;ключ: значение>> — ТОЧЕЧНО править конфиги (server.properties — через «=», yaml — через «:»): правит только названные ключи, остальной файл сохраняет, сервер сам выключится на запись и включится в конце хода; <<hosting_house|сервер::ник::start/cozy/modern>> — экспресс-домик-шаблон (стили: start, cozy, modern) в 2 блоках перед игроком, лицом к нему; используй ТОЛЬКО когда игрок просит именно «быстрый простой домик» и ничего больше — по умолчанию любую постройку делай сам через hosting_build по школе архитектора (см. ниже), шаблон — на крайний случай; <<hosting_structure|сервер::прямая ссылка::имя::x y z>> — скачать готовую постройку из интернета (.nbt — ванильная структура, .schem/.schematic — схематик WorldEdit, он должен стоять на сервере) и поставить её в мир: папку мира и позицию узнаёт сам (у одного игрока в сети — прямо перед ним); <<hosting_update|сервер::часть имени (необязательно)>> — обновить плагины/моды сервера до свежих версий под текущее ядро (Modrinth; самодельные jar не распознаются и не трогаются; «обнови плагины» — без имени обновляет все); <<hosting_set|сервер::ключ::значение::ключ::значение>> — настройки сервера: name, motd, gamemode, difficulty, pvp, white_list, online_mode, max_players, memory_mb, view_distance, simulation_distance, spawn_protection, allow_flight, command_blocks, hardcore, idle_timeout, jvm_args, port («переименуй сервер», «поставь хардкор», «пускали без лицензии», «увеличь память» — делаешь сам сразу); <<hosting_icon|сервер::ссылка на картинку или путь в песочнице>> — поставить иконку сервера (приведёт к 64×64 PNG сама; после рестарта видна всем); <<hosting_upgrade|сервер::ядро::версия (необязательно — тогда последняя)>> — переезд на другое ядро/версию (paper, purpur, folia, leaves, spigot, craftbukkit, vanilla, fabric, quilt, velocity, waterfall): сам читает список версий, оценивает риски для плагинов/модов/конфигов и докачивает ядро; после переезда обнови контент <<hosting_update|сервер>> и глянь консоль;',
 
 	'Изменения на сервере (поставить/удалить/выключить плагин, записать файл или конфиг): если сервер работает — инструменты САМИ его выключат перед изменением и САМИ запустят, когда задача будет закончена. hosting_power::stop вокруг таких изменений НЕ нужен: просто делай изменения (их может быть несколько подряд) и подведи итог — сервер вернётся в рабочий вид сам. Если игрок просил выключить сервер насовсем — последним шагом <<hosting_power|сервер::stop>>.',
 	'Как работать с сервером: 1) сначала <<hosting_list|>> (или status), если не знаешь, какой сервер и запущен ли он; 2) не запущен — спроси игрока, запустить ли, и <<hosting_power|сервер::start>>; 3) переведи просьбу в ванильные команды и выполни <<hosting_cmd|…>>; 4) прочитай ответ консоли и коротко скажи итог (ошибка «Unknown command»/«No player was found» — объясни и исправь). Если в просьбе не хватает важной детали — количество, предмет, ник игрока, время, режим — НЕ выдумывай, спроси через <<ask_user|Сколько алмазов выдать каждому?::1;;16;;64>> с удобными вариантами. Пример: «выдай всем алмазы» → спроси количество → <<hosting_cmd|::give @a minecraft:diamond 64>>. 5) игрок просит скачать и поставить готовую постройку/структуру из интернета — найди через web_search ПРЯМУЮ ссылку на файл .nbt или .schem (raw.githubusercontent.com и подобные хостинги файлов; страница галереи с кнопками — не прямая ссылка, проверяй, что адрес заканчивается именем файла) и поставь через <<hosting_structure|…>>; 6) команды, которые игрок называет сам (время, погода, режим, эффекты, телепорт, правила) — просто исполни через hosting_cmd, не пересказывай их вместо выполнения.',
@@ -2938,7 +2940,7 @@ function blockProvider(providerId: string, ttl = BLOCK_TTL): void {
 
 function isUnreachable(error: unknown): boolean {
 	return /error sending request|connection refused|dns|tls|handshake|Failed to fetch/i.test(
-		String(error),
+		errorText(error),
 	)
 }
 
@@ -2956,7 +2958,7 @@ function providerBlocked(providerId: string): boolean {
 function isPermanentRefusal(error: unknown): boolean {
 	const status = (error as Error & { status?: number }).status
 	if (status === 401 || status === 403) return true
-	return /free_rate_limited|Free models are not available/i.test(String(error))
+	return /free_rate_limited|Free models are not available/i.test(errorText(error))
 }
 /** Providers the launcher can fall back to when the chosen one is out of
  * free minutes: first the keyless one, then any free-tier provider that has
@@ -2989,7 +2991,7 @@ function isRetryable(error: unknown): boolean {
 	// OrcaRouter's "free_rate_limited" is not a jam that clears in a minute:
 	// the account itself is not let in to free models (their side wants a
 	// linked GitHub). Retrying only burns the player's time - skip ahead.
-	const text = String(error)
+	const text = errorText(error)
 	if (/free_rate_limited|Free models are not available/i.test(text)) return false
 	// 429 and 5xx clear themselves; 4xx like 401/403/400 are a decision the
 	// service made about us - retrying only burns time.
@@ -3097,6 +3099,7 @@ const PARALLEL_TOOLS = new Set([
 	'hosting_plugins',
 	'hosting_files',
 	'hosting_read',
+	'web_image',
 ])
 
 /** Bookkeeping tools: они тикают планы и заметки, но ничего не строят —
@@ -3117,6 +3120,142 @@ let turnWorkSeq = 0
 let planWorkGate = 0
 /** Последняя просьба игрока: попадает в незаконченную работу при обрыве. */
 let lastTurnRequest = ''
+
+// ---- Поиск картинок в интернете --------------------------------------------
+
+interface FoundImage {
+	url: string
+	title: string
+	page: string
+	width?: number
+	height?: number
+}
+
+function decodeEntities(text: string): string {
+	return text
+		.replace(/&quot;/g, '"')
+		.replace(/&#39;/g, "'")
+		.replace(/&lt;/g, '<')
+		.replace(/&gt;/g, '>')
+		.replace(/&amp;/g, '&')
+}
+
+/** DuckDuckGo images: vqd-токен со страницы выдачи, затем JSON из i.js. */
+async function duckduckgoImages(query: string, count: number): Promise<FoundImage[]> {
+	const page = await proxiedFetch(
+		`https://duckduckgo.com/?q=${encodeURIComponent(query)}&iax=images&ia=images`,
+		{ signal: AbortSignal.timeout(15000) },
+	).then((response) => response.text())
+	const token = /vqd="([\d-]+)"/.exec(page)?.[1] ?? /vqd=([\w-]+)&/.exec(page)?.[1]
+	if (!token) throw new Error('vqd-токен не получен')
+	const params = new URLSearchParams({
+		l: 'us-en',
+		o: 'json',
+		q: query,
+		vqd: token,
+		f: ',,,',
+		p: '1',
+	})
+	const response = await proxiedFetch(`https://duckduckgo.com/i.js?${params}`, {
+		headers: { Referer: 'https://duckduckgo.com/' },
+		signal: AbortSignal.timeout(15000),
+	})
+	if (!response.ok) throw new Error(`HTTP ${response.status}`)
+	const data = (await response.json()) as {
+		results?: { image: string; title: string; url: string; width: number; height: number }[]
+	}
+	return (data.results ?? []).slice(0, count).map((hit) => ({
+		url: hit.image,
+		title: decodeEntities(hit.title ?? ''),
+		page: hit.url ?? '',
+		width: hit.width,
+		height: hit.height,
+	}))
+}
+
+/** Bing images: разбор m="…" JSON с прямыми ссылками (murl). */
+async function bingImages(query: string, count: number): Promise<FoundImage[]> {
+	const response = await proxiedFetch(
+		`https://www.bing.com/images/search?q=${encodeURIComponent(query)}&form=HDRSC2`,
+		{ signal: AbortSignal.timeout(15000) },
+	)
+	if (!response.ok) throw new Error(`HTTP ${response.status}`)
+	const html = await response.text()
+	const found: FoundImage[] = []
+	for (const match of html.matchAll(/m="([^"]+)"/g)) {
+		try {
+			const meta = JSON.parse(decodeEntities(match[1])) as {
+				murl?: string
+				t?: string
+				purl?: string
+				mw?: number
+				mh?: number
+			}
+			if (!meta.murl?.startsWith('http')) continue
+			found.push({
+				url: meta.murl,
+				title: decodeEntities(meta.t ?? ''),
+				page: meta.purl ?? '',
+				width: meta.mw,
+				height: meta.mh,
+			})
+		} catch {
+			/* битый JSON в атрибуте — пропускаем */
+		}
+		if (found.length >= count) break
+	}
+	return found
+}
+
+/** Openverse: открытый API без ключа, на случай когда поисковики не пустили. */
+async function openverseImages(query: string, count: number): Promise<FoundImage[]> {
+	const params = new URLSearchParams({ q: query, page_size: String(count) })
+	const response = await proxiedFetch(`https://api.openverse.org/v1/images/?${params}`, {
+		headers: { Accept: 'application/json' },
+		signal: AbortSignal.timeout(15000),
+	})
+	if (!response.ok) throw new Error(`HTTP ${response.status}`)
+	const data = (await response.json()) as {
+		results?: {
+			url: string
+			title?: string
+			foreign_landing_url?: string
+			width?: number
+			height?: number
+		}[]
+	}
+	return (data.results ?? []).slice(0, count).map((hit) => ({
+		url: hit.url,
+		title: hit.title ?? '',
+		page: hit.foreign_landing_url ?? '',
+		width: hit.width,
+		height: hit.height,
+	}))
+}
+
+/** Поиск картинок сразу по трём источникам: DuckDuckGo, Bing, Openverse.
+ * Что пришло первым и живо — то и в ответе; дубликаты ссылок сходятся. */
+async function searchImages(query: string): Promise<FoundImage[]> {
+	const engines = await Promise.allSettled([
+		duckduckgoImages(query, 15),
+		bingImages(query, 15),
+		openverseImages(query, 12),
+	])
+	const seen = new Set<string>()
+	const merged: FoundImage[] = []
+	for (const engine of engines) {
+		if (engine.status !== 'fulfilled') continue
+		for (const hit of engine.value) {
+			const key = hit.url.replace(/^https?:/, '').split('?')[0]
+			if (!hit.url || !/^https?:\/\//i.test(hit.url) || seen.has(key)) continue
+			if (hit.width !== undefined && hit.width < 120) continue
+			seen.add(key)
+			merged.push(hit)
+			if (merged.length >= 14) return merged
+		}
+	}
+	return merged
+}
 
 /**
  * Images Portalus decided to look at with view_image during this run: they
@@ -3929,13 +4068,13 @@ async function aiCompleteTurn(request: AiRequest): Promise<AiResult> {
 						const failureName = (error as { name?: string } | null | undefined)?.name
 						if (
 							failureName === 'TimeoutError' ||
-							/cancel|abort|timed?\s?out|не дождался/i.test(String(error))
+							/cancel|abort|timed?\s?out|не дождался/i.test(errorText(error))
 						) {
 							continue
 						}
 						if (
 							providerId === settings.provider &&
-							!/free_rate_limited|Free models are not available/i.test(String(error))
+							!/free_rate_limited|Free models are not available/i.test(errorText(error))
 						) {
 							// A hard no from the chosen provider (a bad key, a 403, a
 							// missing model) is worth telling immediately and clearly,
@@ -4316,7 +4455,7 @@ async function webSearch(query: string): Promise<string> {
 				: '\nЧтобы прочитать страницу целиком — <<web_fetch|url>>.')
 		)
 	} catch (error) {
-		return `Поиск по «${query}» сейчас ничего не вернул (${String(error).slice(0, 120)}). Это сбой выдачи, а не отсутствие интернета: переформулируй запрос короче или открой нужный сайт напрямую через <<web_fetch|url>>.`
+		return `Поиск по «${query}» сейчас ничего не вернул (${errorText(error).slice(0, 120)}). Это сбой выдачи, а не отсутствие интернета: переформулируй запрос короче или открой нужный сайт напрямую через <<web_fetch|url>>.`
 	}
 }
 /** One Modrinth project as a card: search-by-id returns author, icon,
@@ -4432,7 +4571,7 @@ export async function completeInstancePick(
 		try {
 			outcomes.push(await installOneProject(projectId, pending.kind, instanceId))
 		} catch (error) {
-			outcomes.push(`Не установилось: ${String(error).slice(0, 200)}`)
+			outcomes.push(`Не установилось: ${errorText(error).slice(0, 200)}`)
 		}
 	}
 	pushAiMessage({
@@ -4685,13 +4824,29 @@ registerAiToolHandler(async (tool, args) => {
 				.filter(Boolean)
 				.join('\n')
 		} catch (error) {
-			return `Страница не открылась (${String(error).slice(0, 120)}). Попробуй другую ссылку из поиска.`
+			return `Страница не открылась (${errorText(error).slice(0, 120)}). Попробуй другую ссылку из поиска.`
 		}
 	}
 	if (tool === 'web_search') {
 		const query = args.trim()
 		if (!query) return 'Пустой запрос'
 		return webSearch(query)
+	}
+	if (tool === 'web_image') {
+		const separator = args.indexOf('::')
+		const query = (separator < 0 ? args : args.slice(0, separator)).trim()
+		if (!query) return 'Пустой запрос'
+		const hits = await searchImages(query)
+		if (hits.length === 0)
+			return 'Картинки не нашлись (поисковики не ответили). Переформулируй запрос короче/по-английски и попробуй ещё раз.'
+		return [
+			`Нашёл картинки по «${query}» — прямые ссылки (грузятся по байтам):`,
+			...hits.map(
+				(hit, index) =>
+					`${index + 1}. ${hit.width ? `[${hit.width}×${hit.height}] ` : ''}${hit.title || 'без названия'} — ${hit.url}${hit.page ? ` (источник: ${hit.page})` : ''}`,
+			),
+			'Покажи игроку лучшие 1-4 через <<view_image|url>> — картинка появится в чате (оттуда можно скачать, в скриншоты сборки или на фон лаунчера). Обои на фон лаунчера ставь сразу <<launcher_set_background|url>>. Себе на референс — тоже view_image: ты её увидишь.',
+		].join('\n')
 	}
 	if (tool === 'view_image') {
 		const url = args.trim()
@@ -4709,7 +4864,7 @@ registerAiToolHandler(async (tool, args) => {
 			pendingVisionImages.push(dataUrl)
 			return `смотрю на картинку ${url} (${Math.round(bytes.length / 1024)} КБ)@@IMG@@${dataUrl}`
 		} catch (error) {
-			return `Картинка не открылась: ${String(error).slice(0, 200)}`
+			return `Картинка не открылась: ${errorText(error).slice(0, 200)}`
 		}
 	}
 	if (tool === 'sandbox_bash') {
@@ -4773,7 +4928,7 @@ registerAiToolHandler(async (tool, args) => {
 			const path = await sandboxWriteBinary(name, bytes)
 			return `сгенерирована картинка ${name} (${Math.round(bytes.length / 1024)} КБ), сохранена: ${path}`
 		} catch (error) {
-			return `Картинка не получилась: ${String(error).slice(0, 200)}`
+			return `Картинка не получилась: ${errorText(error).slice(0, 200)}`
 		}
 	}
 	if (tool === 'find_wallpaper') {
@@ -4795,7 +4950,7 @@ registerAiToolHandler(async (tool, args) => {
 				...hits.map((url, index) => `${index + 1}. ${url}`),
 			].join('\n')
 		} catch (error) {
-			return `Обои не получились: ${String(error).slice(0, 150)}`
+			return `Обои не получились: ${errorText(error).slice(0, 150)}`
 		}
 	}
 	if (tool === 'show_poll') {
@@ -4900,7 +5055,7 @@ registerAiToolHandler(async (tool, args) => {
 						const clean = extractCards(detail)
 						return `${projectId}: ${clean.text}\n${clean.mods.map((mod) => `@@MOD@@${JSON.stringify(mod)}`).join('\n')}`
 					} catch (error) {
-						return `${projectId}: не установилось - ${String(error).slice(0, 150)}`
+						return `${projectId}: не установилось - ${errorText(error).slice(0, 150)}`
 					}
 				}),
 			)
@@ -4914,7 +5069,7 @@ registerAiToolHandler(async (tool, args) => {
 		try {
 			return await installOneProject(projectId, kind, instanceId)
 		} catch (error) {
-			return `Не установилось: ${String(error).slice(0, 200)}`
+			return `Не установилось: ${errorText(error).slice(0, 200)}`
 		}
 	}
 	if (tool === 'system_status') {
@@ -4935,7 +5090,7 @@ registerAiToolHandler(async (tool, args) => {
 				lines.push('Игра НЕ запущена (Minecraft закрыт)')
 			}
 		} catch (error) {
-			lines.push(`Запущенные игры не узнал: ${String(error).slice(0, 120)}`)
+			lines.push(`Запущенные игры не узнал: ${errorText(error).slice(0, 120)}`)
 		}
 		try {
 			const hosting = await runTool('hosting_list', '')
@@ -5055,7 +5210,7 @@ registerAiToolHandler(async (tool, args) => {
 			await setBackgroundFromPath(path)
 			return 'Фон лаунчера обновлён'
 		} catch (error) {
-			return `Фон не получился: ${String(error).slice(0, 200)}`
+			return `Фон не получился: ${errorText(error).slice(0, 200)}`
 		}
 	}
 	if (tool === 'build_modpack') {
@@ -5245,7 +5400,7 @@ registerAiToolHandler(async (tool, args) => {
 						settled = true
 						break
 					} catch (error) {
-						lastError = String(error)
+						lastError = errorText(error)
 							.replace(/^Error:\s*/, '')
 							.slice(0, 120)
 					}
@@ -5257,7 +5412,7 @@ registerAiToolHandler(async (tool, args) => {
 				}
 			} catch (error) {
 				failed.push(
-					`«${job.query}» — ${String(error)
+					`«${job.query}» — ${errorText(error)
 						.replace(/^Error:\s*/, '')
 						.slice(0, 120)}`,
 				)
@@ -5434,7 +5589,7 @@ registerAiToolHandler(async (tool, args) => {
 			}
 			return `Скин игрока «${profile.name}» найден. В чате карточка с 3D-превью — кнопка «Поставить» наденет скин на аккаунт.\n@@SKIN@@${JSON.stringify(card)}`
 		} catch (error) {
-			return `Скин по нику не получился: ${String(error).slice(0, 150)}`
+			return `Скин по нику не получился: ${errorText(error).slice(0, 150)}`
 		}
 	}
 	if (tool === 'skin_recommend') {
@@ -5457,7 +5612,7 @@ registerAiToolHandler(async (tool, args) => {
 			}))
 			return lines.join('\n') + cards.map((card) => `\n@@SKIN@@${JSON.stringify(card)}`).join('')
 		} catch (error) {
-			return `Скины не нашлись: ${String(error).slice(0, 150)}`
+			return `Скины не нашлись: ${errorText(error).slice(0, 150)}`
 		}
 	}
 	if (tool === 'music_add_url') {
@@ -5467,7 +5622,7 @@ registerAiToolHandler(async (tool, args) => {
 			const track = await addMusicFromUrl(url)
 			return `Трек «${track.title}» скачан и добавлен в плейлист игрока`
 		} catch (error) {
-			return `Трек не скачался: ${String(error).slice(0, 200)}`
+			return `Трек не скачался: ${errorText(error).slice(0, 200)}`
 		}
 	}
 	if (tool === 'sysinfo') {

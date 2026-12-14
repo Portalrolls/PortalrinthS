@@ -13,6 +13,8 @@ import { appDataDir } from '@tauri-apps/api/path'
 import * as fs from '@tauri-apps/plugin-fs'
 import { ref, watch } from 'vue'
 
+import { errorText } from './ai-error-text'
+
 const SANDBOX_DIR = 'portalrinth-sandbox'
 const SESSIONS_DIR = 'ai-sessions'
 
@@ -348,7 +350,7 @@ export async function sandboxPack(sources: string[], archiveRel: string): Promis
 		}
 		return result
 	} catch (error) {
-		return `Архив не получился: ${String(error).slice(0, 300)}`
+		return `Архив не получился: ${errorText(error).slice(0, 300)}`
 	}
 }
 
@@ -369,7 +371,7 @@ export async function sandboxUnpack(archiveRel: string, destRel: string): Promis
 			destDir: destPath,
 		})
 	} catch (error) {
-		return `Распаковка не удалась: ${String(error).slice(0, 300)}`
+		return `Распаковка не удалась: ${errorText(error).slice(0, 300)}`
 	}
 }
 
@@ -384,7 +386,7 @@ export async function sandboxReveal(rel: string): Promise<string> {
 		})
 		return `открыл папку: ${target}`
 	} catch (error) {
-		return `Папку не открыть: ${String(error).slice(0, 300)}`
+		return `Папку не открыть: ${errorText(error).slice(0, 300)}`
 	}
 }
 
@@ -419,7 +421,7 @@ export async function sandboxCompileJava(
 			release: javaReleaseFor(gameVersion) ?? null,
 		})
 	} catch (error) {
-		return `Компиляция не удалась: ${String(error).slice(0, 600)}`
+		return `Компиляция не удалась: ${errorText(error).slice(0, 600)}`
 	}
 }
 
@@ -453,7 +455,7 @@ export async function sandboxGradleBuild(projectRel: string, tasks = ''): Promis
 			javaPath: await gradleJavaPath(),
 		})
 	} catch (error) {
-		return `Сборка Gradle не удалась: ${String(error).slice(0, 1500)}`
+		return `Сборка Gradle не удалась: ${errorText(error).slice(0, 1500)}`
 	}
 }
 

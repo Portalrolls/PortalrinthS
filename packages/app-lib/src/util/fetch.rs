@@ -493,6 +493,19 @@ pub static DOWNLOAD_REQWEST_CLIENT: LazyLock<reqwest::Client> = LazyLock::new(||
 
 const FETCH_ATTEMPTS: usize = 2;
 
+/// The CurseForge website's own download endpoint: the one address that
+/// still serves a file whose author turned third-party distribution off.
+const CURSEFORGE_SITE_DOWNLOAD_PREFIX: &str =
+    "https://www.curseforge.com/api/v1/mods/";
+/// The page the CurseForge website's download endpoint is reached from.
+const CURSEFORGE_SITE_REFERER: &str = "https://www.curseforge.com/";
+/// The browser user agent the CurseForge website's download endpoint is
+/// asked with. Cloudflare guards it and scores the launcher's own user
+/// agent as a bot, answering with a challenge page instead of the file.
+const CURSEFORGE_BROWSER_USER_AGENT: &str = "Mozilla/5.0 (Windows NT 10.0; \
+    Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 \
+    Safari/537.36";
+
 /// Files from Modrinth's CDN, handed out by the uprojects service. Russian
 /// ISPs drop connections to cdn.modrinth.com (it sits behind Cloudflare),
 /// while uprojects stays reachable; the file is the same, and the sha1 the
@@ -1133,6 +1146,21 @@ async fn fetch_advanced_with_target(
         if let Some((name, value)) = &download_meta_header {
             tracing::debug!("Sending download analytics: {value}");
             req = req.header(name.as_str(), value.as_str());
+        }
+
+        // The CurseForge website serves the files whose authors keep them
+        // off third-party launchers, through the same address the browser's
+        // download button goes through. Cloudflare guards it and scores the
+        // launcher's own user agent as a bot, so the request carries the
+        // browser's instead; anything else stops at the challenge page
+        // before a byte of the file is asked for.
+        if url.starts_with(CURSEFORGE_SITE_DOWNLOAD_PREFIX) {
+            req = req
+                .header(
+                    reqwest::header::USER_AGENT,
+                    CURSEFORGE_BROWSER_USER_AGENT,
+                )
+                .header(reqwest::header::REFERER, CURSEFORGE_SITE_REFERER);
         }
 
         let result = crate::install::control::download_step(req.send()).await?;

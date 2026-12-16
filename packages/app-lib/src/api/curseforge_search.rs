@@ -543,6 +543,18 @@ pub fn download_url_candidates(url: &str) -> Vec<String> {
     vec![primary, fallback, legacy]
 }
 
+/// The download address the CurseForge website itself hands out, the same
+/// one the download button in the browser goes through.
+///
+/// A file whose author turned third-party distribution off comes back from
+/// the API with no address and the public CDNs with a 403, yet the website
+/// still serves it. It sits behind Cloudflare, which scores the launcher's
+/// own user agent as a bot, so it is the last candidate a download tries:
+/// the fetch layer sends it with the browser's user agent instead.
+pub fn site_download_url(mod_id: u64, file_id: u64) -> String {
+    format!("https://www.curseforge.com/api/v1/mods/{mod_id}/files/{file_id}/download")
+}
+
 /// The CDN path CurseForge keeps a file at, rebuilt from its numeric id.
 ///
 /// The first four digits are their own path segment and the rest is the second,
@@ -1070,6 +1082,14 @@ mod tests {
         );
         assert!(cdn_path(4_711_234, "My Addon (v2).mcaddon")
             .ends_with("My%20Addon%20%28v2%29.mcaddon"));
+    }
+
+    #[test]
+    fn builds_the_site_download_address_from_both_ids() {
+        assert_eq!(
+            site_download_url(1_290_222, 10_216_313),
+            "https://www.curseforge.com/api/v1/mods/1290222/files/10216313/download"
+        );
     }
 
     #[test]

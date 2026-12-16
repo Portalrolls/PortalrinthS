@@ -1583,7 +1583,19 @@ pub async fn download_modpack_bytes(
         None => pick_file(list_files(project_id, None, None, &state).await?)
             .ok_or_else(|| input("This modpack has no files"))?,
     };
-    let urls = file_download_candidates(&file);
+    let mut urls = file_download_candidates(&file);
+    // The website's own endpoint trails last: the one address that still
+    // serves a pack whose author turned third-party distribution off, and
+    // the one the download button in the browser already goes through. A
+    // pack's mods stay on the ordinary path — a restricted mod keeps its
+    // place among the pending files, where it can be dropped in by hand.
+    let site = crate::api::curseforge_search::site_download_url(
+        project_id.max(0) as u64,
+        file.id.max(0) as u64,
+    );
+    if !urls.contains(&site) {
+        urls.push(site);
+    }
     if urls.is_empty() {
         return Err(input(format!(
             "The author of {} does not allow launchers to download it; \

@@ -446,14 +446,14 @@ function resetFilters() {
 	flex-shrink: 0;
 	padding: 0;
 	border: 1px solid transparent;
-	border-radius: var(--radius-md, 0.75rem);
+	border-radius: 50%;
 	background: transparent;
 	color: var(--color-secondary);
 	cursor: pointer;
 	transition:
-		background-color 0.2s ease,
-		border-color 0.2s ease,
-		color 0.2s ease,
+		background-color 0.18s ease,
+		border-color 0.18s ease,
+		color 0.18s ease,
 		transform 0.15s ease;
 }
 
@@ -466,14 +466,19 @@ function resetFilters() {
 }
 
 .rail-mirror__item:active {
-	transform: scale(0.92);
+	transform: scale(0.94);
 }
 
 .rail-mirror__item--active,
 .rail-mirror__item--active:hover {
-	background: var(--color-brand-highlight);
-	border-color: color-mix(in srgb, var(--color-brand) 45%, transparent);
-	color: var(--color-brand);
+	background: var(--brand-gradient-button, var(--color-brand-highlight));
+	border-color: var(--brand-gradient-border, color-mix(in srgb, var(--color-brand) 45%, transparent));
+	color: var(--color-button-text-selected, var(--color-brand));
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.2),
+		0 2px 9px color-mix(in srgb, var(--color-brand) 14%, transparent);
+	-webkit-backdrop-filter: blur(12px) saturate(1.3);
+	backdrop-filter: blur(12px) saturate(1.3);
 }
 
 .rail-mirror__icon {

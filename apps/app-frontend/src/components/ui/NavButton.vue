@@ -55,39 +55,56 @@ defineOptions({
 <style lang="scss" scoped>
 .nav-button {
 	position: relative;
+	isolation: isolate;
 
 	&::before {
 		content: '';
 		position: absolute;
 		inset: 0;
-		background-color: var(--color-button-bg-selected);
-		border-radius: 50%;
-		opacity: 0;
-		scale: 0.4;
 		z-index: -1;
+		border: 1px solid transparent;
+		border-radius: 50%;
+		background: var(--color-button-bg-selected);
+		opacity: 0;
+		scale: 0.72;
 		transition:
-			opacity 0.25s var(--ease-out-expo),
-			scale 0.25s var(--ease-out-expo);
+			opacity 0.22s var(--ease-out-expo),
+			scale 0.22s var(--ease-out-expo),
+			border-color 0.22s ease;
+	}
+
+	&:hover::before,
+	&:focus-visible::before {
+		background: var(--brand-gradient-button, var(--surface-4));
+		border-color: var(--brand-gradient-border, var(--surface-5));
+		opacity: 1;
+		scale: 1;
+	}
+
+	&:focus-visible {
+		outline: 2px solid color-mix(in srgb, var(--color-brand) 65%, transparent);
+		outline-offset: 2px;
 	}
 }
 
 .router-link-active,
 .subpage-active {
-	svg {
-		filter: drop-shadow(0 0 0.5rem black);
-	}
-}
+	color: var(--color-button-text-selected);
 
-.router-link-active {
-	@apply text-[--color-button-text-selected];
 	&::before {
-		background-color: var(--color-button-bg-selected);
-		scale: 1;
+		background: var(--brand-gradient-button, var(--color-button-bg-selected));
+		border-color: var(--brand-gradient-border, color-mix(in srgb, var(--color-brand) 42%, transparent));
 		opacity: 1;
+		scale: 1;
+		box-shadow:
+			inset 0 1px 0 rgb(255 255 255 / 0.22),
+			0 2px 10px color-mix(in srgb, var(--color-brand) 16%, transparent);
+		-webkit-backdrop-filter: blur(12px) saturate(1.35);
+		backdrop-filter: blur(12px) saturate(1.35);
 	}
 }
 
 .subpage-active {
-	@apply text-contrast bg-button-bg;
+	background: transparent;
 }
 </style>

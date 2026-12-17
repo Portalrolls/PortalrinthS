@@ -5267,12 +5267,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural, one {# Sicherung ausgewählt} other {# Sicherungen ausgewählt}}"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "Eine Sicherung ist bereits in der Warteschlange oder wird gerade ausgeführt"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "{limit, plural, one {Dein # manueller Sicherungsplatz ist} other {Alle # manuellen Sicherungsplätze sind}} belegt"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "Nach dem Löschen {count, plural, one {kann dieses Backup} other {können diese Backups}} nicht wiederhergestellt werden. Das Löschen ist endgültig."
   },
@@ -5288,83 +5282,14 @@
   "servers.backups.delete-modal.header": {
     "defaultMessage": "{count, plural, one {Sicherung} other {Sicherungen}} löschen"
   },
-  "servers.backups.delete.error": {
-    "defaultMessage": "{count, plural, one {Sicherung konnte} other {# Sicherungen konnten}} nicht gelöscht werden"
-  },
   "servers.backups.empty.description": {
     "defaultMessage": "Erstelle deine erste Sicherung"
   },
   "servers.backups.empty.heading": {
     "defaultMessage": "Noch keine Sicherungen"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Automatisch"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Erstellt"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Erstellt von"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Name"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "Avatar von {username}"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Support"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "Weitere Optionen für {name}"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "Keine Sicherungen entsprechen deiner Suche."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Umbenennen"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Wiederherstellen"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "Sicherungen durchsuchen"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "{count, plural, one {# Sicherung} other {# Sicherungen}} durchsuchen..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "Sicherungsverlauf"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# Tag} other {# Tage}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "Alle {days, plural, one {# Tag} other {# Tage}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "Alle {hours} Std."
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours} Std."
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Wöchentlich"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Auto"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "Wir konnten die Sicherungen deines Servers nicht laden."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "Sicherungen konnten nicht geladen werden"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "Ein Sicherungsvorgang ist bereits in der Warteschlange oder wird gerade ausgeführt"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "Stoppe deinen Server, bevor du eine Sicherung wiederherstellst"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "Wenn du weniger automatische Sicherungsplätze nutzt, {count, plural, one {wird deine älteste automatische Sicherung} other {werden deine # ältesten automatischen Sicherungen}} endgültig gelöscht. Diese Aktion kann nicht rückgängig gemacht werden."
@@ -5381,35 +5306,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "Automatische Sicherungen entfernen?"
   },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "Nächste {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "Nächste Sicherung startet bald"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "Aus"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "Aktiviere automatische Sicherungen in den Einstellungen"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "Automatische Sicherungen"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, one {# Platz} other {# Plätze}}"
-  },
-  "servers.backups.slots.manual.description": {
-    "defaultMessage": "Manuell erstellt"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "Manuelle Sicherungen"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Sicherung erstellen"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "Weitere Sicherungsoptionen"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "Sicherung wird erstellt"
@@ -6046,24 +5944,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "SFTP-Zugangsdaten wurden rotiert"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "Erstelle in regelmäßigen Abständen automatisch Sicherungen deines Servers."
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "Automatische Sicherungen"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "Sicherungsintervall"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "Lege fest, wie viele deiner {limit} Sicherungsplätze für manuelle und automatische Sicherungen verwendet werden."
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "Manuelle Sicherungsplätze"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "Sicherungseinstellungen konnten nicht aktualisiert werden"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "Aktionsprotokoll"

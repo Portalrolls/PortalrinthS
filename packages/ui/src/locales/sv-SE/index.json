@@ -4943,89 +4943,20 @@
   "servers.backups.delete-modal.header": {
     "defaultMessage": "Radera {count, plural, one {säkerhetskopia} other {säkerhetskopior}}"
   },
-  "servers.backups.delete.error": {
-    "defaultMessage": "Kunde inte radera {count, plural, one {säkerhetskopia} other {# säkerhetskopior}}"
-  },
   "servers.backups.empty.description": {
     "defaultMessage": "Skapa din första säkerhetskopia"
   },
   "servers.backups.empty.heading": {
     "defaultMessage": "Inga säkerhetskopior än"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Auto"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Skapad"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Skapad av"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Namn"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "{username}s avatar"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Support"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "Fler alternativ för {name}"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "Ingen säkerhetskopia matchade din sökning."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Byt namn"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Återställ"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "Sök säkerhetskopior"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "{count, plural, one {# säkerhetskopia} other {# säkerhetskopior}}..."
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# dag} other {# dagar}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "{days, plural, one {Varje dag} other {Var # dag}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "Var {hours} h"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours} h"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Veckovis"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Auto"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "Vi kunde inte läsa in din serverns säkerhetskopior."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "Kunde inte läsa in säkerhetskopior"
   },
   "servers.backups.rotation-modal.confirm": {
     "defaultMessage": "Spara och radera"
   },
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "Ta bort automatiska säkerhetskopior?"
-  },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "Nästa om {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "Nästa säkerhetskopiering startar snart"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "Av"
   },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Skapa säkerhetskopia"
@@ -5590,9 +5521,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-modal-description": {
     "defaultMessage": "Det tidigare användarnamnet och lösenordet kommer att sluta fungera."
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "Säkerhetskopieringsintervall"
   },
   "servers.setup.onboarding.installation-failed.text": {
     "defaultMessage": "Ett oväntat fel inträffade under installeringen. Vänligen försök igen senare."

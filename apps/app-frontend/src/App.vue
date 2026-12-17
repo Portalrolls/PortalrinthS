@@ -69,7 +69,7 @@ import {
 	UserRoleIcon,
 	useVIntl,
 } from '@modrinth/ui'
-import { initLiquidGlass } from '@modrinth/ui/src/components/liquid-glass/glass-mode'
+import { initLiquidGlass } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
 import { dismissTooltip } from '@modrinth/ui/src/providers/tooltip'
 import { renderString } from '@modrinth/utils/parse'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'

@@ -5267,12 +5267,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural, one {# cópia de segurança selecionada} other {# cópias de segurança selecionadas}}"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "Uma cópia de segurança já está na fila ou em andamento"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "Todo{limit, plural, one { o espaço para cópia de segurança manual} other {s os # espaços para cópias de segurança manuais}} estão em uso"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "Uma vez {count, plural, one {excluída, esta cópia de segurança não pode ser recuperada} other {excluídas, estas cópias de segurança não podem ser recuperadas}}. A exclusão é permanente."
   },
@@ -5288,83 +5282,14 @@
   "servers.backups.delete-modal.header": {
     "defaultMessage": "Excluir {count, plural, one {cópia de segurança} other {cópias de segurança}}"
   },
-  "servers.backups.delete.error": {
-    "defaultMessage": "Falha ao excluir {count, plural, one {cópia de segurança} other {# cópias de segurança}}"
-  },
   "servers.backups.empty.description": {
     "defaultMessage": "Crie sua primeira cópia de segurança"
   },
   "servers.backups.empty.heading": {
     "defaultMessage": "Ainda não há cópias de segurança"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Automático"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Criado"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Criado por"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Nome"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "Avatar de {username}"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Suporte"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "Mais opções para {name}"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "Nenhuma cópia de segurança corresponde à sua busca."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Renomear"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Restaurar"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "Buscar cópias de segurança"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "Buscar {count, plural, one {# cópia de segurança} other {# cópias de segurança}}..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "Histórico de cópias de segurança"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# dia} other {# dias}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "{days, plural, one {Todo dia} other {A cada # dias}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "A cada {hours}h"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours}h"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Semanalmente"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Automático"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "Não foi possível carregar as cópias de segurança do seu servidor."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "Falha ao carregar as cópias de segurança"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "Uma operação de cópia de segurança já está na fila ou em andamento"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "Pare seu servidor antes de restaurar uma cópia de segurança"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "Menos slots de cópias de segurança automática significa {count, plural, one {sua cópia de segurança automática mais antiga será excluída} other {suas # cópias de segurança automáticas mais antigas serão excluídas}} permanentemente. Isto não pode ser desfeito."
@@ -5381,35 +5306,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "Remover cópias de segurança automáticas?"
   },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "Próxima {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "Próxima cópia de segurança começando em breve"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "Desligado"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "Ativar cópias de segurança automática nas configurações"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "Cópias de segurança automática"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, one {# espaço} other {# espaços}}"
-  },
-  "servers.backups.slots.manual.description": {
-    "defaultMessage": "Criado manualmente"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "Cópias de segurança manuais"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Criar cópia de segurança"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "Mais opções da cópia de segurança"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "Criação de cópia de segurança em andamento"
@@ -6046,24 +5944,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "Credenciais SFTP rotacionadas"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "Fazer cópias de segurança automaticamente de seu servidor em intervalos regulares."
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "Cópias de segurança automáticas"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "Intervalo de cópia de segurança"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "Escolha quantos dos seus espaços {limit} de cópia de segurança serão usados para cópias de segurança manuais e automáticas."
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "Espaço de cópias de segurança manuais"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "Falha ao atualizar as configurações da cópia de segurança"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "Registro de ações"

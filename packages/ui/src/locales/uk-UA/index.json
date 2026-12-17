@@ -5171,20 +5171,8 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "Резервних копій ще немає"
   },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "Кожні {hours} год"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours} год"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Щотижня"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Автоматично"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "Ми не змогли завантажити резервні копії вашого сервера."
   },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Створити резервну копію"

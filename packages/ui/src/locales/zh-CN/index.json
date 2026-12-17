@@ -5267,9 +5267,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count,plural,one {#个备份被选中} other {个备份被选中}}"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "备份已排队或正在进行中"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "一旦删除， {count, plural, one {这个备份将不能} other {这些备份将不能}}被恢复。删除是永久性的。"
   },
@@ -5285,77 +5282,14 @@
   "servers.backups.delete-modal.header": {
     "defaultMessage": "删除{count, plural,one {备份}other {备份}}"
   },
-  "servers.backups.delete.error": {
-    "defaultMessage": "尝试删除 {count, plural, one {backup} other {# backups}} 时失败。"
-  },
   "servers.backups.empty.description": {
     "defaultMessage": "创建你的第一个备份"
   },
   "servers.backups.empty.heading": {
     "defaultMessage": "暂无备份"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "自动"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "创建于"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "创建者"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "名称"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "{username}的头像"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "支持"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "{name} 的更多选项"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "没有符合搜索条件的备份。"
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "重命名"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "还原"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "搜索备份"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "正在搜索 {count, plural, one {# backup} other {# backups}} ……"
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "备份历史"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "每{hours}小时"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours}小时"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "每周"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "自动"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "我们无法加载您服务器的备份。"
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "加载备份失败"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "备份已排队或正在进行中"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "在恢复备份之前停止您的服务器"
   },
   "servers.backups.rotation-modal.admonition-header": {
     "defaultMessage": "删除警告"
@@ -5366,32 +5300,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "移除自动备份吗？"
   },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "下一次：{time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "下一次备份即将开始"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "关闭"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "在设置中打开自动备份"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "自动备份"
-  },
-  "servers.backups.slots.manual.description": {
-    "defaultMessage": "手动创建"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "手动备份"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "创建备份"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "更多备份选项"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "正在创建备份"
@@ -6028,21 +5938,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "SFTP凭据已更换"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "定期自动备份您的服务器。"
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "自动备份"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "备份间隔"
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "手动备份槽位"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "更新备份设置失败"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "操作日志"

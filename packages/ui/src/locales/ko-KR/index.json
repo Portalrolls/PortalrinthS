@@ -5267,12 +5267,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "백업 {count, plural, other {#}}개 선택됨"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "백업이 이미 대기 또는 진행 중입니다"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "모든 수동 백업 슬롯 {limit, plural, other {#}}개를 이미 사용 중입니다"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "삭제하면 {count, plural, one {해당 백업은} other {해당 백업들은}} 복구할 수 없습니다. 되돌릴 수 없습니다."
   },
@@ -5288,83 +5282,14 @@
   "servers.backups.delete-modal.header": {
     "defaultMessage": "백업 삭제"
   },
-  "servers.backups.delete.error": {
-    "defaultMessage": "백업 {count, plural, other {#}}개의 삭제에 실패했습니다"
-  },
   "servers.backups.empty.description": {
     "defaultMessage": "첫 백업 생성하기"
   },
   "servers.backups.empty.heading": {
     "defaultMessage": "백업이 없습니다"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "자동"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "생성됨"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "만든이"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "이름"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "{username}의 아바타"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "지원"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "{name}의 더 많은 옵션"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "검색과 일치하는 백업이 없습니다."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "이름 변경"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "복원"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "백업 검색"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "백업 {count, plural, other {#}}개 검색..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "백업 기록"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, other {#}}일"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "매 {days, plural, other {#}}일"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "매 {hours}시간"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours}시간"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "매주"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "자동"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "서버의 백업을 불러올 수 없습니다."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "백업 불러오기에 실패했습니다"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "백업 작업이 이미 대기 또는 진행 중입니다"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "백업을 복원하기 전 서버를 중지하세요"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "자동 백업 슬롯이 적으면 오래된 백업{count, plural, one {이} other { #개가}} 영구적으로 삭제됩니다. 이는 되돌릴 수 없습니다."
@@ -5381,35 +5306,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "자동 백업을 제거할까요?"
   },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "다음 {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "잠시 후 다음 백업이 시작됨"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "꺼짐"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "설정에서 자동 백업 켜기"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "자동 백업"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ 슬롯 {limit, plural, other {#}}개"
-  },
-  "servers.backups.slots.manual.description": {
-    "defaultMessage": "수동으로 생성됨"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "수동 백업"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "백업 생성"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "추가 백업 옵션"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "백업 생성 진행 중"
@@ -6043,24 +5941,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "SFTP 자격 증명 갱신됨"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "정기적으로 서버를 자동으로 백업합니다."
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "자동 백업"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "백업 주기"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "수동 및 자동 백업에 사용될 백업 슬롯 {limit}개를 선택하세요."
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "수동 백업 슬롯"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "백업 설정 불러오기 실패"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "활동 내역"

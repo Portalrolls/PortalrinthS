@@ -5159,33 +5159,6 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "Aucune sauvegarde"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Auto"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Créé"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Créé par"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Nom"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "avatar de {username}"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Support"
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Renommer"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Restaurer"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours} h"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Auto"
   },

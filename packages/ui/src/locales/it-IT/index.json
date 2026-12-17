@@ -5267,12 +5267,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural, one {# backup selezionato} other {# backup selezionati}}"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "Un backup è già in coda o in corso"
-  },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "{limit, plural, one {Lo slot di backup manuale è già} other {Tutti e # gli slot di backup manuali sono}} in uso"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "Una volta {count, plural, one {eliminato, questo backup non potrà essere ripristinato} other {eliminati, questi backup non potranno essere ripristinati}}. L'eliminazione è permanente."
   },
@@ -5288,83 +5282,14 @@
   "servers.backups.delete-modal.header": {
     "defaultMessage": "Elimina {count, plural, one {backup} other {i backup}}"
   },
-  "servers.backups.delete.error": {
-    "defaultMessage": "Impossibile eliminare {count, plural, one {il backup} other {i # backup}}"
-  },
   "servers.backups.empty.description": {
     "defaultMessage": "Prova a creare il tuo primo backup!"
   },
   "servers.backups.empty.heading": {
     "defaultMessage": "Ancora nessun backup"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Automatico"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Creato"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Creato da"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Nome"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "Foto profilo di {username}"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Assistenza"
-  },
-  "servers.backups.history.more-options": {
-    "defaultMessage": "Altre opzioni per {name}"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "Nessun backup trovato."
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Rinomina"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Ripristina"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "Cerca backup"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "Cerca tra {count, plural, one {# backup} other {# backup}}..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "Cronologia backup"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# giorno} other {# giorni}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "Ogni {days, plural, one {giorno} other {# giorni}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "Ogni {hours} o"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours} o"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Settimanale"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Automatico"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "Impossibile caricare i backup del server."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "Errore nel caricare i backup"
-  },
-  "servers.backups.restore.operation-in-progress": {
-    "defaultMessage": "Un'operazione di backup è già in coda o in corso"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "Arresta il server prima di ripristinare un backup"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "Meno slot di backup automatici significa {count, plural, one {che quello meno recente sarà eliminato} other {che i # meno recenti saranno eliminati}} per sempre. Ciò è irreversibile."
@@ -5381,35 +5306,8 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "Rimuovere i backup automatici?"
   },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "Prossimo {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "Prossimo backup a breve"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "Spenti"
-  },
-  "servers.backups.slots.auto.off-description": {
-    "defaultMessage": "Abilita i backup automatici nelle impostazioni"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "Backup automatici"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, one {# slot} other {# slot}}"
-  },
-  "servers.backups.slots.manual.description": {
-    "defaultMessage": "Creati manualmente"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "Backup manuali"
-  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Crea backup"
-  },
-  "servers.backups.toolbar.more-create-options": {
-    "defaultMessage": "Altre opzioni di backup"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "Creazione del backup in corso"
@@ -6046,24 +5944,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "Credenziali SFTP ruotate"
-  },
-  "servers.settings.backups.auto.description": {
-    "defaultMessage": "Effettua il backup automatico del server a intervalli regolari."
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "Backup automatici"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "Intervallo"
-  },
-  "servers.settings.backups.manual-slots.description": {
-    "defaultMessage": "Scegli quanti dei {limit} slot di backup dedicare per quelli manuali e automatici."
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "Slot di backup manuali"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "Impossibile aggiornare le impostazioni di backup"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "Registro azioni"

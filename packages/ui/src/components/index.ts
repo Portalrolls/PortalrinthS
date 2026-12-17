@@ -1,5 +1,5 @@
 export * from './base'
-export * from './liquid-glass/glass-mode'
+export * from '../vendor/liquid-glass/glass-mode'
 export * from './billing'
 export * from './brand'
 export * from './changelog'

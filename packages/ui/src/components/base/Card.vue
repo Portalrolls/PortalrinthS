@@ -4,8 +4,8 @@ import { reactive } from 'vue'
 
 import { IconButton } from '#ui/components/base/buttons'
 
-import { GlassLayer } from '../liquid-glass/glass-layer'
-import { liquidGlassActive } from '../liquid-glass/glass-mode'
+import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 
 const props = defineProps({
 	collapsible: {

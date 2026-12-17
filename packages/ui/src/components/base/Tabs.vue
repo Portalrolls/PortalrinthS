@@ -61,8 +61,8 @@
 import type { Component } from 'vue'
 import { computed, ref } from 'vue'
 
-import { GlassLayer } from '../liquid-glass/glass-layer'
-import { liquidGlassActive } from '../liquid-glass/glass-mode'
+import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 
 export type TabsValue = string | number
 

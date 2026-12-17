@@ -5252,9 +5252,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural, other {已選取 # 個備份}}"
   },
-  "servers.backups.create.slots-full": {
-    "defaultMessage": "所有 {limit, plural, other {# 個手動備份欄位}}均已使用"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "一旦刪除，{count, plural, one {這個備份} other {這些備份}}將無法還原。刪除後即永久消失。"
   },
@@ -5270,62 +5267,14 @@
   "servers.backups.delete-modal.header": {
     "defaultMessage": "刪除{count, plural, other {備份}}"
   },
-  "servers.backups.delete.error": {
-    "defaultMessage": "無法刪除{count, plural, =1 {備份} other { # 個備份}}"
-  },
   "servers.backups.empty.description": {
     "defaultMessage": "建立你的第一個備份"
   },
   "servers.backups.empty.heading": {
     "defaultMessage": "尚無備份"
   },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "{username} 的顯示圖片"
-  },
-  "servers.backups.history.no-results": {
-    "defaultMessage": "沒有備份符合你的搜尋字詞。"
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "重新命名"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "還原"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "搜尋備份"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "搜尋 {count, plural, other {# 個備份}}..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "備份紀錄"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, other {# 天}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "每 {days, plural, other {# 天}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "每 {hours} 小時"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours} 小時"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "每週"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "自動備份"
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "無法載入備份"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "自動備份"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, other {# 個欄位}}"
   },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "建立備份"

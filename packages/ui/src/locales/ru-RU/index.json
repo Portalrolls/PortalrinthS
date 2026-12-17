@@ -5183,9 +5183,6 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count, plural,one {# резервная копия выбрана} other {резервная копия выбрана}}"
   },
-  "servers.backups.create.in-progress": {
-    "defaultMessage": "Резервная копия уже в очереди или в процессе"
-  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "После удаления {count, plural, =1 {эта резервная копия не может быть восстановлена} other {эти резервные копии не могут быть восстановлены}}. Удаление необратимо."
   },
@@ -5201,74 +5198,14 @@
   "servers.backups.delete-modal.header": {
     "defaultMessage": "Удалить {count, plural,one {резервную копию} other {# резервных копий}}"
   },
-  "servers.backups.delete.error": {
-    "defaultMessage": "Не удалось удалить {count, plural, =1 {резервную копию} one {# резервную копию} few {# резервные копии} other {# резервных копий}}"
-  },
   "servers.backups.empty.description": {
     "defaultMessage": "Создайте вашу первую резервную копию"
   },
   "servers.backups.empty.heading": {
     "defaultMessage": "Резервных копий ещё нет"
   },
-  "servers.backups.history.auto-badge": {
-    "defaultMessage": "Авто"
-  },
-  "servers.backups.history.column.created": {
-    "defaultMessage": "Создано"
-  },
-  "servers.backups.history.column.created-by": {
-    "defaultMessage": "Создано"
-  },
-  "servers.backups.history.column.name": {
-    "defaultMessage": "Название"
-  },
-  "servers.backups.history.creator-avatar-alt": {
-    "defaultMessage": "Аватар {username}"
-  },
-  "servers.backups.history.creator.support": {
-    "defaultMessage": "Поддержка"
-  },
-  "servers.backups.history.rename": {
-    "defaultMessage": "Переименовать"
-  },
-  "servers.backups.history.restore": {
-    "defaultMessage": "Восстановить"
-  },
-  "servers.backups.history.search-label": {
-    "defaultMessage": "Поиск резервных копий"
-  },
-  "servers.backups.history.search-placeholder": {
-    "defaultMessage": "Поиск {count, plural, one {# резервной копии} other {# резервных копий}}..."
-  },
-  "servers.backups.history.title": {
-    "defaultMessage": "История резервного копирования"
-  },
-  "servers.backups.interval.days": {
-    "defaultMessage": "{days, plural, one {# день} few {# дня} other {# дней}}"
-  },
-  "servers.backups.interval.every-days": {
-    "defaultMessage": "{days, plural, =1 {Каждый день} one {Каждый # день} few {Каждые # дня} other {Каждые # дней}}"
-  },
-  "servers.backups.interval.every-hours": {
-    "defaultMessage": "Каждые {hours}ч"
-  },
-  "servers.backups.interval.hours": {
-    "defaultMessage": "{hours} ч"
-  },
-  "servers.backups.interval.weekly": {
-    "defaultMessage": "Еженедельно"
-  },
   "servers.backups.item.auto": {
     "defaultMessage": "Авто"
-  },
-  "servers.backups.load-error.description": {
-    "defaultMessage": "Не удалось загрузить резервные копии сервера."
-  },
-  "servers.backups.load-error.title": {
-    "defaultMessage": "Ошибка загрузки резервных копий"
-  },
-  "servers.backups.restore.server-running": {
-    "defaultMessage": "Остановите сервер перед восстановлением резервной копии"
   },
   "servers.backups.rotation-modal.admonition-header": {
     "defaultMessage": "Предупреждение об удалении"
@@ -5278,27 +5215,6 @@
   },
   "servers.backups.rotation-modal.confirm": {
     "defaultMessage": "Сохранить и удалить"
-  },
-  "servers.backups.slots.auto.next": {
-    "defaultMessage": "Следующий {time}"
-  },
-  "servers.backups.slots.auto.next-soon": {
-    "defaultMessage": "Скоро следующая резервная копия"
-  },
-  "servers.backups.slots.auto.off": {
-    "defaultMessage": "Выкл"
-  },
-  "servers.backups.slots.auto.title": {
-    "defaultMessage": "Авторезервирование"
-  },
-  "servers.backups.slots.limit": {
-    "defaultMessage": "/ {limit, plural, one {# ячейка} few {# ячейки} other {# ячеек}}"
-  },
-  "servers.backups.slots.manual.description": {
-    "defaultMessage": "Создано вручную"
-  },
-  "servers.backups.slots.manual.title": {
-    "defaultMessage": "Ручное резервное копирование"
   },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "Создать резервную копию"
@@ -5938,18 +5854,6 @@
   },
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "Учётные данные SFTP обновлены"
-  },
-  "servers.settings.backups.auto.title": {
-    "defaultMessage": "Авторезервирование"
-  },
-  "servers.settings.backups.interval.title": {
-    "defaultMessage": "Интервал резервного копирования"
-  },
-  "servers.settings.backups.manual-slots.title": {
-    "defaultMessage": "Ручные резервные места"
-  },
-  "servers.settings.backups.save.error-title": {
-    "defaultMessage": "Не удалось обновить настройки резервных копий"
   },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "Журнал действий"

@@ -180,8 +180,8 @@ import {
 import { useScrollIndicator } from '../../composables/scroll-indicator'
 import { injectModalBehavior } from '../../providers'
 import { commonMessages } from '../../utils/common-messages'
-import { GlassLayer } from '../liquid-glass/glass-layer'
-import { liquidGlassActive } from '../liquid-glass/glass-mode'
+import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 
 const { formatMessage } = useVIntl()
 

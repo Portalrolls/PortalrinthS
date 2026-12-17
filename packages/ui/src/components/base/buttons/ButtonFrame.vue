@@ -2,8 +2,8 @@
 import type { Component, CSSProperties } from 'vue'
 import { computed, ref } from 'vue'
 
-import { GlassLayer, type GlassMaterial } from '../../liquid-glass/glass-layer'
-import { liquidGlassActive } from '../../liquid-glass/glass-mode'
+import { GlassLayer, type GlassMaterial } from '../../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
 import type {
 	ButtonColor,
 	ButtonInteraction,

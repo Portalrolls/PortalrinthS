@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import Toggle from '#ui/components/base/Toggle.vue'
+import { useVIntl } from '#ui/composables'
 import {
 	liquidGlassEnabled,
 	liquidGlassSupported,
 	setLiquidGlass,
-} from '#ui/components/liquid-glass/glass-mode'
-import { useVIntl } from '#ui/composables'
+} from '#ui/vendor/liquid-glass/glass-mode'
 
 import AppearanceSettingsThemeSelector from './components/appearance-settings-theme-selector.vue'
 import AppearanceSettingRow from './components/AppearanceSettingRow.vue'

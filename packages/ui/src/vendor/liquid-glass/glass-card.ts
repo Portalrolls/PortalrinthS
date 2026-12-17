@@ -6,7 +6,7 @@ import { GlassLayer, type GlassMaterial, type GlassOptics } from './glass-layer'
 export type GlassCardProps = {
   /** Glass look. Default `clear`: frosts and bends what is behind. `tinted` takes the card's own background colour. */
   material?: GlassMaterial
-  /** Clear glass: how much tint covers the backdrop (0–1). Default: 0.85 of white on a light page, 0.62 of a dark grey on a dark one; yours applies to both. */
+  /** Clear glass: how much tint covers the backdrop (0–1). Default: 0.18 of white on a light page, 0.22 of dark grey on a dark one; yours applies to both. */
   tint?: number
   /** Clear glass: how much the backdrop is frosted, in px like CSS `blur()` (default 3). `0` shows it sharp. */
   blur?: number
@@ -19,12 +19,12 @@ export type GlassCardProps = {
 
 // The card's own glass: the rim pulls the backdrop towards the centre by 6.5% of the viewport,
 // fading as (1 − d / (0.7 × half))^12, so the bend stays close to the edge; then a 3 px frost over
-// the bent picture, 1.5 times as saturated, under an 85% white tint (62% of rgb(40 40 40) on a dark
+// the bent picture, 1.5 times as saturated, under a light 18% white tint (22% of rgb(40 40 40) on a dark
 // page). Light glass draws no line at its edge. Dark glass has a white line at 45% just inside its
 // rim, 0.95 px wide, and a 0.1 px black outline at 17% on its very edge (DARK, below). The dark
 // tint, the frost and the saturation are those of Glisse's glass (github.com/0kzh/glisse, MIT);
-// the white tint is heavier than its 60%, so what is on a light card reads over any colour. No
-// colour split, no light. The drop shadow is CSS (SHADOW, below), two soft layers under the card,
+// the glass keeps its backdrop visible while a restrained colour split appears at the refracted rim. No
+// added glow or artificial light. The drop shadow is CSS (SHADOW, below), two soft layers under the card,
 // so it reads the same at every card size.
 const CARD_OPTICS: GlassOptics = {
   bendMode: 'radial',
@@ -36,22 +36,22 @@ const CARD_OPTICS: GlassOptics = {
   outlineColor: '#000000',
   outlineAlpha: 0,
   outlineWidth: 0.1,
-  frostMix: 1,
+  frostMix: 0.78,
   frostEdge: 1,
   saturation: 1.5,
   refraction: 1,
   bendDepth: 0.7,
   bendCurve: 12,
-  dispersion: 0,
+  dispersion: 0.08,
   magnify: 0,
   light: 0,
   cursorLight: false,
   shadow: 0,
 }
 const SHADOW = '0 16.5px 36px rgba(0, 0, 0, 0.08), 0 26.4px 55.9px rgba(0, 0, 0, 0.08)'
-const TINT = 0.85
+const TINT = 0.18
 /** Dark glass: its own tint colour and cover, a white line just inside the rim and a faint black outline on the very edge. */
-const DARK = { tintColor: '#282828', tint: 0.62, borderColor: '#ffffff', borderAlpha: 0.45, outlineColor: '#000000', outlineAlpha: 0.17 }
+const DARK = { tintColor: '#282828', tint: 0.22, borderColor: '#ffffff', borderAlpha: 0.45, outlineColor: '#000000', outlineAlpha: 0.17 }
 const BLUR = 3
 
 // The look before the glass draws (first paint, and the permanent look without WebGL2):

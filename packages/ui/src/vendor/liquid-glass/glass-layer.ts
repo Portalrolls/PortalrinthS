@@ -1300,11 +1300,27 @@ export const GlassLayer = defineComponent({
         unlit()
       })
     }, { flush: 'post' })
-    return () => h('canvas', {
-      ref: canvasRef,
-      'aria-hidden': true,
-      style: { position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none' }, width: 0, height: 0,
-    })
+    return () => h(Fragment, null, [
+      h('canvas', {
+        ref: canvasRef,
+        'aria-hidden': true,
+        style: { position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none' }, width: 0, height: 0,
+      }),
+      props.material === 'clear'
+        ? h('span', {
+            'aria-hidden': true,
+            style: {
+              position: 'absolute',
+              inset: 0,
+              zIndex: -1,
+              borderRadius: 'inherit',
+              pointerEvents: 'none',
+              opacity: 0.5,
+              backgroundImage: 'var(--portalrinth-accent-gradient-soft, linear-gradient(135deg, color-mix(in oklab, var(--portalrinth-accent-first, var(--portalrinth-accent, var(--color-brand))) 22%, transparent), transparent 78%))',
+            },
+          })
+        : null,
+    ])
   },
 })
 

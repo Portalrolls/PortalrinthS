@@ -2,6 +2,8 @@
 import type { Component, CSSProperties } from 'vue'
 import { computed, ref } from 'vue'
 
+import { GlassLayer, type GlassMaterial } from '../../liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../liquid-glass/glass-mode'
 import type {
 	ButtonColor,
 	ButtonInteraction,
@@ -92,6 +94,11 @@ const props = withDefaults(
 )
 
 const element = ref<HTMLElement | null>(null)
+// Liquid Glass: the button's own fill becomes the glass's tint (colored buttons keep their
+// accent), quiet and outlined ones are clear glass; the pull/swell springs ride on top.
+const glassMaterial = computed<GlassMaterial>(() =>
+	props.type === 'outlined' || props.type === 'quiet' ? 'clear' : 'tinted',
+)
 const classes = computed(() => [
 	baseClasses,
 	typeClasses[props.type],
@@ -126,7 +133,9 @@ defineExpose({ element })
 		:type="props.nativeType"
 		:class="classes"
 		:style="style"
+		:data-glass-host="liquidGlassActive ? '' : undefined"
 	>
+		<GlassLayer v-if="liquidGlassActive" :material="glassMaterial" pull />
 		<slot />
 	</component>
 </template>
@@ -146,6 +155,11 @@ defineExpose({ element })
 		0 5px 8px rgba(0, 0, 0, 0.04),
 		0 10px 18px rgba(0, 0, 0, 0.03),
 		0 24px 48px rgba(0, 0, 0, 0.03);
+}
+
+/* The glass draws its own rim: the painted gradient border line would double it. */
+[data-glass-host][data-glass-ready].button-frame--colored::before {
+	content: none;
 }
 
 .button-frame--colored::before {

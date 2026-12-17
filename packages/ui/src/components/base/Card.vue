@@ -4,6 +4,9 @@ import { reactive } from 'vue'
 
 import { IconButton } from '#ui/components/base/buttons'
 
+import { GlassLayer } from '../liquid-glass/glass-layer'
+import { liquidGlassActive } from '../liquid-glass/glass-mode'
+
 const props = defineProps({
 	collapsible: {
 		type: Boolean,
@@ -29,7 +32,9 @@ function toggleCollapsed() {
 </script>
 
 <template>
-	<div class="card">
+	<div class="card" :data-glass-host="liquidGlassActive ? '' : undefined">
+		<!-- A card's glass keeps still under the pointer (no swell, no pull): the content stays readable. -->
+		<GlassLayer v-if="liquidGlassActive" material="clear" :swell="false" :pull="false" />
 		<div v-if="!!$slots.header || collapsible" class="header">
 			<slot name="header"></slot>
 			<div v-if="collapsible" class="btn-group">

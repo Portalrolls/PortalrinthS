@@ -4412,6 +4412,21 @@
   "search.filter.locked.server-environment.title": {
     "message": "В серверной сборке доступны только клиентские моды"
   },
+  "settings.display.liquid-glass.description": {
+    "message": "Кнопки, панели и модальные окна рисуются как преломляющее стекло. Материал подстраивается под тему, акцентные цвета и градиенты, а там, где его нарисовать нельзя, автоматически отключается."
+  },
+  "settings.display.liquid-glass.enable": {
+    "message": "Стеклянный материал"
+  },
+  "settings.display.liquid-glass.enable.description": {
+    "message": "Для преломления нужен WebGL2. Без него каждый элемент сохраняет обычный вид — при выключении ничего не ломается."
+  },
+  "settings.display.liquid-glass.title": {
+    "message": "Liquid Glass"
+  },
+  "settings.display.liquid-glass.unsupported.description": {
+    "message": "Это устройство не умеет рисовать преломление (WebGL2 недоступен), поэтому стекло остаётся выключенным."
+  },
   "settings.sidebar.label.account": {
     "message": "Аккаунт"
   },

@@ -8,7 +8,10 @@
 			!wrap && (size === 'large' ? 'h-[42px]' : 'h-[38px]'),
 		]"
 		role="tablist"
+		:data-glass-host="liquidGlassActive ? '' : undefined"
 	>
+		<!-- A still glass bar: the selected tab's own fill stays DOM-painted on top of it. -->
+		<GlassLayer v-if="liquidGlassActive" material="clear" :swell="false" :pull="false" />
 		<button
 			v-for="(tab, index) in tabs"
 			:key="tab.value"
@@ -57,6 +60,9 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { computed, ref } from 'vue'
+
+import { GlassLayer } from '../liquid-glass/glass-layer'
+import { liquidGlassActive } from '../liquid-glass/glass-mode'
 
 export type TabsValue = string | number
 

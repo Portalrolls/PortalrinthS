@@ -1,5 +1,10 @@
 <script setup lang="ts">
 import Toggle from '#ui/components/base/Toggle.vue'
+import {
+	liquidGlassEnabled,
+	liquidGlassSupported,
+	setLiquidGlass,
+} from '#ui/components/liquid-glass/glass-mode'
 import { useVIntl } from '#ui/composables'
 
 import AppearanceSettingsThemeSelector from './components/appearance-settings-theme-selector.vue'
@@ -26,6 +31,8 @@ const projectLayoutValues = projectLayouts?.value
 const externalLinksNewTab = appearance.externalLinksNewTab
 const externalLinksNewTabValue = externalLinksNewTab?.value
 const sidebarPreferences = appearance.sidebarPreferences
+const liquidGlassOn = liquidGlassEnabled
+const liquidGlassSupportedValue = liquidGlassSupported
 const sidebarPreferenceValues = sidebarPreferences?.value
 </script>
 
@@ -73,6 +80,39 @@ const sidebarPreferenceValues = sidebarPreferences?.value
 							@update:model-value="theme.syncAcrossDevices.update"
 						/>
 					</span>
+				</template>
+			</AppearanceSettingRow>
+		</section>
+
+		<section class="mt-8 border-0 border-t border-solid border-divider pt-6">
+			<div class="flex flex-col gap-1">
+				<h2 class="m-0 text-xl font-semibold text-contrast">
+					{{ formatMessage(messages.liquidGlassTitle) }}
+				</h2>
+				<p class="m-0 text-secondary">
+					{{ formatMessage(messages.liquidGlassDescription) }}
+				</p>
+			</div>
+
+			<AppearanceSettingRow
+				class="mt-4"
+				control-id="liquid-glass"
+				:heading-level="3"
+				:title="formatMessage(messages.liquidGlassEnableTitle)"
+				:description="
+					liquidGlassSupportedValue
+						? formatMessage(messages.liquidGlassEnableDescription)
+						: formatMessage(messages.liquidGlassUnsupportedDescription)
+				"
+			>
+				<template #default="{ labelledBy }">
+					<Toggle
+						id="liquid-glass"
+						:model-value="liquidGlassOn"
+						:disabled="!liquidGlassSupportedValue"
+						:aria-labelledby="labelledBy"
+						@update:model-value="setLiquidGlass"
+					/>
 				</template>
 			</AppearanceSettingRow>
 		</section>

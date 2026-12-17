@@ -45,8 +45,11 @@
 					class="modal-body flex flex-col bg-bg-raised rounded-2xl border border-solid border-surface-5 outline-none"
 					:class="{ 'changing-stage': contentTransitioning }"
 					:inert="contentTransitioning"
+					:data-glass-host="liquidGlassActive ? '' : undefined"
 					v-bind="$attrs"
 				>
+					<!-- A still tinted glass panel: it keeps the theme's raised fill as its tint. -->
+					<GlassLayer v-if="liquidGlassActive" material="tinted" :swell="false" :pull="false" />
 					<div
 						v-if="!hideHeader"
 						data-tauri-drag-region
@@ -177,6 +180,8 @@ import {
 import { useScrollIndicator } from '../../composables/scroll-indicator'
 import { injectModalBehavior } from '../../providers'
 import { commonMessages } from '../../utils/common-messages'
+import { GlassLayer } from '../liquid-glass/glass-layer'
+import { liquidGlassActive } from '../liquid-glass/glass-mode'
 
 const { formatMessage } = useVIntl()
 

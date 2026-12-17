@@ -9,6 +9,29 @@ export const appearanceSettingsMessages = defineMessages({
 		id: 'settings.display.theme.description',
 		defaultMessage: 'Select your preferred color theme across Modrinth.',
 	},
+	liquidGlassTitle: {
+		id: 'settings.display.liquid-glass.title',
+		defaultMessage: 'Liquid Glass',
+	},
+	liquidGlassDescription: {
+		id: 'settings.display.liquid-glass.description',
+		defaultMessage:
+			'Draw buttons, panels and modals as refracting glass. The material follows your theme, accent colours and gradients, and turns itself off where it cannot be drawn.',
+	},
+	liquidGlassEnableTitle: {
+		id: 'settings.display.liquid-glass.enable',
+		defaultMessage: 'Glass material',
+	},
+	liquidGlassEnableDescription: {
+		id: 'settings.display.liquid-glass.enable.description',
+		defaultMessage:
+			'Refraction needs WebGL2. Without it every control keeps its usual look, so nothing breaks when it is off.',
+	},
+	liquidGlassUnsupportedDescription: {
+		id: 'settings.display.liquid-glass.unsupported.description',
+		defaultMessage:
+			'This device cannot draw refraction (WebGL2 is unavailable), so the glass stays off.',
+	},
 	syncAcrossDevicesTitle: {
 		id: 'settings.display.theme.sync-across-devices',
 		defaultMessage: 'Sync theme across devices',

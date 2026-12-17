@@ -69,6 +69,7 @@ import {
 	UserRoleIcon,
 	useVIntl,
 } from '@modrinth/ui'
+import { initLiquidGlass } from '@modrinth/ui/src/components/liquid-glass/glass-mode'
 import { dismissTooltip } from '@modrinth/ui/src/providers/tooltip'
 import { renderString } from '@modrinth/utils/parse'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -260,6 +261,9 @@ import { AppPopupNotificationManager } from './providers/app-popup-notifications
 debugStartup('App setup entered')
 const appSettings = useAppSettings()
 const appTheme = useTheme()
+
+// Liquid Glass: read the stored preference and mirror it onto <html> before the first surface mounts.
+initLiquidGlass()
 const quickInstances = useQuickInstanceLimit()
 const router = useRouter()
 router.beforeEach((to) => (to.path.startsWith('/ai') && !aiSettings.value.enabled ? '/' : true))

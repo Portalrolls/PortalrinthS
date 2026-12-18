@@ -11,7 +11,7 @@
                 <div
                         v-if="layout === 'grid'"
                          :class="[baseCardStyle, 'flex flex-col', { 'card-haze': haze }]"
-                        :style="[{ '--glass-tint': 'var(--color-surface-3)' }, hazeStyle]
+                        :style="[{ '--glass-tint': 'var(--color-surface-3)' }, hazeStyle]"
                         :data-glass-host="liquidGlassActive ? '' : undefined"
                         :data-glass-kind="liquidGlassActive ? 'card' : undefined"
                 >
@@ -113,8 +113,9 @@
                                 'p-4 grid grid-project-card-list gap-x-3 gap-y-2',
                                 { 'has-actions': !!$slots.actions, 'card-haze': haze },
                         ]"
-                        :style="hazeStyle"
+                        :style="[{ '--glass-tint': 'var(--color-surface-3)' }, hazeStyle]"
                         :data-glass-host="liquidGlassActive ? '' : undefined"
+                        :data-glass-kind="liquidGlassActive ? 'card' : undefined"
                 >
                         <GlassLayer v-if="liquidGlassActive" material="clear" :swell="false" :pull="false" />
                         <Avatar

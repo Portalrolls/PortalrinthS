@@ -997,7 +997,7 @@ export const GlassLayer = defineComponent({
             surface,
             edgeClear: 0.2,
             cursorLight: o?.cursorLight ?? true,
-            pointerLight: true,
+            pointerLight: liquidGlassAdvanced.value.pointerLight,
             // What the rim of clear glass mirrors: the page around it. Tinted glass mirrors nothing.
             reflection: !clear || (o?.mirror ?? 0) <= 0 ? undefined : {
               height: sh,

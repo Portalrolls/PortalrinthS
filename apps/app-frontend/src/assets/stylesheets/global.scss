@@ -345,6 +345,13 @@ html.liquid-glass-mode [data-glass-kind='card'] {
 }
 html.liquid-glass-mode [data-glass-kind='base'],
 html.liquid-glass-mode [data-glass-kind='colored-text'] { --glass-tint: var(--color-surface-4, #30333b); }
+html.liquid-glass-mode [data-glass-kind='quiet'],
+html.liquid-glass-mode [data-glass-kind='outlined'] {
+	--glass-blur: 8px;
+	--glass-tint: var(--color-surface-4, #30333b);
+	background-color: color-mix(in srgb, var(--glass-tint) 18%, transparent) !important;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.1);
+}
 html.liquid-glass-mode [data-glass-kind='colored'] {
 	--glass-blur: 10px;
 	--glass-tint: var(--button-color, var(--color-brand));

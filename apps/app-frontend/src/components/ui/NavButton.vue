@@ -78,6 +78,11 @@ defineOptions({
 			border-color 0.22s ease;
 	}
 
+	&:hover,
+	&:focus-visible {
+		background-color: color-mix(in srgb, var(--color-brand) 20%, transparent);
+	}
+
 	&:hover::before,
 	&:focus-visible::before {
 		background: var(--brand-gradient-button, var(--surface-4));
@@ -92,9 +97,10 @@ defineOptions({
 	}
 }
 
-.router-link-active,
+ .router-link-active,
 .subpage-active {
 	color: var(--color-button-text-selected);
+	background-color: color-mix(in srgb, var(--color-brand) 22%, transparent);
 
 	&::before {
 		background: var(--brand-gradient-button, var(--color-button-bg-selected));

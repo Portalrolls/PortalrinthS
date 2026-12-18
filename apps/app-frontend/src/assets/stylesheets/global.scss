@@ -574,3 +574,12 @@ html.liquid-glass-webgl.liquid-glass-filled-icons [data-glass-filled-icon] {
 	-webkit-backdrop-filter: none !important;
 	backdrop-filter: none !important;
 }
+
+/* WebGL glass needs an isolated host so its negative-z canvas sits above the host fill
+   but below its content, matching the original optical renderer's stacking model. */
+html.liquid-glass-webgl [data-glass-host] {
+	position: relative;
+	isolation: isolate;
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+}

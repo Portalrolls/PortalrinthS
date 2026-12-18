@@ -6,6 +6,8 @@ import AutoLink from '#ui/components/base/AutoLink.vue'
 import Avatar from '#ui/components/base/Avatar.vue'
 import { Button, IconButton } from '#ui/components/base/buttons'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { GlassLayer } from '../../../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../../../vendor/liquid-glass/glass-mode'
 
 import type { ManagedContentCardData } from '../../types'
 import ManagedContentCardFooter from './managed-content-card-footer.vue'
@@ -63,9 +65,12 @@ const title = computed(() =>
 
 <template>
 	<section
-		class="@container overflow-hidden rounded-[20px] border border-solid border-surface-4 shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
+		class="@container relative isolate overflow-hidden rounded-[20px] border border-solid border-surface-4 shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
+		:data-glass-host="liquidGlassActive ? '' : undefined"
+		:data-glass-kind="liquidGlassActive ? 'card' : undefined"
 		:aria-busy="disabled || undefined"
 	>
+		<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.14" :optics="{ dispersion: 0.06, mirror: 0, reflection: 0, rim: 0.22, caustic: 0 }" :swell="false" :pull="false" />
 		<div
 			class="flex min-h-[94px] flex-col items-stretch justify-between gap-4 bg-surface-3 px-[18px] py-4 @[700px]:flex-row @[700px]:items-center"
 		>

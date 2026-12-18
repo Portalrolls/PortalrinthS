@@ -132,6 +132,7 @@ async function joinLastServer() {
 	<div
 		v-if="isOwnProfile"
 		class="last-server-card rounded-2xl border border-solid border-surface-4 bg-surface-2 p-4"
+		data-glass-kind="card"
 	>
 		<template v-if="recentWorldsQuery.isLoading.value">
 			<div class="flex items-center gap-3">

@@ -177,6 +177,7 @@ watch(thumbnail, (url, previousUrl) => {
 			'cursor-grab active:cursor-grabbing': canDrag,
 		}"
 		data-screenshot-card
+		data-glass-kind="card"
 		:data-screenshot-id="screenshot.id"
 		:data-selection-key="selectionKey"
 		:aria-label="

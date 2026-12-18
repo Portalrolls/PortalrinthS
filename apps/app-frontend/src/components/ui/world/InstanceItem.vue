@@ -37,6 +37,8 @@ import { get_by_instance_id } from '@/helpers/process'
 import type { GameInstance } from '@/helpers/types'
 import { showInstanceInFolder } from '@/helpers/utils'
 import { injectServerInstall } from '@/providers/server-install'
+import { GlassLayer } from '@modrinth/ui/src/vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
 
 const { handleError } = injectNotificationManager()
 const { playServerProject } = injectServerInstall()
@@ -233,9 +235,12 @@ function openContextMenu(event: MouseEvent) {
 				/>
 			</template>
 			<div
-				class="clickable-card grid grid-cols-[auto_minmax(0,3fr)_minmax(0,4fr)_auto] items-center gap-2 border border-surface-4 rounded-[20px] smart-clickable:highlight-on-hover transition-[filter] ease-out [--hover-brightness:1.1] min-h-20 p-3"
+				class="clickable-card relative isolate grid grid-cols-[auto_minmax(0,3fr)_minmax(0,4fr)_auto] items-center gap-2 border border-surface-4 rounded-[20px] smart-clickable:highlight-on-hover transition-[filter] ease-out [--hover-brightness:1.1] min-h-20 p-3"
+				:data-glass-host="liquidGlassActive ? '' : undefined"
+				:data-glass-kind="liquidGlassActive ? 'card' : undefined"
 				:class="newlyAdded ? 'border-dashed bg-surface-2' : 'bg-bg-raised border-solid'"
 			>
+				<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.13" :optics="{ dispersion: 0.05, mirror: 0, reflection: 0, rim: 0.2, caustic: 0 }" :swell="false" :pull="false" />
 				<Avatar
 					:src="getInstanceIconUrl(instanceIcon)"
 					:tint-by="instance.id"

@@ -626,7 +626,7 @@ html.liquid-glass-mode [data-glass-kind='colored']:is(:hover,:active,:focus-visi
 html.liquid-glass-mode [data-glass-kind='card'] {
 	border-color: color-mix(in srgb, var(--color-contrast, #fff) 9%, transparent) !important;
 	background-color: color-mix(in srgb, var(--glass-tint, var(--color-surface-3)) 30%, transparent) !important;
-	box-shadow: 0 10px 28px rgb(0 0 0 / 0.14), inset 0 0 0 1px rgb(255 255 255 / 0.025) !important;
+	box-shadow: 0 10px 28px rgb(0 0 0 / 0.14) !important;
 }
 html.liquid-glass-webgl [data-glass-kind='card'] {
 	-webkit-backdrop-filter: none !important;
@@ -652,4 +652,15 @@ html.liquid-glass-mode .slider:active ~ .slider-track .slider-thumb {
 	html.liquid-glass-mode [data-glass-kind='menu'] .button-menu-item {
 		transition: none !important;
 	}
+}
+
+/* OS-like spring entrance for floating glass surfaces. */
+html.liquid-glass-mode .floating-expand-enter-active,
+html.liquid-glass-mode .floating-expand-leave-active {
+	transition: opacity 160ms ease, transform 340ms cubic-bezier(.2,.9,.25,1.22) !important;
+}
+html.liquid-glass-mode .floating-expand-enter-from,
+html.liquid-glass-mode .floating-expand-leave-to {
+	opacity: 0;
+	transform: scale(.94) translateY(-5px);
 }

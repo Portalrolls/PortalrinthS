@@ -12,6 +12,8 @@ import { computed, nextTick, onBeforeUnmount, ref, shallowRef, useTemplateRef } 
 
 import { registerFloatingMenu } from '../../providers/floating-menu'
 import { dismissTooltip } from '../../providers/tooltip'
+import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 
 const SIDES = {
 	top: { origin: 'center bottom', arrow: 'bottom', rotate: 45 },
@@ -241,6 +243,8 @@ defineExpose({ show, hide: close })
 					ref="floating"
 					class="isolate z-[100000] overflow-visible"
 					:class="`v-popper--theme-${theme}`"
+					:data-glass-host="liquidGlassActive && !bare ? '' : undefined"
+					:data-glass-kind="liquidGlassActive && !bare ? 'menu' : undefined"
 					:style="[floatingStyles, expandStyle]"
 					:data-popper-placement="placement"
 					@click.stop
@@ -249,6 +253,7 @@ defineExpose({ show, hide: close })
 					@focusin="hover && show()"
 					@focusout="hover && hide()"
 				>
+					<GlassLayer v-if="liquidGlassActive && !bare" material="clear" :tint="0.2" :blur="2" :optics="{ dispersion: 0.12, saturation: 1.25, mirror: 0, reflection: 0, rim: 0.35 }" :swell="false" :pull="false" />
 					<div
 						:class="[
 							'relative overflow-visible',

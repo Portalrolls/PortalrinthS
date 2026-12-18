@@ -13,6 +13,7 @@
 		class="nav-button border-none text-primary cursor-pointer w-12 rounded-full h-12 flex items-center justify-center text-2xl transition-all bg-transparent hover:bg-button-bg hover:text-contrast"
 		@click="onClick"
 		:data-glass-host="liquidGlassActive ? '' : undefined"
+		:data-glass-kind="liquidGlassActive ? 'icon' : undefined"
 		:data-glass-filled-icon="liquidGlassActive && liquidGlassFilledIcons ? '' : undefined"
 	>
 		<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.18" :blur="2" :optics="{ dispersion: 0.14, frostMix: 0.78, saturation: 1.5 }" pull />

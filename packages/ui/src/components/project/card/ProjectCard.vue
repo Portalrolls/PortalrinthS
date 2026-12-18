@@ -216,8 +216,8 @@
 </template>
 
 <script setup lang="ts">
-import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
-import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
+import { GlassLayer } from '../../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
 import type { ProjectStatus } from '@modrinth/utils'
 import dayjs from 'dayjs'
 import { computed } from 'vue'

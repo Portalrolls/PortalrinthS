@@ -91,6 +91,11 @@ export function initLiquidGlass(): void {
   liquidGlassFilledIcons.value = readFilledIcons()
   liquidGlassQuality.value = readQuality()
   liquidGlassAdvanced.value = readAdvanced()
+  try {
+    if (!window.localStorage.getItem(ADVANCED_KEY)) {
+      liquidGlassAdvanced.value = { ...liquidGlassAdvanced.value, resolutionScale: LIQUID_GLASS_QUALITY[liquidGlassQuality.value].scale }
+    }
+  } catch { /* Defaults remain available for this session. */ }
   // Keep the preset's scale when there is no saved manual override.
   syncDocument()
 }

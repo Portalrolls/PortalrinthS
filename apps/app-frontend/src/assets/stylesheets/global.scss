@@ -562,3 +562,9 @@ html.liquid-glass-mode [data-glass-kind='input'] textarea {
 html.liquid-glass-mode .nav-button::before {
 	transition: opacity 360ms var(--glass-spring), scale 420ms var(--glass-spring), border-color 220ms ease, box-shadow 260ms ease;
 }
+
+html.liquid-glass-mode [data-glass-kind='slider-thumb'] {
+	--glass-tint: var(--color-brand);
+	background-color: color-mix(in srgb, var(--color-brand) 76%, transparent) !important;
+	border-color: rgb(255 255 255 / 0.42) !important;
+}

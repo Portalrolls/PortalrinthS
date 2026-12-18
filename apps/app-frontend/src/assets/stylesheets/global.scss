@@ -462,15 +462,15 @@ html.liquid-glass-mode [data-glass-kind='toggle'] > span {
 		height 300ms var(--glass-spring),
 		margin 300ms var(--glass-spring),
 		background-color 180ms ease,
-		border-radius 300ms var(--glass-spring);
-		will-change: transform;
+		border-radius 300ms var(--glass-spring),
+		scale 520ms var(--glass-spring);
 }
 html.liquid-glass-mode [data-glass-kind='toggle']:active > span {
 	scale: 1.22 0.88;
 	transition-duration: 90ms;
 }
 html.liquid-glass-mode [data-glass-kind='checkbox'] {
-	transition: transform 360ms var(--glass-spring), background-color 180ms ease, box-shadow 220ms ease;
+	transition: scale 360ms var(--glass-spring), background-color 180ms ease, box-shadow 220ms ease;
 }
 html.liquid-glass-mode [data-glass-kind='checkbox']:active,
 html.liquid-glass-mode button:has([data-glass-kind='checkbox']):active [data-glass-kind='checkbox'] {

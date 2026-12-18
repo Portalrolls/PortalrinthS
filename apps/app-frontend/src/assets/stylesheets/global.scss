@@ -444,7 +444,7 @@ html.liquid-glass-mode [data-glass-host] {
 		filter 220ms var(--glass-settle);
 	-webkit-tap-highlight-color: transparent;
 }
-html.liquid-glass-mode [data-glass-host]:hover:not(:disabled) {
+html.liquid-glass-mode [data-glass-host]:hover:not(:disabled):not([data-glass-kind='toggle']):not([data-glass-kind='checkbox']):not([data-glass-kind='input']):not([data-glass-kind='slider-track']):not([data-glass-kind='slider-thumb']) {
 	transform: translateY(-1px) scale(1.012);
 }
 html.liquid-glass-mode [data-glass-host]:active:not(:disabled) {

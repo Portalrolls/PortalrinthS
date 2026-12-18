@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { Toggle } from '@modrinth/ui'
+import { GlassLayer } from '@modrinth/ui/src/vendor/liquid-glass/glass-layer'
 import {
 	liquidGlassEnabled,
 	liquidGlassFilledIcons,
@@ -69,13 +70,16 @@ const shapes: { id: LiquidGlassShape; label: string }[] = [
 			</div>
 
 			<div class="glass-preview-stage flex flex-wrap items-center gap-3 rounded-xl p-4">
-				<button data-glass-preview type="button" class="glass-preview-button">
+				<button data-glass-preview data-glass-host type="button" class="glass-preview-button">
+					<GlassLayer material="clear" pull />
 					<span>Preview button</span>
 				</button>
-				<button data-glass-preview type="button" class="glass-preview-icon" aria-label="Preview icon">
+				<button data-glass-preview data-glass-host type="button" class="glass-preview-icon" aria-label="Preview icon">
+					<GlassLayer material="clear" pull />
 					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.8 9.2 21 12l-6.2 2.8L12 21l-2.8-6.2L3 12l6.2-2.8L12 3Z" /></svg>
 				</button>
-				<button data-glass-preview type="button" class="glass-preview-button glass-preview-button--accent">
+				<button data-glass-preview data-glass-host type="button" class="glass-preview-button glass-preview-button--accent">
+					<GlassLayer material="tinted" pull />
 					Install
 				</button>
 			</div>

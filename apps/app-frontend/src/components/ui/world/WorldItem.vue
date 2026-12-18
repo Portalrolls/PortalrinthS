@@ -59,8 +59,8 @@ import {
 } from '@/helpers/worlds.ts'
 
 import { LockIcon } from '../../../../../../packages/assets/generated-icons'
-import { GlassLayer } from '@modrinth/ui/src/vendor/liquid-glass/glass-layer'
-import { liquidGlassActive } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
+import { GlassLayer } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-mode'
 
 const { formatMessage } = useVIntl()
 const formatRelativeTime = useRelativeTime()

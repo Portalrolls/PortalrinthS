@@ -1,6 +1,7 @@
 <template>
 	<div
 		class="notification"
+		data-glass-kind="card"
 		:class="{
 			'has-body': hasBody,
 			read: notification.read,

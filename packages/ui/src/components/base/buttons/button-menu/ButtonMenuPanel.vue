@@ -4,6 +4,8 @@ import { computed, ref } from 'vue'
 
 import type { AnchoredTeleportSide } from '../../../../utils/use-anchored-teleport'
 import { buttonMenuPanelClasses } from './button-menu'
+import { GlassLayer } from '../../../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../../../vendor/liquid-glass/glass-mode'
 
 defineOptions({ inheritAttrs: false })
 
@@ -48,9 +50,12 @@ defineExpose({ element })
 			v-bind="$attrs"
 			:class="buttonMenuPanelClasses"
 			:style="[props.panelStyle, expandStyle]"
+			:data-glass-host="liquidGlassActive ? '' : undefined"
+			:data-glass-kind="liquidGlassActive ? 'menu' : undefined"
 			role="menu"
 			:aria-label="props.label"
 		>
+			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.22" :blur="2" :optics="{ dispersion: 0.12, saturation: 1.25, mirror: 0, reflection: 0, rim: 0.35 }" :swell="false" :pull="false" />
 			<span
 				v-if="props.side && props.anchorStyle"
 				aria-hidden="true"

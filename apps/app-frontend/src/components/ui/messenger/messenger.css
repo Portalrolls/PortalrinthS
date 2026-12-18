@@ -1255,3 +1255,38 @@ html.liquid-glass-mode .msgr-modal__quote {
 	html.liquid-glass-mode .msgr-page__side,
 	html.liquid-glass-mode .msgr-page__main { background-color: rgba(28, 30, 38, 0.9) !important; }
 }
+
+/* Liquid Glass context menus: one composited surface, no stacked 24px blur layers. */
+html.liquid-glass-mode .msgr-float {
+	background: color-mix(in srgb, var(--msgr-float-solid, #17181d) 38%, transparent);
+	border-color: color-mix(in srgb, var(--color-contrast, #fff) 14%, transparent);
+	border-radius: 14px;
+	box-shadow: 0 14px 36px rgb(0 0 0 / .28), inset 0 1px 0 rgb(255 255 255 / .08);
+	color: var(--color-contrast, #f4f5f7);
+}
+html.liquid-glass-webgl .msgr-float { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.liquid-glass-mode .msgr-menu-item:hover,
+html.liquid-glass-mode .msgr-menu-item:focus-visible {
+	background: color-mix(in srgb, var(--color-brand) 24%, transparent);
+	color: var(--color-contrast, #fff);
+	transform: translateX(1px);
+}
+html.liquid-glass-mode .msgr-menu-reactions button:hover {
+	background: color-mix(in srgb, var(--color-brand) 20%, transparent);
+	transform: translateY(-2px) scale(1.04);
+}
+html.liquid-glass-mode .msgr-page__side,
+html.liquid-glass-mode .msgr-page__main,
+html.liquid-glass-mode .msgr-side,
+html.liquid-glass-mode .msgr-chat,
+html.liquid-glass-mode .msgr-members {
+	-webkit-backdrop-filter: none !important;
+	backdrop-filter: none !important;
+}
+html.liquid-glass-mode .msgr-side__nav:hover,
+html.liquid-glass-mode .msgr-side__dm:hover,
+html.liquid-glass-mode .msgr-side__channel:hover,
+html.liquid-glass-mode .msgr-icon-btn:hover,
+html.liquid-glass-mode .msgr-icon-btn:focus-visible {
+	color: var(--color-contrast, #fff) !important;
+}

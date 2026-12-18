@@ -240,7 +240,7 @@ function openContextMenu(event: MouseEvent) {
 				:data-glass-kind="liquidGlassActive ? 'card' : undefined"
 				:class="newlyAdded ? 'border-dashed bg-surface-2' : 'bg-bg-raised border-solid'"
 			>
-				<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.13" :optics="{ dispersion: 0.05, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0 }" :swell="false" :pull="false" />
+				<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.13" :optics="{ dispersion: 0.05, cursorLight: false, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0 }" :swell="false" :pull="false" />
 				<Avatar
 					:src="getInstanceIconUrl(instanceIcon)"
 					:tint-by="instance.id"

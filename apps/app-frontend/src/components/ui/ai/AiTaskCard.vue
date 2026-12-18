@@ -56,7 +56,7 @@ function stateOf(index: number): 'done' | 'current' | 'ahead' {
 </script>
 
 <template>
-	<div class="ai-task" :class="{ 'ai-task--done': currentStage < 0 }">
+	<div class="ai-task" data-glass-kind="card" :class="{ 'ai-task--done': currentStage < 0 }">
 		<div class="ai-task-head">
 			<span class="ai-task-icon">
 				<component :is="kind.icon" class="size-4" />

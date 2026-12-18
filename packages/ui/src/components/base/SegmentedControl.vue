@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
+import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 
 const props = withDefaults(
 	defineProps<{
@@ -24,7 +25,8 @@ const props = withDefaults(
 
 const selected = defineModel<T>()
 
-const STAGGER_DELAY = '175ms'
+
+const STAGGER_DELAY = '0ms'
 
 const container = ref<HTMLElement | null>(null)
 const buttonElements: (HTMLElement | null)[] = []
@@ -106,6 +108,7 @@ onUnmounted(() => resizeObserver?.disconnect())
 		<div
 			v-if="indicator"
 			class="indicator pointer-events-none absolute inset-y-px rounded-[10px]"
+			:data-glass-kind="liquidGlassActive ? 'segmented' : undefined"
 			:class="{ 'indicator-transition': transitionsEnabled }"
 			:data-tone="indicatorTone"
 			:style="{ left: `${indicator.left}px`, right: `${indicator.right}px` }"
@@ -146,8 +149,8 @@ onUnmounted(() => resizeObserver?.disconnect())
 
 .indicator-transition {
 	transition:
-		left 80ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(leftDelay),
-		right 80ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(rightDelay),
+		left 420ms cubic-bezier(0.2, 1.35, 0.35, 1) v-bind(leftDelay),
+		right 420ms cubic-bezier(0.2, 1.35, 0.35, 1) v-bind(rightDelay),
 		background-color 100ms ease,
 		box-shadow 100ms ease;
 }

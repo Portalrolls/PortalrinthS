@@ -518,6 +518,7 @@ const visibleQuickReplies = computed<ButtonMenuOption[]>(() => {
 <template>
 	<div
 		class="bg-surface-2 p-0 rounded-2xl flex flex-col border-[1px] border-solid border-surface-5 overflow-hidden"
+		data-glass-kind="card"
 	>
 		<div class="flex items-center bg-surface-3 gap-3">
 			<button

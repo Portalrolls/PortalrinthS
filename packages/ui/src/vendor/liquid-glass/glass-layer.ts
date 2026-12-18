@@ -28,6 +28,7 @@ import {
   type Rgb,
   type Spring,
 } from './engine'
+import { liquidGlassWebGLActive } from './glass-mode'
 
 export type GlassMaterial = 'clear' | 'tinted'
 export type GlassDroplet = 'none' | 'apart' | 'merged'
@@ -531,14 +532,15 @@ export const GlassLayer = defineComponent({
     watch([
       canvasRef, () => props.material, () => props.backdrop, () => props.live,
       () => room('x'), () => room('y'), fixed, () => props.except, () => props.trigger,
-      () => props.disabled, () => props.swell, () => props.pull,
+      () => props.disabled, () => props.swell, () => props.pull, liquidGlassWebGLActive,
     ], (_, __, cleanup) => {
       const { material, backdrop, live, except, trigger, disabled, swell, pull } = props
       const roomX = room('x'), roomY = room('y'), fixedWidth = fixed()
       const canvas = canvasRef.value
       const host = canvas?.parentElement
       const ctx = canvas?.getContext('2d')
-      const engine = disabled ? null : getGlassEngine()
+      const engine = disabled || !liquidGlassWebGLActive.value ? null : getGlassEngine()
+      if (canvas) canvas.style.display = engine ? '' : 'none'
       if (!canvas || !host || !ctx || !engine) return
 
       const clear = material === 'clear'
@@ -1304,9 +1306,9 @@ export const GlassLayer = defineComponent({
       h('canvas', {
         ref: canvasRef,
         'aria-hidden': true,
-        style: { position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none' }, width: 0, height: 0,
+        style: { position: 'absolute', zIndex: -1, maxWidth: 'none', pointerEvents: 'none', display: liquidGlassWebGLActive.value ? undefined : 'none' }, width: 0, height: 0,
       }),
-      props.material === 'clear'
+      props.material === 'clear' && liquidGlassWebGLActive.value
         ? h('span', {
             'aria-hidden': true,
             style: {

@@ -10,6 +10,7 @@ defineProps<{
 <template>
 	<div
 		class="flex flex-col gap-3 p-4 pt-3"
+		:data-glass-kind="!hierarchicalSidebarAvailable ? 'card' : undefined"
 		:class="{
 			'card-shadow mb-4 last:mb-0 rounded-2xl bg-surface-3 border border-solid border-surface-4':
 				!hierarchicalSidebarAvailable,

@@ -1,7 +1,7 @@
 <template>
 	<div
 		v-bind="$attrs"
-		class="group/input min-w-0 touch-manipulation border border-solid font-medium text-primary shadow-none transition-[background-color,border-color,box-shadow,color] focus-within:text-contrast focus-within:ring-4 focus-within:ring-brand-shadow"
+		class="group/input relative min-w-0 touch-manipulation border border-solid font-medium text-primary shadow-none transition-[background-color,border-color,box-shadow,color] focus-within:text-contrast focus-within:ring-4 focus-within:ring-brand-shadow"
 		:class="[
 			multiline ? 'flex w-full items-start gap-2 rounded-xl px-3 py-2' : sizeClass,
 			appearanceClass,
@@ -12,6 +12,7 @@
 		:data-disabled="disabled || undefined"
 		:data-invalid="invalid || undefined"
 	>
+		<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.12" :blur="1" :optics="{ dispersion: 0.18, frostMix: 0.76, saturation: 1.35 }" :swell="false" :pull="false" />
 		<slot name="leading" />
 		<slot />
 		<slot name="trailing" />
@@ -20,6 +21,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { GlassLayer } from '../../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
 
 import type { InputAppearance, InputSize } from './types'

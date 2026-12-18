@@ -15,6 +15,8 @@
 	>
 		<span
 			class="w-5 h-5 aspect-square rounded-md flex shrink-0 items-center justify-center border-[1px] border-solid"
+			:data-glass-host="liquidGlassActive ? '' : undefined"
+			:data-glass-kind="liquidGlassActive ? 'checkbox' : undefined"
 			:class="{
 				'bg-brand border-button-border text-brand-inverted': modelValue,
 				'bg-surface-2 border-surface-5 text-primary': !modelValue,
@@ -34,6 +36,7 @@
 <script setup lang="ts">
 import { CheckIcon, MinusIcon } from '@modrinth/assets'
 import type { HTMLAttributes } from 'vue'
+import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 
 const emit = defineEmits<{
 	'update:modelValue': [modelValue: boolean, event?: MouseEvent]

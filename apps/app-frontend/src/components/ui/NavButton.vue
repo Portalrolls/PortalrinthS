@@ -15,7 +15,7 @@
 		:data-glass-host="liquidGlassActive ? '' : undefined"
 		:data-glass-filled-icon="liquidGlassActive && liquidGlassFilledIcons ? '' : undefined"
 	>
-		<GlassLayer v-if="liquidGlassActive" material="clear" pull />
+		<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.18" :blur="2" :optics="{ dispersion: 0.14, frostMix: 0.78, saturation: 1.5 }" pull />
 		<slot />
 	</component>
 </template>

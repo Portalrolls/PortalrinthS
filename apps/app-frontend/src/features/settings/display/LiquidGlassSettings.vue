@@ -71,7 +71,7 @@ const shapes: { id: LiquidGlassShape; label: string }[] = [
 
 			<div class="glass-preview-stage flex flex-wrap items-center gap-3 rounded-xl p-4">
 				<button data-glass-preview data-glass-host type="button" class="glass-preview-button">
-					<GlassLayer material="clear" pull />
+					<GlassLayer material="clear" :tint="0.2" :blur="2" :optics="{ dispersion: 0.14, frostMix: 0.78, saturation: 1.5 }" pull />
 					<span>Preview button</span>
 				</button>
 				<button data-glass-preview data-glass-host type="button" class="glass-preview-icon" aria-label="Preview icon">
@@ -79,7 +79,7 @@ const shapes: { id: LiquidGlassShape; label: string }[] = [
 					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.8 9.2 21 12l-6.2 2.8L12 21l-2.8-6.2L3 12l6.2-2.8L12 3Z" /></svg>
 				</button>
 				<button data-glass-preview data-glass-host type="button" class="glass-preview-button glass-preview-button--accent">
-					<GlassLayer material="tinted" pull />
+					<GlassLayer material="clear" :tint="0.22" :blur="2" :optics="{ dispersion: 0.14, frostMix: 0.78, saturation: 1.5 }" pull />
 					Install
 				</button>
 			</div>

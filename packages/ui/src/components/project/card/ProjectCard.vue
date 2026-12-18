@@ -14,7 +14,7 @@
                         :style="hazeStyle"
                         :data-glass-host="liquidGlassActive ? '' : undefined"
                 >
-                        <GlassLayer v-if="liquidGlassActive" material="clear" :swell="false" :pull="false" />
+                        <GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.18" :blur="3" :optics="{ dispersion: 0.12, frostMix: 0.78, saturation: 1.5 }" :swell="false" :pull="false" />
                         <div
                                 :style="{ '--_project-color': cssColor }"
                                 class="relative bg-project-gradient overflow-clip aspect-[2/1] w-full border-0 border-b-[1px] border-solid border-surface-4"

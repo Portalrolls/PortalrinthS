@@ -94,11 +94,9 @@ const props = withDefaults(
 )
 
 const element = ref<HTMLElement | null>(null)
-// Liquid Glass: the button's own fill becomes the glass's tint (colored buttons keep their
-// accent), quiet and outlined ones are clear glass; the pull/swell springs ride on top.
-const glassMaterial = computed<GlassMaterial>(() =>
-	props.type === 'outlined' || props.type === 'quiet' ? 'clear' : 'tinted',
-)
+// All buttons use clear glass: the engine samples the button's own fill as its tint,
+// so brand/gradient buttons keep their colour while still refracting the backdrop.
+const glassMaterial = computed<GlassMaterial>(() => 'clear')
 const classes = computed(() => [
 	baseClasses,
 	typeClasses[props.type],
@@ -137,7 +135,7 @@ defineExpose({ element })
 		:data-glass-shape="liquidGlassActive ? liquidGlassShape : undefined"
 		:data-glass-filled-icon="liquidGlassActive && liquidGlassFilledIcons && props.iconOnly ? '' : undefined"
 	>
-		<GlassLayer v-if="liquidGlassActive" :material="glassMaterial" pull />
+		<GlassLayer v-if="liquidGlassActive" :material="glassMaterial" :tint="0.22" :blur="2" :optics="{ dispersion: 0.14, frostMix: 0.78, saturation: 1.5 }" pull />
 		<slot />
 	</component>
 </template>

@@ -59,6 +59,8 @@ import {
 } from '@/helpers/worlds.ts'
 
 import { LockIcon } from '../../../../../../packages/assets/generated-icons'
+import { GlassLayer } from '@modrinth/ui/src/vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
 
 const { formatMessage } = useVIntl()
 const formatRelativeTime = useRelativeTime()
@@ -475,13 +477,16 @@ function openContextMenu(event: MouseEvent) {
 				/>
 			</template>
 			<div
-				class="clickable-card grid grid-cols-[auto_minmax(0,3fr)_minmax(0,4fr)_auto] items-center gap-2 p-3 border border-solid border-surface-4 smart-clickable:highlight-on-hover rounded-[20px] transition-[filter] ease-out [--hover-brightness:1.25] min-h-20"
+				class="clickable-card relative isolate grid grid-cols-[auto_minmax(0,3fr)_minmax(0,4fr)_auto] items-center gap-2 p-3 border border-solid border-surface-4 smart-clickable:highlight-on-hover rounded-[20px] transition-[filter] ease-out [--hover-brightness:1.25] min-h-20"
+				:data-glass-host="liquidGlassActive ? '' : undefined"
+				:data-glass-kind="liquidGlassActive ? 'card' : undefined"
 				:class="{
 					'world-item-highlighted': highlighted,
 					'bg-bg-raised': cardBackground === 'raised',
 					'bg-surface-2': cardBackground === 'surface-2',
 				}"
 			>
+				<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.13" :optics="{ dispersion: 0.05, mirror: 0, reflection: 0, rim: 0.2, caustic: 0 }" :swell="false" :pull="false" />
 				<Avatar
 					:src="
 						world.type === 'server' && serverStatus

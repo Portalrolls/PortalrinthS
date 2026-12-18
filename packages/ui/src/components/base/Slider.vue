@@ -15,7 +15,7 @@
 			:data-glass-host="liquidGlassActive ? '' : undefined"
 			:data-glass-kind="liquidGlassActive ? 'control' : undefined"
 		>
-			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.12" :blur="1.5" :optics="{ dispersion: 0.18, frostMix: 0.72, saturation: 1.35 }" pull />
+			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.12" :blur="1.5" :optics="{ dispersion: 0.14, frostMix: 0.7, saturation: 1.3, mirror: 0, reflection: 0 }" :pull="false" />
 			<input
 				:value="currentValue"
 				type="range"
@@ -67,7 +67,7 @@
 					:style="{ width: `${currentPercentage}%` }"
 				>
 					<div
-						class="slider-thumb absolute h-8 w-[10px] rounded-full bg-brand top-[-13px] right-[-5px]"
+						class="slider-thumb absolute size-[22px] rounded-full top-1/2 right-[-11px] -translate-y-1/2"
 					></div>
 				</div>
 			</div>

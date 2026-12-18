@@ -36,10 +36,28 @@ function readFilledIcons(): boolean {
 export const liquidGlassEnabled = ref(false)
 export const liquidGlassShape = ref<LiquidGlassShape>('squircle')
 export const liquidGlassFilledIcons = ref(false)
-// Liquid Glass is available even without WebGL2: the browser compositor provides the
-// backdrop blur, while unsupported devices fall back to a translucent surface.
-export const liquidGlassSupported = typeof window !== 'undefined'
-export const liquidGlassWebGLActive = ref(false)
+// Use the original optical renderer when WebGL2 is available. Devices without it keep
+// the lightweight CSS fallback; the shared engine itself owns a single WebGL context.
+function webgl2Available(): boolean {
+	try {
+		if (typeof document === 'undefined') return false
+		const canvas = document.createElement('canvas')
+		const gl = canvas.getContext('webgl2', {
+			alpha: true,
+			antialias: false,
+			depth: false,
+			stencil: false,
+			powerPreference: 'low-power',
+		})
+		if (!gl) return false
+		gl.getExtension('WEBGL_lose_context')?.loseContext()
+		return true
+	} catch {
+		return false
+	}
+}
+export const liquidGlassSupported = webgl2Available()
+export const liquidGlassWebGLActive = ref(liquidGlassSupported)
 export const liquidGlassActive = computed(() => liquidGlassEnabled.value)
 
 export function initLiquidGlass(): void {
@@ -74,6 +92,7 @@ function syncDocument(): void {
 	if (typeof document === 'undefined') return
 	const root = document.documentElement
 	root.classList.toggle('liquid-glass-mode', liquidGlassEnabled.value)
+	root.classList.toggle('liquid-glass-webgl', liquidGlassEnabled.value && liquidGlassWebGLActive.value)
 	root.classList.toggle('liquid-glass-filled-icons', liquidGlassEnabled.value && liquidGlassFilledIcons.value)
 	root.dataset.liquidGlassShape = liquidGlassShape.value
 }

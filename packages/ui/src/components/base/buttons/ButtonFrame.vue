@@ -132,6 +132,7 @@ defineExpose({ element })
 		:class="classes"
 		:style="style"
 		 :data-glass-host="liquidGlassActive ? '' : undefined"
+		:data-glass-kind="liquidGlassActive ? props.type : undefined"
 		:data-glass-shape="liquidGlassActive ? liquidGlassShape : undefined"
 		:data-glass-filled-icon="liquidGlassActive && liquidGlassFilledIcons && props.iconOnly ? '' : undefined"
 	>

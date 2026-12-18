@@ -322,3 +322,102 @@ html.liquid-glass-mode.liquid-glass-filled-icons [data-glass-filled-icon] {
 	backdrop-filter: blur(14px) saturate(1.55);
 	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 2px 8px rgb(0 0 0 / 0.08);
 }
+
+/* Portalrinth Liquid Glass — native compositor path.
+   Use the browser's real backdrop instead of a low-resolution DOM repaint. This keeps
+   text/images crisp, follows moving backgrounds naturally, and avoids WebGL snapshot seams. */
+html.liquid-glass-mode [data-glass-host] {
+	--glass-blur: 14px;
+	--glass-tint: var(--color-surface-3, #252830);
+	position: relative;
+	isolation: isolate;
+	background-color: color-mix(in srgb, var(--glass-tint) 42%, transparent) !important;
+	border-color: color-mix(in srgb, var(--color-contrast, #fff) 16%, transparent) !important;
+	-webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.38);
+	backdrop-filter: blur(var(--glass-blur)) saturate(1.38);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 6px 20px rgb(0 0 0 / 0.08);
+	transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+html.liquid-glass-mode [data-glass-kind='card'] {
+	--glass-blur: 18px;
+	--glass-tint: var(--color-surface-3, #252830);
+	background-color: color-mix(in srgb, var(--glass-tint) 48%, transparent) !important;
+}
+html.liquid-glass-mode [data-glass-kind='base'],
+html.liquid-glass-mode [data-glass-kind='colored-text'] { --glass-tint: var(--color-surface-4, #30333b); }
+html.liquid-glass-mode [data-glass-kind='colored'] {
+	--glass-blur: 12px;
+	--glass-tint: var(--button-color, var(--color-brand));
+	background-color: color-mix(in srgb, var(--glass-tint) 62%, transparent) !important;
+	color: var(--color-accent-contrast, #fff) !important;
+}
+html.liquid-glass-mode [data-glass-kind='colored'] > svg { color: inherit !important; }
+html.liquid-glass-mode [data-glass-kind='icon'] {
+	--glass-blur: 12px;
+	--glass-tint: var(--color-surface-4, #30333b);
+	background-color: color-mix(in srgb, var(--glass-tint) 22%, transparent) !important;
+	border-color: transparent !important;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+html.liquid-glass-mode [data-glass-kind='icon'].router-link-active,
+html.liquid-glass-mode [data-glass-kind='icon'].subpage-active,
+html.liquid-glass-mode [data-glass-kind='icon'][aria-current='page'] {
+	--glass-tint: var(--color-brand);
+	background-color: color-mix(in srgb, var(--color-brand) 32%, transparent) !important;
+	border-color: color-mix(in srgb, var(--color-brand) 48%, transparent) !important;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 3px 12px color-mix(in srgb, var(--color-brand) 18%, transparent);
+}
+html.liquid-glass-mode [data-glass-kind='toggle'] {
+	--glass-blur: 10px;
+	--glass-tint: var(--color-button-bg, #454852);
+	background-color: color-mix(in srgb, var(--glass-tint) 68%, transparent) !important;
+	border-color: color-mix(in srgb, var(--color-contrast, #fff) 22%, transparent) !important;
+}
+html.liquid-glass-mode [data-glass-kind='toggle'][aria-checked='true'],
+html.liquid-glass-mode [data-glass-kind='toggle'][aria-checked='mixed'] {
+	--glass-tint: var(--color-brand);
+	background-color: color-mix(in srgb, var(--color-brand) 72%, transparent) !important;
+}
+html.liquid-glass-mode [data-glass-kind='control'] {
+	--glass-blur: 0px;
+	background-color: transparent !important;
+	border-color: transparent !important;
+	box-shadow: none !important;
+	-webkit-backdrop-filter: none;
+	backdrop-filter: none;
+}
+html.liquid-glass-mode .slider-track {
+	background-color: color-mix(in srgb, var(--color-surface-5, #555) 62%, transparent) !important;
+	border: 1px solid color-mix(in srgb, var(--color-contrast, #fff) 15%, transparent);
+	-webkit-backdrop-filter: blur(10px) saturate(1.4);
+	backdrop-filter: blur(10px) saturate(1.4);
+	box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.12), inset 0 -1px 2px rgb(0 0 0 / 0.18);
+}
+html.liquid-glass-mode .filled-slider-track {
+	background: linear-gradient(90deg, color-mix(in srgb, var(--color-brand) 88%, white 12%), var(--color-brand)) !important;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.25);
+}
+html.liquid-glass-mode .slider-thumb {
+	background-color: color-mix(in srgb, var(--color-brand) 76%, transparent) !important;
+	border: 1px solid rgb(255 255 255 / 0.42);
+	-webkit-backdrop-filter: blur(8px) saturate(1.4);
+	backdrop-filter: blur(8px) saturate(1.4);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.32), 0 2px 6px rgb(0 0 0 / 0.22);
+}
+html.liquid-glass-mode [data-glass-host]:hover:not(:disabled) {
+	border-color: color-mix(in srgb, var(--color-contrast, #fff) 24%, transparent) !important;
+	-webkit-backdrop-filter: blur(calc(var(--glass-blur) + 2px)) saturate(1.48);
+	backdrop-filter: blur(calc(var(--glass-blur) + 2px)) saturate(1.48);
+}
+html.liquid-glass-mode [data-glass-host]:active:not(:disabled) {
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), inset 0 -1px 0 rgb(0 0 0 / 0.16), 0 2px 8px rgb(0 0 0 / 0.12);
+}
+@supports not (backdrop-filter: blur(1px)) {
+	html.liquid-glass-mode [data-glass-host] { background-color: color-mix(in srgb, var(--glass-tint) 82%, transparent) !important; }
+}
+@supports not (background: color-mix(in srgb, white 50%, transparent)) {
+	html.liquid-glass-mode [data-glass-host] { background-color: rgba(75, 82, 96, 0.58) !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+	html.liquid-glass-mode [data-glass-host] { transition: none; }
+}

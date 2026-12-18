@@ -136,7 +136,7 @@ defineExpose({ element })
 		:data-glass-shape="liquidGlassActive ? liquidGlassShape : undefined"
 		:data-glass-filled-icon="liquidGlassActive && liquidGlassFilledIcons && props.iconOnly ? '' : undefined"
 	>
-		<GlassLayer v-if="liquidGlassActive" :material="glassMaterial" :tint="0.22" :blur="2" :optics="{ dispersion: 0.14, frostMix: 0.78, saturation: 1.5 }" pull />
+		<GlassLayer v-if="liquidGlassActive" :material="glassMaterial" :tint="0.22" :blur="2" :optics="{ dispersion: 0.2, frostMix: 0.74, saturation: 1.5 }" pull />
 		<slot />
 	</component>
 </template>

@@ -257,8 +257,8 @@ import {
 	SaveIcon,
 	TrashIcon,
 } from '@modrinth/assets'
-import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
-import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
+import { GlassLayer } from '../../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
 
 import type { Component } from 'vue'
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'

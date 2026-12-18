@@ -10,9 +10,11 @@
                 </template>
                 <div
                         v-if="layout === 'grid'"
-                        :class="[baseCardStyle, 'flex flex-col', { 'card-haze': haze }]"
+                         :class="[baseCardStyle, 'flex flex-col', { 'card-haze': haze }]"
                         :style="hazeStyle"
+                        :data-glass-host="liquidGlassActive ? '' : undefined"
                 >
+                        <GlassLayer v-if="liquidGlassActive" material="clear" :swell="false" :pull="false" />
                         <div
                                 :style="{ '--_project-color': cssColor }"
                                 class="relative bg-project-gradient overflow-clip aspect-[2/1] w-full border-0 border-b-[1px] border-solid border-surface-4"
@@ -212,6 +214,8 @@
 </template>
 
 <script setup lang="ts">
+import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 import type { ProjectStatus } from '@modrinth/utils'
 import dayjs from 'dayjs'
 import { computed } from 'vue'

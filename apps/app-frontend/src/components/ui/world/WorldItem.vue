@@ -486,7 +486,7 @@ function openContextMenu(event: MouseEvent) {
 					'bg-surface-2': cardBackground === 'surface-2',
 				}"
 			>
-				<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.13" :optics="{ dispersion: 0.05, mirror: 0, reflection: 0, rim: 0.2, caustic: 0 }" :swell="false" :pull="false" />
+				<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.13" :optics="{ dispersion: 0.05, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0 }" :swell="false" :pull="false" />
 				<Avatar
 					:src="
 						world.type === 'server' && serverStatus

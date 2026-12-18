@@ -45,6 +45,7 @@ async function copyProjectLink() {
 <template>
 	<div
 		class="bg-surface-3 p-4 rounded-2xl flex flex-col gap-3 border border-solid border-surface-4"
+		data-glass-kind="card"
 	>
 		<div class="flex gap-4 justify-between">
 			<div class="flex flex-col gap-2">

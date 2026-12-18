@@ -102,7 +102,7 @@ const shapes: { id: LiquidGlassShape; label: string }[] = [
 
 <style scoped>
 .glass-shape-option { transition: border-color 140ms ease, background 140ms ease; }
-.glass-shape-option--selected { border-color: var(--color-brand); background: color-mix(in srgb, var(--color-brand) 12%, var(--color-surface-3)); }
+.glass-shape-option--selected { border-color: var(--color-brand); background: color-mix(in srgb, var(--color-brand) 12%, transparent); }
 .glass-preview-stage {
 	background:
 		radial-gradient(circle at 18% 25%, rgb(230 80 110 / .75), transparent 34%),
@@ -110,6 +110,7 @@ const shapes: { id: LiquidGlassShape; label: string }[] = [
 		linear-gradient(135deg, #242b3b, #10131d);
 }
 .glass-preview-button, .glass-preview-icon {
+	position: relative; isolation: isolate; overflow: hidden;
 	display: inline-flex; min-height: 38px; align-items: center; justify-content: center;
 	gap: 8px; padding: 0 16px; color: white; font-weight: 600;
 	border: 1px solid rgb(255 255 255 / .35);

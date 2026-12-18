@@ -33,18 +33,14 @@ function readShape(): LiquidGlassShape {
 function readFilledIcons(): boolean {
 	try { return window.localStorage.getItem(FILLED_ICONS_KEY) === '1' } catch { return false }
 }
-function webgl2Available(): boolean {
-	try {
-		const canvas = document.createElement('canvas')
-		return Boolean(canvas.getContext('webgl2'))
-	} catch { return false }
-}
-
 export const liquidGlassEnabled = ref(false)
 export const liquidGlassShape = ref<LiquidGlassShape>('squircle')
 export const liquidGlassFilledIcons = ref(false)
-export const liquidGlassSupported = typeof window !== 'undefined' && webgl2Available()
-export const liquidGlassActive = computed(() => liquidGlassEnabled.value && liquidGlassSupported)
+// Liquid Glass is available even without WebGL2: the browser compositor provides the
+// backdrop blur, while unsupported devices fall back to a translucent surface.
+export const liquidGlassSupported = typeof window !== 'undefined'
+export const liquidGlassWebGLActive = ref(false)
+export const liquidGlassActive = computed(() => liquidGlassEnabled.value)
 
 export function initLiquidGlass(): void {
 	liquidGlassEnabled.value = readStored()

@@ -2,6 +2,8 @@
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
 import type { Anchor } from './ui-bus'
+import { GlassLayer } from '@modrinth/ui/src/vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
 
 const props = withDefaults(
 	defineProps<{
@@ -164,6 +166,8 @@ defineExpose({ place })
 				v-if="anchor"
 				ref="el"
 				class="msgr-float"
+				:data-glass-host="liquidGlassActive ? '' : undefined"
+				:data-glass-kind="liquidGlassActive ? 'menu' : undefined"
 				:class="{ 'is-ready': ready, 'msgr-float--soft': variant === 'soft' }"
 				:style="{
 					left: `${pos.left}px`,
@@ -173,6 +177,7 @@ defineExpose({ place })
 				}"
 				@contextmenu.prevent
 			>
+				<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.2" :blur="2" :optics="{ dispersion: 0.12, saturation: 1.25, mirror: 0, reflection: 0, rim: 0.35 }" :swell="false" :pull="false" />
 				<slot />
 			</div>
 		</Transition>
@@ -190,7 +195,7 @@ defineExpose({ place })
 	border: 1px solid rgba(255, 255, 255, 0.08);
 	border-radius: 10px;
 	background: var(--msgr-float);
-	backdrop-filter: blur(24px);
+	backdrop-filter: blur(12px) saturate(1.25);
 	box-shadow:
 		0 12px 36px rgba(0, 0, 0, 0.55),
 		0 0 0 1px rgba(0, 0, 0, 0.3);

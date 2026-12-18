@@ -13,6 +13,8 @@
 // `prefers-reduced-motion` freezes every spring at its target.
 // If WebGL2 is missing or the context is lost, every surface falls back to plain CSS.
 //
+import { liquidGlassResolutionScale } from './glass-mode'
+
 // COPY THIS FILE VERBATIM. Do not rewrite or "simplify" the shader: the look comes
 // from the exact constants below. MIT — https://github.com/bilalgursen/liquid-glass
 
@@ -2659,7 +2661,7 @@ function createEngine(): GlassEngine | null {
       st.width = `${m.width}px`
       st.height = `${m.height}px`
     }
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
+    const dpr = Math.min((window.devicePixelRatio || 1) * liquidGlassResolutionScale.value, 2)
     const devW = Math.max(2, Math.round(m.width * dpr))
     const devH = Math.max(2, Math.round(m.height * dpr))
     if (v.canvas.width !== devW || v.canvas.height !== devH) {

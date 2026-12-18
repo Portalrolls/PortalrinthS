@@ -7,6 +7,8 @@ import { useVIntl } from '#ui/composables/i18n'
 import { useStickyObserver } from '#ui/composables/sticky-observer'
 import { useVirtualScroll } from '#ui/composables/virtual-scroll'
 import { commonMessages } from '#ui/utils/common-messages'
+import { GlassLayer } from '../../../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../../../vendor/liquid-glass/glass-mode'
 
 import type {
 	ContentCardTableItem,
@@ -195,9 +197,12 @@ function handleSort(column: ContentCardTableSortColumn) {
 <template>
 	<div
 		role="table"
-		class="@container border border-solid border-surface-4 shadow-sm overflow-clip"
+		class="@container relative isolate border border-solid border-surface-4 shadow-sm overflow-clip"
+		:data-glass-host="liquidGlassActive ? '' : undefined"
+		:data-glass-kind="liquidGlassActive ? 'card' : undefined"
 		:class="[flat ? '' : 'rounded-[20px]', isStuck || hideHeader ? 'border-t-0' : '']"
 	>
+		<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.13" :optics="{ dispersion: 0.06, mirror: 0, reflection: 0, rim: 0.2, caustic: 0 }" :swell="false" :pull="false" />
 		<div
 			v-if="!hideHeader"
 			ref="stickyHeaderRef"

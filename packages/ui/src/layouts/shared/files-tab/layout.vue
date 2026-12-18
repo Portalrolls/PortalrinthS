@@ -91,7 +91,7 @@
 						@drop-error="handleDropError"
 						@files-dropped="handleDroppedFiles"
 					>
-						<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.14" :optics="{ dispersion: 0.06, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0 }" :swell="false" :pull="false" />
+						<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.14" :optics="{ dispersion: 0.06, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0, cursorLight: false }" :swell="false" :pull="false" />
 						<FileTableHeader
 							:sort-field="sortField"
 							:sort-desc="sortDescValue"

@@ -198,6 +198,7 @@ onBeforeUnmount(() => observer?.disconnect())
 	<article
 		ref="root"
 		class="nf-post"
+		data-glass-kind="card"
 		:class="{ 'is-pinned': post.pinned, 'is-detached': detached }"
 		:style="{ '--nf-delay': `${Math.min(index, 8) * 45}ms` }"
 		@click="open"

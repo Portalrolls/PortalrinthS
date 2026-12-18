@@ -673,9 +673,9 @@ export const GlassLayer = defineComponent({
         visible: false,
         // What this glass is, for the light of a press (see GLOW in engine.ts): one that swells is a
         // button and takes the flash of a press; one that holds still (a card) is a surface.
-        button: swell,
+        button: swell && liquidGlassAdvanced.value.animation,
         // A button is pulled after the pointer that holds it (PULL); glass that holds still (a card) is not.
-        pull: pull && swell,
+        pull: pull && swell && liquidGlassAdvanced.value.animation,
         grow: 1,
         step: (dt, still) => {
           if (still) {
@@ -910,7 +910,8 @@ export const GlassLayer = defineComponent({
             refraction: (userOptics?.refraction ?? 1) * advanced.refraction,
             bevel: (userOptics?.bevel ?? 1) * advanced.thickness,
             rim: (userOptics?.rim ?? 1) * advanced.rim,
-            reflection: (userOptics?.reflection ?? 0) * advanced.reflection,
+            reflection: (userOptics?.reflection ?? 1) * advanced.rim,
+            mirror: (userOptics?.mirror ?? advanced.reflection),
             fresnel: (userOptics?.fresnel ?? 1) * advanced.rim,
             inner: (userOptics?.inner ?? 1) * advanced.thickness,
             caustic: (userOptics?.caustic ?? 1) * advanced.caustic,

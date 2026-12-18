@@ -13,6 +13,7 @@
 			class="relative mx-2 min-w-0 flex-1"
 			:class="[heightClass, disabled ? 'opacity-50' : '']"
 			:data-glass-host="liquidGlassActive ? '' : undefined"
+			:data-glass-kind="liquidGlassActive ? 'control' : undefined"
 		>
 			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.12" :blur="1.5" :optics="{ dispersion: 0.14, frostMix: 0.72 }" pull />
 			<input

@@ -15,7 +15,7 @@
                         :data-glass-host="liquidGlassActive ? '' : undefined"
                         :data-glass-kind="liquidGlassActive ? 'card' : undefined"
                 >
-                        <GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.18" :blur="3" :optics="{ dispersion: 0.16, frostMix: 0.76, saturation: 1.35, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0 }" :swell="false" :pull="false" />
+                        <GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.18" :blur="3" :optics="{ dispersion: 0.1, frostMix: 0.76, saturation: 1.35, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0, cursorLight: false }" :swell="false" :pull="false" />
                         <div
                                 :style="{ '--_project-color': cssColor }"
                                 class="relative bg-project-gradient overflow-clip aspect-[2/1] w-full border-0 border-b-[1px] border-solid border-surface-4"
@@ -117,7 +117,7 @@
                         :data-glass-host="liquidGlassActive ? '' : undefined"
                         :data-glass-kind="liquidGlassActive ? 'card' : undefined"
                 >
-                        <GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.16" :blur="2.5" :optics="{ dispersion: 0.18, frostMix: 0.78, saturation: 1.45 }" :swell="false" :pull="false" />
+                        <GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.16" :blur="2.5" :optics="{ dispersion: 0.1, frostMix: 0.78, saturation: 1.45 }" :swell="false" :pull="false" />
                         <Avatar
                                 :src="iconUrl"
                                 size="100px"

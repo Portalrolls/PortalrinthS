@@ -177,7 +177,7 @@ defineExpose({ place })
 				}"
 				@contextmenu.prevent
 			>
-				<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.2" :blur="2" :optics="{ dispersion: 0.08, saturation: 1.25, mirror: 0, reflection: 0, rim: 0.35 }" :swell="false" :pull="false" />
+				<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.2" :blur="2" :optics="{ dispersion: 0.08, saturation: 1.25, mirror: 0, reflection: 0, rim: 0.35, cursorLight: false }" :swell="false" :pull="false" />
 				<slot />
 			</div>
 		</Transition>

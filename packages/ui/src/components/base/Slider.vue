@@ -12,10 +12,7 @@
 			v-if="currentValue !== null"
 			class="relative mx-2 min-w-0 flex-1"
 			:class="[heightClass, disabled ? 'opacity-50' : '']"
-			:data-glass-host="liquidGlassActive ? '' : undefined"
-			:data-glass-kind="liquidGlassActive ? 'control' : undefined"
 		>
-			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.12" :blur="1.5" :optics="{ dispersion: 0.14, frostMix: 0.72 }" pull />
 			<input
 				:value="currentValue"
 				type="range"
@@ -61,6 +58,8 @@
 
 			<div
 				class="slider-track pointer-events-none absolute inset-x-0 top-1/2 h-[6px] -translate-y-1/2 rounded-full bg-surface-5"
+				:data-glass-host="liquidGlassActive ? '' : undefined"
+				:data-glass-kind="liquidGlassActive ? 'slider-track' : undefined"
 			>
 				<div
 					class="filled-slider-track h-full rounded-full bg-brand relative"
@@ -68,6 +67,8 @@
 				>
 					<div
 						class="slider-thumb absolute h-8 w-[10px] rounded-full bg-brand top-[-13px] right-[-5px]"
+						:data-glass-host="liquidGlassActive ? '' : undefined"
+						:data-glass-kind="liquidGlassActive ? 'slider-thumb' : undefined"
 					></div>
 				</div>
 			</div>
@@ -104,7 +105,6 @@
 import { computed, ref, watch } from 'vue'
 
 import Input from './inputs/Input.vue'
-import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 import type { InputSize } from './inputs/types'
 

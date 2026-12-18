@@ -54,12 +54,12 @@ const controls: { key: keyof Pick<LiquidGlassAdvanced, 'dispersion' | 'thickness
   { key: 'saturation', label: 'Насыщенность', hint: 'Насыщенность цветов под стеклом', step: 0.05 },
   { key: 'tint', label: 'Тонировка', hint: 'Плотность собственного оттенка стекла', step: 0.05 },
   { key: 'rim', label: 'Свет кромки', hint: 'Блики и объём по краям', step: 0.05 },
-  { key: 'reflection', label: 'Отражение', hint: 'Отражения окружения на поверхности', step: 0.05 },
+  { key: 'reflection', label: 'Отражение', hint: 'Отражения окружения на поверхности; заметно увеличивают нагрузку на GPU', step: 0.05 },
   { key: 'caustic', label: 'Каустика', hint: 'Мягкие световые переливы внутри стекла', step: 0.05 },
   { key: 'shadow', label: 'Тень', hint: 'Мягкость и выраженность тени', step: 0.05 },
 ]
 function updateControl(key: (typeof controls)[number]['key'], value: number): void {
-  setLiquidGlassAdvanced({ [key]: value })
+  setLiquidGlassAdvanced({ [key]: value } as Partial<LiquidGlassAdvanced>)
 }
 const animation = computed({
   get: () => liquidGlassAdvanced.value.animation,

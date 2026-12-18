@@ -558,3 +558,35 @@ html.liquid-glass-mode [data-glass-kind='input'] textarea {
 	background: transparent !important;
 	box-shadow: none !important;
 }
+
+/* Shared micro-interactions also cover legacy/raw buttons that do not use ButtonFrame. */
+html.liquid-glass-mode button:not(:disabled),
+html.liquid-glass-mode [role='button']:not([aria-disabled='true']),
+html.liquid-glass-mode [role='tab'],
+html.liquid-glass-mode .nav-button {
+	transition: scale 360ms var(--glass-spring), filter 180ms ease;
+	-webkit-tap-highlight-color: transparent;
+}
+html.liquid-glass-mode button:not(:disabled):active,
+html.liquid-glass-mode [role='button']:not([aria-disabled='true']):active,
+html.liquid-glass-mode [role='tab']:active,
+html.liquid-glass-mode .nav-button:active {
+	scale: 0.965;
+	transition-duration: 85ms;
+	transition-timing-function: var(--glass-press);
+}
+html.liquid-glass-mode .nav-button::before {
+	transition: opacity 360ms var(--glass-spring), scale 420ms var(--glass-spring), border-color 220ms ease, box-shadow 260ms ease;
+}
+@media (hover: none) {
+	html.liquid-glass-mode button:not(:disabled):active,
+	html.liquid-glass-mode [role='button']:not([aria-disabled='true']):active,
+	html.liquid-glass-mode [role='tab']:active,
+	html.liquid-glass-mode .nav-button:active { scale: 0.975; }
+}
+@media (prefers-reduced-motion: reduce) {
+	html.liquid-glass-mode button,
+	html.liquid-glass-mode [role='button'],
+	html.liquid-glass-mode [role='tab'],
+	html.liquid-glass-mode .nav-button::before { transition: none !important; }
+}

@@ -85,10 +85,13 @@
 					<FileUploadDragAndDrop
 						ref="fileUploadRef"
 						class="@container relative flex flex-col overflow-clip rounded-[20px] border border-solid border-surface-4 shadow-sm"
+						:data-glass-host="liquidGlassActive ? '' : undefined"
+						:data-glass-kind="liquidGlassActive ? 'card' : undefined"
 						:disabled="isBusy"
 						@drop-error="handleDropError"
 						@files-dropped="handleDroppedFiles"
 					>
+						<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.14" :optics="{ dispersion: 0.06, mirror: 0, reflection: 0, rim: 0.22, caustic: 0 }" :swell="false" :pull="false" />
 						<FileTableHeader
 							:sort-field="sortField"
 							:sort-desc="sortDescValue"
@@ -254,6 +257,9 @@ import {
 	SaveIcon,
 	TrashIcon,
 } from '@modrinth/assets'
+import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
+
 import type { Component } from 'vue'
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 

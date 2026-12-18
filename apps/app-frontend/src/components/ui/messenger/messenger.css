@@ -1166,3 +1166,92 @@ html.portalrinth-backdrop-active {
 		animation-duration: 2s;
 	}
 }
+
+/* Unified Liquid Glass treatment for MC Messenger. The compositor samples the live
+   desktop behind these surfaces, so panels stay coherent with the launcher wallpaper. */
+html.liquid-glass-mode .msgr-page__side,
+html.liquid-glass-mode .msgr-page__main,
+html.liquid-glass-mode .msgr-side,
+html.liquid-glass-mode .msgr-chat,
+html.liquid-glass-mode .msgr-members,
+html.liquid-glass-mode .msgr-root .msgr-toast,
+html.liquid-glass-mode .msgr-root .msgr-push {
+	-webkit-backdrop-filter: blur(18px) saturate(1.42);
+	backdrop-filter: blur(18px) saturate(1.42);
+	border-color: color-mix(in srgb, var(--color-contrast, #fff) 14%, transparent);
+}
+html.liquid-glass-mode .msgr-page__side {
+	background: color-mix(in srgb, var(--msgr-side-solid, #17181d) 46%, transparent) !important;
+	box-shadow: inset -1px 0 0 rgb(255 255 255 / 0.08), inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+html.liquid-glass-mode .msgr-page__main {
+	background: color-mix(in srgb, var(--msgr-main-solid, #202128) 38%, transparent) !important;
+}
+html.liquid-glass-mode .msgr-side__nav,
+html.liquid-glass-mode .msgr-side__dm,
+html.liquid-glass-mode .msgr-side__channel,
+html.liquid-glass-mode .msgr-icon-btn {
+	-webkit-backdrop-filter: blur(10px) saturate(1.35);
+	backdrop-filter: blur(10px) saturate(1.35);
+	transition: background-color 160ms ease, color 160ms ease, box-shadow 160ms ease;
+}
+html.liquid-glass-mode .msgr-side__nav:hover,
+html.liquid-glass-mode .msgr-side__dm:hover,
+html.liquid-glass-mode .msgr-side__channel:hover,
+html.liquid-glass-mode .msgr-icon-btn:hover {
+	background: color-mix(in srgb, var(--color-brand) 20%, transparent) !important;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+}
+html.liquid-glass-mode .msgr-side__nav.is-active,
+html.liquid-glass-mode .msgr-side__dm.is-active,
+html.liquid-glass-mode .msgr-side__channel.is-active {
+	background: color-mix(in srgb, var(--color-brand) 30%, transparent) !important;
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 2px 8px color-mix(in srgb, var(--color-brand) 12%, transparent);
+}
+html.liquid-glass-mode .msgr-btn {
+	background-color: color-mix(in srgb, var(--color-brand) 70%, transparent);
+	border: 1px solid color-mix(in srgb, var(--color-brand) 42%, transparent);
+	color: var(--color-accent-contrast, #fff);
+	-webkit-backdrop-filter: blur(12px) saturate(1.4);
+	backdrop-filter: blur(12px) saturate(1.4);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2), 0 3px 10px rgb(0 0 0 / 0.12);
+}
+html.liquid-glass-mode .msgr-btn.is-secondary {
+	background-color: color-mix(in srgb, var(--msgr-btn3, #454852) 76%, transparent);
+	border-color: color-mix(in srgb, var(--color-contrast, #fff) 16%, transparent);
+	color: var(--color-contrast, #fff);
+}
+html.liquid-glass-mode .msgr-btn.is-ok {
+	background-color: color-mix(in srgb, var(--msgr-ok, #248046) 74%, transparent);
+	color: #fff;
+}
+html.liquid-glass-mode .msgr-btn.is-danger {
+	opacity: 1;
+	background-color: color-mix(in srgb, var(--msgr-danger, #da373c) 78%, transparent);
+	color: #fff;
+}
+html.liquid-glass-mode .msgr-btn.is-ghost,
+html.liquid-glass-mode .msgr-btn.is-danger-ghost {
+	background-color: transparent;
+	box-shadow: none;
+}
+html.liquid-glass-mode .msgr-field input:not([type='checkbox']):not([type='color']),
+html.liquid-glass-mode .msgr-field textarea,
+html.liquid-glass-mode .msgr-field select,
+html.liquid-glass-mode .msgr-side__search label {
+	background: color-mix(in srgb, var(--msgr-inset-solid, #17181d) 42%, transparent);
+	border: 1px solid color-mix(in srgb, var(--color-contrast, #fff) 12%, transparent);
+	-webkit-backdrop-filter: blur(12px) saturate(1.35);
+	backdrop-filter: blur(12px) saturate(1.35);
+}
+html.liquid-glass-mode .msgr-modal__preview,
+html.liquid-glass-mode .msgr-modal__quote {
+	background: color-mix(in srgb, var(--msgr-float-solid, #17181d) 52%, transparent);
+	-webkit-backdrop-filter: blur(14px) saturate(1.35);
+	backdrop-filter: blur(14px) saturate(1.35);
+	border: 1px solid rgb(255 255 255 / 0.08);
+}
+@supports not (backdrop-filter: blur(1px)) {
+	html.liquid-glass-mode .msgr-page__side,
+	html.liquid-glass-mode .msgr-page__main { background-color: rgba(28, 30, 38, 0.9) !important; }
+}

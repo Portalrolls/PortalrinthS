@@ -11,8 +11,9 @@
                 <div
                         v-if="layout === 'grid'"
                          :class="[baseCardStyle, 'flex flex-col', { 'card-haze': haze }]"
-                        :style="hazeStyle"
+                        :style="[{ '--glass-tint': 'var(--color-surface-3)' }, hazeStyle]
                         :data-glass-host="liquidGlassActive ? '' : undefined"
+                        :data-glass-kind="liquidGlassActive ? 'card' : undefined"
                 >
                         <GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.18" :blur="3" :optics="{ dispersion: 0.12, frostMix: 0.78, saturation: 1.5 }" :swell="false" :pull="false" />
                         <div

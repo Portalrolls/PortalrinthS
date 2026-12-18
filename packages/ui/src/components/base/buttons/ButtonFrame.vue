@@ -132,11 +132,11 @@ defineExpose({ element })
 		:class="classes"
 		:style="style"
 		 :data-glass-host="liquidGlassActive ? '' : undefined"
-		:data-glass-kind="liquidGlassActive ? props.type : undefined"
+		:data-glass-kind="liquidGlassActive ? (props.iconOnly ? 'icon' : props.type) : undefined"
 		:data-glass-shape="liquidGlassActive ? liquidGlassShape : undefined"
 		:data-glass-filled-icon="liquidGlassActive && liquidGlassFilledIcons && props.iconOnly ? '' : undefined"
 	>
-		<GlassLayer v-if="liquidGlassActive" :material="glassMaterial" :tint="0.22" :blur="2" :optics="{ dispersion: 0.2, frostMix: 0.74, saturation: 1.5 }" pull />
+		<GlassLayer v-if="liquidGlassActive" :material="glassMaterial" :tint="0.22" :blur="1.5" :optics="{ dispersion: 0.16, frostMix: 0.74, saturation: 1.42, mirror: 0, reflection: 0, rim: 0.45, caustic: 0 }" :pull="false" />
 		<slot />
 	</component>
 </template>

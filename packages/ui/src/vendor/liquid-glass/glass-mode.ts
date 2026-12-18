@@ -72,7 +72,7 @@ export const liquidGlassShape = ref<LiquidGlassShape>('squircle')
 export const liquidGlassFilledIcons = ref(false)
 export const liquidGlassQuality = ref<LiquidGlassQuality>('low')
 export const liquidGlassAdvanced = ref<LiquidGlassAdvanced>({ ...DEFAULT_ADVANCED })
-export const liquidGlassResolutionScale = computed(() => Math.min(1.5, Math.max(0.35, liquidGlassAdvanced.value.resolutionScale)))
+export const liquidGlassResolutionScale = computed(() => liquidGlassEnabled.value ? Math.min(1.5, Math.max(0.35, liquidGlassAdvanced.value.resolutionScale)) : 1)
 export const liquidGlassSupported = (() => {
   try {
     if (typeof document === 'undefined') return false

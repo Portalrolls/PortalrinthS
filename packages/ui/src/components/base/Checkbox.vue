@@ -14,7 +14,7 @@
 		@click="toggle"
 	>
 		<span
-			class="w-5 h-5 aspect-square rounded-md flex shrink-0 items-center justify-center border-[1px] border-solid"
+			class="relative w-5 h-5 aspect-square rounded-md flex shrink-0 items-center justify-center border-[1px] border-solid"
 			:data-glass-host="liquidGlassActive ? '' : undefined"
 			:data-glass-kind="liquidGlassActive ? 'checkbox' : undefined"
 			:class="{
@@ -23,6 +23,7 @@
 				'checkbox-shadow group-active:scale-95': !disabled,
 			}"
 		>
+			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.1" :blur="0.7" :optics="{ dispersion: 0.18, frostMix: 0.72, saturation: 1.35 }" :swell="false" :pull="false" />
 			<MinusIcon v-if="indeterminate" aria-hidden="true" stroke-width="3" />
 			<CheckIcon v-else-if="modelValue" aria-hidden="true" stroke-width="3" />
 		</span>
@@ -36,6 +37,7 @@
 <script setup lang="ts">
 import { CheckIcon, MinusIcon } from '@modrinth/assets'
 import type { HTMLAttributes } from 'vue'
+import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 
 const emit = defineEmits<{

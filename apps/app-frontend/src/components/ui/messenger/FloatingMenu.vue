@@ -216,7 +216,7 @@ defineExpose({ place })
 .msgr-float-enter-active {
 	transition:
 		opacity 0.14s ease,
-		transform 0.14s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+		transform 0.34s cubic-bezier(0.2, 0.9, 0.25, 1.22);
 }
 
 .msgr-float-leave-active {
@@ -225,7 +225,7 @@ defineExpose({ place })
 
 .msgr-float-enter-from {
 	opacity: 0;
-	transform: scale(0.96) translateY(-4px);
+	transform: scale(0.94) translateY(-5px);
 }
 
 .msgr-float-leave-to {

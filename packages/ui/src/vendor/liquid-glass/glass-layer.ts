@@ -864,7 +864,7 @@ export const GlassLayer = defineComponent({
           const melt = swell ? Math.ceil(cohesionSoftness(h) / 4) + 3 : 0
           // A drop shadow tuned softer or further than the kit's own (GlassOptics) needs more room
           // below and beside the glass; the kit's own keeps the room it always had.
-          const tuned = o
+          const tuned = props.optics
           const cast = (tuned?.shadow ?? 1) > 0
           const softly = (swell ? 34 : 34 * 0.6) * Math.max(0.05, tuned?.shadowSoftness ?? 1) * 1.5
           const below = ((swell ? 22 : 22 * 0.5) * Math.max(0, tuned?.shadowOffset ?? 1) * 1.6 + softly) / DESIGN_HEIGHT
@@ -906,12 +906,12 @@ export const GlassLayer = defineComponent({
           const userOptics = props.optics
           const o = liquidGlassEnabled.value ? {
             ...userOptics,
-            dispersion: (userOptics?.dispersion ?? 0.12) * advanced.dispersion,
+            dispersion: (userOptics?.dispersion || 0.12) * advanced.dispersion,
             refraction: (userOptics?.refraction ?? 1) * advanced.refraction,
             bevel: (userOptics?.bevel ?? 1) * advanced.thickness,
             rim: (userOptics?.rim ?? 1) * advanced.rim,
-            reflection: (userOptics?.reflection ?? 1) * advanced.rim,
-            mirror: (userOptics?.mirror ?? advanced.reflection),
+            reflection: (userOptics?.reflection ?? 0) * advanced.rim,
+            mirror: Math.max(userOptics?.mirror ?? 0, advanced.reflection),
             fresnel: (userOptics?.fresnel ?? 1) * advanced.rim,
             inner: (userOptics?.inner ?? 1) * advanced.thickness,
             caustic: (userOptics?.caustic ?? 1) * advanced.caustic,

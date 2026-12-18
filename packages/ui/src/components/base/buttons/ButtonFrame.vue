@@ -3,7 +3,7 @@ import type { Component, CSSProperties } from 'vue'
 import { computed, ref } from 'vue'
 
 import { GlassLayer, type GlassMaterial } from '../../../vendor/liquid-glass/glass-layer'
-import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
+import { liquidGlassActive, liquidGlassShape, liquidGlassFilledIcons } from '../../../vendor/liquid-glass/glass-mode'
 import type {
 	ButtonColor,
 	ButtonInteraction,
@@ -133,7 +133,9 @@ defineExpose({ element })
 		:type="props.nativeType"
 		:class="classes"
 		:style="style"
-		:data-glass-host="liquidGlassActive ? '' : undefined"
+		 :data-glass-host="liquidGlassActive ? '' : undefined"
+		:data-glass-shape="liquidGlassActive ? liquidGlassShape : undefined"
+		:data-glass-filled-icon="liquidGlassActive && liquidGlassFilledIcons && props.iconOnly ? '' : undefined"
 	>
 		<GlassLayer v-if="liquidGlassActive" :material="glassMaterial" pull />
 		<slot />

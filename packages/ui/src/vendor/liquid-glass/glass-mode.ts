@@ -1,66 +1,83 @@
-// Liquid Glass — shared display mode for the whole app.
-//
-// The user turns the material on in Settings → Appearance (Кастомизация). The
-// preference lives in localStorage (a display-only setting, like the theme's
-// own first-paint value) and is mirrored onto <html> as `liquid-glass-mode`
-// so plain CSS can react to it too. Every glass host (ButtonFrame, Card,
-// Tabs, Chips, modal surfaces, …) reads `liquidGlassActive`: it renders a
-// GlassLayer as its first child while the mode is on, and keeps its own CSS
-// look otherwise — the fallback the glass kit itself relies on.
-
+// Liquid Glass — shared display mode and shape preferences for the whole app.
 import { computed, ref } from 'vue'
 
+export type LiquidGlassShape =
+	| 'circle'
+	| 'squircle'
+	| 'rounded-square'
+	| 'square'
+	| 'pill'
+	| 'hexagon'
+	| 'diamond'
+	| 'drop'
+	| 'leaf'
+	| 'ticket'
+
 const STORAGE_KEY = 'portalrinth-liquid-glass'
+const SHAPE_KEY = 'portalrinth-liquid-glass-shape'
+const FILLED_ICONS_KEY = 'portalrinth-liquid-glass-filled-icons'
+const SHAPES: LiquidGlassShape[] = [
+	'circle', 'squircle', 'rounded-square', 'square', 'pill',
+	'hexagon', 'diamond', 'drop', 'leaf', 'ticket',
+]
 
 function readStored(): boolean {
-	try {
-		return window.localStorage.getItem(STORAGE_KEY) === '1'
-	} catch {
-		// storage blocked or full: the mode stays off this session
-		return false
-	}
+	try { return window.localStorage.getItem(STORAGE_KEY) === '1' } catch { return false }
 }
-
+function readShape(): LiquidGlassShape {
+	try {
+		const value = window.localStorage.getItem(SHAPE_KEY) as LiquidGlassShape | null
+		return value && SHAPES.includes(value) ? value : 'squircle'
+	} catch { return 'squircle' }
+}
+function readFilledIcons(): boolean {
+	try { return window.localStorage.getItem(FILLED_ICONS_KEY) === '1' } catch { return false }
+}
 function webgl2Available(): boolean {
 	try {
 		const canvas = document.createElement('canvas')
 		return Boolean(canvas.getContext('webgl2'))
-	} catch {
-		return false
-	}
+	} catch { return false }
 }
 
-/** The user's preference, as set in Settings. */
 export const liquidGlassEnabled = ref(false)
-
-/** Whether this browser can draw the material at all (WebGL2). */
+export const liquidGlassShape = ref<LiquidGlassShape>('squircle')
+export const liquidGlassFilledIcons = ref(false)
 export const liquidGlassSupported = typeof window !== 'undefined' && webgl2Available()
-
-/**
- * Glass renders only when the user wants it and the browser can draw it.
- * Reduced motion is handled inside the kit itself (springs stand still),
- * so it does not gate the mode here.
- */
 export const liquidGlassActive = computed(() => liquidGlassEnabled.value && liquidGlassSupported)
 
-/** Call once at app start, before the first surface mounts. */
 export function initLiquidGlass(): void {
 	liquidGlassEnabled.value = readStored()
+	liquidGlassShape.value = readShape()
+	liquidGlassFilledIcons.value = readFilledIcons()
 	syncDocument()
 }
-
 export function setLiquidGlass(enabled: boolean): void {
 	liquidGlassEnabled.value = enabled
 	try {
 		if (enabled) window.localStorage.setItem(STORAGE_KEY, '1')
 		else window.localStorage.removeItem(STORAGE_KEY)
-	} catch {
-		// storage blocked: the preference still applies for this session
-	}
+	} catch { /* The preference still applies for this session. */ }
 	syncDocument()
 }
-
+export function setLiquidGlassShape(shape: LiquidGlassShape): void {
+	if (!SHAPES.includes(shape)) return
+	liquidGlassShape.value = shape
+	try { window.localStorage.setItem(SHAPE_KEY, shape) } catch { /* Session-only fallback. */ }
+	syncDocument()
+}
+export function setLiquidGlassFilledIcons(enabled: boolean): void {
+	liquidGlassFilledIcons.value = enabled
+	try {
+		if (enabled) window.localStorage.setItem(FILLED_ICONS_KEY, '1')
+		else window.localStorage.removeItem(FILLED_ICONS_KEY)
+	} catch { /* Session-only fallback. */ }
+	syncDocument()
+}
 function syncDocument(): void {
 	if (typeof document === 'undefined') return
-	document.documentElement.classList.toggle('liquid-glass-mode', liquidGlassEnabled.value)
+	const root = document.documentElement
+	root.classList.toggle('liquid-glass-mode', liquidGlassEnabled.value)
+	root.classList.toggle('liquid-glass-filled-icons', liquidGlassEnabled.value && liquidGlassFilledIcons.value)
+	root.dataset.liquidGlassShape = liquidGlassShape.value
 }

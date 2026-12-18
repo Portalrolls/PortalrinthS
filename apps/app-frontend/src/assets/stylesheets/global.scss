@@ -261,3 +261,64 @@ textarea {
 		opacity: 0.6;
 	}
 }
+
+
+/* Liquid Glass shape preference applies to controls, never to content cards. */
+html.liquid-glass-mode[data-liquid-glass-shape='circle'] [data-button],
+html.liquid-glass-mode[data-liquid-glass-shape='circle'] .nav-button,
+html.liquid-glass-mode[data-liquid-glass-shape='circle'] [data-glass-preview] {
+	border-radius: 9999px !important;
+}
+html.liquid-glass-mode[data-liquid-glass-shape='squircle'] [data-button],
+html.liquid-glass-mode[data-liquid-glass-shape='squircle'] .nav-button,
+html.liquid-glass-mode[data-liquid-glass-shape='squircle'] [data-glass-preview] {
+	border-radius: 34% !important;
+}
+html.liquid-glass-mode[data-liquid-glass-shape='rounded-square'] [data-button],
+html.liquid-glass-mode[data-liquid-glass-shape='rounded-square'] .nav-button,
+html.liquid-glass-mode[data-liquid-glass-shape='rounded-square'] [data-glass-preview] {
+	border-radius: 18px !important;
+}
+html.liquid-glass-mode[data-liquid-glass-shape='square'] [data-button],
+html.liquid-glass-mode[data-liquid-glass-shape='square'] .nav-button,
+html.liquid-glass-mode[data-liquid-glass-shape='square'] [data-glass-preview] {
+	border-radius: 5px !important;
+}
+html.liquid-glass-mode[data-liquid-glass-shape='pill'] [data-button],
+html.liquid-glass-mode[data-liquid-glass-shape='pill'] .nav-button,
+html.liquid-glass-mode[data-liquid-glass-shape='pill'] [data-glass-preview] {
+	border-radius: 9999px !important;
+}
+html.liquid-glass-mode[data-liquid-glass-shape='hexagon'] [data-button],
+html.liquid-glass-mode[data-liquid-glass-shape='hexagon'] .nav-button,
+html.liquid-glass-mode[data-liquid-glass-shape='hexagon'] [data-glass-preview] {
+	border-radius: 0 !important;
+	clip-path: polygon(25% 4%, 75% 4%, 100% 50%, 75% 96%, 25% 96%, 0 50%);
+}
+html.liquid-glass-mode[data-liquid-glass-shape='diamond'] [data-button],
+html.liquid-glass-mode[data-liquid-glass-shape='diamond'] .nav-button,
+html.liquid-glass-mode[data-liquid-glass-shape='diamond'] [data-glass-preview] {
+	border-radius: 0 !important;
+	clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+html.liquid-glass-mode[data-liquid-glass-shape='drop'] [data-button],
+html.liquid-glass-mode[data-liquid-glass-shape='drop'] .nav-button,
+html.liquid-glass-mode[data-liquid-glass-shape='drop'] [data-glass-preview] {
+	border-radius: 55% 45% 58% 42% / 42% 42% 58% 58% !important;
+}
+html.liquid-glass-mode[data-liquid-glass-shape='leaf'] [data-button],
+html.liquid-glass-mode[data-liquid-glass-shape='leaf'] .nav-button,
+html.liquid-glass-mode[data-liquid-glass-shape='leaf'] [data-glass-preview] {
+	border-radius: 0 70% 0 70% !important;
+}
+html.liquid-glass-mode[data-liquid-glass-shape='ticket'] [data-button],
+html.liquid-glass-mode[data-liquid-glass-shape='ticket'] .nav-button,
+html.liquid-glass-mode[data-liquid-glass-shape='ticket'] [data-glass-preview] {
+	border-radius: 8px !important;
+}
+html.liquid-glass-mode.liquid-glass-filled-icons [data-glass-filled-icon] {
+	background: color-mix(in srgb, var(--color-brand) 30%, transparent);
+	-webkit-backdrop-filter: blur(14px) saturate(1.55);
+	backdrop-filter: blur(14px) saturate(1.55);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3), 0 2px 8px rgb(0 0 0 / 0.08);
+}

@@ -452,8 +452,6 @@ html.liquid-glass-mode [data-glass-host]:active:not(:disabled) {
 	transition-duration: 90ms;
 	transition-timing-function: var(--glass-press);
 }
-html.liquid-glass-mode [data-glass-kind='card'] {
-}
 html.liquid-glass-mode [data-glass-kind='card']:hover {
 	transform: translateY(-1px) scale(1.004);
 }
@@ -474,8 +472,14 @@ html.liquid-glass-mode [data-glass-kind='toggle']:active > span {
 html.liquid-glass-mode [data-glass-kind='checkbox'] {
 	transition: transform 360ms var(--glass-spring), background-color 180ms ease, box-shadow 220ms ease;
 }
-html.liquid-glass-mode [data-glass-kind='checkbox']:active {
+html.liquid-glass-mode [data-glass-kind='checkbox']:active,
+html.liquid-glass-mode button:has([data-glass-kind='checkbox']):active [data-glass-kind='checkbox'] {
 	scale: 0.86;
+}
+html.liquid-glass-mode [data-glass-kind='checkbox']:has(svg) {
+	--glass-tint: var(--color-brand);
+	background-color: color-mix(in srgb, var(--color-brand) 62%, transparent) !important;
+	color: var(--color-accent-contrast, #fff) !important;
 }
 html.liquid-glass-mode [data-glass-kind='checkbox'] svg {
 	animation: liquid-glass-check-in 260ms var(--glass-spring) both;
@@ -512,8 +516,7 @@ html.liquid-glass-mode [data-glass-kind='slider-track'] {
 }
 html.liquid-glass-mode [data-glass-kind='slider-thumb'] {
 	transform-origin: center;
-	transition: transform 260ms var(--glass-spring), border-radius 220ms ease, box-shadow 220ms ease;
-	will-change: transform;
+	transition: scale 260ms var(--glass-spring), border-radius 220ms ease, box-shadow 220ms ease;
 }
 html.liquid-glass-mode .slider:active ~ .slider-track .slider-thumb,
 html.liquid-glass-mode .slider:focus-visible ~ .slider-track .slider-thumb {
@@ -548,4 +551,10 @@ html.liquid-glass-mode [data-glass-host]:focus-visible {
 		backdrop-filter: blur(8px) saturate(1.2);
 		box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12), 0 2px 8px rgb(0 0 0 / 0.06);
 	}
+}
+
+html.liquid-glass-mode [data-glass-kind='input'] input,
+html.liquid-glass-mode [data-glass-kind='input'] textarea {
+	background: transparent !important;
+	box-shadow: none !important;
 }

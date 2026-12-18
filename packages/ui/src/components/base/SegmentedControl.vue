@@ -2,6 +2,7 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
+import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 
 const props = withDefaults(
@@ -108,12 +109,15 @@ onUnmounted(() => resizeObserver?.disconnect())
 		<div
 			v-if="indicator"
 			class="indicator pointer-events-none absolute inset-y-px rounded-[10px]"
+			:data-glass-host="liquidGlassActive ? '' : undefined"
 			:data-glass-kind="liquidGlassActive ? 'segmented' : undefined"
 			:class="{ 'indicator-transition': transitionsEnabled }"
 			:data-tone="indicatorTone"
 			:style="{ left: `${indicator.left}px`, right: `${indicator.right}px` }"
 			aria-hidden="true"
-		/>
+		>
+			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.12" :blur="0.8" :optics="{ dispersion: 0.18, frostMix: 0.72, saturation: 1.4 }" :swell="false" :pull="false" />
+		</div>
 		<Button
 			v-for="(item, index) in items"
 			:key="String(item)"

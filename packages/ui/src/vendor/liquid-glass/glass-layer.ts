@@ -28,7 +28,7 @@ import {
   type Rgb,
   type Spring,
 } from './engine'
-import { liquidGlassWebGLActive } from './glass-mode'
+import { liquidGlassAdvanced, liquidGlassEnabled, liquidGlassWebGLActive } from './glass-mode'
 
 export type GlassMaterial = 'clear' | 'tinted'
 export type GlassDroplet = 'none' | 'apart' | 'merged'
@@ -522,6 +522,7 @@ export const GlassLayer = defineComponent({
     // Optical changes are sampled per frame. Rebuild only when the host, shape mode
     // or snapshot bounds change, so a slider never interrupts an active spring.
     watch(() => [props.droplet, props.tint, props.blur, props.optics, props.restHeight], () => poke?.(), { deep: true, flush: 'post' })
+    watch([liquidGlassAdvanced, liquidGlassEnabled], () => poke?.(), { deep: true, flush: 'post' })
     watch(() => props.droplet, (to, from) => {
       if (from !== 'none' && to !== 'none') nodGlass?.()
     }, { flush: 'post' })
@@ -863,7 +864,7 @@ export const GlassLayer = defineComponent({
           const melt = swell ? Math.ceil(cohesionSoftness(h) / 4) + 3 : 0
           // A drop shadow tuned softer or further than the kit's own (GlassOptics) needs more room
           // below and beside the glass; the kit's own keeps the room it always had.
-          const tuned = props.optics
+          const tuned = o
           const cast = (tuned?.shadow ?? 1) > 0
           const softly = (swell ? 34 : 34 * 0.6) * Math.max(0.05, tuned?.shadowSoftness ?? 1) * 1.5
           const below = ((swell ? 22 : 22 * 0.5) * Math.max(0, tuned?.shadowOffset ?? 1) * 1.6 + softly) / DESIGN_HEIGHT
@@ -901,7 +902,25 @@ export const GlassLayer = defineComponent({
           // Square corners swell with the glass.
           const radius = corner === null ? 999 : corner * (hy / (h / 2))
           const each = corners ? (corners.map((r) => r * (hy / (h / 2))) as [number, number, number, number]) : undefined
-          const { tint, blur, optics: o } = props
+          const advanced = liquidGlassAdvanced.value
+          const userOptics = props.optics
+          const o = liquidGlassEnabled.value ? {
+            ...userOptics,
+            dispersion: (userOptics?.dispersion ?? 0.12) * advanced.dispersion,
+            refraction: (userOptics?.refraction ?? 1) * advanced.refraction,
+            bevel: (userOptics?.bevel ?? 1) * advanced.thickness,
+            rim: (userOptics?.rim ?? 1) * advanced.rim,
+            reflection: (userOptics?.reflection ?? 0) * advanced.reflection,
+            fresnel: (userOptics?.fresnel ?? 1) * advanced.rim,
+            inner: (userOptics?.inner ?? 1) * advanced.thickness,
+            caustic: (userOptics?.caustic ?? 1) * advanced.caustic,
+            shadow: (userOptics?.shadow ?? 1) * advanced.shadow,
+            frostMix: userOptics?.frostMix ?? advanced.frost,
+            saturation: (userOptics?.saturation ?? 1) * advanced.saturation,
+            cursorLight: userOptics?.cursorLight ?? advanced.pointerLight,
+          } : userOptics
+          const tint = props.tint * (liquidGlassEnabled.value ? advanced.tint : 1)
+          const blur = props.blur * (liquidGlassEnabled.value ? advanced.blur : 1)
           // The engine scales the shadow with the light too; divide it back out, so they tune apart.
           const strength = Math.max(clamp(o?.light ?? 1, 0, 3), 1e-4)
           // The gooey bridge opens as the droplet leaves and closes once it has snapped.

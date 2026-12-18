@@ -664,3 +664,36 @@ html.liquid-glass-mode .floating-expand-leave-to {
 	opacity: 0;
 	transform: scale(.94) translateY(-5px);
 }
+
+
+/* Liquid Glass quality and user tuning. Keep the low-cost fallback visually consistent with WebGL. */
+html.liquid-glass-mode:not(.liquid-glass-webgl) [data-glass-host] {
+  --glass-blur: calc(12px * var(--liquid-glass-blur-scale, 1));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.38);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.38);
+}
+html.liquid-glass-mode:not(.liquid-glass-webgl) [data-glass-kind='card'] {
+  background-color: color-mix(in srgb, var(--glass-tint, var(--color-surface-3)) calc(48% * var(--liquid-glass-tint-scale, 1)), transparent) !important;
+}
+html.liquid-glass-mode[data-liquid-glass-quality='potato'] [data-glass-host] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .08), 0 2px 8px rgb(0 0 0 / .06) !important;
+}
+html.liquid-glass-mode[data-liquid-glass-quality='low'] [data-glass-host] {
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .11), 0 3px 12px rgb(0 0 0 / .07);
+}
+html.liquid-glass-mode.liquid-glass-static *,
+html.liquid-glass-mode.liquid-glass-static *::before,
+html.liquid-glass-mode.liquid-glass-static *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  scroll-behavior: auto !important;
+}
+html.liquid-glass-mode.liquid-glass-static [data-glass-host],
+html.liquid-glass-mode.liquid-glass-static [data-glass-kind='toggle'] > span,
+html.liquid-glass-mode.liquid-glass-static [data-glass-kind='checkbox'],
+html.liquid-glass-mode.liquid-glass-static [data-glass-kind='slider-thumb'] {
+  transition: none !important;
+}
+html.liquid-glass-mode.liquid-glass-no-pointer-light [data-glass-host] {
+  --glass-pointer-light: 0;
+}

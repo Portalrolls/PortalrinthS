@@ -70,7 +70,7 @@ const title = computed(() =>
 		:data-glass-kind="liquidGlassActive ? 'card' : undefined"
 		:aria-busy="disabled || undefined"
 	>
-		<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.14" :optics="{ dispersion: 0.06, mirror: 0, reflection: 0, rim: 0.22, caustic: 0 }" :swell="false" :pull="false" />
+		<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.14" :optics="{ dispersion: 0.06, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0 }" :swell="false" :pull="false" />
 		<div
 			class="flex min-h-[94px] flex-col items-stretch justify-between gap-4 bg-surface-3 px-[18px] py-4 @[700px]:flex-row @[700px]:items-center"
 		>

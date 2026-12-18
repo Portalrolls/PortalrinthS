@@ -509,7 +509,7 @@ export const GlassLayer = defineComponent({
     swell: { type: Boolean, default: true },
     pulse: null,
     pulseHold: Number,
-    pull: { type: Boolean, default: true },
+    pull: { type: Boolean, default: false },
     restHeight: Number,
     optics: Object as PropType<GlassOptics>,
   },
@@ -962,9 +962,9 @@ export const GlassLayer = defineComponent({
               rimWidth: o.rimWidth,
               fresnel: o.fresnel,
               inner: o.inner,
-              reflection: o.reflection,
+              reflection: o.reflection ?? 0,
               caustic: o.caustic,
-              mirror: o.mirror,
+              mirror: o.mirror ?? 0,
               bendCurve: o.bendCurve,
               bendDepth: o.bendDepth,
               saturation: o.saturation,
@@ -980,7 +980,7 @@ export const GlassLayer = defineComponent({
             cursorLight: o?.cursorLight ?? true,
             pointerLight: true,
             // What the rim of clear glass mirrors: the page around it. Tinted glass mirrors nothing.
-            reflection: !clear ? undefined : {
+            reflection: !clear || (o?.mirror ?? 0) <= 0 ? undefined : {
               height: sh,
               live,
               paint: (around, reach) => {

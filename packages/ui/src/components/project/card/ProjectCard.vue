@@ -113,7 +113,9 @@
                                 { 'has-actions': !!$slots.actions, 'card-haze': haze },
                         ]"
                         :style="hazeStyle"
+                        :data-glass-host="liquidGlassActive ? '' : undefined"
                 >
+                        <GlassLayer v-if="liquidGlassActive" material="clear" :swell="false" :pull="false" />
                         <Avatar
                                 :src="iconUrl"
                                 size="100px"

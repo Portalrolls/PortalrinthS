@@ -12,7 +12,9 @@
 			v-if="currentValue !== null"
 			class="relative mx-2 min-w-0 flex-1"
 			:class="[heightClass, disabled ? 'opacity-50' : '']"
+			:data-glass-host="liquidGlassActive ? '' : undefined"
 		>
+			<GlassLayer v-if="liquidGlassActive" material="clear" pull />
 			<input
 				:value="currentValue"
 				type="range"
@@ -101,6 +103,8 @@
 import { computed, ref, watch } from 'vue'
 
 import Input from './inputs/Input.vue'
+import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 import type { InputSize } from './inputs/types'
 
 const emit = defineEmits<{ 'update:modelValue': [number] }>()

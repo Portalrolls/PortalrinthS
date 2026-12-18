@@ -109,7 +109,7 @@ async function join(): Promise<void> {
 </script>
 
 <template>
-	<div class="msgr-card" @click.stop>
+	<div class="msgr-card" data-glass-kind="card" @click.stop>
 		<button type="button" class="msgr-card__main" @click="openCard">
 			<UserAvatar v-if="kind === 'user'" :user-id="id" :name="title" :size="44" />
 			<span v-else class="msgr-card__avatar">

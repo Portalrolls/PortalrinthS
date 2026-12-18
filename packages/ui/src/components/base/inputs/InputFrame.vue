@@ -7,6 +7,8 @@
 			appearanceClass,
 			disabled ? 'cursor-not-allowed opacity-50' : '',
 		]"
+		 :data-glass-host="liquidGlassActive ? '' : undefined"
+		:data-glass-kind="liquidGlassActive ? 'input' : undefined"
 		:data-disabled="disabled || undefined"
 		:data-invalid="invalid || undefined"
 	>
@@ -18,6 +20,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
 
 import type { InputAppearance, InputSize } from './types'
 

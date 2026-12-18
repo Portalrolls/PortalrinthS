@@ -34,7 +34,7 @@ function toggleCollapsed() {
 <template>
 	<div class="card" :data-glass-host="liquidGlassActive ? '' : undefined" :data-glass-kind="liquidGlassActive ? 'card' : undefined" style="--glass-tint: var(--color-surface-3)">
 		<!-- A card's glass keeps still under the pointer (no swell, no pull): the content stays readable. -->
-		<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.18" :blur="3" :optics="{ dispersion: 0.16, frostMix: 0.76, saturation: 1.35, mirror: 0, reflection: 0, rim: 0.35, caustic: 0 }" :swell="false" :pull="false" />
+		<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.18" :blur="3" :optics="{ dispersion: 0.16, frostMix: 0.76, saturation: 1.35, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0 }" :swell="false" :pull="false" />
 		<div v-if="!!$slots.header || collapsible" class="header">
 			<slot name="header"></slot>
 			<div v-if="collapsible" class="btn-group">

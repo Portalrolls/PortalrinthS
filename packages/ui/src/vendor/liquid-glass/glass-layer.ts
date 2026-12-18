@@ -533,7 +533,7 @@ export const GlassLayer = defineComponent({
     watch([
       canvasRef, () => props.material, () => props.backdrop, () => props.live,
       () => room('x'), () => room('y'), fixed, () => props.except, () => props.trigger,
-      () => props.disabled, () => props.swell, () => props.pull, liquidGlassWebGLActive,
+      () => props.disabled, () => props.swell, () => props.pull, () => liquidGlassAdvanced.value.animation, liquidGlassWebGLActive,
     ], (_, __, cleanup) => {
       const { material, backdrop, live, except, trigger, disabled, swell, pull } = props
       const roomX = room('x'), roomY = room('y'), fixedWidth = fixed()

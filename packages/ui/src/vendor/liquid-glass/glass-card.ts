@@ -12,6 +12,8 @@ export type GlassCardProps = {
   blur?: number
   /** Repaint the backdrop every frame, for content that moves behind the card. It then draws while on screen. */
   live?: boolean
+  /** Let this card merge into nearby glass surfaces. Default `true`. */
+  sticky?: boolean
   /** Fine-tuning of the glass: tint colour, a rim line, frost mix, bend, light and shadow. Merged over the card's own. */
   optics?: GlassOptics
   className?: string
@@ -71,6 +73,7 @@ export const GlassCard = defineComponent({
     tint: Number,
     blur: { type: Number, default: BLUR },
     live: Boolean,
+    sticky: { type: Boolean, default: true },
     optics: Object as PropType<GlassOptics>,
     className: { type: String, default: '' },
   },
@@ -92,7 +95,7 @@ export const GlassCard = defineComponent({
       }
     })
     return () => {
-      const { material, tint, blur, live, className } = props
+      const { material, tint, blur, live, sticky, className } = props
       const corners = /(^|\s)!?rounded-/.test(`${attrs.class ?? ''} ${className}`) ? '' : 'rounded-[28px]'
       return h('div', {
         'data-glass-host': '',
@@ -103,7 +106,7 @@ export const GlassCard = defineComponent({
           '--glass-card-blur': `${Math.max(0, blur)}px`,
         },
       }, [
-        h(GlassLayer, { material, tint: tint ?? TINT, blur, live, swell: false, optics: glass.value }),
+        h(GlassLayer, { material, tint: tint ?? TINT, blur, live, sticky, swell: false, optics: glass.value }),
         h('span', { 'aria-hidden': true, class: 'pointer-events-none absolute inset-0 rounded-[inherit]', style: { zIndex: -2, boxShadow: SHADOW } }),
         slots.default?.(),
       ])

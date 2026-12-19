@@ -35,7 +35,7 @@ export function overlayRoot<T extends Component>(name: string, part: T, opening:
     provide(GlassPopupContext, popup)
     provide(overKey, () => options.over)
     return () => h(part as Component, attrs, slots)
-  }, { name, inheritAttrs: false, props: ['tempo', 'from', 'over'] })
+  }, { name, inheritAttrs: false, props: { tempo: String, from: String, over: { type: String, default: opening === 'stretch' ? 'edge' : undefined } } })
 }
 
 export function overlayTrigger<T extends Component>(name: string, part: T, opening: GlassPopupOpening) {

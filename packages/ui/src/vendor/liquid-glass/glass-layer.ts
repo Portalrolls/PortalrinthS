@@ -120,6 +120,8 @@ export type GlassLayerProps = {
    * while pressed) or `merged` (one body). Changing it animates the split or the merge. Default `none`.
    */
   droplet?: GlassDroplet
+  /** Join nearby glass surfaces with a soft liquid bridge. */
+  sticky?: boolean
   /** Clear glass: how much of the tint covers the backdrop (0 = invisible, 1 = solid). */
   tint?: number
   /** Clear glass: frost the backdrop with a blur of this many px, like CSS `blur()` (default 0: sharp). */
@@ -498,6 +500,7 @@ export const GlassLayer = defineComponent({
   props: {
     material: { type: String as PropType<GlassMaterial>, default: 'clear' },
     droplet: { type: String as PropType<GlassDroplet>, default: 'none' },
+    sticky: Boolean,
     tint: { type: Number, default: 0.6 },
     blur: { type: Number, default: 0 },
     backdrop: String,
@@ -521,7 +524,7 @@ export const GlassLayer = defineComponent({
     let nodGlass: (() => void) | null = null
     // Optical changes are sampled per frame. Rebuild only when the host, shape mode
     // or snapshot bounds change, so a slider never interrupts an active spring.
-    watch(() => [props.droplet, props.tint, props.blur, props.optics, props.restHeight], () => poke?.(), { deep: true, flush: 'post' })
+    watch(() => [props.droplet, props.sticky, props.tint, props.blur, props.optics, props.restHeight], () => poke?.(), { deep: true, flush: 'post' })
     watch([liquidGlassAdvanced, liquidGlassEnabled], () => poke?.(), { deep: true, flush: 'post' })
     watch(() => props.droplet, (to, from) => {
       if (from !== 'none' && to !== 'none') nodGlass?.()
@@ -674,6 +677,7 @@ export const GlassLayer = defineComponent({
         // What this glass is, for the light of a press (see GLOW in engine.ts): one that swells is a
         // button and takes the flash of a press; one that holds still (a card) is a surface.
         button: swell && liquidGlassAdvanced.value.animation,
+        sticky: props.sticky,
         // A button is pulled after the pointer that holds it (PULL); glass that holds still (a card) is not.
         pull: pull && swell && liquidGlassAdvanced.value.animation,
         grow: 1,

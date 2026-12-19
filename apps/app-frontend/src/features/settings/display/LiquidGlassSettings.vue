@@ -69,6 +69,10 @@ const pointerLight = computed({
   get: () => liquidGlassAdvanced.value.pointerLight,
   set: (value: boolean) => setLiquidGlassAdvanced({ pointerLight: value }),
 })
+const lensEnabled = computed({
+  get: () => liquidGlassAdvanced.value.lensEnabled,
+  set: (value: boolean) => setLiquidGlassAdvanced({ lensEnabled: value }),
+})
 </script>
 
 <template>
@@ -154,6 +158,42 @@ const pointerLight = computed({
             <p class="m-0 text-xs text-secondary">35–150% от базового разрешения дисплея. Изменение применяется сразу.</p>
           </div>
 
+          <div class="liquid-glass-lens">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <p class="m-0 text-sm font-semibold text-contrast">Линзовое искажение</p>
+                <p class="m-0 mt-1 text-xs text-secondary">Фон преломляется и слегка увеличивается внутри стекла.</p>
+              </div>
+              <Toggle id="liquid-glass-lens" v-model="lensEnabled" />
+            </div>
+            <div v-if="lensEnabled" class="liquid-glass-lens__controls">
+              <div class="liquid-glass-range">
+                <div class="flex items-center justify-between gap-3">
+                  <label for="glass-lens-strength" class="text-sm font-medium text-contrast">Сила линзы</label>
+                  <output>{{ liquidGlassAdvanced.lensStrength.toFixed(2) }}</output>
+                </div>
+                <input id="glass-lens-strength" :value="liquidGlassAdvanced.lensStrength" type="range" min="0" max="2" step="0.05" @input="setLiquidGlassAdvanced({ lensStrength: Number(($event.target as HTMLInputElement).value) })" />
+                <p class="m-0 text-xs text-secondary">Насколько сильно изображение смещается у краёв.</p>
+              </div>
+              <div class="liquid-glass-range">
+                <div class="flex items-center justify-between gap-3">
+                  <label for="glass-lens-depth" class="text-sm font-medium text-contrast">Глубина линзы</label>
+                  <output>{{ Math.round(liquidGlassAdvanced.lensDepth * 100) }}%</output>
+                </div>
+                <input id="glass-lens-depth" :value="liquidGlassAdvanced.lensDepth" type="range" min="0.05" max="1" step="0.01" @input="setLiquidGlassAdvanced({ lensDepth: Number(($event.target as HTMLInputElement).value) })" />
+                <p class="m-0 text-xs text-secondary">Ширина области, в которой работает преломление.</p>
+              </div>
+              <div class="liquid-glass-range">
+                <div class="flex items-center justify-between gap-3">
+                  <label for="glass-lens-magnification" class="text-sm font-medium text-contrast">Увеличение фона</label>
+                  <output>{{ liquidGlassAdvanced.lensMagnification.toFixed(2) }}×</output>
+                </div>
+                <input id="glass-lens-magnification" :value="liquidGlassAdvanced.lensMagnification" type="range" min="1" max="1.5" step="0.01" @input="setLiquidGlassAdvanced({ lensMagnification: Number(($event.target as HTMLInputElement).value) })" />
+                <p class="m-0 text-xs text-secondary">1× — без увеличения; выше — эффект выпуклой линзы.</p>
+              </div>
+            </div>
+          </div>
+
           <div v-for="control in controls" :key="control.key" class="liquid-glass-range">
             <div class="flex items-center justify-between gap-3">
               <label :for="'glass-' + control.key" class="text-sm font-medium text-contrast">{{ control.label }}</label>
@@ -229,6 +269,8 @@ const pointerLight = computed({
 .liquid-glass-advanced__toggle svg.is-open { transform: rotate(180deg); }
 .liquid-glass-advanced__body { display: flex; flex-direction: column; gap: 17px; padding: 2px 13px 14px; }
 .liquid-glass-range { display: flex; flex-direction: column; gap: 6px; }
+.liquid-glass-lens { display: flex; flex-direction: column; gap: 13px; padding: 12px; border: 1px solid var(--color-surface-5); border-radius: 12px; background: color-mix(in srgb, var(--color-surface-2) 55%, transparent); }
+.liquid-glass-lens__controls { display: flex; flex-direction: column; gap: 14px; padding-top: 2px; }
 .liquid-glass-range output { color: var(--color-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
 .liquid-glass-range input[type='range'] { width: 100%; accent-color: var(--color-brand); cursor: pointer; }
 @media (max-width: 520px) {

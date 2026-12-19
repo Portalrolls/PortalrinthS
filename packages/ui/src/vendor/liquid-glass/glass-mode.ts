@@ -18,6 +18,10 @@ export type LiquidGlassAdvanced = {
   reflection: number
   caustic: number
   shadow: number
+  lensEnabled: boolean
+  lensStrength: number
+  lensDepth: number
+  lensMagnification: number
   animation: boolean
   pointerLight: boolean
 }
@@ -40,7 +44,9 @@ export const LIQUID_GLASS_QUALITY: Record<LiquidGlassQuality, { scale: number; l
 const DEFAULT_ADVANCED: LiquidGlassAdvanced = {
   resolutionScale: 0.65, dispersion: 1, thickness: 1, refraction: 1,
   blur: 1, frost: 0.78, saturation: 1.35, tint: 1, rim: 1,
-  reflection: 0, caustic: 0.35, shadow: 0.85, animation: true, pointerLight: false,
+  reflection: 0, caustic: 0.35, shadow: 0.85,
+  lensEnabled: true, lensStrength: 0.72, lensDepth: 0.34, lensMagnification: 1.08,
+  animation: true, pointerLight: false,
 }
 function readStored(): boolean {
   try { return window.localStorage.getItem(STORAGE_KEY) === '1' } catch { return false }
@@ -127,9 +133,10 @@ export function setLiquidGlassQuality(quality: LiquidGlassQuality): void {
 }
 export function setLiquidGlassAdvanced(patch: Partial<LiquidGlassAdvanced>): void {
   const next = { ...liquidGlassAdvanced.value, ...patch }
-  for (const key of ['resolutionScale', 'dispersion', 'thickness', 'refraction', 'blur', 'frost', 'saturation', 'tint', 'rim', 'reflection', 'caustic', 'shadow'] as const) {
+  for (const key of ['resolutionScale', 'dispersion', 'thickness', 'refraction', 'blur', 'frost', 'saturation', 'tint', 'rim', 'reflection', 'caustic', 'shadow', 'lensStrength', 'lensDepth'] as const) {
     next[key] = Math.min(key === 'resolutionScale' ? 1.5 : 2, Math.max(0, next[key]))
   }
+  next.lensMagnification = Math.min(1.5, Math.max(1, next.lensMagnification))
   liquidGlassAdvanced.value = next
   try { window.localStorage.setItem(ADVANCED_KEY, JSON.stringify(next)) } catch { /* Session-only fallback. */ }
   syncDocument()

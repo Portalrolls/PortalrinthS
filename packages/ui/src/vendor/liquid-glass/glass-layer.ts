@@ -907,7 +907,10 @@ export const GlassLayer = defineComponent({
           const o = liquidGlassEnabled.value ? {
             ...userOptics,
             dispersion: (userOptics?.dispersion || 0.12) * advanced.dispersion,
-            refraction: (userOptics?.refraction ?? 1) * advanced.refraction,
+            bendMode: advanced.lensEnabled ? 'bezel' : userOptics?.bendMode,
+            bendDepth: advanced.lensEnabled ? advanced.lensDepth : userOptics?.bendDepth,
+            zoom: advanced.lensEnabled ? advanced.lensMagnification : userOptics?.zoom,
+            refraction: (userOptics?.refraction ?? 1) * advanced.refraction * (advanced.lensEnabled ? advanced.lensStrength : 1),
             bevel: (userOptics?.bevel ?? 1) * advanced.thickness,
             rim: (userOptics?.rim ?? 1) * advanced.rim,
             reflection: (userOptics?.reflection ?? 0) * advanced.rim,

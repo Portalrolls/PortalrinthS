@@ -261,6 +261,8 @@ export type GlassView = {
    * hears the press and the keys itself: a view only says what it is.
    */
   button?: boolean
+  /** `true`: this surface joins nearby glass in the same liquid body (COHESION). */
+  sticky?: boolean
   /** With `button`: the element a press must land in, when it is not the glass's host. */
   pressArea?: Element
   /**
@@ -501,7 +503,7 @@ export const MORPH_GLOW_SMALL: typeof GLOW = { ...GLOW_SMALL, stack: MORPH_GLOW.
  * https://github.com/Glass-HQ/liquid-glass). Read on every frame: do not tune them casually.
  */
 export const LIGHT = {
-  on: true,
+  on: false,
   /** How white the glass is under the pointer at full light (0–1): on a light page, and on a dark one. */
   strength: 0.3,
   strengthDark: 0.16,
@@ -2505,7 +2507,7 @@ function createEngine(): GlassEngine | null {
     const pool: Melt[] = []
     const showing = new Set<GlassView>()
     for (const v of views) {
-      if (v.button !== true || !v.visible) continue
+      if ((v.button !== true && v.sticky !== true) || !v.visible) continue
       showing.add(v)
       let m = lensOf.get(v)
       if (m === undefined) lensOf.set(v, (m = v.lens(false)))
@@ -2572,7 +2574,7 @@ function createEngine(): GlassEngine | null {
     const r = m.refraction
     if (!r?.part || skip || (r.blur ?? 0) > 0 || (r.radial ?? 0) > 0 || (r.bezel && r.bezel.depth > 0) || r.magnify <= -1) return null
     if (m.blob || (m.droplet && m.droplet.r > 0) || m.droplets?.length) return null
-    if (v.button === true && COHESION.on && nears.get(v)?.length) return null
+    if ((v.button === true || v.sticky === true) && COHESION.on && nears.get(v)?.length) return null
     const unit = m.unit
     const s = r.magnify >= 0 ? 1 : 1 / (1 + r.magnify)
     const hx = Math.max(m.hx, unit / 2) + 2
@@ -2988,7 +2990,7 @@ function createEngine(): GlassEngine | null {
     if (light) set('uLight', light[0] / unit, light[1] / unit, light[2] / unit, light[3])
     else set('uLight', 0, 0, 1, 0)
     // The glass it melts into (COHESION), as its shader takes them (see uNear in FRAGMENT).
-    const near = v.button === true && COHESION.on ? nears.get(v) : undefined
+    const near = (v.button === true || v.sticky === true) && COHESION.on ? nears.get(v) : undefined
     const count = near ? Math.min(NEAR, near.length / NEAR_VALUES) : 0
     set('uNearCount', count)
     if (count) set('uNearFade', Math.max(0.01, COHESION.lightFade))

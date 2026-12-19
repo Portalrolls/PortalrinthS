@@ -503,7 +503,7 @@ export const MORPH_GLOW_SMALL: typeof GLOW = { ...GLOW_SMALL, stack: MORPH_GLOW.
  * https://github.com/Glass-HQ/liquid-glass). Read on every frame: do not tune them casually.
  */
 export const LIGHT = {
-  on: false,
+  on: true,
   /** How white the glass is under the pointer at full light (0–1): on a light page, and on a dark one. */
   strength: 0.3,
   strengthDark: 0.16,
@@ -3373,7 +3373,8 @@ function createEngine(): GlassEngine | null {
   window.addEventListener(
     'pointerdown',
     (e) => {
-      if (!LIGHT.on || e.button !== 0 || HANDED_ON.has(e)) return
+      if (!LIGHT.on || e.button !== 0 || HANDED_ON.has(e) || !(e.target instanceof Element)) return
+      if (!e.target.closest('button, a, input, select, textarea, [role="button"], [role="option"], [role="menuitem"], [data-glass-item]')) return
       beam.x = e.clientX
       beam.y = e.clientY
       beam.over = e.target

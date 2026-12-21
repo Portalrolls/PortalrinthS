@@ -447,7 +447,21 @@ async function copyProjectLink() {
 
 /** The header's ⋮ menu, as a Modrinth project's page has it. */
 const moreActions = computed(() => [
-	...(adminSectionsEnabled.value ? [{ id: 'share-in-messenger', label: 'Поделиться в MC', icon: ShareIcon, action: () => { if (adminSectionsEnabled.value && project.value) void router.push('/messenger').then(() => openResourceShare(`https://www.curseforge.com/projects/${encodeURIComponent(props.id)}`, project.value!.name)) } }] : []),
+	...(adminSectionsEnabled.value
+		? [
+				{
+					id: 'share-in-messenger',
+					label: 'Поделиться в MC',
+					icon: ShareIcon,
+					action: () => {
+						if (!adminSectionsEnabled.value || !project.value) return
+						const url = `https://www.curseforge.com/projects/${encodeURIComponent(props.id)}`
+						const title = project.value.name
+						void router.push('/messenger').then(() => openResourceShare(url, title))
+					},
+				},
+			]
+		: []),
 	{
 		id: 'copy-link',
 		label: formatMessage(commonMessages.copyLinkButton),

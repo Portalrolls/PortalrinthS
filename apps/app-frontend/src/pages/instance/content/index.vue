@@ -120,6 +120,7 @@ import type { Labrinth } from '@modrinth/api-client'
 import {
 	ClipboardCopyIcon,
 	DownloadIcon,
+	ShareIcon,
 	FolderOpenIcon,
 	LockIcon,
 	LockOpenIcon,
@@ -167,6 +168,8 @@ import { useManagedContentPolicy } from '@/composables/instances/use-managed-con
 import { useSyncedPackActions } from '@/composables/instances/use-synced-pack-actions'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
+import { openResourceShare } from '@/components/ui/messenger/ui-bus'
 import { trackEvent } from '@/helpers/analytics'
 import { get_project_versions, get_version, get_version_many } from '@/helpers/cache.js'
 import {
@@ -1644,6 +1647,11 @@ const packActions = useSyncedPackActions(instance, syncedContentModal, canMutate
 
 function getOverflowOptions(item: ContentItem): ButtonMenuOption[] {
 	const options: ButtonMenuOption[] = packActions.overflowOptions(item)
+	if (adminSectionsEnabled.value && item.project?.id) {
+		const isCf = isCurseforgeContent(item)
+		const url = isCf ? `https://www.curseforge.com/projects/${encodeURIComponent(curseforgeIdOf(item.project.id))}` : `https://modrinth.com/${encodeURIComponent(item.project_type)}/${encodeURIComponent(item.project.slug ?? item.project.id)}`
+		options.unshift({ id: 'share-in-messenger', label: 'Поделиться в MC', icon: ShareIcon, action: () => { if (adminSectionsEnabled.value) void router.push('/messenger').then(() => openResourceShare(url, item.project?.title ?? item.file_name)) } })
+	}
 
 	options.push({
 		id: 'show-file',

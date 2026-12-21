@@ -5,7 +5,7 @@ const API_URL = 'https://mljkiiuxkimgmrdjdctm.supabase.co/functions/v1/portal-ad
 const API_KEY = 'sb_publishable_bElcN2CrXejyx491WiODUg_wdbFpomp'
 
 const deviceId = useStorage('portalrinth-admin-device-id', crypto.randomUUID())
-const activated = ref(false)
+const activated = useStorage<boolean>('portalrinth-admin-activated', false)
 const checked = ref(false)
 const busy = ref(false)
 const error = ref('')
@@ -26,9 +26,15 @@ async function request(payload: Record<string, string>) {
 }
 
 export async function refreshAdminActivation() {
+  // A previously confirmed activation is cached in the app config. Avoid a network
+  // round-trip on every launch and keep admin UI available while offline.
+  if (activated.value) {
+    checked.value = true
+    return
+  }
   try {
     const result = await request({ action: 'status' })
-    activated.value = !!result.activated
+    if (result.activated) activated.value = true
   } catch {
     // Keep the last confirmed state while offline; route gates remain local UI only.
   } finally {

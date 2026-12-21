@@ -5,7 +5,7 @@ const API_URL = 'https://mljkiiuxkimgmrdjdctm.supabase.co/functions/v1/portal-ad
 const API_KEY = 'sb_publishable_bElcN2CrXejyx491WiODUg_wdbFpomp'
 
 const deviceId = useStorage('portalrinth-admin-device-id', crypto.randomUUID())
-const activated = useStorage('portalrinth-admin-activated', false)
+const activated = ref(false)
 const checked = ref(false)
 const busy = ref(false)
 const error = ref('')

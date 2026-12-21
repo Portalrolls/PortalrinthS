@@ -31,6 +31,7 @@ import {
 	testProvider,
 } from '@/helpers/ai-assistant'
 import { useAiCatalogText } from '@/helpers/ai-catalog-text'
+import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
 
 defineProps<{
 	/** Inside the chat's model popover: only the talking essentials, so
@@ -139,6 +140,10 @@ const showKeyFor = ref<Record<string, boolean>>({})
 
 const provider = computed<AiProvider>(
 	() => AI_PROVIDERS.find((p) => p.id === aiSettings.value.provider) ?? AI_PROVIDERS[0],
+)
+
+const availableProviders = computed(() =>
+	AI_PROVIDERS.filter((entry) => entry.id !== 'pixi' || adminSectionsEnabled.value),
 )
 
 const imageProvider = computed(
@@ -354,7 +359,7 @@ onMounted(() => {
 			</p>
 
 			<div
-				v-for="p in AI_PROVIDERS"
+				v-for="p in availableProviders"
 				:key="p.id"
 				class="ai-provider-group"
 				:class="{

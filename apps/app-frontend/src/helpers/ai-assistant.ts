@@ -62,6 +62,7 @@ import {
 } from './instance'
 import { labySkinTags, labySkinVariant, searchLabySkins, vzgeBodyUrl } from './laby-skins'
 import { callPixi, PIXI_MODELS } from './pixi-agent'
+import { adminSectionsEnabled } from './portal-admin-activation'
 import { addMusicFromUrl } from './portalrinth-audio'
 import { setBackgroundFromPath } from './portalrinth-background'
 import { translateText } from './portalrinth-translate'
@@ -464,6 +465,7 @@ export function imageProviderById(id: string): AiImageProvider | undefined {
 }
 
 export function providerById(id: string): AiProvider | undefined {
+	if (id === 'pixi' && !adminSectionsEnabled.value) return undefined
 	return AI_PROVIDERS.find((provider) => provider.id === id)
 }
 

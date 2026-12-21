@@ -21,7 +21,7 @@ async function request(payload: Record<string, string>) {
     body: JSON.stringify({ ...payload, deviceId: deviceId.value }),
   })
   const result = await response.json()
-  if (!response.ok || !result.ok) throw new Error(result.error === 'KEY_ALREADY_USED' ? 'used' : 'invalid')
+  if (!response.ok || !result.ok) throw new Error(result.error === 'invalid_or_used' || result.error === 'KEY_ALREADY_USED' ? 'used' : 'invalid')
   return result
 }
 

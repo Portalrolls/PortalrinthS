@@ -19,6 +19,7 @@ import {
 	DownloadIcon,
 	ExternalIcon,
 	MoreVerticalIcon,
+	ShareIcon,
 	SpinnerIcon,
 	StarIcon,
 	TrashIcon,
@@ -72,6 +73,8 @@ import {
 import { get_game_versions, get_loaders } from '@/helpers/tags'
 import type { GameInstance } from '@/helpers/types'
 import { injectContentInstall } from '@/providers/content-install'
+import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
+import { openResourceShare } from '@/components/ui/messenger/ui-bus'
 import { provideBreadcrumbParent, useBreadcrumb } from '@/shared/breadcrumbs'
 
 const props = defineProps<{ id: string }>()
@@ -444,6 +447,7 @@ async function copyProjectLink() {
 
 /** The header's ⋮ menu, as a Modrinth project's page has it. */
 const moreActions = computed(() => [
+	...(adminSectionsEnabled.value ? [{ id: 'share-in-messenger', label: 'Поделиться в MC', icon: ShareIcon, action: () => { if (adminSectionsEnabled.value && project.value) void router.push('/messenger').then(() => openResourceShare(`https://www.curseforge.com/projects/${encodeURIComponent(props.id)}`, project.value!.name)) } }] : []),
 	{
 		id: 'copy-link',
 		label: formatMessage(commonMessages.copyLinkButton),

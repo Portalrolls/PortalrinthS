@@ -88,6 +88,7 @@ registerUi({
 	},
 	prompt: (opts) => promptModal.value?.ask(opts) ?? Promise.resolve(null),
 	forward: (msg) => forwardModal.value?.show(msg),
+	resource: (msg) => forwardModal.value?.show(msg),
 })
 
 function onProfileWrite(user: { id: string; username?: string; name?: string }): void {

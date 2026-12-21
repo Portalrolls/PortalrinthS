@@ -26,9 +26,11 @@ type Handlers = {
 	profile: (userId: string, fallbackName?: string) => void
 	prompt: (opts: PromptOptions) => Promise<string | null>
 	forward: (msg: Msg) => void
+	resource: (msg: Msg) => void
 }
 
 const handlers: Partial<Handlers> = {}
+let pendingResource: Msg | null = null
 
 export const popover = reactive({
 	userId: '',
@@ -38,6 +40,11 @@ export const popover = reactive({
 
 export function registerUi(next: Handlers): void {
 	Object.assign(handlers, next)
+	if (pendingResource && handlers.resource) {
+		const pending = pendingResource
+		pendingResource = null
+		handlers.resource(pending)
+	}
 }
 
 export function openProfile(userId: string, fallbackName = ''): void {
@@ -79,6 +86,19 @@ export async function askChoice(
 
 export function openForward(msg: Msg): void {
 	handlers.forward?.(msg)
+}
+
+export function openResourceShare(url: string, title: string): void {
+	if (!/^https:\/\/(?:www\.)?(?:modrinth\.com|curseforge\.com)\//i.test(url)) return
+	const msg: Msg = {
+		id: `portal-share-${crypto.randomUUID()}`, conversationId: '', channelId: '',
+		senderId: 'portalrinth', senderName: 'Portalrinth',
+		body: `Установи проект «${title}»: ::*${url}`,
+		createdAt: Date.now(), editedAt: 0, attachment: null, replyTo: null,
+		reactions: [], pinned: false, kind: 'text',
+	}
+	if (handlers.resource) handlers.resource(msg)
+	else pendingResource = msg
 }
 
 /** Картинка во весь экран — общий просмотр лаунчера, как у скриншотов. */

@@ -121,6 +121,7 @@ import { useCheckDisableMouseover } from '@/composables/macCssFix.js'
 import { showAccent } from '@/composables/use-accent.ts'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
 import { useError } from '@/composables/use-error.js'
 import { setInterfaceFont } from '@/composables/use-font.ts'
 import { useInstanceMetadataRefresh } from '@/composables/use-instance-metadata-refresh'
@@ -266,7 +267,12 @@ const appTheme = useTheme()
 initLiquidGlass()
 const quickInstances = useQuickInstanceLimit()
 const router = useRouter()
-router.beforeEach((to) => (to.path.startsWith('/ai') && !aiSettings.value.enabled ? '/' : true))
+router.beforeEach((to) => {
+	if (to.path.startsWith('/ai') && !aiSettings.value.enabled) return '/'
+	const adminOnly = to.path === '/news' || to.path.startsWith('/messenger') || to.path === '/lan' || to.path.startsWith('/hosting') || to.path.startsWith('/server-hosting')
+	if (adminOnly && !adminSectionsEnabled.value) return '/'
+	return true
+})
 watch(
 	() => aiSettings.value.enabled,
 	(enabled) => {
@@ -2931,6 +2937,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			</NavButton>
 			<NavButton
 				v-tooltip.right="formatMessage(messages.news)"
+				v-if="adminSectionsEnabled"
 				to="/news"
 				:is-primary="(r) => r.path === '/news'"
 				:is-subpage="(r) => r.path.startsWith('/news')"
@@ -2939,6 +2946,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			</NavButton>
 			<NavButton
 				v-tooltip.right="formatMessage(messages.messenger)"
+				v-if="adminSectionsEnabled"
 				to="/messenger"
 				:is-primary="(r) => r.path === '/messenger'"
 				:is-subpage="(r) => r.path.startsWith('/messenger')"
@@ -2955,6 +2963,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 								: messages.lan,
 					)
 				"
+				v-if="adminSectionsEnabled"
 				:to="netTarget"
 				:is-primary="(r) => r.path === netTarget"
 				:is-subpage="(r) => !!netPrefix && r.path.startsWith(netPrefix)"

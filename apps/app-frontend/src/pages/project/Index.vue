@@ -750,7 +750,21 @@ const serverProjectHeaderMoreActions = computed(() => [
 	},
 ])
 const projectHeaderMoreActions = computed(() => [
-	...(adminSectionsEnabled.value ? [{ id: 'share-in-messenger', label: 'Поделиться в MC', icon: ShareIcon, action: () => { if (adminSectionsEnabled.value && projectPageUrl.value && data.value) void router.push('/messenger').then(() => openResourceShare(projectPageUrl.value!, data.value!.title)) } }] : []),
+	...(adminSectionsEnabled.value
+		? [
+				{
+					id: 'share-in-messenger',
+					label: 'Поделиться в MC',
+					icon: ShareIcon,
+					action: () => {
+						if (!adminSectionsEnabled.value || !projectPageUrl.value || !data.value) return
+						const url = projectPageUrl.value
+						const title = data.value.title
+						void router.push('/messenger').then(() => openResourceShare(url, title))
+					},
+				},
+			]
+		: []),
 	{
 		id: 'copy-link',
 		label: formatMessage(commonMessages.copyLinkButton),

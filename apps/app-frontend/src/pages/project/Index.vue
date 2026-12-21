@@ -304,6 +304,7 @@ import {
 	GlobeIcon,
 	HeartIcon,
 	MoreVerticalIcon,
+	ShareIcon,
 	PlayIcon,
 	PlusIcon,
 	ReportIcon,
@@ -379,6 +380,8 @@ import { get_by_instance_id } from '@/helpers/process'
 import { get_categories, get_game_versions, get_loaders } from '@/helpers/tags'
 import { getServerAddress } from '@/helpers/worlds'
 import { injectContentInstall } from '@/providers/content-install'
+import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
+import { openResourceShare } from '@/components/ui/messenger/ui-bus'
 import { injectServerInstall } from '@/providers/server-install'
 import { createServerInstallContent } from '@/providers/setup/server-install-content'
 import { provideBreadcrumbParent, useBreadcrumb } from '@/shared/breadcrumbs'
@@ -747,6 +750,7 @@ const serverProjectHeaderMoreActions = computed(() => [
 	},
 ])
 const projectHeaderMoreActions = computed(() => [
+	...(adminSectionsEnabled.value ? [{ id: 'share-in-messenger', label: 'Поделиться в MC', icon: ShareIcon, action: () => { if (adminSectionsEnabled.value && projectPageUrl.value && data.value) void router.push('/messenger').then(() => openResourceShare(projectPageUrl.value!, data.value!.title)) } }] : []),
 	{
 		id: 'copy-link',
 		label: formatMessage(commonMessages.copyLinkButton),

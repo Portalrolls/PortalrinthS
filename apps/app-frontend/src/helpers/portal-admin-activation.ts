@@ -21,7 +21,7 @@ async function request(payload: Record<string, string>) {
     body: JSON.stringify({ ...payload, deviceId: deviceId.value }),
   })
   const result = await response.json()
-  if (!response.ok || !result.ok) throw new Error(result.error ?? 'Activation failed')
+  if (!response.ok || !result.ok) throw new Error(result.error === 'KEY_ALREADY_USED' ? 'used' : 'invalid')
   return result
 }
 
@@ -44,7 +44,7 @@ export async function activateAdminKey(key: string) {
     activated.value = !!result.activated
     return true
   } catch (cause) {
-    error.value = cause instanceof Error ? cause.message : 'Activation failed'
+    error.value = cause instanceof TypeError ? 'network' : cause instanceof Error ? cause.message : 'generic'
     return false
   } finally {
     busy.value = false

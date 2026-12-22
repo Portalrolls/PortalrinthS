@@ -173,6 +173,7 @@ import { openResourceShare } from '@/components/ui/messenger/ui-bus'
 import { trackEvent } from '@/helpers/analytics'
 import { get_project_versions, get_version, get_version_many } from '@/helpers/cache.js'
 import {
+	curseforgeMemberPath,
 	curseforgeForInstallFlow,
 	curseforgeGetFiles,
 	curseforgeIdOf,
@@ -311,9 +312,17 @@ function switchContentVersion(mod: ContentItem, versionId: string) {
 }
 
 function contentOwnerLink(owner: ContentOwner): NonNullable<ContentOwner['link']> {
-	// Portalrinth's own: an author who is not a Modrinth user has no page in the
-	// app to route to, so their own is opened instead.
 	if (owner.external_url) {
+		const externalUrl = new URL(owner.external_url)
+		if (
+			externalUrl.hostname.endsWith('curseforge.com') &&
+			externalUrl.pathname.startsWith('/members/')
+		) {
+			return curseforgeMemberPath({
+				id: owner.id,
+				name: owner.name,
+			})
+		}
 		const url = owner.external_url
 		return () => {
 			void openUrl(url)

@@ -129,6 +129,7 @@ export default defineConfig({
 	define: {
 		// CurseForge key — read raw above to survive dotenv-expand untouched
 		__PORTALRINTH_CURSEFORGE_KEY__: JSON.stringify(curseForgeApiKey),
+		__PORTALRINTH_ADMIN_BUILD__: JSON.stringify(process.env.VITE_PORTALRINTH_ADMIN_BUILD === 'true'),
 	},
 	build: {
 		rolldownOptions: {

@@ -313,11 +313,7 @@ function switchContentVersion(mod: ContentItem, versionId: string) {
 
 function contentOwnerLink(owner: ContentOwner): NonNullable<ContentOwner['link']> {
 	if (owner.external_url) {
-		const externalUrl = new URL(owner.external_url)
-		if (
-			externalUrl.hostname.endsWith('curseforge.com') &&
-			externalUrl.pathname.startsWith('/members/')
-		) {
+		if (/^https?:\/\/(?:www\.)?curseforge\.com\/members\//i.test(owner.external_url)) {
 			return curseforgeMemberPath({
 				id: owner.id,
 				name: owner.name,

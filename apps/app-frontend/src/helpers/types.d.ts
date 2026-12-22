@@ -1,3 +1,5 @@
+declare const __PORTALRINTH_ADMIN_BUILD__: boolean
+
 import type { ModrinthId } from '@modrinth/utils'
 
 export type GameInstance = {

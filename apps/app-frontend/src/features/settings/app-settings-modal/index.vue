@@ -61,7 +61,6 @@ import ConnectionsSettings from '@/features/settings/system/connections-settings
 import CurseforgeSettings from '@/features/settings/system/CurseforgeSettings.vue'
 import HotkeysSettings from '@/features/settings/system/hotkeys-settings.vue'
 import PluginsSettings from '@/features/settings/system/plugins-settings.vue'
-import PortalAdminActivation from '@/features/settings/system/PortalAdminActivation.vue'
 import ResourceManagementSettings from '@/features/settings/system/resource-management-settings/index.vue'
 import TroubleshootingSettings from '@/features/settings/system/troubleshooting-settings.vue'
 import { appSettingsKeys, appSettingsQueryOptions, set } from '@/helpers/settings.ts'
@@ -161,6 +160,7 @@ const tabs = [
 		content: LanguageSettings,
 		badge: commonMessages.beta,
 	},
+...(!__PORTALRINTH_ADMIN_BUILD__ ? [
 	{
 		name: defineMessage({ id: 'portalrinth.admin.activation', defaultMessage: 'Portalrinth admin access' }),
 		category: tabCategories.system,
@@ -168,6 +168,7 @@ const tabs = [
 		content: PortalAdminActivation,
 		developerOnly: true,
 	},
+	] : []),
 	{
 		name: commonSettingsMessages.featureFlags,
 		category: tabCategories.display,
@@ -299,7 +300,7 @@ const tabs = [
 ]
 
 const availableTabs = computed(() =>
-	tabs.filter((tab) => !tab.developerOnly || appSettings.devMode),
+	tabs.filter((tab) => !tab.developerOnly || appSettings.devMode || __PORTALRINTH_ADMIN_BUILD__),
 )
 
 const modal = ref<InstanceType<typeof TabbedModal> | null>(null)

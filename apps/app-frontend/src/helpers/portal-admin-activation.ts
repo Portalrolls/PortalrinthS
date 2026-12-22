@@ -10,7 +10,7 @@ const checked = ref(false)
 const busy = ref(false)
 const error = ref('')
 
-export const adminSectionsEnabled = computed(() => activated.value)
+export const adminSectionsEnabled = computed(() => __PORTALRINTH_ADMIN_BUILD__ || activated.value)
 export const adminActivationBusy = computed(() => busy.value)
 export const adminActivationError = computed(() => error.value)
 

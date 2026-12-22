@@ -186,6 +186,8 @@ jobs:
           } | tee "$GITHUB_WORKSPACE/logs/00-toolchain.log"
 
       - name: Build the app frontend
+        env:
+          VITE_PORTALRINTH_ADMIN_BUILD: 'true'
         # The same build `beforeBuildCommand` in tauri.conf.json runs. Done as
         # its own step so a failure here is distinguishable from a failure in
         # the Tauri build.
@@ -213,6 +215,8 @@ jobs:
           exit $code
 
       - name: Bundle the installer
+        env:
+          VITE_PORTALRINTH_ADMIN_BUILD: 'true'
         # `--bundles nsis` is the one target that exists on Windows; the config
         # lists the macOS and Linux ones too, which Tauri skips on its own but
         # not before it has looked for their toolchains.

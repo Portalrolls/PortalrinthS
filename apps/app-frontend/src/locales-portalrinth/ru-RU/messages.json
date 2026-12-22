@@ -8279,5 +8279,35 @@
 	},
 	"app.features.browse.screenshot-previews.description": {
 		"message": "Карточка показывает, как выглядит проект: первый скриншот галереи в рамке в стиле Minecraft. Скриншотов нет - рамка хранит цвета иконки; в галерее пусто - берётся первая картинка из описания. По умолчанию выключено."
+	},
+	"app.admin-access.title": {
+		"message": "Доступ администратора Portalrinth"
+	},
+	"app.admin-access.description": {
+		"message": "Одноразовая активация ключа для этой установки. Ключ проверяется сервером Portalrinth."
+	},
+	"app.admin-access.active": {
+		"message": "Доступ администратора активирован на этом устройстве."
+	},
+	"app.admin-access.key.placeholder": {
+		"message": "PortalR…"
+	},
+	"app.admin-access.activate": {
+		"message": "Активировать"
+	},
+	"app.admin-access.checking": {
+		"message": "Проверка…"
+	},
+	"app.admin-access.error.network": {
+		"message": "Не удалось подключиться к серверу активации. Проверьте подключение к интернету и попробуйте ещё раз."
+	},
+	"app.admin-access.error.invalid": {
+		"message": "Неверный ключ. Проверьте, правильно ли он введён."
+	},
+	"app.admin-access.error.used": {
+		"message": "Этот ключ уже использован на другой установке."
+	},
+	"app.admin-access.error.generic": {
+		"message": "Не удалось активировать доступ. Попробуйте позже."
 	}
 }

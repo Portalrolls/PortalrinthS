@@ -27,6 +27,7 @@ import {
 	zaiPeakHoursNow,
 } from '@/helpers/ai-assistant'
 import { useAiCatalogText } from '@/helpers/ai-catalog-text'
+import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
 
 const emit = defineEmits<{ picked: [] }>()
 
@@ -71,13 +72,16 @@ const messages = {
 	peakFree: { id: 'app.ai.picker.peak-free', defaultMessage: 'Z.AI: свободно' },
 }
 
+const availableProviders = computed(() =>
+	AI_PROVIDERS.filter((provider) => provider.id !== 'pixi' || adminSectionsEnabled.value),
+)
 const viewedId = ref(aiSettings.value.provider)
 const query = ref('')
 const managing = ref(false)
 const keyVisible = ref(false)
 
 const viewed = computed<AiProvider>(
-	() => AI_PROVIDERS.find((p) => p.id === viewedId.value) ?? AI_PROVIDERS[0],
+	() => availableProviders.value.find((p) => p.id === viewedId.value) ?? availableProviders.value[0],
 )
 
 watch(viewedId, () => {
@@ -148,7 +152,7 @@ const visibleModels = computed(() =>
 const searchResults = computed(() => {
 	const needle = query.value.trim().toLowerCase()
 	if (!needle) return []
-	return AI_PROVIDERS.map((p) => ({
+	return availableProviders.value.map((p) => ({
 		provider: p,
 		models: p.models.filter(
 			(m) =>
@@ -269,7 +273,7 @@ async function runTest() {
 		<div v-else class="ai-picker-panes">
 			<nav class="ai-picker-rail" :aria-label="formatMessage(messages.providers)">
 				<button
-					v-for="p in AI_PROVIDERS"
+					v-for="p in availableProviders"
 					:key="p.id"
 					type="button"
 					class="ai-picker-provider"

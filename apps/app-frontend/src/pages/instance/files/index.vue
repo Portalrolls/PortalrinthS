@@ -64,6 +64,7 @@ const messages = defineMessages({
 const instanceRootQuery = useQuery(
 	computed(() => ({
 		queryKey: instanceKeys.rootPath(instancePage.instanceId.value),
+		networkMode: 'always' as const,
 		queryFn: () => get_full_path(instancePage.instanceId.value),
 		enabled: !!instancePage.instanceId.value,
 		staleTime: Infinity,
@@ -200,6 +201,7 @@ async function writeBytes(path: string, bytes: Uint8Array, createOnly = false) {
 const directoryQuery = useQuery(
 	computed(() => ({
 		queryKey: instanceKeys.files(instancePage.instanceId.value, currentPath.value),
+		networkMode: 'always' as const,
 		queryFn: () => listDirectory(currentPath.value),
 		enabled: !!instanceRoot.value,
 		staleTime: 30_000,
@@ -223,9 +225,12 @@ watch(directoryQuery.error, (queryError) => {
 	if (queryError) items.value = []
 })
 
-await instanceRootQuery.suspense()
-await directoryQuery.refetch()
-firstPaintPending.value = false
+void instanceRootQuery
+	.suspense()
+	.then(() => directoryQuery.refetch())
+	.finally(() => {
+		firstPaintPending.value = false
+	})
 
 async function refresh() {
 	debug('refresh: called, currentPath =', currentPath.value, 'instanceRoot =', instanceRoot.value)

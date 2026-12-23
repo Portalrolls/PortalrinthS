@@ -1512,9 +1512,9 @@ async function fetchCredentials() {
 	await traceStartupStep('Load stored account profiles', fetchStoredModrinthAccounts)
 }
 
-async function signIn(flow = 'sign-in', addAccount = false) {
+async function signIn(flow = 'sign-in', addAccount = false, inApp = false) {
 	try {
-		await login(flow, addAccount)
+		await login(flow, addAccount, inApp)
 		await fetchCredentials()
 	} catch (error) {
 		if (error?.code === 'login_canceled') {
@@ -1525,12 +1525,17 @@ async function signIn(flow = 'sign-in', addAccount = false) {
 	}
 }
 
-async function requestSignIn(flow = 'sign-in', addAccount = false) {
-	await modrinthLoginModal.value?.showSigningIn(flow, addAccount)
+async function requestSignIn(flow = 'sign-in', addAccount = false, inApp = false) {
+	await modrinthLoginModal.value?.showSigningIn(flow, addAccount, inApp)
 }
 
-async function requestModrinthAuth(flow = 'sign-in', addAccount = false) {
-	await signIn(flow, addAccount)
+/** Правый клик по «Войти» в списке друзей: тот же вход, но с выбором способа. */
+function requestSignInWithChoice(inApp) {
+	void requestSignIn('sign-in', false, inApp)
+}
+
+async function requestModrinthAuth(flow = 'sign-in', addAccount = false, inApp = false) {
+	await signIn(flow, addAccount, inApp)
 	return !!credentials.value?.session
 }
 
@@ -3160,7 +3165,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			:show-ad="showAd"
 			:visible="sidebarVisible"
 			:collapsed="sidebarCollapsed"
-			:request-sign-in="() => requestSignIn()"
+			:request-sign-in="requestSignInWithChoice"
 			@create-instance="installationModal?.show()"
 			@login-modrinth="signIn"
 			@add-minecraft-account="accountProviderModal?.show()"

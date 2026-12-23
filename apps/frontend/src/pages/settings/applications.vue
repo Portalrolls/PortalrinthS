@@ -29,7 +29,8 @@
 				<div v-if="editingId" class="icon-submission">
 					<Avatar size="md" :src="icon" />
 					<FileButton
-						:max-size="524288"
+						:disabled="!globals?.max_oauth_client_icon_size"
+						:max-size="globals?.max_oauth_client_icon_size"
 						class="button-like"
 						:prompt="formatMessage(messages.uploadIcon)"
 						accept="image/png,image/jpeg,image/gif,image/webp"
@@ -309,6 +310,7 @@
 	</div>
 </template>
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	CheckIcon,
 	EditIcon,
@@ -340,6 +342,7 @@ import {
 	PageHeaderMetadataItem,
 	Textarea,
 	useFormatDateTime,
+	useGlobals,
 	useVIntl,
 } from '@modrinth/ui'
 import { useQuery } from '@tanstack/vue-query'
@@ -352,6 +355,9 @@ import {
 	toggleScope,
 	useScopes,
 } from '~/composables/auth/scopes.ts'
+import { ensurePrivileged, isReauthCancelled, runPrivileged } from '~/composables/reauth.ts'
+
+const { data: globals } = useGlobals()
 
 const client = injectModrinthClient()
 const { addNotification } = injectNotificationManager()
@@ -589,7 +595,8 @@ const {
 	enabled: computed(() => !!auth.value?.user?.id),
 })
 
-function openCreateApp() {
+async function openCreateApp() {
+	if (!(await ensurePrivileged())) return
 	name.value = null
 	icon.value = null
 	scopesVal.value = BigInt(0)
@@ -685,24 +692,28 @@ async function createApp() {
 	startLoading()
 	loading.value = true
 	try {
-		const createdAppInfo = await client.labrinth.oauth_internal.createApp({
-			name: name.value,
-			max_scopes: Number(scopesVal.value),
-			redirect_uris: redirectUris.value,
+		await runPrivileged(async () => {
+			const createdAppInfo = await client.labrinth.oauth_internal.createApp({
+				name: name.value,
+				max_scopes: Number(scopesVal.value),
+				redirect_uris: redirectUris.value,
+			})
+
+			createdApps.value.push(createdAppInfo)
+
+			setForm(null)
+			appModal.value.hide()
+
+			await refresh()
 		})
-
-		createdApps.value.push(createdAppInfo)
-
-		setForm(null)
-		appModal.value.hide()
-
-		await refresh()
 	} catch (err) {
-		addNotification({
-			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: err.data ? err.data.description : err,
-			type: 'error',
-		})
+		if (!isReauthCancelled(err)) {
+			addNotification({
+				title: formatMessage(commonMessages.errorNotificationTitle),
+				text: getApiErrorMessage(err),
+				type: 'error',
+			})
+		}
 	}
 	loading.value = false
 	stopLoading()
@@ -764,7 +775,7 @@ async function editApp() {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -784,7 +795,7 @@ async function removeApp() {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(commonMessages.errorNotificationTitle),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}

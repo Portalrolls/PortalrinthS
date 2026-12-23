@@ -500,11 +500,29 @@ async fn run_as_account<R: Runtime>(
     let script = format!(
         r#"(async function () {{
     const report = function (result) {{ location.hash = 'portalrinth-{token}-' + result; }};
-    try {{
-        const page = await fetch('https://ely.by/', {{ credentials: 'same-origin' }}).then(function (r) {{ return r.text(); }});
+    const read = function (page) {{
         const found = page.match(/alight\.service\.currentUser\s*=\s*(\{{[\s\S]*?\}});/);
-        const user = found ? JSON.parse(found[1]) : null;
-        if (!user || !user.id || user.status === 'guest') return report('guest');
+        return found ? JSON.parse(found[1]) : null;
+    }};
+    try {{
+        let user = null;
+        try {{
+            user = read(await fetch('https://ely.by/', {{ credentials: 'same-origin' }}).then(function (r) {{ return r.text(); }}));
+        }} catch (e) {{}}
+        if (!user) {{
+            try {{
+                user = read(await fetch('https://ely.by/skins', {{ credentials: 'same-origin' }}).then(function (r) {{ return r.text(); }}));
+            }} catch (e) {{}}
+        }}
+        // The site would not say who it is signed in as: go ahead with the
+        // write anyway - a working session lands it, and a guest one is
+        // caught by the caller re-reading the listing. Refusing here used to
+        // block sessions the site simply did not describe on its page.
+        if (!user) {{
+            await ({call});
+            return report('done');
+        }}
+        if (!user.id || user.status === 'guest') return report('guest');
         if (String(user.nickname).toLowerCase() !== String({expected}).toLowerCase()) {{
             return report('other-' + encodeURIComponent(user.nickname));
         }}
@@ -588,40 +606,90 @@ async fn wait_for_skin_report<R: Runtime>(
 /// The window is created hidden when absent, the same way a write creates it,
 /// so asking on a fresh launcher is also what warms the session the later
 /// writes will use.
+/// What the embedded Ely.by window's site session looks like, as far as the
+/// site was willing to say.
+#[derive(Debug, serde::Serialize)]
+pub struct ElySiteSessionInfo {
+    /// `user` - the session belongs to `user`; `guest` - nobody is signed in;
+    /// `unknown` - the site did not say: the page did not carry its usual
+    /// inline identity (a challenge page, a redesign, a failed fetch), and
+    /// guessing "guest" out of that used to accuse working sessions of being
+    /// expired. The interface keeps its banner out of the way on `unknown`.
+    pub state: &'static str,
+    pub user: Option<String>,
+}
+
 #[tauri::command]
 pub async fn ely_site_session_user<R: Runtime>(
     app: tauri::AppHandle<R>,
-) -> Result<Option<String>> {
+) -> Result<ElySiteSessionInfo> {
     let token = uuid::Uuid::new_v4().simple().to_string();
-    let script = format!(
-        r#"(async function () {{
-    const report = function (result) {{ location.hash = 'portalrinth-{token}-' + result; }};
-    try {{
-        const page = await fetch('https://ely.by/', {{ credentials: 'same-origin' }}).then(function (r) {{ return r.text(); }});
-        const found = page.match(/alight\.service\.currentUser\s*=\s*(\{{[\s\S]*?\}});/);
-        const user = found ? JSON.parse(found[1]) : null;
-        if (!user || !user.id || user.status === 'guest') return report('guest');
-        report('user-' + encodeURIComponent(user.nickname));
-    }} catch (e) {{
-        report('failed');
-    }}
-}})();"#
-    );
+    let script = session_probe_script(&token);
 
     run_in_skin_window(app.clone(), script)?;
 
-    match wait_for_skin_report(&app, &token).await?.as_str() {
-        "guest" | "failed" => Ok(None),
+    let answer = wait_for_skin_report(&app, &token).await?;
+    match answer.as_str() {
+        "guest" => Ok(ElySiteSessionInfo {
+            state: "guest",
+            user: None,
+        }),
         other => match other.strip_prefix("user-") {
             Some(encoded) => {
                 let nickname = urlencoding::decode(encoded)
                     .map(|name| name.into_owned())
                     .unwrap_or_default();
-                Ok((!nickname.is_empty()).then_some(nickname))
+                if nickname.is_empty() {
+                    return Ok(ElySiteSessionInfo {
+                        state: "unknown",
+                        user: None,
+                    });
+                }
+                Ok(ElySiteSessionInfo {
+                    state: "user",
+                    user: Some(nickname),
+                })
             }
-            None => Ok(None),
+            // "unknown" and "failed" alike: the site would not say.
+            None => Ok(ElySiteSessionInfo {
+                state: "unknown",
+                user: None,
+            }),
         },
     }
+}
+
+/// The script both the session probe and every write run to learn who the
+/// window's site session belongs to. The inline `alight.service.currentUser`
+/// the site carries on its pages is the only way in; one page shape change
+/// must not read as "guest", so two pages are tried and failure to find the
+/// identity at all reports honestly as `unknown` instead.
+fn session_probe_script(token: &str) -> String {
+    format!(
+        r#"(async function () {{
+    const report = function (result) {{ location.hash = 'portalrinth-{token}-' + result; }};
+    const read = function (page) {{
+        const found = page.match(/alight\.service\.currentUser\s*=\s*(\{{[\s\S]*?\}});/);
+        return found ? JSON.parse(found[1]) : null;
+    }};
+    try {{
+        let user = null;
+        try {{
+            user = read(await fetch('https://ely.by/', {{ credentials: 'same-origin' }}).then(function (r) {{ return r.text(); }}));
+        }} catch (e) {{}}
+        if (!user) {{
+            try {{
+                user = read(await fetch('https://ely.by/skins', {{ credentials: 'same-origin' }}).then(function (r) {{ return r.text(); }}));
+            }} catch (e) {{}}
+        }}
+        if (!user) return report('unknown');
+        if (!user.id || user.status === 'guest') return report('guest');
+        report('user-' + encodeURIComponent(user.nickname));
+    }} catch (e) {{
+        report('unknown');
+    }}
+}})();"#
+    )
 }
 
 /// Runs a script in the embedded Ely.by window, creating it hidden if it is not

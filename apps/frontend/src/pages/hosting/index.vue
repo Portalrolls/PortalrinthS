@@ -622,6 +622,7 @@
 </template>
 
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	BoxIcon,
 	GameIcon,
@@ -651,6 +652,7 @@ import { useQuery } from '@tanstack/vue-query'
 import { computed } from 'vue'
 
 import ServerPlanSelector from '~/components/ui/servers/marketing/ServerPlanSelector.vue'
+import { promptAuth } from '~/composables/auth-modal.ts'
 import { products } from '~/generated/state.json'
 
 const route = useRoute()
@@ -993,7 +995,6 @@ useSeoMeta({
 })
 
 const auth = await useAuth()
-const data = useNuxtApp()
 const config = useRuntimeConfig()
 const purchaseModal = ref(null)
 const country = useUserCountry()
@@ -1115,7 +1116,7 @@ const handleError = (err) => {
 	addNotification({
 		title: formatMessage(commonMessages.errorNotificationTitle),
 		type: 'error',
-		text: err.message ?? (err.data ? err.data.description : err),
+		text: getApiErrorMessage(err),
 	})
 }
 
@@ -1175,7 +1176,10 @@ const plans = {
 
 const selectProduct = async (product) => {
 	if (loggedOut.value) {
-		data.$router.push(`/auth/sign-in?redirect=${encodeURIComponent('/servers?plan=' + product)}`)
+		void promptAuth({
+			path: '/auth/sign-in',
+			query: { redirect: `/servers?plan=${product}` },
+		})
 		return
 	}
 

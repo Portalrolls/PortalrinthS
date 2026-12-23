@@ -430,7 +430,11 @@ async function checkElySiteSession() {
 		elySiteSessionUser.value = undefined
 		return
 	}
-	elySiteSessionUser.value = await ely_site_session_user().catch(() => undefined)
+	const report = await ely_site_session_user().catch(() => undefined)
+	// «unknown» — сайт не сказал, кто в окне: баннер молчит, а не обвиняет
+	// рабочую сессию в том, что она истекла.
+	elySiteSessionUser.value =
+		report?.state === 'user' ? (report.user ?? null) : report?.state === 'guest' ? null : undefined
 }
 
 /** Ely.by texture URLs come back over either scheme; compare without one. */

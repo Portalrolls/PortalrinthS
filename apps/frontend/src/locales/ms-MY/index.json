@@ -2165,9 +2165,6 @@
   "layout.action.review-projects": {
     "message": "Semakan projek"
   },
-  "layout.action.tech-review": {
-    "message": "Semakan teknikal"
-  },
   "layout.action.user-lookup": {
     "message": "Carian pengguna"
   },
@@ -2413,9 +2410,6 @@
   },
   "moderation.page.reports": {
     "message": "Laporan"
-  },
-  "moderation.page.technicalReview": {
-    "message": "Semakan teknikal"
   },
   "modpack-scan-modal.failed": {
     "message": "Gagal"
@@ -3427,9 +3421,6 @@
   },
   "scopes.userRead.label": {
     "message": "Baca data pengguna"
-  },
-  "scopes.userReadEmail.description": {
-    "message": "Membaca e-mel anda"
   },
   "scopes.userReadEmail.label": {
     "message": "Baca e-mel pengguna"

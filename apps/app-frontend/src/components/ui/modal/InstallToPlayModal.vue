@@ -7,10 +7,6 @@
 		width="544px"
 	>
 		<div v-if="requiredContentProject" class="flex w-full flex-col gap-6">
-			<p class="m-0 text-primary">
-				{{ formatMessage(messages.inviteWarning) }}
-			</p>
-
 			<div class="flex flex-col gap-2.5">
 				<div class="flex items-center justify-between">
 					<span class="font-semibold text-contrast">
@@ -105,9 +101,12 @@
 				</Transition>
 			</div>
 
-			<p v-if="hasExternalFiles" class="m-0 text-primary">
-				{{ formatMessage(messages.reviewedFiles) }}
-			</p>
+			<template v-if="hasExternalFiles">
+				<UnknownFileSandboxNotice v-if="offerSandbox" />
+				<p v-else class="m-0 text-primary">
+					{{ formatMessage(messages.reviewedFiles) }}
+				</p>
+			</template>
 
 			<div class="flex w-full items-center justify-between gap-2">
 				<Button type="quiet" color="red" @click="handleReport">
@@ -117,10 +116,18 @@
 
 				<div class="flex items-center gap-2">
 					<template v-if="hasExternalFiles">
-						<Button type="quiet" color="orange" @click="handleAccept">
+						<Button
+							type="quiet"
+							:color="offerSandbox ? undefined : 'orange'"
+							@click="handleAccept(false)"
+						>
 							{{ formatMessage(messages.installAnyway) }}
 						</Button>
-						<Button type="colored" color="brand" @click="handleDecline">
+						<Button v-if="offerSandbox" type="colored" color="brand" @click="handleAccept(true)">
+							<ShieldCheckIcon />
+							{{ formatMessage(messages.sandboxAndInstall) }}
+						</Button>
+						<Button v-else type="colored" color="brand" @click="handleDecline">
 							<BanIcon />
 							{{ formatMessage(messages.dontInstall) }}
 						</Button>
@@ -130,7 +137,7 @@
 							<XIcon />
 							{{ formatMessage(commonMessages.cancelButton) }}
 						</Button>
-						<Button type="colored" color="brand" @click="handleAccept">
+						<Button type="colored" color="brand" @click="handleAccept(false)">
 							<DownloadIcon />
 							{{ formatMessage(messages.installButton) }}
 						</Button>
@@ -166,7 +173,14 @@
 
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
-import { BanIcon, DownloadIcon, EyeIcon, ReportIcon, XIcon } from '@modrinth/assets'
+import {
+	BanIcon,
+	DownloadIcon,
+	EyeIcon,
+	ReportIcon,
+	ShieldCheckIcon,
+	XIcon,
+} from '@modrinth/assets'
 import { Button } from '@modrinth/ui'
 import {
 	Admonition,
@@ -179,12 +193,14 @@ import {
 	NewModal,
 	Table,
 	type TableColumn,
+	UnknownFileSandboxNotice,
 	useScrollIndicator,
 	useVIntl,
 } from '@modrinth/ui'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { computed, nextTick, ref } from 'vue'
 
+import { useOfferSandbox } from '@/features/sandbox/use-offer-sandbox'
 import { get_project, get_project_many, get_version, get_version_many } from '@/helpers/cache.js'
 import { injectServerInstall } from '@/providers/server-install'
 
@@ -203,6 +219,7 @@ const externalFiles = ref<string[]>([])
 const externalFileTable = ref<HTMLElement | null>(null)
 const onInstallComplete = ref<() => void>(() => {})
 const { formatMessage } = useVIntl()
+const offerSandbox = useOfferSandbox()
 
 const props = defineProps<{
 	showExternalWarnings?: boolean
@@ -265,12 +282,12 @@ async function fetchData(versionId: string) {
 	}
 }
 
-async function handleAccept() {
+async function handleAccept(sandbox: boolean) {
 	hide()
 	const serverProjectId = project.value?.id
 	startInstallingServer(serverProjectId)
 	try {
-		await installServerProject(serverProjectId)
+		await installServerProject(serverProjectId, { sandbox })
 		onInstallComplete.value()
 	} catch (error) {
 		console.error('Failed to install server project from InstallToPlayModal:', error)
@@ -318,7 +335,7 @@ async function openViewContents() {
 		const projectMap = new Map(projects.map((p: Labrinth.Projects.v2.Project) => [p.id, p]))
 
 		const contentItems: ContentItem[] = deps.map(
-			(dep: Labrinth.Versions.v2.Dependency): ContentItem => {
+			(dep: Labrinth.Versions.v2.Dependency, index: number): ContentItem => {
 				const depProject = dep.project_id ? projectMap.get(dep.project_id) : null
 				// @ts-expect-error - version_id is missing from the type for some reason
 				const depVersion = dep.version_id
@@ -327,6 +344,7 @@ async function openViewContents() {
 					: null
 
 				return {
+					id: dep.project_id ?? dep.file_name ?? `dependency-${index}`,
 					file_name: dep.file_name ?? depProject?.title ?? 'Unknown',
 					project_type: depProject?.project_type ?? 'mod',
 					has_update: false,
@@ -401,11 +419,6 @@ const messages = defineMessages({
 		id: 'app.modal.install-to-play.header',
 		defaultMessage: 'Install to play',
 	},
-	inviteWarning: {
-		id: 'app.modal.install-to-play.invite-warning',
-		defaultMessage:
-			'This invite was created by another Modrinth user, not Modrinth. Only accept invites from people you trust.',
-	},
 	sharedInstance: {
 		id: 'app.modal.install-to-play.shared-instance',
 		defaultMessage: 'Shared instance',
@@ -446,6 +459,10 @@ const messages = defineMessages({
 	dontInstall: {
 		id: 'app.modal.install-to-play.external-files-dont-install',
 		defaultMessage: "Don't install",
+	},
+	sandboxAndInstall: {
+		id: 'app.modal.install-to-play.sandbox-and-install',
+		defaultMessage: 'Sandbox and install',
 	},
 	unavailableHeader: {
 		id: 'app.modal.install-to-play.unavailable-header',

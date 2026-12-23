@@ -1,12 +1,16 @@
 //! Theseus utility functions
 pub mod authlib_injector;
+#[cfg(windows)]
+pub(crate) mod blocking_reader;
 pub(crate) mod content_hash;
 pub mod doh;
 pub mod fetch;
+pub(crate) mod file_stamp;
 pub mod io;
 pub mod jre;
 pub mod network;
 pub mod platform;
 pub mod protocol_version;
+pub mod redactions;
 pub mod rpc;
 pub mod server_ping;

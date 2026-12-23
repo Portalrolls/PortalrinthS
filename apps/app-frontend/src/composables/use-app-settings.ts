@@ -1,3 +1,4 @@
+import { useStorage } from '@vueuse/core'
 import { reactive, ref } from 'vue'
 
 export const DEFAULT_FEATURE_FLAGS = {
@@ -7,10 +8,10 @@ export const DEFAULT_FEATURE_FLAGS = {
 	show_version_environment_column: false,
 	server_ram_as_bytes_always_on: false,
 	always_show_app_controls: false,
-	show_sync_instances_update_modal: false,
 	pride_fundraiser: true,
 	i18n_debug: false,
 	localhost_sign_in: false,
+	sandbox_install_ctas: false,
 }
 
 export type FeatureFlag = keyof typeof DEFAULT_FEATURE_FLAGS
@@ -55,6 +56,8 @@ const appSettings = reactive({
 	showWorldsTabInInstances: true,
 	showScreenshotsTabInInstances: false,
 	showSkinSelectorInSidebar: true,
+	showSidebarNews: useStorage('noctrinth:show-sidebar-news', true),
+	showModrinthHosting: useStorage('noctrinth:show-modrinth-hosting', true),
 	nativeDecorations: false,
 	devMode: false,
 	featureFlags,

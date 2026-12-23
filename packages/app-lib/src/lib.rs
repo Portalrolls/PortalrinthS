@@ -6,6 +6,7 @@ and launching Modrinth mod packs
 */
 #![warn(unused_import_braces)]
 #![deny(unused_must_use)]
+#![recursion_limit = "256"]
 
 #[macro_use]
 mod util;
@@ -42,6 +43,7 @@ pub use util::fetch::effective_proxy_url;
 pub fn install_crypto_provider() {
     let _ = rustls::crypto::ring::default_provider().install_default();
 }
+
 
 pub fn launcher_user_agent() -> String {
     const LAUNCHER_BASE_USER_AGENT: &str =

@@ -76,6 +76,8 @@ pub struct Settings {
     #[serde(default)]
     pub skip_non_essential_warnings: bool,
     pub hooks: Hooks,
+    #[serde(default)]
+    pub sandbox: SandboxSettings,
 
     pub custom_dir: Option<String>,
     pub prev_custom_dir: Option<String>,
@@ -92,6 +94,39 @@ pub struct Settings {
     /// `socks5://127.0.0.1:1080` or `http://host:port`). Requires an app
     /// restart to take effect because reqwest clients are built once.
     pub proxy_url: Option<String>,
+
+    /// Whether the game looks a player's skin up by name when the server sent
+    /// none — see [`crate::launcher::args::UNIVERSAL_SKINS_SOURCE`].
+    pub universal_skins: bool,
+
+    /// Which accent the interface paints with: the id of one of its presets,
+    /// or `theme` for whatever the theme itself defines. The interface owns the
+    /// list, and falls back to the theme's own for an id it does not know.
+    pub accent_preset: String,
+
+    /// Whether that preset also tints the backgrounds it is drawn on, or only
+    /// the accent itself.
+    pub accent_tint_background: bool,
+
+    /// Which cube the splash screen shows: `theme`, `inverted` or `random`.
+    /// The interface owns the list and caches the choice, since the splash
+    /// is drawn before settings load.
+    pub splash_cube: String,
+
+    /// Whether the background picture is blurred.
+    pub background_blur: bool,
+
+    /// How far the background picture is darkened, from 0 to 100.
+    pub background_dim: u32,
+
+    /// Where Java is downloaded from: `auto` tries every provider in turn,
+    /// or one of [`crate::api::java_providers::JavaProvider`]'s keys pins it.
+    pub java_provider: String,
+
+    /// The typeface the interface is set in: empty for the theme's own,
+    /// `system` or `minecraft`, or the family name of an installed font. The
+    /// interface owns the list and caches the choice, as it does the accent.
+    pub interface_font: String,
 
     /// Whether the DNS-over-HTTPS fallback (Quad9/Cloudflare/Google address
     /// lookup after a direct request already failed) is allowed. Off by
@@ -111,57 +146,14 @@ pub struct Settings {
     #[serde(default = "default_true")]
     pub hosted_stop_on_exit: bool,
 
-    /// Whether the game looks a player's skin up by name when the server sent
-    /// none — see [`crate::launcher::args::UNIVERSAL_SKINS_SOURCE`].
-    pub universal_skins: bool,
-
-    /// Which accent the interface paints with: the id of one of its presets,
-    /// or `theme` for whatever the theme itself defines. The interface owns the
-    /// list, and falls back to the theme's own for an id it does not know.
-    pub accent_preset: String,
-
-    /// The colour a person's own wheel picked, used when the accent is set to
-    /// custom rather than to one of the presets.
-    pub accent_custom_color: Option<String>,
-
-    /// Whether that preset also tints the backgrounds it is drawn on, or only
-    /// the accent itself.
-    pub accent_tint_background: bool,
-
-    /// Which cube the splash screen shows: `theme`, `inverted` or `random`.
-    /// The interface owns the list and caches the choice, since the splash
-    /// is drawn before settings load.
-    pub splash_cube: String,
-
-    /// Whether the background picture is blurred.
-    pub background_blur: bool,
-
-    /// How far the background picture is darkened, from 0 to 100.
-    pub background_dim: u32,
-
-    /// The CurseForge key this launcher asks with.
-    ///
-    /// CurseForge requires one for everything it does — searching, listing
-    /// files, even downloading a file whose address is already known. A build
-    /// can arrive with one compiled in, but a key baked into a distributed
-    /// binary belongs to whoever distributed it rather than to whoever is
-    /// using it, so the person using it can set their own. This is that key,
-    /// and it takes precedence over the compiled-in one.
+    /// The person's own CurseForge API key. Some endpoints of CurseForge do
+    /// not answer anonymous clients at all, and a build can arrive with one
+    /// compiled in, but a key baked into a distributed binary belongs to
+    /// whoever distributed it rather than to whoever is using it, so the
+    /// person using it can set their own. This is that key, and it takes
+    /// precedence over the compiled-in one.
+    #[serde(default)]
     pub curseforge_api_key: Option<String>,
-
-    /// Whether results arrive by scrolling instead of by turning pages.
-    ///
-    /// Default on, and a column with a default rather than a nullable one so
-    /// that an older settings row reads as on without a migration step.
-    pub browse_infinite_scroll: bool,
-
-    /// Where Java is downloaded from: `auto`, or one provider pinned.
-    pub java_provider: String,
-
-    /// The typeface the interface is set in: empty for the theme's own,
-    /// `system` or `minecraft`, or the family name of an installed font. The
-    /// interface owns the list and caches the choice, as it does the accent.
-    pub interface_font: String,
 
     pub version: usize,
 }
@@ -203,6 +195,31 @@ impl Settings {
                 .fetch_one(exec)
                 .await?;
 
+        let accent_preset: Option<String> =
+            sqlx::query_scalar("SELECT accent_preset FROM settings")
+                .fetch_one(exec)
+                .await?;
+
+        let accent_tint_background: i64 =
+            sqlx::query_scalar("SELECT accent_tint_background FROM settings")
+                .fetch_one(exec)
+                .await?;
+
+        let splash_cube: String =
+            sqlx::query_scalar("SELECT splash_cube FROM settings")
+                .fetch_one(exec)
+                .await?;
+
+        let java_provider: String =
+            sqlx::query_scalar("SELECT java_provider FROM settings")
+                .fetch_one(exec)
+                .await?;
+
+        let interface_font: String =
+            sqlx::query_scalar("SELECT interface_font FROM settings")
+                .fetch_one(exec)
+                .await?;
+
         // Fork-only column, so it is read at runtime rather than through the
         // sqlx offline cache, for the same reason as proxy_url above.
         let doh_fallback: i64 =
@@ -217,23 +234,10 @@ impl Settings {
                 .fetch_one(exec)
                 .await?;
 
-let accent_preset: Option<String> =
-            sqlx::query_scalar("SELECT accent_preset FROM settings")
-                .fetch_one(exec)
-                .await?;
-
-        let accent_custom_color: Option<String> =
-            sqlx::query_scalar("SELECT accent_custom_color FROM settings")
-                .fetch_one(exec)
-                .await?;
-
-        let accent_tint_background: i64 =
-            sqlx::query_scalar("SELECT accent_tint_background FROM settings")
-                .fetch_one(exec)
-                .await?;
-
-        let splash_cube: String =
-            sqlx::query_scalar("SELECT splash_cube FROM settings")
+        // Fork-only column, so it is read at runtime rather than through the
+        // sqlx offline cache, for the same reason as proxy_url above.
+        let curseforge_api_key: Option<String> =
+            sqlx::query_scalar("SELECT curseforge_api_key FROM settings")
                 .fetch_one(exec)
                 .await?;
 
@@ -247,28 +251,6 @@ let accent_preset: Option<String> =
                 .fetch_one(exec)
                 .await?;
 
-        // Fork-only column, so it is read at runtime rather than through the
-        // sqlx offline cache, for the same reason as proxy_url above.
-        let curseforge_api_key: Option<String> =
-            sqlx::query_scalar("SELECT curseforge_api_key FROM settings")
-                .fetch_one(exec)
-                .await?;
-
-        let browse_infinite_scroll: i64 =
-            sqlx::query_scalar("SELECT browse_infinite_scroll FROM settings")
-                .fetch_one(exec)
-                .await?;
-
-        let java_provider: String =
-            sqlx::query_scalar("SELECT java_provider FROM settings")
-                .fetch_one(exec)
-                .await?;
-
-        let interface_font: String =
-            sqlx::query_scalar("SELECT interface_font FROM settings")
-                .fetch_one(exec)
-                .await?;
-
         let res = sqlx::query!(
             "
             SELECT
@@ -277,7 +259,7 @@ let accent_preset: Option<String> =
                 discord_rpc, developer_mode, telemetry, personalized_ads,
                 json(extra_launch_args) extra_launch_args, json(custom_env_vars) custom_env_vars,
                 mc_memory_max, mc_force_fullscreen, mc_game_resolution_x, mc_game_resolution_y, hide_on_process_start,
-                hook_pre_launch, hook_wrapper, hook_post_exit,
+                hook_pre_launch, hook_wrapper, hook_post_exit, json(sandbox) sandbox,
                 custom_dir, prev_custom_dir, migrated, json(feature_flags) feature_flags, toggle_sidebar,
                 skipped_update, pending_update_toast_for_version, auto_download_updates,
 				sync_theme_across_devices, sync_behavior_across_devices, sync_features_across_devices,
@@ -355,6 +337,11 @@ let accent_preset: Option<String> =
                 wrapper: res.hook_wrapper,
                 post_exit: res.hook_post_exit,
             },
+            sandbox: res
+                .sandbox
+                .as_ref()
+                .and_then(|x| serde_json::from_str(x).ok())
+                .unwrap_or_default(),
             custom_dir: res.custom_dir,
             prev_custom_dir: res.prev_custom_dir,
             migrated: res.migrated == 1,
@@ -369,19 +356,14 @@ let accent_preset: Option<String> =
             auto_download_updates: res.auto_download_updates.map(|x| x == 1),
             proxy_url,
             universal_skins: universal_skins == 1,
-            doh_fallback: doh_fallback == 1,
-            hosted_stop_on_exit: hosted_stop_on_exit == 1,
             accent_preset: accent_preset
                 .unwrap_or_else(|| DEFAULT_ACCENT_PRESET.to_string()),
-            accent_custom_color,
             accent_tint_background: accent_tint_background == 1,
             splash_cube,
-            background_blur: background_blur == 1,
-            background_dim: background_dim.clamp(0, 100) as u32,
-            curseforge_api_key,
-            browse_infinite_scroll: browse_infinite_scroll == 1,
             java_provider,
             interface_font,
+            background_blur: background_blur == 1,
+            background_dim: background_dim.clamp(0, 100) as u32,
             sync_theme_across_devices: res.sync_theme_across_devices == 1,
             sync_behavior_across_devices: res.sync_behavior_across_devices == 1,
             sync_features_across_devices: res.sync_features_across_devices == 1,
@@ -392,6 +374,9 @@ let accent_preset: Option<String> =
                 == 1,
             show_skin_selector_in_sidebar: res.show_skin_selector_in_sidebar
                 == 1,
+            doh_fallback: doh_fallback == 1,
+            hosted_stop_on_exit: hosted_stop_on_exit == 1,
+            curseforge_api_key,
             version: res.version as usize,
         })
     }
@@ -407,6 +392,7 @@ let accent_preset: Option<String> =
         let extra_launch_args = serde_json::to_string(&self.extra_launch_args)?;
         let custom_env_vars = serde_json::to_string(&self.custom_env_vars)?;
         let feature_flags = serde_json::to_string(&self.feature_flags)?;
+        let sandbox = serde_json::to_string(&self.sandbox)?;
         let version = self.version as i64;
 
         sqlx::query!(
@@ -474,7 +460,8 @@ let accent_preset: Option<String> =
 				friends_active_collapsed = $50,
 				friends_online_collapsed = $51,
 				friends_offline_collapsed = $52,
-				friends_pending_collapsed = $53
+				friends_pending_collapsed = $53,
+				sandbox = jsonb($54)
             ",
             max_concurrent_writes,
             max_concurrent_downloads,
@@ -529,6 +516,7 @@ let accent_preset: Option<String> =
             self.friends_online_collapsed,
             self.friends_offline_collapsed,
             self.friends_pending_collapsed,
+            sandbox,
         )
         .execute(exec)
         .await?;
@@ -544,23 +532,8 @@ let accent_preset: Option<String> =
             .execute(exec)
             .await?;
 
-        sqlx::query("UPDATE settings SET doh_fallback = $1")
-            .bind(i64::from(self.doh_fallback))
-            .execute(exec)
-            .await?;
-
-        sqlx::query("UPDATE settings SET hosted_stop_on_exit = $1")
-            .bind(i64::from(self.hosted_stop_on_exit))
-            .execute(exec)
-            .await?;
-
         sqlx::query("UPDATE settings SET accent_preset = $1")
             .bind(&self.accent_preset)
-            .execute(exec)
-            .await?;
-
-        sqlx::query("UPDATE settings SET accent_custom_color = $1")
-            .bind(&self.accent_custom_color)
             .execute(exec)
             .await?;
 
@@ -574,6 +547,16 @@ let accent_preset: Option<String> =
             .execute(exec)
             .await?;
 
+        sqlx::query("UPDATE settings SET java_provider = $1")
+            .bind(&self.java_provider)
+            .execute(exec)
+            .await?;
+
+        sqlx::query("UPDATE settings SET interface_font = $1")
+            .bind(&self.interface_font)
+            .execute(exec)
+            .await?;
+
         sqlx::query("UPDATE settings SET background_blur = $1")
             .bind(i64::from(self.background_blur))
             .execute(exec)
@@ -584,23 +567,18 @@ let accent_preset: Option<String> =
             .execute(exec)
             .await?;
 
+        sqlx::query("UPDATE settings SET doh_fallback = $1")
+            .bind(i64::from(self.doh_fallback))
+            .execute(exec)
+            .await?;
+
+        sqlx::query("UPDATE settings SET hosted_stop_on_exit = $1")
+            .bind(i64::from(self.hosted_stop_on_exit))
+            .execute(exec)
+            .await?;
+
         sqlx::query("UPDATE settings SET curseforge_api_key = $1")
             .bind(&self.curseforge_api_key)
-            .execute(exec)
-            .await?;
-
-        sqlx::query("UPDATE settings SET browse_infinite_scroll = $1")
-            .bind(i64::from(self.browse_infinite_scroll))
-            .execute(exec)
-            .await?;
-
-        sqlx::query("UPDATE settings SET java_provider = $1")
-            .bind(&self.java_provider)
-            .execute(exec)
-            .await?;
-
-        sqlx::query("UPDATE settings SET interface_font = $1")
-            .bind(&self.interface_font)
             .execute(exec)
             .await?;
 
@@ -682,6 +660,8 @@ pub enum Theme {
     Light,
     Oled,
     Retro,
+    Winter,
+    Holiday,
     System,
 }
 
@@ -692,6 +672,8 @@ impl Theme {
             Theme::Light => "light",
             Theme::Oled => "oled",
             Theme::Retro => "retro",
+            Theme::Winter => "winter",
+            Theme::Holiday => "holiday",
             Theme::System => "system",
         }
     }
@@ -702,6 +684,8 @@ impl Theme {
             "light" => Theme::Light,
             "oled" => Theme::Oled,
             "retro" => Theme::Retro,
+            "winter" => Theme::Winter,
+            "holiday" => Theme::Holiday,
             "system" => Theme::System,
             _ => Theme::Dark,
         }
@@ -728,6 +712,75 @@ pub struct Hooks {
     pub wrapper: Option<String>,
     #[serde_as(as = "serde_with::NoneAsEmptyString")]
     pub post_exit: Option<String>,
+}
+
+/// When to run instances inside the sandbox
+#[derive(
+    Serialize, Deserialize, Debug, Clone, Copy, Default, PartialEq, Eq,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum SandboxMode {
+    #[default]
+    Never,
+    Unrecognized,
+    Always,
+}
+
+/// Sandbox mode and the extra access granted to sandboxed instances
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+#[serde(default)]
+pub struct SandboxSettings {
+    pub mode: SandboxMode,
+    pub allow_network: bool,
+    pub allow_downloads: bool,
+    pub allow_documents: bool,
+    pub extra_paths: Vec<String>,
+}
+
+/// Per-instance sandbox overrides; [`None`] fields use the app defaults
+#[derive(Serialize, Deserialize, Debug, Clone, Default, PartialEq, Eq)]
+#[serde(default)]
+pub struct SandboxOverrides {
+    pub mode: Option<SandboxMode>,
+    pub allow_network: Option<bool>,
+    pub allow_downloads: Option<bool>,
+    pub allow_documents: Option<bool>,
+    pub extra_paths: Option<Vec<String>>,
+}
+
+impl SandboxOverrides {
+    pub fn is_empty(&self) -> bool {
+        *self == Self::default()
+    }
+
+    pub fn apply(&self, defaults: SandboxSettings) -> SandboxSettings {
+        SandboxSettings {
+            mode: self.mode.unwrap_or(defaults.mode),
+            allow_network: self.allow_network.unwrap_or(defaults.allow_network),
+            allow_downloads: self
+                .allow_downloads
+                .unwrap_or(defaults.allow_downloads),
+            allow_documents: self
+                .allow_documents
+                .unwrap_or(defaults.allow_documents),
+            extra_paths: self
+                .extra_paths
+                .clone()
+                .unwrap_or(defaults.extra_paths),
+        }
+    }
+}
+
+impl Default for SandboxSettings {
+    fn default() -> Self {
+        Self {
+            mode: SandboxMode::default(),
+            allow_network: true,
+            allow_downloads: true,
+            allow_documents: false,
+            extra_paths: Vec::new(),
+        }
+    }
 }
 
 /// Opening window to start with

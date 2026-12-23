@@ -1,11 +1,11 @@
 <script setup>
 import {
 	CheckIcon,
-	CopyIcon,
 	DropdownIcon,
 	FolderOpenIcon,
 	HammerIcon,
 	LogInIcon,
+	TextSearchIcon,
 	UpdatedIcon,
 	WrenchIcon,
 	XIcon,
@@ -16,7 +16,6 @@ import {
 	Collapsible,
 	commonMessages,
 	defineMessages,
-	IconButton,
 	injectNotificationManager,
 	IntlFormatted,
 	useVIntl,
@@ -26,13 +25,15 @@ import { computed, ref } from 'vue'
 import { ChatIcon } from '@/assets/icons'
 import ModalWrapper from '@/components/ui/modal/ModalWrapper.vue'
 import { handleSevereError } from '@/composables/use-error.js'
-import { trackEvent } from '@/helpers/analytics'
 import { login as login_flow, set_default_user } from '@/helpers/auth.js'
 import { install_existing_instance } from '@/helpers/install'
 import { cancel_directory_change } from '@/helpers/settings.ts'
 import { showAppDbBackupsFolder } from '@/helpers/utils.js'
+import { openExternalUrl } from '@/platform/external-links'
+import { useCopyAsPaste } from '@/shared/composables/use-copy-as-paste'
 
 const { handleError } = injectNotificationManager()
+const copyAsPaste = useCopyAsPaste()
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
@@ -188,10 +189,17 @@ const messages = defineMessages({
 		id: 'app.error-modal.debug-information',
 		defaultMessage: 'Debug information',
 	},
-	copyDebugInfo: { id: 'app.error-modal.copy-debug-info', defaultMessage: 'Copy debug info' },
 	noErrorMessage: {
 		id: 'app.error-modal.no-error-message',
 		defaultMessage: 'No error message.',
+	},
+	inspectDebugInfo: {
+		id: 'app.error.inspect-debug-info',
+		defaultMessage: 'Inspect debug info',
+	},
+	copiedDebugInfo: {
+		id: 'app.error.copied-debug-info',
+		defaultMessage: 'Copied',
 	},
 	openBackupsFolder: {
 		id: 'app.error.state-init.open-backups-folder',
@@ -273,7 +281,6 @@ async function loginMinecraft() {
 			await set_default_user(loggedIn.profile.id).catch(handleError)
 		}
 
-		await trackEvent('AccountLogIn', { source: 'ErrorModal' })
 		loadingMinecraft.value = false
 		errorModal.value.hide()
 	} catch (err) {
@@ -324,9 +331,16 @@ const debugInfo = computed(
 )
 
 const copied = ref(false)
+const copying = ref(false)
 
-async function copyToClipboard(text) {
-	await navigator.clipboard.writeText(text)
+async function inspectDebugInfo(text) {
+	copying.value = true
+	try {
+		const url = await copyAsPaste(text)
+		if (url) await openExternalUrl(url)
+	} finally {
+		copying.value = false
+	}
 	copied.value = true
 	setTimeout(() => {
 		copied.value = false
@@ -480,9 +494,7 @@ async function copyToClipboard(text) {
 							/>
 						</button>
 						<Collapsible :collapsed="errorCollapsed">
-							<div
-								class="p-3 bg-surface-2 rounded-2xl text-xs grid grid-cols-[1fr_auto] max-w-full items-start"
-							>
+							<div class="p-3 bg-surface-2 rounded-2xl text-xs flex flex-col gap-3 max-w-full">
 								<div
 									class="m-0 p-0 rounded-none bg-transparent text-sm font-mono break-words overflow-auto"
 								>
@@ -492,15 +504,17 @@ async function copyToClipboard(text) {
 										{{ formatMessage(messages.openBackupsFolder) }}
 									</button>
 								</div>
-								<IconButton
-									v-tooltip="formatMessage(messages.copyDebugInfo)"
-									:label="formatMessage(messages.copyDebugInfo)"
-									:disabled="copied"
-									@click="copyToClipboard(debugInfo)"
+								<Button
+									type="outlined"
+									size="xs"
+									class="w-fit"
+									:disabled="copied || copying"
+									@click="inspectDebugInfo(debugInfo)"
 								>
-									<template v-if="copied"> <CheckIcon class="text-green" /> </template>
-									<template v-else> <CopyIcon /> </template>
-								</IconButton>
+									<CheckIcon v-if="copied" />
+									<TextSearchIcon v-else />
+									{{ formatMessage(copied ? messages.copiedDebugInfo : messages.inspectDebugInfo) }}
+								</Button>
 							</div>
 						</Collapsible>
 					</div>

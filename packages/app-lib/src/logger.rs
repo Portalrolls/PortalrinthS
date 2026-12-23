@@ -1,5 +1,5 @@
 /*
-    tracing is set basd on the environment variable RUST_LOG=xxx, depending on the amount of logs to show
+    tracing is set based on the environment variable RUST_LOG=xxx, depending on the amount of logs to show
         ERROR > WARN > INFO > DEBUG > TRACE
     eg. RUST_LOG=info will show info, warn, and error logs
         RUST_LOG="theseus=trace" will show *all* messages but from theseus only (and not dependencies using similar crates)
@@ -129,4 +129,24 @@ pub fn start_logger(app_identifier: &str) -> Option<()> {
         .init();
 
     Some(())
+}
+
+#[cfg(test)]
+mod startup_tests {
+    use tracing_subscriber::prelude::*;
+
+    #[test]
+    fn startup_measurements_pass_the_production_filter() {
+        let subscriber = tracing_subscriber::registry().with(
+            tracing_subscriber::EnvFilter::new("theseus=info,webview=trace"),
+        );
+        tracing::subscriber::with_default(subscriber, || {
+            assert!(
+                tracing::enabled!(target: "theseus::startup", tracing::Level::INFO)
+            );
+            assert!(
+                !tracing::enabled!(target: "noctrinth::startup", tracing::Level::INFO)
+            );
+        });
+    }
 }

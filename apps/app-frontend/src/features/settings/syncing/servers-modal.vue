@@ -11,6 +11,7 @@ import {
 	TrashIcon,
 	XIcon,
 } from '@modrinth/assets'
+import { createSearchMatcher } from '@modrinth/ui'
 import {
 	Avatar,
 	Button,
@@ -191,10 +192,9 @@ const statusFilteredSyncedServerRows = computed(() => {
 const filteredSyncedServerRows = computed(() => {
 	const search = serverSearch.value.trim().toLocaleLowerCase()
 	if (!search) return statusFilteredSyncedServerRows.value
+	const matches = createSearchMatcher(search)
 	return statusFilteredSyncedServerRows.value.filter(
-		(server) =>
-			worldNameMatchesQuery(server.name, search) ||
-			server.address.toLocaleLowerCase().includes(search),
+		(server) => worldNameMatchesQuery(server.name, search) || matches(server.address),
 	)
 })
 
@@ -204,6 +204,7 @@ const refreshMutation = useMutation({
 })
 const refreshingAllSyncedServers = refreshMutation.isPending
 const saveMutation = useMutation({
+	networkMode: 'always',
 	mutationFn: update_synced_server,
 	onSuccess: async (_, server) => {
 		queryClient.setQueryData<SyncedServer[]>(syncedOptionsKeys.servers, (servers) =>
@@ -215,6 +216,7 @@ const saveMutation = useMutation({
 	onError: handleError,
 })
 const removeMutation = useMutation({
+	networkMode: 'always',
 	mutationFn: remove_synced_server,
 	onSuccess: async (_, serverId) => {
 		queryClient.setQueryData<SyncedServer[]>(syncedOptionsKeys.servers, (servers) =>

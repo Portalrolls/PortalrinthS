@@ -454,6 +454,7 @@
 </template>
 
 <script setup>
+import { getApiErrorMessage } from '@modrinth/api-client'
 import {
 	CheckCircleIcon,
 	CheckIcon,
@@ -872,7 +873,8 @@ const replyMutation = useMutation({
 		const assertCurrent = () => {
 			if (props.thread.id !== threadId) throw new Error(formatMessage(messages.changedThread))
 		}
-		if (replyBody.value.trim()) {
+		const reviewReason = replyBody.value.trim() || undefined
+		if (reviewReason) {
 			const reply = {
 				threadId,
 				body: replyBody.value,
@@ -910,7 +912,7 @@ const replyMutation = useMutation({
 				queryKey: ['project', projectId, 'validation'],
 			})
 		assertCurrent()
-		if (status !== null) return (await props.setStatus(status)) !== false
+		if (status !== null) return (await props.setStatus(status, reviewReason)) !== false
 		return true
 	},
 	onError: (error) =>
@@ -964,7 +966,7 @@ async function closeReport(reply) {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(messages.errorClosingReport),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}
@@ -982,7 +984,7 @@ async function reopenReport() {
 	} catch (err) {
 		addNotification({
 			title: formatMessage(messages.errorReopeningReport),
-			text: err.data ? err.data.description : err,
+			text: getApiErrorMessage(err),
 			type: 'error',
 		})
 	}

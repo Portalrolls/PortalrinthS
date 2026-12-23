@@ -11,6 +11,344 @@ export type VersionEntry = {
 
 const VERSIONS: VersionEntry[] = [
 	{
+		date: `2026-12-02T15:36:54+00:00`,
+		product: 'app',
+		version: '0.24.0',
+		body: `## Added
+- Sandboxing, which launches instances in an isolated environment that limits what mods can access on Windows, macOS, and Linux.
+	- The Sandboxing tab under Instance defaults in the app settings modal turns the sandbox on for all instances.
+	- Sandboxed instances can use the network and read the Downloads folder by default unless you turn these options off.
+	- Read-only access to the Documents folder and access to other folders you choose are available as toggle options.
+	- Turning off the sandbox opens a confirmation modal that lists what a malicious mod could do.
+	- Mods in a sandboxed instance can't read browser data, Discord data, SSH keys, or other launchers' account files.
+	- File pickers, links, opening folders, and dragging files into the game work in sandboxed instances.
+	- Multiplayer sign-in and Realms work in sandboxed instances, including on Minecraft 1.15 and older.
+	- [For more information, read the news article.](https://modrinth.com/news/article/sandboxing/)
+
+## Changed
+- The Java and memory, Window, Launch hooks, and Sandboxing tabs of instance settings show whether the instance uses your app defaults.
+	- Select \`Customize\` to change these settings for that instance only.
+	- Select \`Reset to app defaults\` to go back to the defaults from the Settings modal.
+	- \`App settings\` replaces \`Manage default settings\` and opens the matching tab of the Settings modal.
+- Changes in the Settings modal, instance settings, and the Game settings modal now save as soon as you make them.
+	- Removed the save and discard bar and the prompt about unsaved changes when you switch tabs or close.
+
+## Fixed
+- Fixed modpack updates failing with "Modpack data invalid" when the installed version of the modpack was deleted from Modrinth.
+- Fixed install reports in "Inspect details" naming the wrong modpack version when a version could not be found.
+- Fixed the missing apostrophe in the \`Don't install\` button of the unrecognized files warning.
+
+## Security
+- Fixed issue where drag and dropping jar files into the content tab would bypass external file warning alerts.`,
+	},
+	{
+		date: `2026-12-02T15:36:54+00:00`,
+		product: 'web',
+		body: `## Changed
+- Changes on the Display, Language, Profile, and Social settings pages now save as soon as you make them, without a save bar.`,
+	},
+	{
+		date: `2026-11-30T19:30:53+00:00`,
+		product: 'app',
+		version: '0.23.6',
+		body: `## Added
+- Added support for Minecraft 26.4 to Sync game settings.
+- Added the Improved fog and Prefer DXGI present video options to Game settings for Minecraft 26.4.
+- Added the Repeat recipe/trade keybinding to Game settings for Minecraft 26.4.
+- Added extra debug information when "Check java" action fails in java installation settings page.
+
+## Changed
+- Date formatting now shows smaller units to help show time more accurately, and no longer rounds up.
+- Changed tooltip animation max distance to be half of what it was, so tooltips don't zoom across the screen anymore.
+- Updated the Social interactions keybinding in Game settings to sync with the Other players keybinding in Minecraft 26.4.
+- Updated app analytics to use new system instead of Posthog.
+
+## Fixed
+- Fixed .mrpack exports not using the specified name.
+- Dramatically improved performance of instance content loading and checking for updates.
+- Fixed SVG files being pickable when selecting an instance icon despite not working.
+- Fixed .mrpack exports failing if the instance has invalid characters in its name.
+- Fixed instance import not working when using the app via Flatpak.
+- Fixed cache issue relating to minecraft account information.`,
+	},
+	{
+		date: `2026-11-30T19:30:53+00:00`,
+		product: 'web',
+		body: `## Changed
+- Improved API error handling on frontend to show more human-readable errors when possible.
+- Date formatting now shows smaller units to help show time more accurately, and no longer rounds up.
+- Changed the Reauthentication modal text to sound less technical.
+- Changed tooltip animation max distance to be half of what it was, so tooltips don't zoom across the screen anymore.
+
+## Fixed
+- Fixed the Two-factor authentication modal's title not displaying properly.
+- Improved Legacy Fabric and Orinthe loader detection.
+- Fixed some spacing issues on project pages above the sidebar on mobile.`,
+	},
+	{
+		date: `2026-11-24T20:34:37+00:00`,
+		product: 'app',
+		version: '0.23.5',
+		body: `## Security
+- Modrinth App will now swap out Minecraft libraries on instance launch that don't match what is recorded by the metadata service.
+
+## Added
+- Added a section on the sidebar of Create Aeronautic's page for the Game Awards nomination.
+
+## Changed
+- When searching for filter options, a "No results" message will now show when there are no filters available for the query.`,
+	},
+	{
+		date: `2026-11-24T20:34:37+00:00`,
+		product: 'hosting',
+		body: `## Added
+- Added feature to automatically restart servers when crashing after starting.
+
+## Changed
+- The "Memory" card now uses the more accurate Java heap memory number instead of container memory.`,
+	},
+	{
+		date: `2026-11-24T20:34:37+00:00`,
+		product: 'web',
+		body: `## Changed
+- Fixed loading spinner when re-focusing an org or collection page.`,
+	},
+	{
+		date: `2026-11-19T01:42:50+00:00`,
+		product: 'web',
+		body: `## Changed
+- Moved re-authentication prompt to before you perform actions so your state is not lost when you go to save.`,
+	},
+	{
+		date: `2026-11-18T20:04:02+00:00`,
+		product: 'web',
+		body: `## Added
+- Added a section on the sidebar of Create Aeronautic's page for the Game Awards nomination.
+
+## Changed
+- When searching for filter options, a "No results" message will now show when there are no filters available for the query.`,
+	},
+	{
+		date: `2026-11-18T19:26:47+00:00`,
+		product: 'web',
+		body: `## Changed
+- Updated c2pa restrictions to include Anthropic's declaration.
+- Improved the load time of playtime and download count charts on the Analytics page.
+
+## Security
+- Fixed payments accepting a charge that belongs to another account.`,
+	},
+	{
+		date: `2026-11-18T19:26:47+00:00`,
+		product: 'app',
+		version: '0.23.4',
+		body: `## Changed
+- Skin previews on the Skins page now load faster, at about 20-30 ms per skin.
+- Replaced the username field in Profile settings with a Change username button that opens the website, and added a Refresh profile button.
+- Raised the shared instance limits to 16,384 files and 2 GB per version.
+- Use paste.modrinth.com for app logs and errors to make support easier.
+
+## Fixed
+- Fixed modpacks failing to install when an override file has a name that Windows does not allow, such as \`CON.txt\`.
+- Fixed shared instances failing to install a file after you chose to continue past the external files warning.
+- Fixed instance icons larger than 8192 pixels failing to load.
+- Fixed instance creation failing when the instance icon can't be downloaded.
+- Fixed Java 16 and 18 failing to install on macOS and Linux.
+- Fixed local NeoForge mods showing their banner instead of their icon in the instance content list.
+- Fixed game settings changed while Modrinth App was closed being overwritten on the next launch when Sync game settings is on.
+- Fixes some issues with importing instances from CurseForge, Prism and MultiMC.
+
+## Security
+- Disabled base64 intrinsics to prevent java4shell.
+- Fixed "Export debug info" in Troubleshooting settings including sensitive information.
+- IP addresses, computer usernames in file paths, and other sensitive information is now censored in instance logs and debug info exports.`,
+	},
+	{
+		date: `2026-11-18T19:26:47+00:00`,
+		product: 'hosting',
+		body: `## Security
+- Fixed payments accepting a charge that belongs to another account.`,
+	},
+	{
+		date: `2026-11-13T17:27:08+00:00`,
+		product: 'web',
+		body: `## Security
+- Re-authentication is now required for sensitive privileged actions.
+- Changed how session authentication works to use one-time codes to prevent accidentally sharing your session token.`,
+	},
+	{
+		date: `2026-11-11T20:21:02+00:00`,
+		product: 'app',
+		version: '0.23.2',
+		body: `## Added
+- Reset to default button next to each setting on the Java and memory, Window, and Launch hooks tabs of instance settings.
+- Save and discard bar in instance settings, which asks before you switch tabs or close with unsaved changes.
+- Recommended Java version for the instance's Minecraft version on the Java and memory tab of instance settings.
+- Added an advanced settings for installation settings which allows you to relink an instance to a shared instance if you unexpectedly leave or get unlinked.
+
+## Changed
+- "Copy ad details" in Troubleshooting settings is disabled if there isn't an ad or you have Modrinth+ or don't see ads for another reason.
+- Redesigned the App directory setting in Resource management settings.
+	- Selecting the current app directory path copies it to the clipboard.
+	- Change directory opens a modal that shows the current and new folders, with options to move and restart now or move on next launch.
+	- A pending move shows a warning with options to cancel the move or move and restart now.
+	- The Change directory modal blocks a folder inside the current app directory, or one that contains it, and asks you to close running instances first.
+	- The Change directory modal recommends a folder over the top level of a drive.
+- Moving the app directory copies files in parallel and checks every copied file before Modrinth App switches to the new folder.
+- The splash screen shows the progress of an app directory move with the message "Moving your app directory...".
+- Removed the override toggles from the Java and memory, Window, and Launch hooks tabs of instance settings.
+	- Settings show the default value until you change it.
+	- Changed settings save only when you select Save.
+- Redesigned the Java installation picker in instance settings and app settings.
+	- The selected path copies to the clipboard when selected.
+	- A label shows whether the selected Java installation is valid.
+	- Browse and Edit path moved into the menu next to the Detect button.
+	- Install Java now names the version that it installs.
+- Instances that use the default Java installation now use the installed Java version that the instance's Minecraft version recommends.
+- Renamed "Custom memory allocation", "Custom Java arguments", "Custom environment variables", and "Custom Java installation" in instance settings to remove "Custom".
+- Width and height in instance window settings each have their own reset button.
+- Replaced the fade at the bottom of the settings sidebar with a divider line.
+- Improved stability of detecting when you've been kicked or removed from a shared instance.
+- Changes to shared instance reporting & moderation flows.
+
+## Fixed
+- Fixed extra space at the bottom of the app settings sidebar when no update is downloading.
+- Fixed issue where sometimes the app would not open due to a file system issue.
+- Fixed quick instance switcher resize action not persisting across app launches.
+- Fixed issue where doing a bulk update could break if a mod being updated now depended on a project which was already installed as an external file.
+- Fixed issue where the server icon would not show up in the cloud "Shared by" tooltip on the library page.
+- Fixed issue when using the browse page from an instance where going to a project's version page would have invalid filters applied.
+- Fixed issue when using the browse page from an instance where going to a project's version page would have an invalid page number applied.`,
+	},
+	{
+		date: `2026-11-11T20:21:02+00:00`,
+		product: 'web',
+		body: `## Added
+- Added "Use signed out" to keep your session active but view the site as if you were signed out.
+
+## Fixed
+- Fixed username taken error not being clear.`,
+	},
+	{
+		date: `2026-11-11T20:21:02+00:00`,
+		product: 'hosting',
+		body: `## Fixed
+- Fixed issue on mobile with the server panel settings modal being completely unusable.`,
+	},
+	{
+		date: `2026-11-05T14:54:12+00:00`,
+		product: 'app',
+		version: '0.23.1',
+		body: `## Fixed
+- Fixed issue with "Install to instance" not working via the browse page.`,
+	},
+	{
+		date: `2026-11-03T21:57:54+00:00`,
+		product: 'app',
+		version: '0.23.0',
+		body: `## Added
+- Shared instances you've joined but haven't installed on your device now appear on the Library page.
+- Install status and Owner filters on the Library page.
+- "Shared by" labels on shared instance cards in the Library page, showing who owns each one.
+- A "Hide from library" option in the instance menu and on the instance page.
+	- Hidden instances don't appear on the Library page or in the quick instance switcher.
+	- Hidden instances are listed under Settings > Behavior, where you can show them again.
+- Leave and Unpublish options for shared instances that aren't installed, including for several instances selected at once on the Library page.
+- A "Skip" option on the welcome screen's "Create an instance" button.
+
+## Changed
+- The instance page now checks for shared instance updates every minute and when the app regains focus.
+- Shared instance invite notifications now have a single "Review" button that opens the install preview. The invite is only accepted when you press Install.
+- A shared instance that can no longer be found now shows "Shared instance unavailable" and keeps your installed content linked.
+- Toggling content in the instance Content tab now applies immediately instead of locking the list.
+- Renamed "Show installation tasks" to "Show tasks" in the download manager.
+- Renamed the "Servers" breadcrumb to "Hosting".
+- Updated translations. Want to help translate Modrinth App? [Click here.](https://translate.modrinth.com/)
+- Improved load times for various project, shared instances and author icons across the app.
+- Reinstalling a shared instance you own now downloads the last version you pushed and shows a notice that changes you hadn't pushed aren't included.
+- The instance page now shows an "Update available" notice when you pushed changes to a shared instance from another Modrinth App installation.
+- Pushing an update to a shared instance is now blocked until you download a newer version that was pushed from another installation.
+
+## Removed
+- Removed the duplicate "Unpublish shared instance" controls from the Installation tab of instance settings. They remain in the Sharing tab.
+- Removed "Edit icon" tooltip from the Instance icon edit interaction as it made no sense.
+
+## Fixed
+- Fixed installing content ignoring the instance's update channel, so a release-only instance could receive a beta or alpha version.
+- Fixed \`.mrpack\` exports including \`.quilt\`, \`.cache\`, \`.bobby\`, \`.voxy\`, and \`.git\` folders.
+- Fixed freshly installed shared instances missing config files from the owner's first push.
+- Fixed "database is locked" errors while installing shared instances.
+- Fixed installs failing immediately with a rate limit error. They now wait up to 30 seconds for the limit to clear.
+- Fixed data not refreshing after switching back to the app window.
+- Fixed older project links losing their game version and loader filters when opened.
+- Fixed dropped skin files showing a generic error instead of the reason.
+- Fixed issue where installing some modpacks would cause a "Please verify and repair your instance" error.
+- Fixed issue with the "Export debug zip" action in Troubleshooting not working.
+- Fix "Unsupported content destination error" when installing some modpacks.`,
+	},
+	{
+		date: `2026-11-03T21:57:54+00:00`,
+		product: 'web',
+		body: `## Added
+- Added a one-time notification for Modrinth Hosting customers and former customers about the [Server Play](https://modrinth.com/news/article/server-play/) update.
+- Show a proper error message when user enters an invalid custom license name.
+
+## Changed
+- Server region tags on server project cards and pages now show a country flag, with the region name on hover.
+- Floating action bars, such as the project selection bar on the dashboard, are now narrower.
+- Updated translations. Want to help translate modrinth.com? [Click here.](https://translate.modrinth.com/)
+
+## Fixed
+- Fixed the ping tag on server project pages not showing when the ping is 0 ms.
+- Fixed truncation tooltips appearing on single-line labels that did not overflow.
+- Fixed issue where uploading a version where \`fabric.mod.json\` in \`.zip\` files incorrectly classifies it as a Fabric mod, even though Fabric mods must be \`.jar\``,
+	},
+	{
+		date: `2026-11-03T21:57:54+00:00`,
+		product: 'hosting',
+		body: `## Added
+- Play tab in the server panel. "Play server" opens Modrinth App straight into the server, and you can invite friends by Modrinth username or link, push updates to their instances, and download the player content as an \`.mrpack\`. [Read the blog post](https://modrinth.com/news/article/server-play/) for more information.
+- "Enabled for" column in the Content tab to choose whether each item is installed on the server, shared with players, or both.
+- One-time migration for existing modded servers, which backs up the server and reinstalls its content the first time you share it from the Play tab.
+- "Upload a CurseForge modpack" option when setting up or resetting a server, from a CurseForge link or file, with automatic server pack detection.
+- Mods, plugins, and data packs can now be chosen as the starting content when setting up or resetting a server, not only modpacks.
+- Environment filter on Discover when browsing content for a server, with "Player and server", "Server only", and "Player only" options.
+- Resource packs and shaders can now be installed to a server from Discover.
+- "Enabled for" and "Warnings" filters in the Content tab, including "Server-only content" and "Compatibility unknown".
+- Warning icon on content enabled somewhere it may not work, such as a client-only mod on the server.
+- Confirmation modal when enabling content on a side it isn't designed for, or disabling it on a side that needs it. Turn it off with "Warn about incompatible or required content" in the General tab.
+- Sort and filter options in the Modpack content modal.
+- Mods and plugins that aren't published on Modrinth now show the icon and version embedded in their file.
+- Update channel setting in the General tab of the server settings modal to choose whether beta and alpha versions are offered as updates.
+- Sharing tab in the server settings modal to view and revoke invite links, and to unpublish the shared instance.
+- The hostname field in the General tab now checks whether the subdomain is available as you type.
+- Prompt to push config changes to players after saving a file in the \`config\` folder on the Files tab.
+- Starting or restarting a server with unshared changes now offers to push the update first.
+- Activity log entries for enabling or disabling content on the server or for players, and for resetting world data.
+- Opening a project from a server's Discover page now carries the selected game version and loader to its Versions tab.
+
+## Changed
+- Hosting region names now name the city, such as "United States (Dallas)" instead of "Central North America".
+- Modpack uploads now show progress inside the setup modal instead of a separate progress modal.
+- Renamed "Re-install modpack" to "Reinstall modpack".
+- The Joined column in the Access tab now comes before Role and is the default sort.
+- Content tab toggles now apply immediately instead of locking the list while saving.
+- Backup slot cards subtext has changed to be easier to understand what the types are, and when an automatic backup will occur.
+- Updated translations. Want to help translate Modrinth Hosting? [Click here.](https://translate.modrinth.com/)
+
+## Removed
+- Removed "Install CurseForge pack" from the Files tab upload menu. CurseForge packs are now installed from the setup and reset flows.
+- Removed "Edit icon" tooltip from the server icon edit interaction as it made no sense.
+
+## Fixed
+- Fixed the server icon flashing whenever server details refreshed.
+- Fixed "Reset icon" erroring on servers without a custom icon.
+- Fixed Start and Restart sending duplicate requests when clicked repeatedly. The button now shows "Starting server..." while waiting.
+- Fixed the console and statistics not reconnecting after a dropped connection once the session token had expired.
+- Fixed every selected project on Discover showing as installing when only one was.
+- Fixed issue with backup counters being incorrect with what was actually stored on the backend.`,
+	},
+	{
 		date: `2026-10-29T14:44:43+00:00`,
 		product: 'app',
 		version: '0.22.1',
@@ -3140,7 +3478,7 @@ const VERSIONS: VersionEntry[] = [
 		product: 'app',
 		version: '0.10.16',
 		body: `## Security fixes
-- Fixed a security vulnerability with .mrpack import zip parsing.
+- Fixed a security vulnerability with .mrpack import zip parsing. Thanks to [Thinkseal](https://github.com/Thinkseal) for reporting this.
 
 ## Improvements
 - Fixed stacking multiple instance wrapper commands.

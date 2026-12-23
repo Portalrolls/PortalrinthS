@@ -68,6 +68,8 @@
 import { CheckIcon, DropdownIcon, SearchIcon } from '@modrinth/assets'
 import { computed, ref } from 'vue'
 
+import { createSearchMatcher } from '#ui/utils/search-text'
+
 import { Button, TeleportPopoutMenu } from './buttons'
 import Input from './inputs/Input.vue'
 import ScrollablePanel from './ScrollablePanel.vue'
@@ -123,11 +125,8 @@ const manyValues = computed({
 })
 
 const filteredOptions = computed(() => {
-	return props.options.filter(
-		(x) =>
-			!searchQuery.value ||
-			getOptionLabel(x).toLowerCase().includes(searchQuery.value.toLowerCase()),
-	)
+	const matchesQuery = createSearchMatcher(searchQuery.value)
+	return props.options.filter((option) => matchesQuery(getOptionLabel(option)))
 })
 
 defineOptions({

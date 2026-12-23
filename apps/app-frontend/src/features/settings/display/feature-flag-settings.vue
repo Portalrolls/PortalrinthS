@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { SearchIcon } from '@modrinth/assets'
-import { Button, defineMessages, Input, Toggle, useVIntl } from '@modrinth/ui'
+import {
+	alternateSearchLayout,
+	Button,
+	defineMessages,
+	Input,
+	Toggle,
+	useVIntl,
+} from '@modrinth/ui'
 import Fuse from 'fuse.js'
 import { computed, ref, watch } from 'vue'
 
@@ -39,7 +46,15 @@ const filteredFlags = computed(() => {
 	if (!searchQuery.value.trim()) {
 		return allFlags.value
 	}
-	return fuse.value.search(searchQuery.value).map((result) => result.item)
+	const query = searchQuery.value.trim()
+	const alternate = alternateSearchLayout(query)
+	return [
+		...new Set(
+			[query, ...(alternate ? [alternate] : [])].flatMap((text) =>
+				fuse.value.search(text).map(({ item }) => item),
+			),
+		),
+	]
 })
 
 function setFeatureFlag(key: FeatureFlag, value: boolean) {

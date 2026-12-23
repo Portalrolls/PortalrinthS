@@ -1,13 +1,18 @@
 //! Theseus settings management interface
 
-use crate::ErrorKind;
-use anyhow::bail;
-
-pub use crate::state::content_store::{StoreUsage, StoreVerification};
+pub use crate::state::content_store::StoreUsage;
 pub use crate::{
     State,
-    state::{Hooks, MemorySettings, Settings, WindowSize},
+    state::{
+        Hooks, MemorySettings, SandboxMode, SandboxSettings, Settings,
+        WindowSize,
+    },
 };
+
+/// Why sandboxing can't be set up on this system, or [`None`] if it's available.
+pub async fn sandbox_unavailable_reason() -> crate::Result<Option<String>> {
+    Ok(State::get().await?.sandbox_env.as_ref().err().cloned())
+}
 
 pub async fn store_usage() -> crate::Result<StoreUsage> {
     let state = State::get().await?;
@@ -27,38 +32,8 @@ pub async fn store_set_cache_limit(bytes: u64) -> crate::Result<()> {
         .await
 }
 
-pub async fn store_verify(repair: bool) -> crate::Result<StoreVerification> {
-    let state = State::get().await?;
-    state.content_store.verify(&state, repair).await
-}
-
-pub async fn store_verify_with_progress(
-    repair: bool,
-    on_progress: &(dyn Fn(u64, u64) + Send + Sync),
-) -> crate::Result<StoreVerification> {
-    let state = State::get().await?;
-    if repair {
-        let processes = state.process_manager.get_all();
-        for process in &processes {
-            state.process_manager.kill(process.uuid).await?;
-        }
-        let deadline =
-            tokio::time::Instant::now() + std::time::Duration::from_secs(10);
-        while state.process_manager.get_all().iter().any(|running| {
-            processes.iter().any(|process| process.uuid == running.uuid)
-        }) {
-            if tokio::time::Instant::now() >= deadline {
-                bail!(ErrorKind::InputError(
-                    "timed out closing running instances".into(),
-                ));
-            }
-            tokio::time::sleep(std::time::Duration::from_millis(50)).await;
-        }
-    }
-    state
-        .content_store
-        .verify_with_progress(&state, repair, on_progress)
-        .await
+pub async fn default_app_directory() -> crate::Result<std::path::PathBuf> {
+    Ok(State::get().await?.directories.settings_dir.clone())
 }
 
 /// Gets entire settings
@@ -105,6 +80,21 @@ pub async fn set(settings: Settings) -> crate::Result<()> {
             false
         };
     settings.update(&state.pool).await?;
+
+    if !settings.telemetry {
+        if let Some(analytics) = &state.analytics {
+            analytics.opt_out();
+        }
+        crate::state::app_analytics::sync_installation_id(&state.pool, false)
+            .await?;
+    } else if !current_settings.telemetry
+        && let Some(installation_id) =
+            crate::state::app_analytics::sync_installation_id(&state.pool, true)
+                .await?
+        && let Some(analytics) = &state.analytics
+    {
+        analytics.opt_in(installation_id);
+    }
 
     if shared_fullscreen_changed {
         let result =

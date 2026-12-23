@@ -17,9 +17,11 @@ export interface ModerationQueue {
 	history: string[]
 	activeProjectId: string | null
 	lastUpdated: Date
+	skipProcessedIds?: boolean
 }
 
 export type LockStatusResponse = Labrinth.Moderation.Internal.LockStatusResponse
+export type LocksStatusResponse = Labrinth.Moderation.Internal.LocksStatusResponse
 
 export interface ModerationQueueService {
 	currentQueue: ModerationQueue
@@ -32,7 +34,7 @@ export interface ModerationQueueService {
 	hasSkipped: boolean
 	progress: number
 
-	setQueue(projectIds: string[]): Promise<void>
+	setQueue(projectIds: string[], skipProcessedIds?: boolean): Promise<void>
 	completeProject(projectId: string): Promise<boolean>
 	deferProject(projectId: string): Promise<boolean>
 	excludeProject(projectId: string): Promise<boolean>
@@ -42,6 +44,7 @@ export interface ModerationQueueService {
 	visitProject(projectId: string, back?: boolean): Promise<void>
 
 	checkLock(projectId: string, throwOnError?: boolean): Promise<LockStatusResponse>
+	checkLocks(throwOnError?: boolean): Promise<LocksStatusResponse>
 }
 
 const EMPTY_QUEUE: ModerationQueue = {
@@ -53,6 +56,7 @@ const EMPTY_QUEUE: ModerationQueue = {
 	history: [],
 	activeProjectId: null,
 	lastUpdated: new Date(),
+	skipProcessedIds: false,
 }
 
 function createEmptyQueue(): ModerationQueue {
@@ -94,6 +98,7 @@ function sanitizeQueue(raw: PersistedModerationQueueState['currentQueue']): Mode
 		history: (raw.history ?? []).filter((id): id is string => typeof id === 'string'),
 		activeProjectId: typeof raw.activeProjectId === 'string' ? raw.activeProjectId : null,
 		lastUpdated: Number.isNaN(lastUpdated.getTime()) ? new Date() : lastUpdated,
+		skipProcessedIds: raw.skipProcessedIds,
 	}
 }
 
@@ -113,6 +118,7 @@ function persistedPayload(
 			history: [...queue.history],
 			activeProjectId: queue.activeProjectId,
 			lastUpdated: queue.lastUpdated.toISOString(),
+			skipProcessedIds: queue.skipProcessedIds,
 		},
 		isQueueMode,
 	}
@@ -173,7 +179,7 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 		return result
 	}
 
-	function setQueueState(items: string[]) {
+	function setQueueState(items: string[], skipProcessedIds?: boolean = null) {
 		isQueueMode.value = true
 		currentQueue.value = {
 			projectOrder: [...items],
@@ -184,12 +190,13 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 			history: [],
 			activeProjectId: null,
 			lastUpdated: new Date(),
+			skipProcessedIds: skipProcessedIds,
 		}
 	}
 
-	async function setQueue(projectIds: string[]): Promise<void> {
+	async function setQueue(projectIds: string[], skipProcessedIds?: boolean = null): Promise<void> {
 		await withMutation(() => {
-			setQueueState(projectIds)
+			setQueueState(projectIds, skipProcessedIds)
 		})
 	}
 
@@ -257,7 +264,10 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 	async function startSkippedReview(): Promise<void> {
 		await withMutation(() => {
 			const skipped = new Set(currentQueue.value.skipped)
-			setQueueState(currentQueue.value.projectOrder.filter((id) => skipped.has(id)))
+			setQueueState(
+				currentQueue.value.projectOrder.filter((id) => skipped.has(id)),
+				currentQueue.value.skipProcessedIds,
+			)
 		})
 	}
 
@@ -285,6 +295,18 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 		}
 	}
 
+	async function checkLocks(throwOnError = false): Promise<LocksStatusResponse> {
+		await ready
+
+		try {
+			return await client.labrinth.moderation_internal.checkLocks()
+		} catch (error) {
+			console.error('Failed to check moderation locks:', error)
+			if (throwOnError) throw error
+			return {}
+		}
+	}
+
 	return proxyRefs({
 		currentQueue,
 		isQueueMode,
@@ -306,6 +328,7 @@ function createModerationQueueState(client: AbstractModrinthClient = injectModri
 		visitProject,
 
 		checkLock,
+		checkLocks,
 	}) as ModerationQueueService
 }
 

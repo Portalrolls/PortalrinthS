@@ -17,9 +17,6 @@
   "app.action-bar.install.copied-details": {
     "message": "Kopioitu"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Kopioi tiedot"
-  },
   "app.action-bar.install.dismiss": {
     "message": "Hylkää"
   },
@@ -206,6 +203,21 @@
   "app.behavior-settings.content.title": {
     "message": "Koti ja sisältö"
   },
+  "app.behavior-settings.hidden-instances.description": {
+    "message": "Tällä laitteella kirjastosta piilotetut instanssit. Piilotetut instanssit eivät synkronoidu Modrinth-tilisi kanssa."
+  },
+  "app.behavior-settings.hidden-instances.empty": {
+    "message": "Et ole vielä piilottanut yhtään instanssia."
+  },
+  "app.behavior-settings.hidden-instances.more-options": {
+    "message": "Lisää vaihtoehtoja"
+  },
+  "app.behavior-settings.hidden-instances.not-installed": {
+    "message": "Ei asennettu"
+  },
+  "app.behavior-settings.hidden-instances.title": {
+    "message": "Piilotetut instanssit"
+  },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "Tuo Modrinth -ohjelma etualalle, kun Minecraft sulkeutuu."
   },
@@ -302,8 +314,17 @@
   "app.content.sync-resource-packs-disabled": {
     "message": "Laita ensin resurssipakettien synkronointi päälle ohjelman asetuksissa."
   },
+  "app.debug-export.canceling": {
+    "message": "Peruutetaan vienti…"
+  },
+  "app.debug-export.exporting": {
+    "message": "Viedään..."
+  },
   "app.debug-export.finishing": {
     "message": "Viimeistellään..."
+  },
+  "app.debug-export.preparing": {
+    "message": "Valmistellaan tiedostoja..."
   },
   "app.download-manager.active": {
     "message": "Aktiivinen"
@@ -332,17 +353,11 @@
   "app.download-manager.duplicated-instance": {
     "message": "Monistettu instanssi"
   },
-  "app.download-manager.empty": {
-    "message": "Ei suoritettavia asennustehtäviä"
-  },
   "app.download-manager.estimated-rate": {
     "message": "Arvioitu latausnopeus"
   },
   "app.download-manager.eta": {
     "message": "Arvioitu järjellä oleva latausaika"
-  },
-  "app.download-manager.hide": {
-    "message": "Piilota asennustehtävät"
   },
   "app.download-manager.imported-instance": {
     "message": "Tuodut instanssit"
@@ -377,17 +392,11 @@
   "app.download-manager.shared-instance-update": {
     "message": "Jaetun instanssin päivitys"
   },
-  "app.download-manager.show": {
-    "message": "Näytä asennustehtävät"
-  },
   "app.download-manager.tasks": {
     "message": "Tehtävät"
   },
   "app.download-manager.title": {
     "message": "Latausten hallinta"
-  },
-  "app.download-manager.verifying": {
-    "message": "Tarkistetaan"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Avaa varmuuskopiokansio"
@@ -418,6 +427,66 @@
   },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
+  },
+  "app.features-settings.instance-pages.title": {
+    "message": "Instanssit"
+  },
+  "app.features-settings.play-page.title": {
+    "message": "Pelaa -sivu"
+  },
+  "app.features-settings.quick-instances.description": {
+    "message": "Valitse, miten monta äskettäistä instanssia näytetään vasemmassa sivupaneelissa. Voit myös säätää tätä vetämällä paneelin jakajaa."
+  },
+  "app.features-settings.quick-instances.title": {
+    "message": "Pikainstanssit sivupaneelissa"
+  },
+  "app.features-settings.show-all-screenshots.description": {
+    "message": "Lisää nappi vasemmassa sivupaneelissa näyttökuvavalikkoon, josta näet kaikkien instanssien näyttökuvat."
+  },
+  "app.features-settings.show-all-screenshots.title": {
+    "message": "Näytä kaikki näyttökuvat sivupaneelissa"
+  },
+  "app.features-settings.show-files-tab.title": {
+    "message": "Näytä tiedostot -välilehti instansseissa"
+  },
+  "app.features-settings.show-jump-in.description": {
+    "message": "Näytä äskettäin pelatut maailmat ja instanssit Pelaa -sivun alussa."
+  },
+  "app.features-settings.show-jump-in.title": {
+    "message": "Näytä Hyppää sisään -osio"
+  },
+  "app.features-settings.show-screenshots-tab.title": {
+    "message": "Näytä Näyttökuvat -välilehti instansseissa"
+  },
+  "app.features-settings.show-skin-selector.description": {
+    "message": "Lisää nappi vasempaan sivupaneeliin, joka avaa ulkoasumuokkaajan."
+  },
+  "app.features-settings.show-skin-selector.title": {
+    "message": "Näytä ulkoasumuokkaaja sivupaneelissa"
+  },
+  "app.features-settings.show-worlds-tab.title": {
+    "message": "Näytä Maailmat -välilehti instansseissa"
+  },
+  "app.features-settings.sidebar.title": {
+    "message": "Sivupaneeli"
+  },
+  "app.features-settings.sync-across-devices.description": {
+    "message": "Käytä näitä asetuksia kaikkialla, missä olet kirjautuneena. Laita tämä pois päältä pitääksesi erilliset asetukset tällä laitteella."
+  },
+  "app.features-settings.sync-across-devices.signed-out-tooltip": {
+    "message": "Kirjaudu sisään Modrinth -tilillä synkronoidaksesi asetukset."
+  },
+  "app.features-settings.sync-across-devices.title": {
+    "message": "Synkronoi asetukset laitteiden välillä"
+  },
+  "app.file-download.canceling": {
+    "message": "Peruutetaan latausta..."
+  },
+  "app.file-download.preparing": {
+    "message": "Valmistellaan latausta..."
+  },
+  "app.file-download.waiting": {
+    "message": "Odotetaan palvelinta..."
   },
   "app.home.jump-back-in.actions.label": {
     "message": "Instanssin toiminnot"
@@ -713,12 +782,6 @@
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Väärä tili"
   },
-  "app.instance.share.members.empty": {
-    "message": "Kukaan ei ole liittynyt vielä"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "Mikään käyttäjä ei vastaa suodattimia."
-  },
   "app.instance.share.remove-user-modal.effect-access": {
     "message": "Hän ei enää saa päivityksiä tästä jaetusta instanssista"
   },
@@ -838,9 +901,6 @@
   },
   "app.java-detection.selected": {
     "message": "Valittu"
-  },
-  "app.java-selector.already-installed": {
-    "message": "On jo asennettu"
   },
   "app.java-selector.installing": {
     "message": "Asennetaan..."
@@ -1474,5 +1534,8 @@
   },
   "search.filter.locked.server-environment.title": {
     "message": "Voit lisätä vain paikallisia modeja palvelin instanssiin"
+  },
+  "app.java-selector.already-installed": {
+    "message": "On jo asennettu"
   }
 }

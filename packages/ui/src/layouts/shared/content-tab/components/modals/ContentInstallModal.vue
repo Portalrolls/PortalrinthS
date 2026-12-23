@@ -304,6 +304,7 @@ import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { injectFilePicker } from '#ui/providers'
 import { commonMessages } from '#ui/utils/common-messages'
 import { formatLoaderLabel } from '#ui/utils/loaders'
+import { createSearchMatcher } from '#ui/utils/search-text'
 
 const { formatMessage } = useVIntl()
 
@@ -460,8 +461,8 @@ const filteredInstances = computed(() => {
 	let list = props.instances
 	if (hideUninstallable.value) list = list.filter((i) => i.compatible && !i.installed)
 	if (searchFilter.value) {
-		const query = searchFilter.value.toLowerCase()
-		list = list.filter((i) => i.name.toLowerCase().includes(query))
+		const matches = createSearchMatcher(searchFilter.value)
+		list = list.filter((instance) => matches(instance.name))
 	}
 	const score = (i: ContentInstallInstance) => (!i.compatible ? 2 : i.installed ? 1 : 0)
 	return list.slice().sort((a, b) => {

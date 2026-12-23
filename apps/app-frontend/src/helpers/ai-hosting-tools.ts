@@ -156,11 +156,36 @@ function sanitizeBuildCommand(command: string): string {
 }
 
 function parseCommands(raw: string, limit: number) {
+	// Models occasionally emit the launcher's argument separator "::" between
+	// Minecraft commands instead of the documented ";;". Split only when the
+	// following token is a command verb, so namespace ids and block states stay intact.
 	return raw
-		.split(/;;|\n/)
+		.split(/;;|\n|::(?=\s*\/?(?:setblock|fill|clone|summon)\b)/i)
 		.map((command) => sanitizeBuildCommand(command.trim().replace(/^\//, '')))
 		.filter(Boolean)
 		.slice(0, limit)
+}
+
+function validateBuildCommand(command: string): string | null {
+	const tokens = command.trim().split(/\s+/)
+	const verb = tokens[0]?.toLowerCase()
+	if (verb === 'setblock') {
+		if (tokens.length < 5 || !/^-?\d+$/.test(tokens[1]) || !/^-?\d+$/.test(tokens[2]) || !/^-?\d+$/.test(tokens[3]))
+			return `Некорректный setblock: ожидается «setblock x y z namespace:block [states] [режим]», получено: ${command.slice(0, 180)}`
+		if (!/^(?:[a-z0-9_.-]+:)?[a-z0-9_./-]+(?:\[[a-z0-9_.,=!_-]+\])?$/.test(tokens[4]))
+			return `Некорректный id блока или block state в setblock: «${tokens[4]}». Команда не отправлена.`
+		if (tokens.length > 6 && !['replace', 'keep', 'destroy'].includes(tokens[5].toLowerCase()))
+			return `Неизвестный режим setblock «${tokens[5]}». Команда не отправлена.`
+		return null
+	}
+	if (verb === 'fill') {
+		if (tokens.length < 8 || tokens.slice(1, 7).some((value) => !/^-?\d+$/.test(value)))
+			return `Некорректный fill: ожидаются шесть целых координат и id блока. Команда не отправлена: ${command.slice(0, 180)}`
+		if (!/^(?:[a-z0-9_.-]+:)?[a-z0-9_./-]+(?:\[[a-z0-9_.,=!_-]+\])?$/.test(tokens[7]))
+			return `Некорректный id блока в fill: «${tokens[7]}». Команда не отправлена.`
+		return null
+	}
+	return null
 }
 
 /** Console lines carry a «[12:00:00 INFO]: » head; the model needs only the text. */
@@ -666,12 +691,14 @@ registerAiToolHandler(async (tool, args) => {
 			const [target, raw] = splitArgs(args)
 			const server = await resolveServer(target)
 			if (typeof server === 'string') return server
-			const commands = parseCommands(raw, 600)
+			const commands = parseCommands(raw, 20)
 			if (commands.length === 0)
-				return 'Нет команд. Формат: <<hosting_build|сервер::setblock x y z блок;;fill …>>.'
+				return 'Нет команд. Формат: <<hosting_build|сервер::setblock x y z блок;;setblock …>>.'
 			if (server.status !== 'running') return notRunning(server)
-			noteAgentThought(`Строю на «${server.name}»: ${commands.length} команд`)
-			const answer = (await runCommands(server, commands, commands.length > 60 ? 20 : 45)).map(
+			const invalid = commands.map(validateBuildCommand).find(Boolean)
+			if (invalid) return `Стройка остановлена до отправки: ${invalid} Разделяй команды через ;; или пиши каждую с новой строки. Одна команда — один setblock/fill.`
+			noteAgentThought(`Строю на «${server.name}»: ${commands.length} команд (пачка до 20)`)
+			const answer = (await runCommands(server, commands, 120)).map(
 				stripHead,
 			)
 			const errors = answer.filter((line) => COMMAND_ERROR_RE.test(line))

@@ -5,6 +5,7 @@ The generator reuses models, upstream schemas, and shared utilities from the `mo
 # Architecture
 
 The general flow of the metadata service is:
+
 - Import
   - Download metadata and manifests from upstream sources (Mojang, Fabric, NeoForge, etc.), and save them into storage as raw JSON blobs.
   - Take the JSON blobs and extract structured information out of them, useful for our purposes, and save that in our database.
@@ -18,6 +19,7 @@ The general flow of the metadata service is:
   - Historical catalogs can contribute versions absent from newer catalogs. Raw import history is retained, while selected structured metadata can be replaced when upstream information changes.
 
 This means that:
+
 - Every time we import, we save the source manifests that we download - from this, we can derive any information that we want without needing to query the upstreams again.
 - We have a historical record of all upstream manifests - if an upstream goes down, we're not affected and can keep using old information until it's back up.
 - Imports and exports can be rerun. This does not guarantee that overlapping runs are safe; run them sequentially.
@@ -56,6 +58,7 @@ Forge and NeoForge (henceforth Forgelike) store much of their important info in 
 ## Fabric and Quilt
 
 Fabric's and Quilt's manifests contain (among other things) two fields:
+
 - `game`, a list of Minecraft game versions, like `26.4-snapshot-2`
 - `loader`, a list of Fabric loader versions, like `0.19.5`
 

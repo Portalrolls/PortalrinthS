@@ -202,7 +202,25 @@ function handleSort(column: ContentCardTableSortColumn) {
 		:data-glass-kind="liquidGlassActive ? 'card' : undefined"
 		:class="[flat ? '' : 'rounded-[20px]', isStuck || hideHeader ? 'border-t-0' : '']"
 	>
-		<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.13" :optics="{ dispersion: 0.06, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0, cursorLight: false }" :swell="false" :pull="false" />
+		<GlassLayer
+			v-if="liquidGlassActive"
+			material="tinted"
+			:tint="0.13"
+			:optics="{
+				dispersion: 0.06,
+				mirror: 0,
+				reflection: 0,
+				rim: 0,
+				fresnel: 0,
+				inner: 0,
+				caustic: 0,
+				borderAlpha: 0,
+				outlineAlpha: 0,
+				cursorLight: false,
+			}"
+			:swell="false"
+			:pull="false"
+		/>
 		<div
 			v-if="!hideHeader"
 			ref="stickyHeaderRef"

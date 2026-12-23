@@ -80,8 +80,19 @@ export function renderDocsPage(language = 'en') {
 	const t = translator(language)
 	return page({
 		language,
-		title: t('Plugin Documentation', 'Документация по плагинам', 'Документація плагінів', 'Plugin-Dokumentation') + ' — Noctrinth',
-		description: t('Develop and publish plugins for Noctrinth.', 'Создание и публикация плагинов для Noctrinth.', 'Створення й публікація плагінів для Noctrinth.', 'Plugins für Noctrinth entwickeln und veröffentlichen.'),
+		title:
+			t(
+				'Plugin Documentation',
+				'Документация по плагинам',
+				'Документація плагінів',
+				'Plugin-Dokumentation',
+			) + ' — Noctrinth',
+		description: t(
+			'Develop and publish plugins for Noctrinth.',
+			'Создание и публикация плагинов для Noctrinth.',
+			'Створення й публікація плагінів для Noctrinth.',
+			'Plugins für Noctrinth entwickeln und veröffentlichen.',
+		),
 		prefix: '../',
 		current: 'docs',
 		css: DOCS_CSS,

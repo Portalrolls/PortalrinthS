@@ -68,7 +68,7 @@ function thumbnailUrl(article, prefix, language) {
 
 /** A card the way Modrinth's NewsArticleCard draws one. */
 export function articleCard(article, prefix, language = 'en') {
-	const text = field => escapeHtml(article[language]?.[field] || article.en[field])
+	const text = (field) => escapeHtml(article[language]?.[field] || article.en[field])
 	return `
 		<a class="news-card" href="${prefix}news/article/${article.slug}/">
 			<article>

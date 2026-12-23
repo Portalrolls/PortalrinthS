@@ -16,7 +16,14 @@
 		:data-glass-kind="liquidGlassActive ? 'icon' : undefined"
 		:data-glass-filled-icon="liquidGlassActive && liquidGlassFilledIcons ? '' : undefined"
 	>
-		<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.18" :blur="2" :optics="{ dispersion: 0.2, frostMix: 0.74, saturation: 1.5 }" pull />
+		<GlassLayer
+			v-if="liquidGlassActive"
+			material="clear"
+			:tint="0.18"
+			:blur="2"
+			:optics="{ dispersion: 0.2, frostMix: 0.74, saturation: 1.5 }"
+			pull
+		/>
 		<slot />
 	</component>
 </template>
@@ -24,7 +31,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { GlassLayer } from '@modrinth/ui/src/vendor/liquid-glass/glass-layer'
-import { liquidGlassActive, liquidGlassFilledIcons } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
+import {
+	liquidGlassActive,
+	liquidGlassFilledIcons,
+} from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
 import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import { RouterLink, useRoute } from 'vue-router'
 
@@ -98,14 +108,17 @@ defineOptions({
 	}
 }
 
- .router-link-active,
+.router-link-active,
 .subpage-active {
 	color: var(--color-button-text-selected);
 	background-color: color-mix(in srgb, var(--color-brand) 22%, transparent);
 
 	&::before {
 		background: var(--brand-gradient-button, var(--color-button-bg-selected));
-		border-color: var(--brand-gradient-border, color-mix(in srgb, var(--color-brand) 42%, transparent));
+		border-color: var(
+			--brand-gradient-border,
+			color-mix(in srgb, var(--color-brand) 42%, transparent)
+		);
 		opacity: 1;
 		scale: 1;
 		box-shadow:

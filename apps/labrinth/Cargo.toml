@@ -26,17 +26,17 @@ ariadne = { workspace = true }
 async-minecraft-ping = { workspace = true, features = ["srv"] }
 async-stripe = { workspace = true }
 async-stripe-core = { workspace = true, features = [
-  "charge",
-  "customer",
-  "payment_intent",
-  "refund",
-  "serialize",
-  "setup_intent",
+	"charge",
+	"customer",
+	"payment_intent",
+	"refund",
+	"serialize",
+	"setup_intent",
 ] }
 async-stripe-payment = { workspace = true, features = [
-  "confirmation_token",
-  "payment_method",
-  "serialize",
+	"confirmation_token",
+	"payment_method",
+	"serialize",
 ] }
 async-stripe-shared = { workspace = true, features = ["deserialize", "serialize"] }
 async-stripe-types = { workspace = true, features = ["deserialize", "serialize"] }
@@ -72,21 +72,21 @@ humansize = { workspace = true }
 hyper-rustls = { workspace = true }
 hyper-util = { workspace = true }
 image = { workspace = true, features = [
-  "avif",
-  "bmp",
-  "dds",
-  "exr",
-  "ff",
-  "gif",
-  "hdr",
-  "ico",
-  "jpeg",
-  "png",
-  "pnm",
-  "qoi",
-  "tga",
-  "tiff",
-  "webp",
+	"avif",
+	"bmp",
+	"dds",
+	"exr",
+	"ff",
+	"gif",
+	"hdr",
+	"ico",
+	"jpeg",
+	"png",
+	"pnm",
+	"qoi",
+	"tga",
+	"tiff",
+	"webp",
 ] }
 itertools = { workspace = true }
 json-patch = { workspace = true }
@@ -118,11 +118,11 @@ rhai-url = { workspace = true }
 rust_decimal = { workspace = true, features = ["serde-with-float", "serde-with-str"] }
 rust_iso3166 = { workspace = true }
 rustls = { workspace = true, features = [
-  "aws_lc_rs",
-  "logging",
-  "prefer-post-quantum",
-  "std",
-  "tls12",
+	"aws_lc_rs",
+	"logging",
+	"prefer-post-quantum",
+	"std",
+	"tls12",
 ] }
 rustrict = { workspace = true }
 rusty-money = { workspace = true }
@@ -138,15 +138,15 @@ sha2 = { workspace = true }
 smallvec = { workspace = true }
 spdx = { workspace = true, features = ["text"] }
 sqlx = { workspace = true, features = [
-  "chrono",
-  "json",
-  "macros",
-  "migrate",
-  "postgres",
-  "runtime-tokio",
-  "rust_decimal",
-  "tls-rustls-aws-lc-rs",
-  "uuid",
+	"chrono",
+	"json",
+	"macros",
+	"migrate",
+	"postgres",
+	"runtime-tokio",
+	"rust_decimal",
+	"tls-rustls-aws-lc-rs",
+	"uuid",
 ] }
 sqlx-tracing = { workspace = true, features = ["postgres"] }
 strum = { workspace = true, features = ["derive"] }
@@ -172,8 +172,8 @@ utoipa-actix-web = { workspace = true }
 uuid = { workspace = true, features = ["fast-rng", "serde", "v4", "v7"] }
 validator = { workspace = true, features = ["derive"] }
 webauthn-rs = { workspace = true, features = [
-  "conditional-ui",
-  "danger-allow-state-serialisation",
+	"conditional-ui",
+	"danger-allow-state-serialisation",
 ] }
 webauthn-rs-proto = { workspace = true }
 webp = { workspace = true }
@@ -196,8 +196,8 @@ iana-time-zone = { workspace = true }
 jemalloc_pprof = { workspace = true, features = ["flamegraph"] }
 tikv-jemalloc-ctl = { workspace = true, features = ["stats"] }
 tikv-jemallocator = { workspace = true, features = [
-  "profiling",
-  "unprefixed_malloc_on_supported_platforms",
+	"profiling",
+	"unprefixed_malloc_on_supported_platforms",
 ] }
 
 [features]

@@ -19,12 +19,12 @@ async-tungstenite = { workspace = true, features = ["tokio-runtime", "tokio-rust
 async-walkdir = { workspace = true }
 # Noctrinth's own: the CurseForge pack installer reads zips with it.
 async_zip = { workspace = true, features = [
-  "bzip2",
-  "chrono",
-  "deflate",
-  "deflate64",
-  "tokio-fs",
-  "zstd",
+	"bzip2",
+	"chrono",
+	"deflate",
+	"deflate64",
+	"tokio-fs",
+	"zstd",
 ] }
 base64 = { workspace = true }
 bon = { workspace = true }
@@ -77,17 +77,17 @@ rand = { workspace = true }
 md-5 = { workspace = true }
 regex = { workspace = true }
 reqwest = { workspace = true, features = [
-  "brotli",
-  "charset",
-  "deflate",
-  "gzip",
-  "http2",
-  "json",
-  "multipart",
-  "rustls-no-provider",
-  "socks",
-  "stream",
-  "system-proxy",
+	"brotli",
+	"charset",
+	"deflate",
+	"gzip",
+	"http2",
+	"json",
+	"multipart",
+	"rustls-no-provider",
+	"socks",
+	"stream",
+	"system-proxy",
 ] }
 rgb = { workspace = true }
 rustls = { workspace = true, features = ["logging", "ring", "std", "tls12"] }
@@ -102,12 +102,12 @@ sha1_smol = { workspace = true }
 sha2 = { workspace = true }
 shlex = { workspace = true }
 sqlx = { workspace = true, features = [
-  "json",
-  "macros",
-  "migrate",
-  "runtime-tokio",
-  "sqlite",
-  "uuid",
+	"json",
+	"macros",
+	"migrate",
+	"runtime-tokio",
+	"sqlite",
+	"uuid",
 ] }
 sysinfo = { workspace = true, features = ["disk", "system"] }
 tar = { workspace = true }
@@ -115,13 +115,13 @@ tauri = { workspace = true, features = ["unstable"], optional = true }
 tempfile = { workspace = true }
 thiserror = { workspace = true }
 tokio = { workspace = true, features = [
-  "fs",
-  "io-util",
-  "macros",
-  "net",
-  "process",
-  "sync",
-  "time",
+	"fs",
+	"io-util",
+	"macros",
+	"net",
+	"process",
+	"sync",
+	"time",
 ] }
 tokio-util = { workspace = true, features = ["compat", "io", "io-util", "time"] }
 toml = { workspace = true }
@@ -129,9 +129,9 @@ tracing = { workspace = true }
 tracing-error = { workspace = true }
 tracing-subscriber = { workspace = true, features = ["chrono", "env-filter"] }
 ts-rs = { workspace = true, features = [
-  "chrono-impl",
-  "no-serde-warnings",
-  "uuid-impl",
+	"chrono-impl",
+	"no-serde-warnings",
+	"uuid-impl",
 ], optional = true }
 url = { workspace = true, features = ["serde"] }
 urlencoding = { workspace = true }

@@ -1,267 +1,285 @@
 <template>
-        <slot name="modals" />
-        <FileUnsavedChangesModal ref="unsavedChangesModal" />
-        <FileCreateItemModal ref="createItemModal" :type="newItemType" @create="handleCreateNewItem" />
-        <FileCreateZipModal
-                ref="createZipModal"
-                :parent="ctx.currentPath.value"
-                :stat-file="ctx.statFile"
-                @create="handleZipSelection"
-        />
-        <FileUploadConflictModal ref="uploadConflictModal" @proceed="handleExtractConfirm" />
-        <FileUploadZipUrlModal
-                v-if="ctx.showInstallFromUrl"
-                ref="uploadZipUrlModal"
-                :disabled="isBusy"
-                :disabled-tooltip="busyTooltip"
-        />
-        <FileRenameItemModal ref="renameItemModal" :item="selectedItem" @rename="handleRenameItem" />
-        <FileMoveItemModal
-                ref="moveItemModal"
-                :item="selectedItem"
-                :current-path="ctx.currentPath.value"
-                :item-count="moveBarItems?.length ?? 1"
-                @move="handleMoveItem"
-        />
-        <FileMoveToInstanceModal
-                ref="moveInstanceModal"
-                :instances="ctx.transferInstances?.value ?? []"
-                :item-count="moveBarItems?.length ?? 0"
-                @move="handleMoveToInstance"
-        />
-        <FileDeleteItemModal ref="deleteItemModal" :item="selectedItem" @delete="handleDeleteItem" />
-        <ContextMenu ref="contextMenuRef" :label="formatMessage(commonMessages.actionsLabel)" />
-        <div v-if="!(ctx.loading.value && items.length === 0)" class="contents">
-                <div class="relative flex w-full flex-col">
-                        <div class="relative isolate flex w-full flex-col gap-4">
-                                <FileNavbar
-                                        :breadcrumbs="breadcrumbSegments"
-                                        :is-editing="isEditing"
-                                        :editing-file-name="ctx.editingFile.value?.name"
-                                        :editing-file-path="ctx.editingFile.value?.path"
-                                        :is-editing-image="fileEditorRef?.isEditingImage"
-                                        :is-editor-find-open="fileEditorRef?.isFindOpen"
-                                        :search-query="searchQuery"
-                                        :show-refresh-button="showRefreshButton"
-                                        :show-install-from-url="ctx.showInstallFromUrl"
-                                        :base-id="baseId"
-                                        :disabled="isBusy"
-                                        :disabled-tooltip="busyTooltip"
-                                        :browse-only="ctx.browseOnly"
-                                        @navigate="navigateToSegment"
-                                        @navigate-home="() => navigateToSegment(-1)"
-                                        @prefetch-home="handlePrefetchHome"
-                                        @update:search-query="searchQuery = $event"
-                                        @create="showCreateModal"
-                                        @upload="initiateFileUpload"
-                                        @upload-zip="() => {}"
-                                        @unzip-from-url="showUnzipFromUrlModal"
-                                        @refresh="ctx.refresh"
-                                        @share="() => fileEditorRef?.shareToMclogs()"
-                                        @find="() => fileEditorRef?.toggleFind()"
-                                />
+	<slot name="modals" />
+	<FileUnsavedChangesModal ref="unsavedChangesModal" />
+	<FileCreateItemModal ref="createItemModal" :type="newItemType" @create="handleCreateNewItem" />
+	<FileCreateZipModal
+		ref="createZipModal"
+		:parent="ctx.currentPath.value"
+		:stat-file="ctx.statFile"
+		@create="handleZipSelection"
+	/>
+	<FileUploadConflictModal ref="uploadConflictModal" @proceed="handleExtractConfirm" />
+	<FileUploadZipUrlModal
+		v-if="ctx.showInstallFromUrl"
+		ref="uploadZipUrlModal"
+		:disabled="isBusy"
+		:disabled-tooltip="busyTooltip"
+	/>
+	<FileRenameItemModal ref="renameItemModal" :item="selectedItem" @rename="handleRenameItem" />
+	<FileMoveItemModal
+		ref="moveItemModal"
+		:item="selectedItem"
+		:current-path="ctx.currentPath.value"
+		:item-count="moveBarItems?.length ?? 1"
+		@move="handleMoveItem"
+	/>
+	<FileMoveToInstanceModal
+		ref="moveInstanceModal"
+		:instances="ctx.transferInstances?.value ?? []"
+		:item-count="moveBarItems?.length ?? 0"
+		@move="handleMoveToInstance"
+	/>
+	<FileDeleteItemModal ref="deleteItemModal" :item="selectedItem" @delete="handleDeleteItem" />
+	<ContextMenu ref="contextMenuRef" :label="formatMessage(commonMessages.actionsLabel)" />
+	<div v-if="!(ctx.loading.value && items.length === 0)" class="contents">
+		<div class="relative flex w-full flex-col">
+			<div class="relative isolate flex w-full flex-col gap-4">
+				<FileNavbar
+					:breadcrumbs="breadcrumbSegments"
+					:is-editing="isEditing"
+					:editing-file-name="ctx.editingFile.value?.name"
+					:editing-file-path="ctx.editingFile.value?.path"
+					:is-editing-image="fileEditorRef?.isEditingImage"
+					:is-editor-find-open="fileEditorRef?.isFindOpen"
+					:search-query="searchQuery"
+					:show-refresh-button="showRefreshButton"
+					:show-install-from-url="ctx.showInstallFromUrl"
+					:base-id="baseId"
+					:disabled="isBusy"
+					:disabled-tooltip="busyTooltip"
+					:browse-only="ctx.browseOnly"
+					@navigate="navigateToSegment"
+					@navigate-home="() => navigateToSegment(-1)"
+					@prefetch-home="handlePrefetchHome"
+					@update:search-query="searchQuery = $event"
+					@create="showCreateModal"
+					@upload="initiateFileUpload"
+					@upload-zip="() => {}"
+					@unzip-from-url="showUnzipFromUrlModal"
+					@refresh="ctx.refresh"
+					@share="() => fileEditorRef?.shareToMclogs()"
+					@find="() => fileEditorRef?.toggleFind()"
+				/>
 
-                                <FileTransferBar
-                                        v-if="isReplacing"
-                                        mode="replace"
-                                        :items="replaceSources"
-                                        @renumber="renumberFileReplaceSource"
-                                        @cancel="cancelFileReplace"
-                                />
-                                <FileTransferBar
-                                        v-else-if="moveBarItems"
-                                        mode="move"
-                                        :items="moveBarItems"
-                                        :can-move-to-instance="canMoveToInstance"
-                                        :can-replace="!!ctx.replaceFiles"
-                                        :disabled="isBusy"
-                                        :disabled-tooltip="busyTooltip"
-                                        @move-folder="handleMoveBarToFolder"
-                                        @move-instance="moveInstanceModal?.show()"
-                                        @replace="handleArmReplace"
-                                        @cancel="hideMoveBar"
-                                />
+				<FileTransferBar
+					v-if="isReplacing"
+					mode="replace"
+					:items="replaceSources"
+					@renumber="renumberFileReplaceSource"
+					@cancel="cancelFileReplace"
+				/>
+				<FileTransferBar
+					v-else-if="moveBarItems"
+					mode="move"
+					:items="moveBarItems"
+					:can-move-to-instance="canMoveToInstance"
+					:can-replace="!!ctx.replaceFiles"
+					:disabled="isBusy"
+					:disabled-tooltip="busyTooltip"
+					@move-folder="handleMoveBarToFolder"
+					@move-instance="moveInstanceModal?.show()"
+					@replace="handleArmReplace"
+					@cancel="hideMoveBar"
+				/>
 
-                                <div v-if="!isEditing">
-                                        <FileUploadDragAndDrop
-                                                ref="fileUploadRef"
-                                                class="@container relative flex flex-col overflow-clip rounded-[20px] border border-solid border-surface-4 shadow-sm"
-                                                :data-glass-host="liquidGlassActive ? '' : undefined"
-                                                :data-glass-kind="liquidGlassActive ? 'card' : undefined"
-                                                :disabled="isBusy || ctx.browseOnly"
-                                                @drop-error="handleDropError"
-                                                @files-dropped="handleDroppedFiles"
-                                        >
-                                                <GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.14" :optics="{ dispersion: 0.06, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0, cursorLight: false }" :swell="false" :pull="false" />
-                                                <FileTableHeader
-                                                        :sort-field="sortField"
-                                                        :sort-desc="sortDescValue"
-                                                        :all-selected="allSelected"
-                                                        :some-selected="someSelected"
-                                                        :is-stuck="isLabelBarStuck"
-                                                        :hide-timestamps="ctx.hideTimestamps"
-                                                        @sort="handleSort"
-                                                        @toggle-all="toggleSelectAll"
-                                                />
-                                                <div
-                                                        v-if="filteredItems.length > 0"
-                                                        ref="virtualListContainer"
-                                                        class="relative w-full"
-                                                        :style="{ minHeight: `${totalHeight}px`, overflowAnchor: 'none' }"
-                                                >
-                                                        <div ref="visibleRowsEl" class="absolute w-full" :style="{ top: `${visibleTop}px` }">
-                                                                <FileTableRow
-                                                                        v-for="(item, idx) in visibleItems"
-                                                                        :key="item.path"
-                                                                        :count="item.count"
-                                                                        :created="item.created"
-                                                                        :modified="item.modified"
-                                                                        :name="item.name"
-                                                                        :path="item.path"
-                                                                        :type="item.type"
-                                                                        :size="item.size"
-                                                                        :description="ctx.describeItem?.(item)"
-                                                                        :index="visibleRange.start + idx"
-                                                                        :is-last="visibleRange.start + idx === filteredItems.length - 1"
-                                                                        :selected="selectedItems.has(item.path)"
-                                                                        :write-disabled="isBusy || !!ctx.isReadOnly?.(item.path)"
-                                                                        :write-disabled-tooltip="
-                                                                                ctx.isReadOnly?.(item.path) ? ctx.readOnlyReason?.value : busyTooltip
-                                                                        "
-                                                                        :replace-mode="isReplacing"
-                                                                        :replace-mark-number="replaceTargetNumber(item.path) ?? null"
-                                                                        :replace-executable="isReplaceTargetExecutable(item.path)"
-                                                                        @replace-toggle="() => handleReplaceToggle(item.path)"
-                                                                        @extract="() => handleExtractItem(item)"
-                                                                        @delete="() => showDeleteModal(item)"
-                                                                        @rename="() => showRenameModal(item)"
-                                                                        @download="() => handleDownload(item)"
-                                                                        @zip="() => handleZip(item)"
-                                                                        @move="() => showMoveBar([item])"
-                                                                        @move-direct-to="handleDirectMove"
-                                                                        @edit="() => handleEditFile(item)"
-                                                                        @navigate="() => handleNavigateToFolder(item)"
-                                                                        @hover="() => handleItemHover(item)"
-                                                                        @contextmenu="
-                                                                                (event, options) => contextMenuRef?.open(event as MouseEvent, options)
-                                                                        "
-                                                                        @toggle-select="() => toggleItemSelection(item.path)"
-                                                                />
-                                                        </div>
-                                                </div>
-                                                <div
-                                                        v-else-if="items.length === 0 && !ctx.error.value"
-                                                        class="flex h-full w-full items-center justify-center rounded-b-[20px] bg-surface-2 p-20"
-                                                >
-                                                        <div class="flex flex-col items-center gap-4 text-center">
-                                                                <FolderOpenIcon class="h-16 w-16 text-secondary" />
-                                                                <h3 class="m-0 text-2xl font-bold text-contrast">
-                                                                        {{ formatMessage(messages.emptyFolderTitle) }}
-                                                                </h3>
-                                                                <p class="m-0 text-sm text-secondary">
-                                                                        {{ formatMessage(messages.emptyFolderDescription) }}
-                                                                </p>
-                                                        </div>
-                                                </div>
-                                                <FileManagerError
-                                                        v-else-if="ctx.error.value"
-                                                        class="rounded-b-[20px]"
-                                                        :title="formatMessage(messages.errorTitle)"
-                                                        :message="formatMessage(messages.errorMessage)"
-                                                        @refetch="ctx.refresh"
-                                                        @home="navigateToSegment(-1)"
-                                                />
-                                        </FileUploadDragAndDrop>
-                                </div>
-                                <FileEditor
-                                        v-else
-                                        ref="fileEditorRef"
-                                        :file="ctx.editingFile.value"
-                                        :editor-component="editorComponent"
-                                        @close="handleEditorClose"
-                                />
-                        </div>
-                </div>
+				<div v-if="!isEditing">
+					<FileUploadDragAndDrop
+						ref="fileUploadRef"
+						class="@container relative flex flex-col overflow-clip rounded-[20px] border border-solid border-surface-4 shadow-sm"
+						:data-glass-host="liquidGlassActive ? '' : undefined"
+						:data-glass-kind="liquidGlassActive ? 'card' : undefined"
+						:disabled="isBusy || ctx.browseOnly"
+						@drop-error="handleDropError"
+						@files-dropped="handleDroppedFiles"
+					>
+						<GlassLayer
+							v-if="liquidGlassActive"
+							material="tinted"
+							:tint="0.14"
+							:optics="{
+								dispersion: 0.06,
+								mirror: 0,
+								reflection: 0,
+								rim: 0,
+								fresnel: 0,
+								inner: 0,
+								caustic: 0,
+								borderAlpha: 0,
+								outlineAlpha: 0,
+								cursorLight: false,
+							}"
+							:swell="false"
+							:pull="false"
+						/>
+						<FileTableHeader
+							:sort-field="sortField"
+							:sort-desc="sortDescValue"
+							:all-selected="allSelected"
+							:some-selected="someSelected"
+							:is-stuck="isLabelBarStuck"
+							:hide-timestamps="ctx.hideTimestamps"
+							@sort="handleSort"
+							@toggle-all="toggleSelectAll"
+						/>
+						<div
+							v-if="filteredItems.length > 0"
+							ref="virtualListContainer"
+							class="relative w-full"
+							:style="{ minHeight: `${totalHeight}px`, overflowAnchor: 'none' }"
+						>
+							<div ref="visibleRowsEl" class="absolute w-full" :style="{ top: `${visibleTop}px` }">
+								<FileTableRow
+									v-for="(item, idx) in visibleItems"
+									:key="item.path"
+									:count="item.count"
+									:created="item.created"
+									:modified="item.modified"
+									:name="item.name"
+									:path="item.path"
+									:type="item.type"
+									:size="item.size"
+									:description="ctx.describeItem?.(item)"
+									:index="visibleRange.start + idx"
+									:is-last="visibleRange.start + idx === filteredItems.length - 1"
+									:selected="selectedItems.has(item.path)"
+									:write-disabled="isBusy || !!ctx.isReadOnly?.(item.path)"
+									:write-disabled-tooltip="
+										ctx.isReadOnly?.(item.path) ? ctx.readOnlyReason?.value : busyTooltip
+									"
+									:replace-mode="isReplacing"
+									:replace-mark-number="replaceTargetNumber(item.path) ?? null"
+									:replace-executable="isReplaceTargetExecutable(item.path)"
+									@replace-toggle="() => handleReplaceToggle(item.path)"
+									@extract="() => handleExtractItem(item)"
+									@delete="() => showDeleteModal(item)"
+									@rename="() => showRenameModal(item)"
+									@download="() => handleDownload(item)"
+									@zip="() => handleZip(item)"
+									@move="() => showMoveBar([item])"
+									@move-direct-to="handleDirectMove"
+									@edit="() => handleEditFile(item)"
+									@navigate="() => handleNavigateToFolder(item)"
+									@hover="() => handleItemHover(item)"
+									@contextmenu="
+										(event, options) => contextMenuRef?.open(event as MouseEvent, options)
+									"
+									@toggle-select="() => toggleItemSelection(item.path)"
+								/>
+							</div>
+						</div>
+						<div
+							v-else-if="items.length === 0 && !ctx.error.value"
+							class="flex h-full w-full items-center justify-center rounded-b-[20px] bg-surface-2 p-20"
+						>
+							<div class="flex flex-col items-center gap-4 text-center">
+								<FolderOpenIcon class="h-16 w-16 text-secondary" />
+								<h3 class="m-0 text-2xl font-bold text-contrast">
+									{{ formatMessage(messages.emptyFolderTitle) }}
+								</h3>
+								<p class="m-0 text-sm text-secondary">
+									{{ formatMessage(messages.emptyFolderDescription) }}
+								</p>
+							</div>
+						</div>
+						<FileManagerError
+							v-else-if="ctx.error.value"
+							class="rounded-b-[20px]"
+							:title="formatMessage(messages.errorTitle)"
+							:message="formatMessage(messages.errorMessage)"
+							@refetch="ctx.refresh"
+							@home="navigateToSegment(-1)"
+						/>
+					</FileUploadDragAndDrop>
+				</div>
+				<FileEditor
+					v-else
+					ref="fileEditorRef"
+					:file="ctx.editingFile.value"
+					:editor-component="editorComponent"
+					@close="handleEditorClose"
+				/>
+			</div>
+		</div>
 
-                <FloatingActionBar :shown="hasUnsavedChanges">
-                        <p class="m-0 text-sm font-semibold md:text-base">
-                                {{ formatMessage(messages.unsavedChanges) }}
-                        </p>
-                        <div class="ml-auto flex gap-2">
-                                <Button type="quiet" @click="fileEditorRef?.revertChanges()">
-                                        <HistoryIcon /> {{ formatMessage(commonMessages.resetButton) }}
-                                </Button>
-                                <Button
-                                        v-tooltip="isBusy ? busyTooltip : undefined"
-                                        type="colored"
-                                        color="brand"
-                                        :disabled="isBusy"
-                                        @click="fileEditorRef?.saveFileContent(false)"
-                                >
-                                        <SaveIcon /> {{ formatMessage(commonMessages.saveButton) }}
-                                </Button>
-                        </div>
-                </FloatingActionBar>
-                <FloatingActionBar
-                        :shown="selectedItems.size > 0"
-                        :inline="inlineActionBar"
-                        :class="{ 'sticky bottom-0 mt-4': inlineActionBar }"
-                >
-                        <div class="flex items-center gap-0.5">
-                                <span class="px-4 py-2.5 text-base font-semibold text-contrast tabular-nums">
-                                        {{ formatMessage(messages.selectedCount, { count: selectedItems.size }) }}
-                                </span>
-                                <div class="mx-1 h-6 w-px bg-surface-5" />
-                                <Button type="quiet" class="!text-primary" @click="deselectAll">
-                                        <span class="bar-label">{{ formatMessage(commonMessages.clearButton) }}</span>
-                                </Button>
-                        </div>
-                        <div class="ml-auto flex items-center gap-0.5">
-                                <Button
-                                        v-tooltip="busyTooltip"
-                                        type="quiet"
-                                        :disabled="isBusy || selectionReadOnly"
-                                        @click="showMoveBar(selectedItemsAsItems)"
-                                >
-                                        <RightArrowIcon />
-                                        <span class="bar-label">{{ formatMessage(commonMessages.moveButton) }}</span>
-                                </Button>
-                                <div class="mx-1 h-6 w-px bg-surface-5" />
-                                <Button
-                                        v-if="ctx.zipPaths"
-                                        v-tooltip="busyTooltip"
-                                        type="quiet"
-                                        :disabled="isBusy"
-                                        @click="createZipModal?.show()"
-                                >
-                                        <FolderArchiveIcon />
-                                        <span class="bar-label">{{ formatMessage(messages.createZip) }}</span>
-                                </Button>
-                                <div class="mx-1 h-6 w-px bg-surface-5" />
-                                <Button
-                                        v-tooltip="busyTooltip"
-                                        type="quiet"
-                                        color="red"
-                                        :disabled="isBusy || selectionReadOnly"
-                                        class="hover:!bg-red focus-visible:!bg-red hover:!text-[var(--color-accent-contrast)] focus-visible:!text-[var(--color-accent-contrast)]"
-                                        @click="showBulkDeleteModal"
-                                >
-                                        <TrashIcon />
-                                        <span class="bar-label">{{ formatMessage(commonMessages.deleteLabel) }}</span>
-                                </Button>
-                        </div>
-                </FloatingActionBar>
-        </div>
+		<FloatingActionBar :shown="hasUnsavedChanges">
+			<p class="m-0 text-sm font-semibold md:text-base">
+				{{ formatMessage(messages.unsavedChanges) }}
+			</p>
+			<div class="ml-auto flex gap-2">
+				<Button type="quiet" @click="fileEditorRef?.revertChanges()">
+					<HistoryIcon /> {{ formatMessage(commonMessages.resetButton) }}
+				</Button>
+				<Button
+					v-tooltip="isBusy ? busyTooltip : undefined"
+					type="colored"
+					color="brand"
+					:disabled="isBusy"
+					@click="fileEditorRef?.saveFileContent(false)"
+				>
+					<SaveIcon /> {{ formatMessage(commonMessages.saveButton) }}
+				</Button>
+			</div>
+		</FloatingActionBar>
+		<FloatingActionBar
+			:shown="selectedItems.size > 0"
+			:inline="inlineActionBar"
+			:class="{ 'sticky bottom-0 mt-4': inlineActionBar }"
+		>
+			<div class="flex items-center gap-0.5">
+				<span class="px-4 py-2.5 text-base font-semibold text-contrast tabular-nums">
+					{{ formatMessage(messages.selectedCount, { count: selectedItems.size }) }}
+				</span>
+				<div class="mx-1 h-6 w-px bg-surface-5" />
+				<Button type="quiet" class="!text-primary" @click="deselectAll">
+					<span class="bar-label">{{ formatMessage(commonMessages.clearButton) }}</span>
+				</Button>
+			</div>
+			<div class="ml-auto flex items-center gap-0.5">
+				<Button
+					v-tooltip="busyTooltip"
+					type="quiet"
+					:disabled="isBusy || selectionReadOnly"
+					@click="showMoveBar(selectedItemsAsItems)"
+				>
+					<RightArrowIcon />
+					<span class="bar-label">{{ formatMessage(commonMessages.moveButton) }}</span>
+				</Button>
+				<div class="mx-1 h-6 w-px bg-surface-5" />
+				<Button
+					v-if="ctx.zipPaths"
+					v-tooltip="busyTooltip"
+					type="quiet"
+					:disabled="isBusy"
+					@click="createZipModal?.show()"
+				>
+					<FolderArchiveIcon />
+					<span class="bar-label">{{ formatMessage(messages.createZip) }}</span>
+				</Button>
+				<div class="mx-1 h-6 w-px bg-surface-5" />
+				<Button
+					v-tooltip="busyTooltip"
+					type="quiet"
+					color="red"
+					:disabled="isBusy || selectionReadOnly"
+					class="hover:!bg-red focus-visible:!bg-red hover:!text-[var(--color-accent-contrast)] focus-visible:!text-[var(--color-accent-contrast)]"
+					@click="showBulkDeleteModal"
+				>
+					<TrashIcon />
+					<span class="bar-label">{{ formatMessage(commonMessages.deleteLabel) }}</span>
+				</Button>
+			</div>
+		</FloatingActionBar>
+	</div>
 </template>
 
 <script setup lang="ts">
 import {
-        FolderArchiveIcon,
-        FolderOpenIcon,
-        HistoryIcon,
-        RightArrowIcon,
-        SaveIcon,
-        TrashIcon,
+	FolderArchiveIcon,
+	FolderOpenIcon,
+	HistoryIcon,
+	RightArrowIcon,
+	SaveIcon,
+	TrashIcon,
 } from '@modrinth/assets'
 import { useElementSize } from '@vueuse/core'
 import { GlassLayer } from '../../../vendor/liquid-glass/glass-layer'
@@ -300,12 +318,12 @@ import FileUploadConflictModal from './components/modals/FileUploadConflictModal
 import FileUploadZipUrlModal from './components/modals/FileUploadZipUrlModal.vue'
 import FileUploadDragAndDrop from './components/upload/FileUploadDragAndDrop.vue'
 import {
-        armFileReplace,
-        cancelFileReplace,
-        markFileReplaceTarget,
-        renumberFileReplaceSource,
-        unmarkFileReplaceTarget,
-        useFileReplaceState,
+	armFileReplace,
+	cancelFileReplace,
+	markFileReplaceTarget,
+	renumberFileReplaceSource,
+	unmarkFileReplaceTarget,
+	useFileReplaceState,
 } from './composables/file-replace-state'
 import { useFileSearch } from './composables/file-search'
 import { useFileSelection } from './composables/file-selection'
@@ -317,72 +335,72 @@ import type { FileItem } from './types'
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-        emptyFolderTitle: {
-                id: 'files.layout.empty-folder-title',
-                defaultMessage: 'This folder is empty',
-        },
-        emptyFolderDescription: {
-                id: 'files.layout.empty-folder-description',
-                defaultMessage: 'There are no files or folders.',
-        },
-        errorTitle: {
-                id: 'files.layout.error-title',
-                defaultMessage: 'Unable to load files',
-        },
-        errorMessage: {
-                id: 'files.layout.error-message',
-                defaultMessage: 'The folder may not exist.',
-        },
-        selectedCount: {
-                id: 'files.layout.selected-count',
-                defaultMessage: '{count} selected',
-        },
-        dryRunFailedTitle: {
-                id: 'files.layout.dry-run-failed-title',
-                defaultMessage: 'Dry run failed',
-        },
-        dryRunFailedText: {
-                id: 'files.layout.dry-run-failed-text',
-                defaultMessage: 'Error running dry run',
-        },
-        extractionStartedTitle: {
-                id: 'files.layout.extraction-started-title',
-                defaultMessage: 'Extraction started',
-        },
-        unsavedChanges: {
-                id: 'files.layout.unsaved-changes',
-                defaultMessage: 'You have unsaved changes.',
-        },
-        createZip: {
-                id: 'files.layout.create-zip',
-                defaultMessage: 'Create ZIP',
-        },
-        replacedTitle: {
-                id: 'files.layout.replaced-title',
-                defaultMessage: 'Replacement done',
-        },
-        replacedText: {
-                id: 'files.layout.replaced-text',
-                defaultMessage: '"{name}" was replaced with "{source}".',
-        },
-        replaceFailedTitle: {
-                id: 'files.layout.replace-failed-title',
-                defaultMessage: 'Replacement failed',
-        },
-        replaceMissingTitle: {
-                id: 'files.layout.replace-missing-title',
-                defaultMessage: 'Nothing to replace with',
-        },
-        replaceMissingText: {
-                id: 'files.layout.replace-missing-text',
-                defaultMessage: 'No selected file is numbered #{number}. Renumber the files on the bar above.',
-        },
+	emptyFolderTitle: {
+		id: 'files.layout.empty-folder-title',
+		defaultMessage: 'This folder is empty',
+	},
+	emptyFolderDescription: {
+		id: 'files.layout.empty-folder-description',
+		defaultMessage: 'There are no files or folders.',
+	},
+	errorTitle: {
+		id: 'files.layout.error-title',
+		defaultMessage: 'Unable to load files',
+	},
+	errorMessage: {
+		id: 'files.layout.error-message',
+		defaultMessage: 'The folder may not exist.',
+	},
+	selectedCount: {
+		id: 'files.layout.selected-count',
+		defaultMessage: '{count} selected',
+	},
+	dryRunFailedTitle: {
+		id: 'files.layout.dry-run-failed-title',
+		defaultMessage: 'Dry run failed',
+	},
+	dryRunFailedText: {
+		id: 'files.layout.dry-run-failed-text',
+		defaultMessage: 'Error running dry run',
+	},
+	extractionStartedTitle: {
+		id: 'files.layout.extraction-started-title',
+		defaultMessage: 'Extraction started',
+	},
+	unsavedChanges: {
+		id: 'files.layout.unsaved-changes',
+		defaultMessage: 'You have unsaved changes.',
+	},
+	createZip: {
+		id: 'files.layout.create-zip',
+		defaultMessage: 'Create ZIP',
+	},
+	replacedTitle: {
+		id: 'files.layout.replaced-title',
+		defaultMessage: 'Replacement done',
+	},
+	replacedText: {
+		id: 'files.layout.replaced-text',
+		defaultMessage: '"{name}" was replaced with "{source}".',
+	},
+	replaceFailedTitle: {
+		id: 'files.layout.replace-failed-title',
+		defaultMessage: 'Replacement failed',
+	},
+	replaceMissingTitle: {
+		id: 'files.layout.replace-missing-title',
+		defaultMessage: 'Nothing to replace with',
+	},
+	replaceMissingText: {
+		id: 'files.layout.replace-missing-text',
+		defaultMessage: 'No selected file is numbered #{number}. Renumber the files on the bar above.',
+	},
 })
 
 defineProps<{
-        showDebugInfo?: boolean
-        showRefreshButton?: boolean
-        inlineActionBar?: boolean
+	showDebugInfo?: boolean
+	showRefreshButton?: boolean
+	inlineActionBar?: boolean
 }>()
 
 const { addNotification } = injectNotificationManager()
@@ -391,25 +409,25 @@ const filePicker = injectFilePicker(null)
 
 const editorComponent = shallowRef<Component | null>(null)
 import('vue3-ace-editor').then(async (mod) => {
-        await Promise.all([import('#ui/utils/ace-theme'), import('#ui/utils/ace-mode-log.ts')])
-        editorComponent.value = mod.VAceEditor
+	await Promise.all([import('#ui/utils/ace-theme'), import('#ui/utils/ace-mode-log.ts')])
+	editorComponent.value = mod.VAceEditor
 })
 
 const items = computed(() => ctx.items.value)
 const isEditing = computed(() => ctx.editingFile.value !== null)
 const isBusy = computed(
-        () => (ctx.isBusy?.value ?? false) || (ctx.isReadOnly?.(ctx.currentPath.value) ?? false),
+	() => (ctx.isBusy?.value ?? false) || (ctx.isReadOnly?.(ctx.currentPath.value) ?? false),
 )
 const busyTooltip = computed(() =>
-        ctx.isReadOnly?.(ctx.currentPath.value) ? ctx.readOnlyReason?.value : ctx.busyTooltip?.value,
+	ctx.isReadOnly?.(ctx.currentPath.value) ? ctx.readOnlyReason?.value : ctx.busyTooltip?.value,
 )
 
 const breadcrumbSegments = computed(() => {
-        const path = ctx.currentPath.value
-        if (typeof path === 'string') {
-                return path.split('/').filter(Boolean)
-        }
-        return []
+	const path = ctx.currentPath.value
+	if (typeof path === 'string') {
+		return path.split('/').filter(Boolean)
+	}
+	return []
 })
 
 const rootLabel = computed(() => ctx.basePath?.value.split(/[\\/]/).filter(Boolean).pop())
@@ -417,51 +435,51 @@ const rootLabel = computed(() => ctx.basePath?.value.split(/[\\/]/).filter(Boole
 // Composables
 const { searchQuery, searchedItems } = useFileSearch(items)
 const {
-        sortField,
-        sortDesc: sortDescValue,
-        handleSort,
-        sortedItems: filteredItems,
-        resetSort,
+	sortField,
+	sortDesc: sortDescValue,
+	handleSort,
+	sortedItems: filteredItems,
+	resetSort,
 } = useFileSorting(searchedItems)
 
 const {
-        selectedItems,
-        toggleItemSelection,
-        deselectAll,
-        toggleSelectAll,
-        allSelected,
-        someSelected,
+	selectedItems,
+	toggleItemSelection,
+	deselectAll,
+	toggleSelectAll,
+	allSelected,
+	someSelected,
 } = useFileSelection(filteredItems)
 
 const selectionReadOnly = computed(() =>
-        [...selectedItems.value].some((path) => ctx.isReadOnly?.(path)),
+	[...selectedItems.value].some((path) => ctx.isReadOnly?.(path)),
 )
 
 const { recordOperation, onKeydown } = useFileUndoRedo(
-        (path, newName) => ctx.renameItem(path, newName),
-        (source, dest) => ctx.moveItem(source, dest),
-        () => ctx.refresh(),
-        (title, text, type) => addNotification({ title, text, type }),
+	(path, newName) => ctx.renameItem(path, newName),
+	(source, dest) => ctx.moveItem(source, dest),
+	() => ctx.refresh(),
+	(title, text, type) => addNotification({ title, text, type }),
 )
 
 // Virtual scroll
 const rowHeight = ref(61)
 const {
-        listContainer: virtualListContainer,
-        totalHeight,
-        visibleRange,
-        visibleTop,
-        visibleItems,
+	listContainer: virtualListContainer,
+	totalHeight,
+	visibleRange,
+	visibleTop,
+	visibleItems,
 } = useVirtualScroll(filteredItems, {
-        itemHeight: rowHeight,
-        bufferSize: 5,
+	itemHeight: rowHeight,
+	bufferSize: 5,
 })
 
 const visibleRowsEl = ref<HTMLElement | null>(null)
 const { height: visibleRowsHeight } = useElementSize(visibleRowsEl)
 watch(visibleRowsHeight, (height) => {
-        const count = visibleItems.value.length
-        if (height > 0 && count > 0) rowHeight.value = height / count
+	const count = visibleItems.value.length
+	if (height > 0 && count > 0) rowHeight.value = height / count
 })
 
 // Sticky observer for the table header
@@ -491,117 +509,117 @@ const replaceState = useFileReplaceState()
 const isReplacing = computed(() => replaceState.active.value)
 const replaceSources = computed(() => replaceState.sources.value)
 const canMoveToInstance = computed(
-        () =>
-                !!ctx.moveItemsToInstance && !!ctx.instanceId && (ctx.transferInstances?.value.length ?? 0) > 0,
+	() =>
+		!!ctx.moveItemsToInstance && !!ctx.instanceId && (ctx.transferInstances?.value.length ?? 0) > 0,
 )
 const selectedItemsAsItems = computed(() =>
-        items.value.filter((item) => selectedItems.value.has(item.path)),
+	items.value.filter((item) => selectedItems.value.has(item.path)),
 )
 
 function showMoveBar(requested: FileItem[]) {
-        if (isBusy.value || isReplacing.value) return
-        const eligible = requested.filter((item) => !ctx.isReadOnly?.(item.path))
-        if (eligible.length === 0) return
-        moveBarItems.value = eligible
+	if (isBusy.value || isReplacing.value) return
+	const eligible = requested.filter((item) => !ctx.isReadOnly?.(item.path))
+	if (eligible.length === 0) return
+	moveBarItems.value = eligible
 }
 
 function hideMoveBar() {
-        moveBarItems.value = null
+	moveBarItems.value = null
 }
 
 function handleMoveBarToFolder() {
-        const batch = moveBarItems.value
-        if (!batch?.length) return
-        selectedItem.value = batch.length === 1 ? batch[0] : null
-        moveItemModal.value?.show()
+	const batch = moveBarItems.value
+	if (!batch?.length) return
+	selectedItem.value = batch.length === 1 ? batch[0] : null
+	moveItemModal.value?.show()
 }
 
 async function handleMoveToInstance(instanceId: string) {
-        const batch = moveBarItems.value ?? []
-        moveInstanceModal.value?.hide()
-        hideMoveBar()
-        if (batch.length === 0 || !ctx.moveItemsToInstance) return
-        const current = ctx.currentPath.value
-        await ctx.moveItemsToInstance(
-                batch.map((item) => ({
-                        name: item.name,
-                        path: `${current}/${item.name}`.replace('//', '/'),
-                })),
-                instanceId,
-        )
+	const batch = moveBarItems.value ?? []
+	moveInstanceModal.value?.hide()
+	hideMoveBar()
+	if (batch.length === 0 || !ctx.moveItemsToInstance) return
+	const current = ctx.currentPath.value
+	await ctx.moveItemsToInstance(
+		batch.map((item) => ({
+			name: item.name,
+			path: `${current}/${item.name}`.replace('//', '/'),
+		})),
+		instanceId,
+	)
 }
 
 function handleArmReplace() {
-        const batch = moveBarItems.value
-        const instanceId = ctx.instanceId?.value
-        if (!batch?.length || !instanceId || !ctx.replaceFiles) return
-        const current = ctx.currentPath.value
-        armFileReplace(
-                batch.map((item) => ({
-                        name: item.name,
-                        type: item.type,
-                        path: `${current}/${item.name}`.replace('//', '/'),
-                })),
-                instanceId,
-        )
-        hideMoveBar()
+	const batch = moveBarItems.value
+	const instanceId = ctx.instanceId?.value
+	if (!batch?.length || !instanceId || !ctx.replaceFiles) return
+	const current = ctx.currentPath.value
+	armFileReplace(
+		batch.map((item) => ({
+			name: item.name,
+			type: item.type,
+			path: `${current}/${item.name}`.replace('//', '/'),
+		})),
+		instanceId,
+	)
+	hideMoveBar()
 }
 
 function replaceTargetNumber(path: string) {
-        return replaceState.targetNumber(path)
+	return replaceState.targetNumber(path)
 }
 
 function isReplaceTargetExecutable(path: string) {
-        const number = replaceState.targetNumber(path)
-        return number !== undefined && number <= replaceState.sources.value.length
+	const number = replaceState.targetNumber(path)
+	return number !== undefined && number <= replaceState.sources.value.length
 }
 
 async function handleReplaceToggle(targetPath: string) {
-        if (!isReplacing.value) return
-        const number = replaceState.targetNumber(targetPath)
-        if (number === undefined) {
-                markFileReplaceTarget(targetPath)
-                return
-        }
-        // Second press: source #N replaces this target.
-        const source = replaceState.sources.value[number - 1]
-        const sourceInstanceId = replaceState.sourceInstanceId.value
-        const targetInstanceId = ctx.instanceId?.value
-        if (!source || !sourceInstanceId || !targetInstanceId || !ctx.replaceFiles) {
-                addNotification({
-                        title: formatMessage(messages.replaceMissingTitle),
-                        text: formatMessage(messages.replaceMissingText, { number }),
-                        type: 'error',
-                })
-                return
-        }
-        if (sourceInstanceId === targetInstanceId && source.path === targetPath) return
-        const targetName = targetPath.split('/').pop() ?? targetPath
-        try {
-                await ctx.replaceFiles([
-                        {
-                                sourceInstanceId,
-                                sourcePath: source.path,
-                                targetInstanceId,
-                                targetPath,
-                        },
-                ])
-                unmarkFileReplaceTarget(targetPath)
-                addNotification({
-                        title: formatMessage(messages.replacedTitle),
-                        text: formatMessage(messages.replacedText, {
-                                name: targetName,
-                                source: source.name,
-                        }),
-                        type: 'success',
-                })
-        } catch (error) {
-                addNotification({
-                        title: formatMessage(messages.replaceFailedTitle),
-                        text: error instanceof Error ? error.message : undefined,
-                        type: 'error',
-                })
-        }
+	if (!isReplacing.value) return
+	const number = replaceState.targetNumber(targetPath)
+	if (number === undefined) {
+		markFileReplaceTarget(targetPath)
+		return
+	}
+	// Second press: source #N replaces this target.
+	const source = replaceState.sources.value[number - 1]
+	const sourceInstanceId = replaceState.sourceInstanceId.value
+	const targetInstanceId = ctx.instanceId?.value
+	if (!source || !sourceInstanceId || !targetInstanceId || !ctx.replaceFiles) {
+		addNotification({
+			title: formatMessage(messages.replaceMissingTitle),
+			text: formatMessage(messages.replaceMissingText, { number }),
+			type: 'error',
+		})
+		return
+	}
+	if (sourceInstanceId === targetInstanceId && source.path === targetPath) return
+	const targetName = targetPath.split('/').pop() ?? targetPath
+	try {
+		await ctx.replaceFiles([
+			{
+				sourceInstanceId,
+				sourcePath: source.path,
+				targetInstanceId,
+				targetPath,
+			},
+		])
+		unmarkFileReplaceTarget(targetPath)
+		addNotification({
+			title: formatMessage(messages.replacedTitle),
+			text: formatMessage(messages.replacedText, {
+				name: targetName,
+				source: source.name,
+			}),
+			type: 'success',
+		})
+	} catch (error) {
+		addNotification({
+			title: formatMessage(messages.replaceFailedTitle),
+			text: error instanceof Error ? error.message : undefined,
+			type: 'error',
+		})
+	}
 }
 
 const unsavedChangesModal = ref<InstanceType<typeof FileUnsavedChangesModal>>()
@@ -611,14 +629,14 @@ const hasUnsavedChanges = computed(() => fileEditorRef.value?.hasUnsavedChanges 
 let discardConfirmed = false
 
 async function confirmDiscardChanges(): Promise<boolean> {
-        if (!hasUnsavedChanges.value) return true
-        const result = await unsavedChangesModal.value?.prompt()
-        if (result === 'save') {
-                if (isBusy.value) return false
-                await fileEditorRef.value?.saveFileContent(false)
-                return true
-        }
-        return result === 'discard'
+	if (!hasUnsavedChanges.value) return true
+	const result = await unsavedChangesModal.value?.prompt()
+	if (result === 'save') {
+		if (isBusy.value) return false
+		await fileEditorRef.value?.saveFileContent(false)
+		return true
+	}
+	return result === 'discard'
 }
 
 watch(
@@ -635,280 +653,280 @@ onBeforeRouteUpdate(async (to, from) => {
 
 // Navigation
 async function navigateToSegment(index: number) {
-        const newPath = index === -1 ? '/' : breadcrumbSegments.value.slice(0, index + 1).join('/')
+	const newPath = index === -1 ? '/' : breadcrumbSegments.value.slice(0, index + 1).join('/')
 
-        if (newPath === ctx.currentPath.value && !isEditing.value) {
-                return
-        }
+	if (newPath === ctx.currentPath.value && !isEditing.value) {
+		return
+	}
 
-        if (isEditing.value) {
-                if (!(await confirmDiscardChanges())) return
-                ctx.stopEditing()
-        }
+	if (isEditing.value) {
+		if (!(await confirmDiscardChanges())) return
+		ctx.stopEditing()
+	}
 
-        ctx.navigateTo(newPath)
+	ctx.navigateTo(newPath)
 }
 
 function handleNavigateToFolder(item: FileItem) {
-        const currentPath = ctx.currentPath.value
-        const newPath = currentPath.endsWith('/')
-                ? `${currentPath}${item.name}`
-                : `${currentPath}/${item.name}`
-        ctx.navigateTo(newPath)
+	const currentPath = ctx.currentPath.value
+	const newPath = currentPath.endsWith('/')
+		? `${currentPath}${item.name}`
+		: `${currentPath}/${item.name}`
+	ctx.navigateTo(newPath)
 }
 
 // Editing
 function handleEditFile(item: { name: string; type: string; path: string }) {
-        ctx.startEditing({ name: item.name, path: item.path })
+	ctx.startEditing({ name: item.name, path: item.path })
 }
 
 async function handleEditorClose() {
-        if (!(await confirmDiscardChanges())) return
-        ctx.stopEditing()
+	if (!(await confirmDiscardChanges())) return
+	ctx.stopEditing()
 }
 
 // CRUD handlers
 async function handleCreateNewItem(name: string) {
-        if (isBusy.value) return
-        await ctx.createItem(name, newItemType.value)
+	if (isBusy.value) return
+	await ctx.createItem(name, newItemType.value)
 }
 
 async function handleRenameItem(newName: string) {
-        if (isBusy.value) return
-        const item = selectedItem.value
-        if (!item) return
+	if (isBusy.value) return
+	const item = selectedItem.value
+	if (!item) return
 
-        const path = `${ctx.currentPath.value}/${item.name}`.replace('//', '/')
-        await ctx.renameItem(path, newName)
-        recordOperation({
-                type: 'rename',
-                itemType: item.type,
-                fileName: item.name,
-                path: ctx.currentPath.value,
-                oldName: item.name,
-                newName,
-        })
+	const path = `${ctx.currentPath.value}/${item.name}`.replace('//', '/')
+	await ctx.renameItem(path, newName)
+	recordOperation({
+		type: 'rename',
+		itemType: item.type,
+		fileName: item.name,
+		path: ctx.currentPath.value,
+		oldName: item.name,
+		newName,
+	})
 }
 
 async function handleMoveItem(destination: string) {
-        if (isBusy.value) return
-        const batch = moveBarItems.value?.length
-                ? [...moveBarItems.value]
-                : selectedItem.value
-                        ? [selectedItem.value]
-                        : []
-        if (batch.length === 0) return
-        hideMoveBar()
+	if (isBusy.value) return
+	const batch = moveBarItems.value?.length
+		? [...moveBarItems.value]
+		: selectedItem.value
+			? [selectedItem.value]
+			: []
+	if (batch.length === 0) return
+	hideMoveBar()
 
-        const sourcePath = ctx.currentPath.value
-        if (batch.length === 1) {
-                const item = batch[0]
-                const source = `${sourcePath}/${item.name}`.replace('//', '/')
-                const dest = `${destination}/${item.name}`.replace('//', '/')
-                await ctx.moveItem(source, dest)
-                recordOperation({
-                        type: 'move',
-                        sourcePath,
-                        destinationPath: destination,
-                        fileName: item.name,
-                        itemType: item.type,
-                })
-                return
-        }
+	const sourcePath = ctx.currentPath.value
+	if (batch.length === 1) {
+		const item = batch[0]
+		const source = `${sourcePath}/${item.name}`.replace('//', '/')
+		const dest = `${destination}/${item.name}`.replace('//', '/')
+		await ctx.moveItem(source, dest)
+		recordOperation({
+			type: 'move',
+			sourcePath,
+			destinationPath: destination,
+			fileName: item.name,
+			itemType: item.type,
+		})
+		return
+	}
 
-        // Many items at once: folders and files both go, names kept.
-        const sources = batch.map((item) => ({
-                name: item.name,
-                path: `${sourcePath}/${item.name}`.replace('//', '/'),
-                type: item.type,
-        }))
-        if (ctx.moveItems) {
-                await ctx.moveItems(sources, destination)
-        } else {
-                for (const source of sources) {
-                        await ctx.moveItem(source.path, `${destination}/${source.name}`.replace('//', '/'))
-                }
-        }
+	// Many items at once: folders and files both go, names kept.
+	const sources = batch.map((item) => ({
+		name: item.name,
+		path: `${sourcePath}/${item.name}`.replace('//', '/'),
+		type: item.type,
+	}))
+	if (ctx.moveItems) {
+		await ctx.moveItems(sources, destination)
+	} else {
+		for (const source of sources) {
+			await ctx.moveItem(source.path, `${destination}/${source.name}`.replace('//', '/'))
+		}
+	}
 }
 
 function handleDeleteItem() {
-        if (isBusy.value) return
-        const item = selectedItem.value
-        if (!item) return
+	if (isBusy.value) return
+	const item = selectedItem.value
+	if (!item) return
 
-        const path = `${ctx.currentPath.value}/${item.name}`.replace('//', '/')
-        ctx.deleteItem(path, item.type === 'directory')
+	const path = `${ctx.currentPath.value}/${item.name}`.replace('//', '/')
+	ctx.deleteItem(path, item.type === 'directory')
 }
 
 function handleDirectMove(moveData: {
-        name: string
-        type: string
-        path: string
-        destination: string
+	name: string
+	type: string
+	path: string
+	destination: string
 }) {
-        if (isBusy.value) return
-        const dest = `${moveData.destination}/${moveData.name}`.replace('//', '/')
-        const sourcePath = moveData.path.substring(0, moveData.path.lastIndexOf('/'))
+	if (isBusy.value) return
+	const dest = `${moveData.destination}/${moveData.name}`.replace('//', '/')
+	const sourcePath = moveData.path.substring(0, moveData.path.lastIndexOf('/'))
 
-        ctx.moveItem(moveData.path, dest).then(() => {
-                recordOperation({
-                        type: 'move',
-                        sourcePath,
-                        destinationPath: moveData.destination,
-                        fileName: moveData.name,
-                        itemType: moveData.type,
-                })
-        })
+	ctx.moveItem(moveData.path, dest).then(() => {
+		recordOperation({
+			type: 'move',
+			sourcePath,
+			destinationPath: moveData.destination,
+			fileName: moveData.name,
+			itemType: moveData.type,
+		})
+	})
 }
 
 // Download
 async function handleDownload(item: FileItem) {
-        if (item.type === 'file') {
-                await ctx.downloadFile(item.path, item.name)
-        }
+	if (item.type === 'file') {
+		await ctx.downloadFile(item.path, item.name)
+	}
 }
 
 async function handleZip(item: FileItem) {
-        if (isBusy.value || item.type !== 'directory' || !ctx.zipFolder) return
-        await ctx.zipFolder(item.path)
+	if (isBusy.value || item.type !== 'directory' || !ctx.zipFolder) return
+	await ctx.zipFolder(item.path)
 }
 
 async function handleZipSelection(target: string) {
-        if (isBusy.value || !ctx.zipPaths || selectedItems.value.size === 0) return
-        const include = items.value
-                .filter((item) => selectedItems.value.has(item.path))
-                .map((item) => item.name)
-        deselectAll()
-        await ctx.zipPaths(ctx.currentPath.value, include, target)
+	if (isBusy.value || !ctx.zipPaths || selectedItems.value.size === 0) return
+	const include = items.value
+		.filter((item) => selectedItems.value.has(item.path))
+		.map((item) => item.name)
+	deselectAll()
+	await ctx.zipPaths(ctx.currentPath.value, include, target)
 }
 
 // Extract
 async function handleExtractItem(item: { name: string; type: string; path: string }) {
-        if (isBusy.value || !ctx.extractFile) return
-        try {
-                const dry = await ctx.extractFile(item.path, true, true)
-                if (dry) {
-                        if (dry.conflicting_files.length === 0) {
-                                handleExtractConfirm(item.path)
-                        } else {
-                                uploadConflictModal.value?.show(item.path, dry.conflicting_files)
-                        }
-                } else {
-                        addNotification({
-                                title: formatMessage(messages.dryRunFailedTitle),
-                                text: formatMessage(messages.dryRunFailedText),
-                                type: 'error',
-                        })
-                }
-        } catch (error) {
-                addNotification({
-                        title: formatMessage(commonMessages.extractFailedLabel),
-                        text: error instanceof Error ? error.message : '',
-                        type: 'error',
-                })
-        }
+	if (isBusy.value || !ctx.extractFile) return
+	try {
+		const dry = await ctx.extractFile(item.path, true, true)
+		if (dry) {
+			if (dry.conflicting_files.length === 0) {
+				handleExtractConfirm(item.path)
+			} else {
+				uploadConflictModal.value?.show(item.path, dry.conflicting_files)
+			}
+		} else {
+			addNotification({
+				title: formatMessage(messages.dryRunFailedTitle),
+				text: formatMessage(messages.dryRunFailedText),
+				type: 'error',
+			})
+		}
+	} catch (error) {
+		addNotification({
+			title: formatMessage(commonMessages.extractFailedLabel),
+			text: error instanceof Error ? error.message : '',
+			type: 'error',
+		})
+	}
 }
 
 async function handleExtractConfirm(path: string) {
-        if (isBusy.value) return
-        if (!ctx.extractFile) return
-        try {
-                await ctx.extractFile(path, true, false)
-                addNotification({ title: formatMessage(messages.extractionStartedTitle), type: 'success' })
-        } catch (error) {
-                addNotification({
-                        title: formatMessage(commonMessages.extractFailedLabel),
-                        text: error instanceof Error ? error.message : '',
-                        type: 'error',
-                })
-        }
+	if (isBusy.value) return
+	if (!ctx.extractFile) return
+	try {
+		await ctx.extractFile(path, true, false)
+		addNotification({ title: formatMessage(messages.extractionStartedTitle), type: 'success' })
+	} catch (error) {
+		addNotification({
+			title: formatMessage(commonMessages.extractFailedLabel),
+			text: error instanceof Error ? error.message : '',
+			type: 'error',
+		})
+	}
 }
 
 // Modal show helpers
 function showCreateModal(type: 'file' | 'directory') {
-        if (isBusy.value) return
-        newItemType.value = type
-        createItemModal.value?.show()
+	if (isBusy.value) return
+	newItemType.value = type
+	createItemModal.value?.show()
 }
 
 function showUnzipFromUrlModal() {
-        if (isBusy.value) return
-        uploadZipUrlModal.value?.show()
+	if (isBusy.value) return
+	uploadZipUrlModal.value?.show()
 }
 
 function showRenameModal(item: FileItem) {
-        if (isBusy.value || ctx.isReadOnly?.(item.path)) return
-        selectedItem.value = item
-        renameItemModal.value?.show(item)
+	if (isBusy.value || ctx.isReadOnly?.(item.path)) return
+	selectedItem.value = item
+	renameItemModal.value?.show(item)
 }
 
 function showDeleteModal(item: FileItem) {
-        if (isBusy.value || ctx.isReadOnly?.(item.path)) return
-        selectedItem.value = item
-        deleteItemModal.value?.show()
+	if (isBusy.value || ctx.isReadOnly?.(item.path)) return
+	selectedItem.value = item
+	deleteItemModal.value?.show()
 }
 
 async function showBulkDeleteModal() {
-        if (isBusy.value || selectionReadOnly.value) return
-        if (selectedItems.value.size === 0) return
+	if (isBusy.value || selectionReadOnly.value) return
+	if (selectedItems.value.size === 0) return
 
-        if (ctx.deleteItems) {
-                const selected = items.value.filter((item) => selectedItems.value.has(item.path))
-                if (await ctx.deleteItems(selected)) deselectAll()
-                return
-        }
+	if (ctx.deleteItems) {
+		const selected = items.value.filter((item) => selectedItems.value.has(item.path))
+		if (await ctx.deleteItems(selected)) deselectAll()
+		return
+	}
 
-        const itemsToDelete = Array.from(selectedItems.value)
-        for (const path of itemsToDelete) {
-                const item = items.value.find((i) => i.path === path)
-                if (item) {
-                        ctx.deleteItem(path, item.type === 'directory')
-                }
-        }
-        deselectAll()
+	const itemsToDelete = Array.from(selectedItems.value)
+	for (const path of itemsToDelete) {
+		const item = items.value.find((i) => i.path === path)
+		if (item) {
+			ctx.deleteItem(path, item.type === 'directory')
+		}
+	}
+	deselectAll()
 }
 
 // Upload
 function handleDroppedFiles(files: File[]) {
-        if (isEditing.value || isBusy.value) return
-        ctx.uploadFiles(files)
+	if (isEditing.value || isBusy.value) return
+	ctx.uploadFiles(files)
 }
 
 function handleDropError(error: unknown) {
-        addNotification({
-                title: formatMessage(commonMessages.uploadFailedLabel),
-                text: error instanceof Error ? error.message : undefined,
-                type: 'error',
-        })
+	addNotification({
+		title: formatMessage(commonMessages.uploadFailedLabel),
+		text: error instanceof Error ? error.message : undefined,
+		type: 'error',
+	})
 }
 
 async function initiateFileUpload() {
-        if (isBusy.value) return
-        if (filePicker?.pickFiles) {
-                try {
-                        const picked = await filePicker.pickFiles({ multiple: true })
-                        if (picked.length > 0) {
-                                ctx.uploadFiles(picked.map((item) => item.file))
-                        }
-                } catch (error) {
-                        addNotification({
-                                title: formatMessage(commonMessages.uploadFailedLabel),
-                                text: error instanceof Error ? error.message : undefined,
-                                type: 'error',
-                        })
-                }
-                return
-        }
+	if (isBusy.value) return
+	if (filePicker?.pickFiles) {
+		try {
+			const picked = await filePicker.pickFiles({ multiple: true })
+			if (picked.length > 0) {
+				ctx.uploadFiles(picked.map((item) => item.file))
+			}
+		} catch (error) {
+			addNotification({
+				title: formatMessage(commonMessages.uploadFailedLabel),
+				text: error instanceof Error ? error.message : undefined,
+				type: 'error',
+			})
+		}
+		return
+	}
 
-        const input = document.createElement('input')
-        input.type = 'file'
-        input.multiple = true
-        input.onchange = () => {
-                if (input.files) {
-                        ctx.uploadFiles(Array.from(input.files))
-                }
-        }
-        input.click()
+	const input = document.createElement('input')
+	input.type = 'file'
+	input.multiple = true
+	input.onchange = () => {
+		if (input.files) {
+			ctx.uploadFiles(Array.from(input.files))
+		}
+	}
+	input.click()
 }
 
 // Prefetch
@@ -916,68 +934,68 @@ let prefetchTimeout: ReturnType<typeof setTimeout> | null = null
 let prefetchHomeTimeout: ReturnType<typeof setTimeout> | null = null
 
 function handleItemHover(item: { type: string; path: string; name: string }) {
-        if (prefetchTimeout) {
-                clearTimeout(prefetchTimeout)
-                prefetchTimeout = null
-        }
+	if (prefetchTimeout) {
+		clearTimeout(prefetchTimeout)
+		prefetchTimeout = null
+	}
 
-        if (item.type === 'directory') {
-                prefetchTimeout = setTimeout(() => {
-                        const currentPath = ctx.currentPath.value
-                        const navPath = currentPath.endsWith('/')
-                                ? `${currentPath}${item.name}`
-                                : `${currentPath}/${item.name}`
-                        ctx.prefetchDirectory?.(navPath)
-                }, 150)
-        } else if (canOpenInFileEditor(item.name)) {
-                prefetchTimeout = setTimeout(() => {
-                        ctx.prefetchFile?.(item.path)
-                }, 150)
-        }
+	if (item.type === 'directory') {
+		prefetchTimeout = setTimeout(() => {
+			const currentPath = ctx.currentPath.value
+			const navPath = currentPath.endsWith('/')
+				? `${currentPath}${item.name}`
+				: `${currentPath}/${item.name}`
+			ctx.prefetchDirectory?.(navPath)
+		}, 150)
+	} else if (canOpenInFileEditor(item.name)) {
+		prefetchTimeout = setTimeout(() => {
+			ctx.prefetchFile?.(item.path)
+		}, 150)
+	}
 }
 
 function handlePrefetchHome() {
-        if (prefetchHomeTimeout) {
-                clearTimeout(prefetchHomeTimeout)
-                prefetchHomeTimeout = null
-        }
-        prefetchHomeTimeout = setTimeout(() => {
-                ctx.prefetchDirectory?.('/')
-        }, 150)
+	if (prefetchHomeTimeout) {
+		clearTimeout(prefetchHomeTimeout)
+		prefetchHomeTimeout = null
+	}
+	prefetchHomeTimeout = setTimeout(() => {
+		ctx.prefetchDirectory?.('/')
+	}, 150)
 }
 
 // Reset search/sort/selection on path change
 watch(
-        () => ctx.currentPath.value,
-        () => {
-                searchQuery.value = ''
-                resetSort()
-                deselectAll()
-                hideMoveBar()
-        },
+	() => ctx.currentPath.value,
+	() => {
+		searchQuery.value = ''
+		resetSort()
+		deselectAll()
+		hideMoveBar()
+	},
 )
 
 // Keyboard shortcuts
 onMounted(() => {
-        document.addEventListener('keydown', onKeydown)
+	document.addEventListener('keydown', onKeydown)
 })
 
 onUnmounted(() => {
-        document.removeEventListener('keydown', onKeydown)
+	document.removeEventListener('keydown', onKeydown)
 })
 </script>
 
 <style scoped>
 .fade-enter-active,
 .fade-leave-active {
-        transition:
-                opacity 300ms ease-in-out,
-                transform 300ms ease-in-out;
+	transition:
+		opacity 300ms ease-in-out,
+		transform 300ms ease-in-out;
 }
 
 .fade-enter-from,
 .fade-leave-to {
-        opacity: 0;
-        transform: scale(0.98);
+	opacity: 0;
+	transform: scale(0.98);
 }
 </style>

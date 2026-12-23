@@ -472,7 +472,10 @@ function resetFilters() {
 .rail-mirror__item--active,
 .rail-mirror__item--active:hover {
 	background: var(--brand-gradient-button, var(--color-brand-highlight));
-	border-color: var(--brand-gradient-border, color-mix(in srgb, var(--color-brand) 45%, transparent));
+	border-color: var(
+		--brand-gradient-border,
+		color-mix(in srgb, var(--color-brand) 45%, transparent)
+	);
 	color: var(--color-button-text-selected, var(--color-brand));
 	box-shadow:
 		inset 0 1px 0 rgb(255 255 255 / 0.2),

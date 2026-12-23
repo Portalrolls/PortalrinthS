@@ -160,15 +160,20 @@ const tabs = [
 		content: LanguageSettings,
 		badge: commonMessages.beta,
 	},
-...(!__PORTALRINTH_ADMIN_BUILD__ ? [
-	{
-		name: defineMessage({ id: 'portalrinth.admin.activation', defaultMessage: 'Portalrinth admin access' }),
-		category: tabCategories.system,
-		icon: CodeIcon,
-		content: PortalAdminActivation,
-		developerOnly: true,
-	},
-	] : []),
+	...(!__PORTALRINTH_ADMIN_BUILD__
+		? [
+				{
+					name: defineMessage({
+						id: 'portalrinth.admin.activation',
+						defaultMessage: 'Portalrinth admin access',
+					}),
+					category: tabCategories.system,
+					icon: CodeIcon,
+					content: PortalAdminActivation,
+					developerOnly: true,
+				},
+			]
+		: []),
 	{
 		name: commonSettingsMessages.featureFlags,
 		category: tabCategories.display,

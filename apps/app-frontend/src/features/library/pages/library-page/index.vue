@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { PlayIcon, PlusIcon, SquarePlusIcon } from '@modrinth/assets'
 import {
-        commonMessages,
-        ContextMenu,
-        defineMessages,
-        groupingMessages,
-        injectAuth,
-        injectModrinthClient,
-        injectNotificationManager,
-        useVIntl,
+	commonMessages,
+	ContextMenu,
+	defineMessages,
+	groupingMessages,
+	injectAuth,
+	injectModrinthClient,
+	injectNotificationManager,
+	useVIntl,
 } from '@modrinth/ui'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { useSessionStorage } from '@vueuse/core'
@@ -36,7 +36,7 @@ import RecentWorldsList from './components/recent-worlds-list/index.vue'
 import WelcomeScreen from './components/WelcomeScreen.vue'
 
 defineOptions({
-        name: 'LibraryPage',
+	name: 'LibraryPage',
 })
 
 const { formatMessage } = useVIntl()
@@ -55,49 +55,49 @@ const scrollTop = useSessionStorage('library-scroll-top', 0)
 const getViewport = () => document.querySelector('.app-viewport')
 
 onBeforeRouteLeave(() => {
-        scrollTop.value = getViewport()?.scrollTop ?? 0
+	scrollTop.value = getViewport()?.scrollTop ?? 0
 })
 onActivated(() => {
-        nextTick(() => {
-                const viewport = getViewport()
-                if (viewport && scrollTop.value > 0) {
-                        viewport.scrollTop = scrollTop.value
-                }
-        })
+	nextTick(() => {
+		const viewport = getViewport()
+		if (viewport && scrollTop.value > 0) {
+			viewport.scrollTop = scrollTop.value
+		}
+	})
 })
 
 function restoreScroll() {
-        requestAnimationFrame(() => getViewport()?.scrollTo(0, scrollTop.value))
+	requestAnimationFrame(() => getViewport()?.scrollTo(0, scrollTop.value))
 }
 
 const messages = defineMessages({
-        home: {
-                id: 'app.navigation.home',
-                defaultMessage: 'Home',
-        },
-        libraryActionsLabel: {
-                id: 'app.library.actions.label',
-                defaultMessage: 'Library actions',
-        },
+	home: {
+		id: 'app.navigation.home',
+		defaultMessage: 'Home',
+	},
+	libraryActionsLabel: {
+		id: 'app.library.actions.label',
+		defaultMessage: 'Library actions',
+	},
 })
 
 useRootBreadcrumb({
-        slot: 'root',
-        id: 'home',
-        label: formatMessage(messages.home),
-        to: '/',
-        visual: { type: 'icon', component: PlayIcon },
+	slot: 'root',
+	id: 'home',
+	label: formatMessage(messages.home),
+	to: '/',
+	visual: { type: 'icon', component: PlayIcon },
 })
 
 watch(
-        () => (isReady.value && !hasCreatedInstance.value ? auth.user.value?.id : null),
-        (userId) => {
-                if (!userId) return
-                prefetchSharedInstanceLibrary(queryClient, modrinthClient, userId).catch((error) =>
-                        console.warn('Failed to prefetch shared instance library:', error),
-                )
-        },
-        { immediate: true },
+	() => (isReady.value && !hasCreatedInstance.value ? auth.user.value?.id : null),
+	(userId) => {
+		if (!userId) return
+		prefetchSharedInstanceLibrary(queryClient, modrinthClient, userId).catch((error) =>
+			console.warn('Failed to prefetch shared instance library:', error),
+		)
+	},
+	{ immediate: true },
 )
 
 const instancesQuery = useQuery(instanceListQueryOptions())
@@ -110,73 +110,73 @@ const { sharedInstances } = uninstalledSharedInstances
 useSharedInstanceLibrarySync(uninstalledSharedInstances)
 
 if (hasCreatedInstance.value) {
-        void traceStartupStep('Load library instances', () => instancesQuery.suspense()).catch(
-                handleError,
-        )
+	void traceStartupStep('Load library instances', () => instancesQuery.suspense()).catch(
+		handleError,
+	)
 }
 
 const showWelcomeScreen = computed(
-        () =>
-                isReady.value &&
-                !hasCreatedInstance.value &&
-                !sharedInstances.value.some((instance) => !hiddenInstanceIds.value.has(instance.id)),
+	() =>
+		isReady.value &&
+		!hasCreatedInstance.value &&
+		!sharedInstances.value.some((instance) => !hiddenInstanceIds.value.has(instance.id)),
 )
 
 const recentInstances = computed(() =>
-        instances.value
-                .filter((instance) => !instance.launch_blocked && !hiddenInstanceIds.value.has(instance.id))
-                .sort((a, b) => dayjs(b.last_played ?? b.created).diff(dayjs(a.last_played ?? a.created))),
+	instances.value
+		.filter((instance) => !instance.launch_blocked && !hiddenInstanceIds.value.has(instance.id))
+		.sort((a, b) => dayjs(b.last_played ?? b.created).diff(dayjs(a.last_played ?? a.created))),
 )
 
 function openPageContextMenu(event: MouseEvent) {
-        if (
-                !(event.target instanceof HTMLElement) ||
-                !event.target.hasAttribute('data-library-page-background')
-        ) {
-                return
-        }
+	if (
+		!(event.target instanceof HTMLElement) ||
+		!event.target.hasAttribute('data-library-page-background')
+	) {
+		return
+	}
 
-        event.preventDefault()
-        event.stopPropagation()
-        pageOptions.value?.open(event, [
-                {
-                        id: 'new_instance',
-                        label: formatMessage(commonMessages.newInstanceButton),
-                        icon: PlusIcon,
-                        action: () => instanceCreation.showCreationModal(),
-                },
-                {
-                        id: 'new_group',
-                        label: formatMessage(groupingMessages.newGroup),
-                        icon: SquarePlusIcon,
-                        action: () => librarySection.value?.openNewGroupModal(),
-                },
-        ])
+	event.preventDefault()
+	event.stopPropagation()
+	pageOptions.value?.open(event, [
+		{
+			id: 'new_instance',
+			label: formatMessage(commonMessages.newInstanceButton),
+			icon: PlusIcon,
+			action: () => instanceCreation.showCreationModal(),
+		},
+		{
+			id: 'new_group',
+			label: formatMessage(groupingMessages.newGroup),
+			icon: SquarePlusIcon,
+			action: () => librarySection.value?.openNewGroupModal(),
+		},
+	])
 }
 </script>
 
 <template>
-        <WelcomeScreen v-if="showWelcomeScreen && !pluginLibraryInstances.length" />
-        <div
-                v-else-if="isReady"
-                data-library-page-background
-                data-guide="library-area"
-                class="flex flex-col gap-6 p-6"
-                @contextmenu="openPageContextMenu"
-        >
-                <RecentWorldsList
-                        v-if="recentInstances.length > 0 && appSettings.showJumpIn"
-                        :recent-instances="recentInstances"
-                />
-                <ModrinthMigrationBanner />
-                <LibrarySection
-                        ref="librarySection"
-                        :instances="instances"
-                        :loading="instancesQuery.isPending.value"
-                        :shared-instances="sharedInstances"
-                        @ready="restoreScroll"
-                />
-                <ContextMenu ref="pageOptions" :label="formatMessage(messages.libraryActionsLabel)" />
-        </div>
-        <LibraryGridSkeleton v-else class="m-6" />
+	<WelcomeScreen v-if="showWelcomeScreen && !pluginLibraryInstances.length" />
+	<div
+		v-else-if="isReady"
+		data-library-page-background
+		data-guide="library-area"
+		class="flex flex-col gap-6 p-6"
+		@contextmenu="openPageContextMenu"
+	>
+		<RecentWorldsList
+			v-if="recentInstances.length > 0 && appSettings.showJumpIn"
+			:recent-instances="recentInstances"
+		/>
+		<ModrinthMigrationBanner />
+		<LibrarySection
+			ref="librarySection"
+			:instances="instances"
+			:loading="instancesQuery.isPending.value"
+			:shared-instances="sharedInstances"
+			@ready="restoreScroll"
+		/>
+		<ContextMenu ref="pageOptions" :label="formatMessage(messages.libraryActionsLabel)" />
+	</div>
+	<LibraryGridSkeleton v-else class="m-6" />
 </template>

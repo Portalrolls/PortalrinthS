@@ -128,7 +128,8 @@
 		</div>
 
 		<!-- Game version (Bedrock follows the Microsoft Store build, nothing to pick) -->
-		<div v-if="!ctx.isBedrock.value" data-guide="create-game-version" class="flex flex-col gap-2">			<span class="font-semibold text-contrast">{{
+		<div v-if="!ctx.isBedrock.value" data-guide="create-game-version" class="flex flex-col gap-2">
+			<span class="font-semibold text-contrast">{{
 				formatMessage(commonMessages.gameVersionLabel)
 			}}</span>
 			<Combobox

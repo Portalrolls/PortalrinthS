@@ -56,7 +56,8 @@ async function browser({ ua, entropy, assets = files, body, fail = false, slowEn
 				: {}),
 		},
 		document: {
-			getElementById: (id) => ({ 'download-main': main, 'download-label': label, 'download-os': platform })[id],
+			getElementById: (id) =>
+				({ 'download-main': main, 'download-label': label, 'download-os': platform })[id],
 			querySelector: (selector) => links[/data-os="([^"]+)/.exec(selector)[1]],
 		},
 		fetch: async () => {
@@ -86,7 +87,9 @@ test('only the activated micropatch supplies site downloads', async () => {
 		'Noctrinth_0.23.3-build.2_x64-setup.exe',
 		...files,
 		...files.map((file) =>
-			file.replace('Noctrinth_0.23.3_', 'Noctrinth_0.23.3-build.1_').replace('Noctrinth-0.23.3-', 'Noctrinth-0.23.3-build.1-'),
+			file
+				.replace('Noctrinth_0.23.3_', 'Noctrinth_0.23.3-build.1_')
+				.replace('Noctrinth-0.23.3-', 'Noctrinth-0.23.3-build.1-'),
 		),
 	]
 	const ua = 'Windows NT 10.0; Win64; x64'
@@ -201,7 +204,10 @@ test('launcher previews open the same full-size images in all locales', () => {
 
 test('plugin pages link to the same section in every language', () => {
 	for (const language of Object.keys(languages)) {
-		for (const [section, render] of [['docs', renderDocsPage], ['plugins', renderPluginsPage]]) {
+		for (const [section, render] of [
+			['docs', renderDocsPage],
+			['plugins', renderPluginsPage],
+		]) {
 			const html = render(language)
 			assert.ok(html.includes('<html lang="' + language + '"'))
 			assert.ok(html.includes('class="page-hero"'))
@@ -220,8 +226,10 @@ test('crash help offers both GitHub and Discord in every locale', () => {
 	for (const language of Object.keys(languages)) {
 		const html = renderHome({ articles: [], language })
 		const answers = [...html.matchAll(/<details>([\s\S]*?)<\/details>/g)]
-		assert.ok(answers.some(([, answer]) =>
-			answer.includes(REPO + '/issues') && answer.includes(DISCORD_INVITE_URL),
-		))
+		assert.ok(
+			answers.some(
+				([, answer]) => answer.includes(REPO + '/issues') && answer.includes(DISCORD_INVITE_URL),
+			),
+		)
 	}
 })

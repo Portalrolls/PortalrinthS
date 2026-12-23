@@ -8,42 +8,42 @@ import { useImageThumbnail } from '@/composables/use-image-thumbnail'
 import { getInstanceIconUrl } from '@/helpers/instance'
 
 const props = withDefaults(
-        defineProps<{
-                instance: {
-                        id: string
-                        name: string
-                        loader: string
-                        game_version: string
-                        icon_path?: string | null
-                        modified?: Date | string
-                }
-                selected?: boolean
-                dimmed?: boolean
-                pinned?: boolean
-        }>(),
-        {
-                selected: false,
-                dimmed: false,
-                pinned: false,
-        },
+	defineProps<{
+		instance: {
+			id: string
+			name: string
+			loader: string
+			game_version: string
+			icon_path?: string | null
+			modified?: Date | string
+		}
+		selected?: boolean
+		dimmed?: boolean
+		pinned?: boolean
+	}>(),
+	{
+		selected: false,
+		dimmed: false,
+		pinned: false,
+	},
 )
 
 const card = useTemplateRef<HTMLElement>('card')
 const seen = useVisibleOnce(card)
 const localIcon = computed(() => {
-        const path = props.instance.icon_path
-        return path && !/^https?:/.test(path) && !path.toLowerCase().endsWith('.svg') ? path : undefined
+	const path = props.instance.icon_path
+	return path && !/^https?:/.test(path) && !path.toLowerCase().endsWith('.svg') ? path : undefined
 })
 const appSettings = useAppSettings()
 const compactMode = computed(() => appSettings.compactInstanceCards)
 const thumbnail = useImageThumbnail(
-        () => (seen.value ? localIcon.value : undefined),
-        () => (compactMode.value ? 96 : 384),
-        () => ('modified' in props.instance ? String(props.instance.modified) : ''),
+	() => (seen.value ? localIcon.value : undefined),
+	() => (compactMode.value ? 96 : 384),
+	() => ('modified' in props.instance ? String(props.instance.modified) : ''),
 )
 const iconSrc = computed(() => {
-        if (!seen.value) return
-        return localIcon.value ? thumbnail.value : getInstanceIconUrl(props.instance.icon_path)
+	if (!seen.value) return
+	return localIcon.value ? thumbnail.value : getInstanceIconUrl(props.instance.icon_path)
 })
 
 const nameRef = ref<HTMLElement | null>(null)
@@ -54,78 +54,78 @@ const emit = defineEmits<{ (event: 'unpin'): void }>()
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
-        unpin: { id: 'app.library.instance.action.unpin', defaultMessage: 'Unpin' },
+	unpin: { id: 'app.library.instance.action.unpin', defaultMessage: 'Unpin' },
 })
 </script>
 
 <template>
-        <div
-                ref="card"
-                class="card-surface relative flex w-full min-w-0 select-none overflow-clip text-left transition-[transform,opacity,background-color,border-color]"
-                :class="{
-                        'flex-row items-center justify-start gap-2.5 rounded-xl p-2.5': compactMode,
-                        'flex-col items-start justify-end gap-3 rounded-[20px] p-3': !compactMode,
-                        '[border-color:color-mix(in_srgb,var(--color-text-primary)_40%,transparent)] brightness-110':
-                                selected,
-                }"
-        >
-                <div
-                        class="relative flex shrink-0 items-center max-w-full overflow-clip"
-                        :class="[
-                                compactMode ? 'size-10 rounded-lg' : 'aspect-square min-w-full rounded-2xl',
-                                { 'bg-surface-1': dimmed },
-                        ]"
-                >
-                        <Avatar
-                                class="pointer-events-none outline-none"
-                                :class="[compactMode ? '!rounded-lg' : '!rounded-2xl', { 'opacity-25': dimmed }]"
-                                size="100%"
-                                :src="iconSrc"
-                                cache-icon
-                                loading="lazy"
-                                :tint-by="instance.id"
-                                alt=""
-                                no-shadow
-                        />
-                        <slot name="icon-overlay" :compact="compactMode" />
-                        <slot name="loading" :compact="compactMode" />
-                        <div
-                                class="absolute z-[1] flex items-center justify-center"
-                                :class="compactMode ? 'inset-0' : 'bottom-1.5 right-1.5 size-12'"
-                        >
-                                <slot name="leading" :compact="compactMode" />
-                        </div>
-                </div>
-                <div
-                        class="flex min-w-0 w-full flex-col items-start justify-center gap-1 px-0.5"
-                        :class="{ 'pr-10': compactMode }"
-                >
-                        <div class="flex w-full min-w-0 items-center gap-1">
-                                <button
-                                        v-if="pinned"
-                                        v-tooltip="formatMessage(messages.unpin)"
-                                        type="button"
-                                        class="flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 text-brand"
-                                        @click.stop="emit('unpin')"
-                                >
-                                        <PinIcon class="size-3.5 [fill:currentColor]" />
-                                </button>
-                                <p
-                                        ref="nameRef"
-                                        v-tooltip="truncatedTooltip(nameRef, instance.name)"
-                                        class="m-0 min-w-0 flex-1 truncate text-base font-semibold leading-5 text-contrast"
-                                >
-                                        {{ instance.name }}
-                                </p>
-                        </div>
-                        <p
-                                ref="versionRef"
-                                v-tooltip="truncatedTooltip(versionRef, `${instance.loader} ${instance.game_version}`)"
-                                class="m-0 w-full truncate text-sm font-medium capitalize leading-[18px] text-primary"
-                        >
-                                {{ instance.loader }} {{ instance.game_version }}
-                        </p>
-                </div>
-                <slot name="overlay" :compact="compactMode" />
-        </div>
+	<div
+		ref="card"
+		class="card-surface relative flex w-full min-w-0 select-none overflow-clip text-left transition-[transform,opacity,background-color,border-color]"
+		:class="{
+			'flex-row items-center justify-start gap-2.5 rounded-xl p-2.5': compactMode,
+			'flex-col items-start justify-end gap-3 rounded-[20px] p-3': !compactMode,
+			'[border-color:color-mix(in_srgb,var(--color-text-primary)_40%,transparent)] brightness-110':
+				selected,
+		}"
+	>
+		<div
+			class="relative flex shrink-0 items-center max-w-full overflow-clip"
+			:class="[
+				compactMode ? 'size-10 rounded-lg' : 'aspect-square min-w-full rounded-2xl',
+				{ 'bg-surface-1': dimmed },
+			]"
+		>
+			<Avatar
+				class="pointer-events-none outline-none"
+				:class="[compactMode ? '!rounded-lg' : '!rounded-2xl', { 'opacity-25': dimmed }]"
+				size="100%"
+				:src="iconSrc"
+				cache-icon
+				loading="lazy"
+				:tint-by="instance.id"
+				alt=""
+				no-shadow
+			/>
+			<slot name="icon-overlay" :compact="compactMode" />
+			<slot name="loading" :compact="compactMode" />
+			<div
+				class="absolute z-[1] flex items-center justify-center"
+				:class="compactMode ? 'inset-0' : 'bottom-1.5 right-1.5 size-12'"
+			>
+				<slot name="leading" :compact="compactMode" />
+			</div>
+		</div>
+		<div
+			class="flex min-w-0 w-full flex-col items-start justify-center gap-1 px-0.5"
+			:class="{ 'pr-10': compactMode }"
+		>
+			<div class="flex w-full min-w-0 items-center gap-1">
+				<button
+					v-if="pinned"
+					v-tooltip="formatMessage(messages.unpin)"
+					type="button"
+					class="flex shrink-0 cursor-pointer items-center border-0 bg-transparent p-0 text-brand"
+					@click.stop="emit('unpin')"
+				>
+					<PinIcon class="size-3.5 [fill:currentColor]" />
+				</button>
+				<p
+					ref="nameRef"
+					v-tooltip="truncatedTooltip(nameRef, instance.name)"
+					class="m-0 min-w-0 flex-1 truncate text-base font-semibold leading-5 text-contrast"
+				>
+					{{ instance.name }}
+				</p>
+			</div>
+			<p
+				ref="versionRef"
+				v-tooltip="truncatedTooltip(versionRef, `${instance.loader} ${instance.game_version}`)"
+				class="m-0 w-full truncate text-sm font-medium capitalize leading-[18px] text-primary"
+			>
+				{{ instance.loader }} {{ instance.game_version }}
+			</p>
+		</div>
+		<slot name="overlay" :compact="compactMode" />
+	</div>
 </template>

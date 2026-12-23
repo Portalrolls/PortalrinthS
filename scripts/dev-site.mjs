@@ -27,9 +27,15 @@ function rebuild() {
 rebuild()
 let timer
 for (const source of [
-	build, 'scripts/lib', 'news', '.github/assets', 'apps/app/icons/noctrinth.svg',
-	'apps/app-frontend/src/changelog/screenshots', 'apps/app-frontend/src/helpers/noctrinth-changelog.ts',
-	'apps/app-frontend/src/helpers/modrinth-changelog-ru.ts', 'packages/blog/changelog.ts',
+	build,
+	'scripts/lib',
+	'news',
+	'.github/assets',
+	'apps/app/icons/noctrinth.svg',
+	'apps/app-frontend/src/changelog/screenshots',
+	'apps/app-frontend/src/helpers/noctrinth-changelog.ts',
+	'apps/app-frontend/src/helpers/modrinth-changelog-ru.ts',
+	'packages/blog/changelog.ts',
 ]) {
 	if (!existsSync(source)) continue
 	watch(source, { recursive: statSync(source).isDirectory() }, () => {
@@ -62,9 +68,19 @@ const server = createServer((req, res) => {
 			return
 		}
 		const data = readFileSync(file)
-		res.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' })
+		res.writeHead(200, {
+			'Content-Type': types[extname(file)] ?? 'application/octet-stream',
+			'Cache-Control': 'no-store',
+		})
 		if (extname(file) === '.html') {
-			res.end(data.toString().replace('</body>', '<script>new EventSource("/__reload").onmessage = () => location.reload()</script></body>'))
+			res.end(
+				data
+					.toString()
+					.replace(
+						'</body>',
+						'<script>new EventSource("/__reload").onmessage = () => location.reload()</script></body>',
+					),
+			)
 		} else res.end(data)
 	} catch {
 		res.writeHead(404).end('Not found')

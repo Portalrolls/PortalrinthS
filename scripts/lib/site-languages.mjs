@@ -6,7 +6,10 @@ export function homePath(code) {
 
 const messages = {
 	close: {
-		en: 'Close', ru: 'Закрыть', uk: 'Закрити', de: 'Schließen',
+		en: 'Close',
+		ru: 'Закрыть',
+		uk: 'Закрити',
+		de: 'Schließen',
 	},
 	heroAlt: {
 		en: 'Choosing a modpack source in Noctrinth with CurseForge selected',
@@ -258,6 +261,9 @@ const messages = {
 
 export function homeCopy(language, repo, discord) {
 	return Object.fromEntries(
-		Object.entries(messages).map(([key, values]) => [key, values[language].replaceAll('{repo}', repo).replaceAll('{discord}', discord)]),
+		Object.entries(messages).map(([key, values]) => [
+			key,
+			values[language].replaceAll('{repo}', repo).replaceAll('{discord}', discord),
+		]),
 	)
 }

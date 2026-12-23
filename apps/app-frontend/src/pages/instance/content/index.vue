@@ -1654,8 +1654,20 @@ function getOverflowOptions(item: ContentItem): ButtonMenuOption[] {
 	const options: ButtonMenuOption[] = packActions.overflowOptions(item)
 	if (adminSectionsEnabled.value && item.project?.id) {
 		const isCf = isCurseforgeContent(item)
-		const url = isCf ? `https://www.curseforge.com/projects/${encodeURIComponent(curseforgeIdOf(item.project.id))}` : `https://modrinth.com/${encodeURIComponent(item.project_type)}/${encodeURIComponent(item.project.slug ?? item.project.id)}`
-		options.unshift({ id: 'share-in-messenger', label: 'Поделиться в MC', icon: ShareIcon, action: () => { if (adminSectionsEnabled.value) void router.push('/messenger').then(() => openResourceShare(url, item.project?.title ?? item.file_name)) } })
+		const url = isCf
+			? `https://www.curseforge.com/projects/${encodeURIComponent(curseforgeIdOf(item.project.id))}`
+			: `https://modrinth.com/${encodeURIComponent(item.project_type)}/${encodeURIComponent(item.project.slug ?? item.project.id)}`
+		options.unshift({
+			id: 'share-in-messenger',
+			label: 'Поделиться в MC',
+			icon: ShareIcon,
+			action: () => {
+				if (adminSectionsEnabled.value)
+					void router
+						.push('/messenger')
+						.then(() => openResourceShare(url, item.project?.title ?? item.file_name))
+			},
+		})
 	}
 
 	options.push({

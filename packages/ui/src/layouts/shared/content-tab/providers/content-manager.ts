@@ -7,113 +7,113 @@ import type { UpdateAllSelection } from '#ui/components/modal/update-all-modal/u
 import { createContext } from '#ui/providers/create-context'
 
 import type {
-        ContentActionWarning,
-        ContentConfirmResult,
-        ContentItem,
-        ContentOwner,
-        ContentPermissions,
-        ContentSide,
-        ContentType,
-        ManagedContent,
+	ContentActionWarning,
+	ContentConfirmResult,
+	ContentItem,
+	ContentOwner,
+	ContentPermissions,
+	ContentSide,
+	ContentType,
+	ManagedContent,
 } from '../types'
 
 export interface ContentDependencyWarning {
-        items: ContentItem[]
-        dependents: Array<{
-                item: ContentItem
-                dependencies: ContentItem[]
-        }>
+	items: ContentItem[]
+	dependents: Array<{
+		item: ContentItem
+		dependencies: ContentItem[]
+	}>
 }
 
 export interface ContentGroup {
-        id: string
-        type: ContentType
-        name: string
-        itemKeys: string[]
+	id: string
+	type: ContentType
+	name: string
+	itemKeys: string[]
 }
 
 export interface ContentGroupsManager {
-        groups: Readonly<Ref<ContentGroup[]>>
-        supportsType: (type: ContentType) => boolean
-        maxNameLength: number
-        create: (type: ContentType, name: string, itemKeys: string[]) => Promise<ContentGroup | null>
-        rename: (groupId: string, name: string) => Promise<boolean>
-        remove: (groupId: string) => Promise<boolean>
-        reorder: (type: ContentType, groupIds: string[]) => Promise<boolean>
-        move: (type: ContentType, itemKeys: string[], groupId: string | null) => Promise<boolean>
+	groups: Readonly<Ref<ContentGroup[]>>
+	supportsType: (type: ContentType) => boolean
+	maxNameLength: number
+	create: (type: ContentType, name: string, itemKeys: string[]) => Promise<ContentGroup | null>
+	rename: (groupId: string, name: string) => Promise<boolean>
+	remove: (groupId: string) => Promise<boolean>
+	reorder: (type: ContentType, groupIds: string[]) => Promise<boolean>
+	move: (type: ContentType, itemKeys: string[], groupId: string | null) => Promise<boolean>
 }
 
 export interface ContentManagerContext {
-        items: Readonly<Ref<ContentItem[]>>
-        loading: Readonly<Ref<boolean>>
-        error: Readonly<Ref<Error | null>>
-        refresh: () => Promise<void>
+	items: Readonly<Ref<ContentItem[]>>
+	loading: Readonly<Ref<boolean>>
+	error: Readonly<Ref<Error | null>>
+	refresh: () => Promise<void>
 
-        types: Readonly<Ref<ContentType[]>>
-        target: Readonly<Ref<{ kind: 'instance' | 'server'; gameVersion: string; loader: string }>>
-        busy: Readonly<Ref<{ message?: string } | null>>
+	types: Readonly<Ref<ContentType[]>>
+	target: Readonly<Ref<{ kind: 'instance' | 'server'; gameVersion: string; loader: string }>>
+	busy: Readonly<Ref<{ message?: string } | null>>
 
-        permissions: (item: ContentItem) => ContentPermissions
-        canAdd: Readonly<Ref<boolean>>
-        addDeniedReason?: string
-        warn?: (action: 'remove' | 'disable', items: ContentItem[]) => ContentActionWarning | null
-        confirm?: (
-                action: 'enable' | 'disable' | 'remove',
-                items: ContentItem[],
-        ) => Promise<ContentConfirmResult>
-        skipOptionalConfirms?: Readonly<Ref<boolean>>
+	permissions: (item: ContentItem) => ContentPermissions
+	canAdd: Readonly<Ref<boolean>>
+	addDeniedReason?: string
+	warn?: (action: 'remove' | 'disable', items: ContentItem[]) => ContentActionWarning | null
+	confirm?: (
+		action: 'enable' | 'disable' | 'remove',
+		items: ContentItem[],
+	) => Promise<ContentConfirmResult>
+	skipOptionalConfirms?: Readonly<Ref<boolean>>
 
-        // Bulk actions (optional — when provided, used instead of one-by-one loops)
-        bulkDeleteItems?: (items: ContentItem[]) => Promise<void>
-        bulkEnableItems?: (items: ContentItem[]) => Promise<void>
-        bulkDisableItems?: (items: ContentItem[]) => Promise<void>
-        /** Freeze (lock to the current version) or unfreeze several rows at once. */
-        bulkFreezeItems?: (items: ContentItem[], frozen: boolean) => Promise<void>
-        canFreezeItem?: (item: ContentItem) => boolean
-        canDeleteItem?: (item: ContentItem) => boolean
-        canToggleItem?: (item: ContentItem) => boolean
+	// Bulk actions (optional — when provided, used instead of one-by-one loops)
+	bulkDeleteItems?: (items: ContentItem[]) => Promise<void>
+	bulkEnableItems?: (items: ContentItem[]) => Promise<void>
+	bulkDisableItems?: (items: ContentItem[]) => Promise<void>
+	/** Freeze (lock to the current version) or unfreeze several rows at once. */
+	bulkFreezeItems?: (items: ContentItem[], frozen: boolean) => Promise<void>
+	canFreezeItem?: (item: ContentItem) => boolean
+	canDeleteItem?: (item: ContentItem) => boolean
+	canToggleItem?: (item: ContentItem) => boolean
 
-        setEnabled: (items: ContentItem[], enabled: boolean) => Promise<void>
-        remove: (items: ContentItem[]) => Promise<void>
-        findDependents?: (items: ContentItem[]) => Promise<ContentDependencyWarning | null>
-        setEnabledFor?: (item: ContentItem, side: ContentSide, enabled: boolean) => Promise<void>
+	setEnabled: (items: ContentItem[], enabled: boolean) => Promise<void>
+	remove: (items: ContentItem[]) => Promise<void>
+	findDependents?: (items: ContentItem[]) => Promise<ContentDependencyWarning | null>
+	setEnabledFor?: (item: ContentItem, side: ContentSide, enabled: boolean) => Promise<void>
 
-        installVersion?: (item: ContentItem, version: Labrinth.Versions.v2.Version) => Promise<void>
-        fetchProjectVersions?: (projectId: string) => Promise<Labrinth.Versions.v2.Version[]>
-        fetchVersion?: (versionId: string) => Promise<Labrinth.Versions.v2.Version>
-        applyUpdates?: (
-                selections: UpdateAllSelection[],
-                onProgress?: (completed: number) => void,
-        ) => Promise<void>
-        /**
-         * The versions of a row whose project is not on Modrinth, for the updater.
-         * Null leaves the row to Modrinth's API.
-         */
-        getItemVersions?: (item: ContentItem) => Promise<Labrinth.Versions.v2.Version[]> | null
-        /** A version's changelog for such a row, by the row's id; null as above. */
-        getItemChangelog?: (itemId: string, versionId: string) => Promise<string> | null
-        updatesRunInBackground?: boolean
+	installVersion?: (item: ContentItem, version: Labrinth.Versions.v2.Version) => Promise<void>
+	fetchProjectVersions?: (projectId: string) => Promise<Labrinth.Versions.v2.Version[]>
+	fetchVersion?: (versionId: string) => Promise<Labrinth.Versions.v2.Version>
+	applyUpdates?: (
+		selections: UpdateAllSelection[],
+		onProgress?: (completed: number) => void,
+	) => Promise<void>
+	/**
+	 * The versions of a row whose project is not on Modrinth, for the updater.
+	 * Null leaves the row to Modrinth's API.
+	 */
+	getItemVersions?: (item: ContentItem) => Promise<Labrinth.Versions.v2.Version[]> | null
+	/** A version's changelog for such a row, by the row's id; null as above. */
+	getItemChangelog?: (itemId: string, versionId: string) => Promise<string> | null
+	updatesRunInBackground?: boolean
 
-        browse: (type?: ContentType) => void
-        upload: (type: ContentType) => void
+	browse: (type?: ContentType) => void
+	upload: (type: ContentType) => void
 
-        managed: Readonly<Ref<ManagedContent | null>>
+	managed: Readonly<Ref<ManagedContent | null>>
 
-        links: {
-                project: (item: ContentItem) => string | RouteLocationRaw | undefined
-                version: (item: ContentItem) => string | RouteLocationRaw | undefined
-                owner: (owner: ContentOwner) => ContentOwner['link']
-        }
-        menu?: (item: ContentItem) => ButtonMenuOption[]
-        groups?: ContentGroupsManager
-        persistKey?: string
+	links: {
+		project: (item: ContentItem) => string | RouteLocationRaw | undefined
+		version: (item: ContentItem) => string | RouteLocationRaw | undefined
+		owner: (owner: ContentOwner) => ContentOwner['link']
+	}
+	menu?: (item: ContentItem) => ButtonMenuOption[]
+	groups?: ContentGroupsManager
+	persistKey?: string
 
-        searchQueryParam?: string
-        showSharedContentFilter?: Readonly<Ref<boolean>>
-        disableWhileMutating?: boolean
+	searchQueryParam?: string
+	showSharedContentFilter?: Readonly<Ref<boolean>>
+	disableWhileMutating?: boolean
 }
 
 export const [injectContentManager, provideContentManager] = createContext<ContentManagerContext>(
-        'ContentPageLayout',
-        'contentManagerContext',
+	'ContentPageLayout',
+	'contentManagerContext',
 )

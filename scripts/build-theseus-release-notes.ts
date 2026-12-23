@@ -36,7 +36,14 @@ interface HostingSectionAgg {
 }
 
 // Mirror scripts/collect-changelog.ts — used to order hosting-only sections at the end
-const KNOWN_SECTION_ORDER = ['added', 'changed', 'deprecated', 'removed', 'fixed', 'security'] as const
+const KNOWN_SECTION_ORDER = [
+	'added',
+	'changed',
+	'deprecated',
+	'removed',
+	'fixed',
+	'security',
+] as const
 
 function parseArgs(argv: string[]): { dryRun: boolean; version: string; outFile: string } {
 	let dryRun = false
@@ -69,7 +76,9 @@ function parseArgs(argv: string[]): { dryRun: boolean; version: string; outFile:
 		process.exit(1)
 	}
 
-	const outFile = dryRun ? join(REPO_ROOT, 'test_result.md') : join(process.cwd(), 'release-notes.md')
+	const outFile = dryRun
+		? join(REPO_ROOT, 'test_result.md')
+		: join(process.cwd(), 'release-notes.md')
 	return { dryRun, version, outFile }
 }
 
@@ -92,7 +101,10 @@ function parseChangelogEntries(src: string): ChangelogEntry[] {
 	return entries
 }
 
-function getLatestUncoveredHosting(entries: ChangelogEntry[], lastReleaseDate: string | undefined): ChangelogEntry[] {
+function getLatestUncoveredHosting(
+	entries: ChangelogEntry[],
+	lastReleaseDate: string | undefined,
+): ChangelogEntry[] {
 	const latestHosting = entries.find((e) => e.product === 'hosting')
 	if (!latestHosting || !lastReleaseDate) {
 		return latestHosting ? [latestHosting] : []
@@ -231,7 +243,9 @@ function main() {
 	fs.writeFileSync(outFile, output, 'utf8')
 	const mode = dryRun ? 'dry-run' : 'release'
 	const n = hostingEntries.length
-	console.log(`Wrote ${outFile} (${mode}, app ${version}, ${n} hosting entr${n === 1 ? 'y' : 'ies'})`)
+	console.log(
+		`Wrote ${outFile} (${mode}, app ${version}, ${n} hosting entr${n === 1 ? 'y' : 'ies'})`,
+	)
 }
 
 main()

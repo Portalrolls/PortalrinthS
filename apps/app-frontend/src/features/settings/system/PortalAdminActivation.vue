@@ -16,15 +16,20 @@ const messages = defineMessages({
 	title: { id: 'app.admin-access.title', defaultMessage: 'Portalrinth admin access' },
 	description: {
 		id: 'app.admin-access.description',
-		defaultMessage: 'One-time key activation for this installation. The key is checked by the Portalrinth server.',
+		defaultMessage:
+			'One-time key activation for this installation. The key is checked by the Portalrinth server.',
 	},
-	active: { id: 'app.admin-access.active', defaultMessage: 'Admin access is active on this device.' },
+	active: {
+		id: 'app.admin-access.active',
+		defaultMessage: 'Admin access is active on this device.',
+	},
 	placeholder: { id: 'app.admin-access.key.placeholder', defaultMessage: 'PortalR…' },
 	activate: { id: 'app.admin-access.activate', defaultMessage: 'Activate' },
 	checking: { id: 'app.admin-access.checking', defaultMessage: 'Checking…' },
 	errorNetwork: {
 		id: 'app.admin-access.error.network',
-		defaultMessage: 'Could not connect to the activation server. Check your internet connection and try again.',
+		defaultMessage:
+			'Could not connect to the activation server. Check your internet connection and try again.',
 	},
 	errorInvalid: {
 		id: 'app.admin-access.error.invalid',

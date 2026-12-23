@@ -15,7 +15,14 @@
 			:data-glass-host="liquidGlassActive ? '' : undefined"
 			:data-glass-kind="liquidGlassActive ? 'control' : undefined"
 		>
-			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.12" :blur="1.5" :optics="{ dispersion: 0.1, frostMix: 0.7, saturation: 1.3, mirror: 0, reflection: 0 }" :pull="false" />
+			<GlassLayer
+				v-if="liquidGlassActive"
+				material="clear"
+				:tint="0.12"
+				:blur="1.5"
+				:optics="{ dispersion: 0.1, frostMix: 0.7, saturation: 1.3, mirror: 0, reflection: 0 }"
+				:pull="false"
+			/>
 			<input
 				:value="currentValue"
 				type="range"

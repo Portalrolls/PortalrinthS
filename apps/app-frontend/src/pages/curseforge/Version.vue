@@ -29,7 +29,11 @@ import { useRoute } from 'vue-router'
 
 import { SwapIcon } from '@/assets/icons'
 import InstallProgressPopover from '@/components/ui/InstallProgressPopover.vue'
-import { curseforgeFileUrl, curseforgeMemberPath, curseforgeVersionQueryOptions } from '@/helpers/curseforge'
+import {
+	curseforgeFileUrl,
+	curseforgeMemberPath,
+	curseforgeVersionQueryOptions,
+} from '@/helpers/curseforge'
 import { useBreadcrumb } from '@/shared/breadcrumbs'
 
 const props = defineProps<{
@@ -193,7 +197,16 @@ const moreOptions = computed(() =>
 			:enrichment="enrichment"
 			:members="members"
 			:dependency-link-creator="dependencyLink"
-			:user-link-creator="() => (owner ? curseforgeMemberPath({ id: owner.id ?? null, name: owner.name, avatar_url: owner.avatar_url }) : undefined)"
+			:user-link-creator="
+				() =>
+					owner
+						? curseforgeMemberPath({
+								id: owner.id ?? null,
+								name: owner.name,
+								avatar_url: owner.avatar_url,
+							})
+						: undefined
+			"
 		>
 			<template #headerActions>
 				<InstallProgressPopover :active="installing">

@@ -16,12 +16,12 @@ crate-type = ["cdylib", "rlib", "staticlib"]
 anyhow = { workspace = true }
 async-trait = { workspace = true }
 async_zip = { workspace = true, features = [
-  "bzip2",
-  "chrono",
-  "deflate",
-  "deflate64",
-  "tokio-fs",
-  "zstd",
+	"bzip2",
+	"chrono",
+	"deflate",
+	"deflate64",
+	"tokio-fs",
+	"zstd",
 ] }
 bitflags = { workspace = true, features = ["serde"] }
 derive_more = { workspace = true, features = ["debug"] }
@@ -72,7 +72,19 @@ objc2-foundation = { workspace = true }
 junction = "2.1.0"
 scopeguard = { workspace = true }
 serde_json = { workspace = true }
-windows = { workspace = true, features = ["Win32_Graphics_Gdi", "Win32_System_Com_StructuredStorage", "Win32_System_IO", "Win32_System_Ioctl", "Win32_System_LibraryLoader", "Win32_System_Memory", "Win32_System_Ole", "Win32_UI_Accessibility", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell_Common"] }
+windows = { workspace = true, features = [
+	"Win32_Graphics_Gdi",
+	"Win32_System_Com_StructuredStorage",
+	"Win32_System_IO",
+	"Win32_System_Ioctl",
+	"Win32_System_LibraryLoader",
+	"Win32_System_Memory",
+	"Win32_System_Ole",
+	"Win32_UI_Accessibility",
+	"Win32_UI_HiDpi",
+	"Win32_UI_Input_KeyboardAndMouse",
+	"Win32_UI_Shell_Common",
+] }
 windows-core = { workspace = true }
 winreg = { workspace = true }
 

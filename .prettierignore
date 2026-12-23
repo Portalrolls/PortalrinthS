@@ -14,4 +14,7 @@ packages/app-lib/migrations/**
 # which is very likely to break things
 apps/labrinth/fixtures/**
 
+# PostgreSQL CREATE TYPE is not supported by the SQL parser plugin
+apps/meta-generator/toasty/migrations/**
+
 packages/app-lib/java/build

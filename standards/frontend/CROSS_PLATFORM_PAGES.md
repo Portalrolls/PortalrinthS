@@ -55,8 +55,7 @@ export interface ContentManagerContext {
 	mapToTableItem: (item: ContentItem) => ContentCardTableItem
 }
 
-export const [injectContentManager, provideContentManager] =
-	createContext<ContentManagerContext>('ContentPageLayout', 'contentManagerContext')
+export const [injectContentManager, provideContentManager] = createContext<ContentManagerContext>('ContentPageLayout', 'contentManagerContext')
 ```
 
 ### Platform Implementations
@@ -125,10 +124,10 @@ v-if="ctx.bulkUpdateItems && hasOutdatedProjects"
 
 ### Props and DI
 
-| Use   | Condition                                                                  |
-| ----- | -------------------------------------------------------------------------- |
-| DI    | Use when API calls, file operations, or navigation differ by platform.     |
-| Props | Use when configuration and display data are the same on all platforms.      |
+| Use   | Condition                                                              |
+| ----- | ---------------------------------------------------------------------- |
+| DI    | Use when API calls, file operations, or navigation differ by platform. |
+| Props | Use when configuration and display data are the same on all platforms. |
 
 ## Wrapped Pages (`layouts/wrapped/`)
 
@@ -180,7 +179,9 @@ This behavior prevents empty content from appearing before the data exists.
 ```
 
 ```ts
-const primaryQuery = useQuery({ /* Query options. */ })
+const primaryQuery = useQuery({
+	/* Query options. */
+})
 const readyPending = useReadyState(primaryQuery)
 
 // Use this form when the complete query object is not available.

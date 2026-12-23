@@ -120,14 +120,16 @@ async function uploadMicropatch() {
 	const gh = (...args) =>
 		execFileSync('gh', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] })
 	const listAssets = () =>
-		withRetry('list release assets', () =>
-			new Map(
-				JSON.parse(
-					gh('api', `repos/${GH_REPO}/releases/${RELEASE_ID}/assets`, '--paginate', '--slurp'),
-				)
-					.flat()
-					.map((asset) => [asset.name, asset]),
-			),
+		withRetry(
+			'list release assets',
+			() =>
+				new Map(
+					JSON.parse(
+						gh('api', `repos/${GH_REPO}/releases/${RELEASE_ID}/assets`, '--paginate', '--slurp'),
+					)
+						.flat()
+						.map((asset) => [asset.name, asset]),
+				),
 		)
 
 	const before = await listAssets()

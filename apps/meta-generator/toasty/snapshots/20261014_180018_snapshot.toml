@@ -196,7 +196,10 @@ unique = true
 [[schema.tables]]
 id = 4
 name = "blob_downloads"
-primary_key = { columns = [{ table = 4, index = 0 }, { table = 4, index = 1 }], index = { table = 4, index = 0 } }
+primary_key = { columns = [
+	{ table = 4, index = 0 },
+	{ table = 4, index = 1 },
+], index = { table = 4, index = 0 } }
 
 [[schema.tables.columns]]
 id = { table = 4, index = 0 }
@@ -220,7 +223,10 @@ storage_ty = "Text"
 id = { table = 4, index = 0 }
 name = "index_blob_downloads_by_download_run_id_and_url"
 on = 4
-columns = [{ column = { table = 4, index = 0 }, op = "Eq", scope = "Partition" }, { column = { table = 4, index = 1 }, op = "Eq", scope = "Local" }]
+columns = [
+	{ column = { table = 4, index = 0 }, op = "Eq", scope = "Partition" },
+	{ column = { table = 4, index = 1 }, op = "Eq", scope = "Local" },
+]
 unique = true
 primary_key = true
 
@@ -264,13 +270,22 @@ columns = [{ column = { table = 5, index = 1 }, op = "Eq", scope = "Partition" }
 [[schema.tables]]
 id = 6
 name = "profiles"
-primary_key = { columns = [{ table = 6, index = 0 }, { table = 6, index = 1 }, { table = 6, index = 2 }], index = { table = 6, index = 0 } }
+primary_key = { columns = [
+	{ table = 6, index = 0 },
+	{ table = 6, index = 1 },
+	{ table = 6, index = 2 },
+], index = { table = 6, index = 0 } }
 
 [[schema.tables.columns]]
 id = { table = 6, index = 0 }
 name = "loader"
 ty = "String"
-storage_ty = { Enum = { name = "minecraft_loader", variants = [{ name = "fabric" }, { name = "forge" }, { name = "neoforge" }, { name = "quilt" }] } }
+storage_ty = { Enum = { name = "minecraft_loader", variants = [
+	{ name = "fabric" },
+	{ name = "forge" },
+	{ name = "neoforge" },
+	{ name = "quilt" },
+] } }
 
 [[schema.tables.columns]]
 id = { table = 6, index = 1 }
@@ -294,7 +309,11 @@ storage_ty = "Json"
 id = { table = 6, index = 0 }
 name = "index_profiles_by_loader_and_minecraft_version_and_loader__cb6a"
 on = 6
-columns = [{ column = { table = 6, index = 0 }, op = "Eq", scope = "Partition" }, { column = { table = 6, index = 1 }, op = "Eq", scope = "Local" }, { column = { table = 6, index = 2 }, op = "Eq", scope = "Local" }]
+columns = [
+	{ column = { table = 6, index = 0 }, op = "Eq", scope = "Partition" },
+	{ column = { table = 6, index = 1 }, op = "Eq", scope = "Local" },
+	{ column = { table = 6, index = 2 }, op = "Eq", scope = "Local" },
+]
 unique = true
 primary_key = true
 
@@ -382,13 +401,19 @@ primary_key = true
 [[schema.tables]]
 id = 9
 name = "forgelike_installers"
-primary_key = { columns = [{ table = 9, index = 0 }, { table = 9, index = 1 }], index = { table = 9, index = 0 } }
+primary_key = { columns = [
+	{ table = 9, index = 0 },
+	{ table = 9, index = 1 },
+], index = { table = 9, index = 0 } }
 
 [[schema.tables.columns]]
 id = { table = 9, index = 0 }
 name = "loader"
 ty = "String"
-storage_ty = { Enum = { name = "forgelike_loader", variants = [{ name = "forge" }, { name = "neoforge" }] } }
+storage_ty = { Enum = { name = "forgelike_loader", variants = [
+	{ name = "forge" },
+	{ name = "neoforge" },
+] } }
 
 [[schema.tables.columns]]
 id = { table = 9, index = 1 }
@@ -412,7 +437,10 @@ storage_ty = "Text"
 id = { table = 9, index = 0 }
 name = "index_forgelike_installers_by_loader_and_name"
 on = 9
-columns = [{ column = { table = 9, index = 0 }, op = "Eq", scope = "Partition" }, { column = { table = 9, index = 1 }, op = "Eq", scope = "Local" }]
+columns = [
+	{ column = { table = 9, index = 0 }, op = "Eq", scope = "Partition" },
+	{ column = { table = 9, index = 1 }, op = "Eq", scope = "Local" },
+]
 unique = true
 primary_key = true
 
@@ -507,7 +535,10 @@ primary_key = { columns = [{ table = 12, index = 0 }], index = { table = 12, ind
 id = { table = 12, index = 0 }
 name = "loader"
 ty = "String"
-storage_ty = { Enum = { name = "fabriclike_loader", variants = [{ name = "fabric" }, { name = "quilt" }] } }
+storage_ty = { Enum = { name = "fabriclike_loader", variants = [
+	{ name = "fabric" },
+	{ name = "quilt" },
+] } }
 
 [[schema.tables.columns]]
 id = { table = 12, index = 1 }
@@ -538,13 +569,20 @@ primary_key = true
 [[schema.tables]]
 id = 13
 name = "fabriclike_profiles"
-primary_key = { columns = [{ table = 13, index = 0 }, { table = 13, index = 1 }, { table = 13, index = 2 }], index = { table = 13, index = 0 } }
+primary_key = { columns = [
+	{ table = 13, index = 0 },
+	{ table = 13, index = 1 },
+	{ table = 13, index = 2 },
+], index = { table = 13, index = 0 } }
 
 [[schema.tables.columns]]
 id = { table = 13, index = 0 }
 name = "loader"
 ty = "String"
-storage_ty = { Enum = { name = "fabriclike_loader", variants = [{ name = "fabric" }, { name = "quilt" }] } }
+storage_ty = { Enum = { name = "fabriclike_loader", variants = [
+	{ name = "fabric" },
+	{ name = "quilt" },
+] } }
 
 [[schema.tables.columns]]
 id = { table = 13, index = 1 }
@@ -598,6 +636,10 @@ storage_ty = "Json"
 id = { table = 13, index = 0 }
 name = "index_fabriclike_profiles_by_loader_and_version_group_and__8be5"
 on = 13
-columns = [{ column = { table = 13, index = 0 }, op = "Eq", scope = "Partition" }, { column = { table = 13, index = 1 }, op = "Eq", scope = "Local" }, { column = { table = 13, index = 2 }, op = "Eq", scope = "Local" }]
+columns = [
+	{ column = { table = 13, index = 0 }, op = "Eq", scope = "Partition" },
+	{ column = { table = 13, index = 1 }, op = "Eq", scope = "Local" },
+	{ column = { table = 13, index = 2 }, op = "Eq", scope = "Local" },
+]
 unique = true
 primary_key = true

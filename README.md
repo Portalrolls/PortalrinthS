@@ -121,11 +121,11 @@ Portalrinth is a desktop Minecraft launcher. It is built on Modrinth App and its
 
 Download the installer for your system from the [latest release](https://github.com/manusportalgpt-beep/Portalrinth/releases/latest).
 
-| System  | File                                    |
-| ------- | --------------------------------------- |
-| Windows | `x64-setup.exe` installer (NSIS)        |
+| System  | File                                      |
+| ------- | ----------------------------------------- |
+| Windows | `x64-setup.exe` installer (NSIS)          |
 | macOS   | `universal.dmg` (Intel and Apple Silicon) |
-| Linux   | `.AppImage` or `.deb`                   |
+| Linux   | `.AppImage` or `.deb`                     |
 
 The launcher checks GitHub releases on its own: a new version is detected by both the release tag and the release name (for example `v0.22.0+4`). With "Install updates right away" enabled, the newest version is installed when the launcher starts. Updates are never installed while the game is running.
 
@@ -146,12 +146,12 @@ pnpm prepr:frontend:app
 
 ## Repository layout
 
-| Path                | Contents                                                  |
-| ------------------- | --------------------------------------------------------- |
-| `apps/app`          | Tauri shell: Rust commands, window, updates               |
-| `apps/app-frontend` | Launcher UI (Vue 3), AI assistant, translations           |
-| `packages/app-lib`  | Launcher core: accounts, instances, installs, import      |
-| `packages/ui`       | Shared component library                                  |
+| Path                | Contents                                             |
+| ------------------- | ---------------------------------------------------- |
+| `apps/app`          | Tauri shell: Rust commands, window, updates          |
+| `apps/app-frontend` | Launcher UI (Vue 3), AI assistant, translations      |
+| `packages/app-lib`  | Launcher core: accounts, instances, installs, import |
+| `packages/ui`       | Shared component library                             |
 
 ## License
 

@@ -7,12 +7,20 @@
 			appearanceClass,
 			disabled ? 'cursor-not-allowed opacity-50' : '',
 		]"
-		 :data-glass-host="liquidGlassActive ? '' : undefined"
+		:data-glass-host="liquidGlassActive ? '' : undefined"
 		:data-glass-kind="liquidGlassActive ? 'input' : undefined"
 		:data-disabled="disabled || undefined"
 		:data-invalid="invalid || undefined"
 	>
-		<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.12" :blur="1" :optics="{ dispersion: 0.18, frostMix: 0.76, saturation: 1.35 }" :swell="false" :pull="false" />
+		<GlassLayer
+			v-if="liquidGlassActive"
+			material="clear"
+			:tint="0.12"
+			:blur="1"
+			:optics="{ dispersion: 0.18, frostMix: 0.76, saturation: 1.35 }"
+			:swell="false"
+			:pull="false"
+		/>
 		<slot name="leading" />
 		<slot />
 		<slot name="trailing" />

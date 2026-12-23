@@ -4,134 +4,134 @@ import type { ModrinthId } from '@modrinth/utils'
 declare const __PORTALRINTH_ADMIN_BUILD__: boolean
 
 export type GameInstance = {
-        id: string
-        path: string
-        install_stage: InstallStage
-        launcher_feature_version: string
+	id: string
+	path: string
+	install_stage: InstallStage
+	launcher_feature_version: string
 
-        name: string
-        icon_path?: string
-        icon_config?: IconConfig | null
+	name: string
+	icon_path?: string
+	icon_config?: IconConfig | null
 
-        game_version: string
-        protocol_version?: number
-        loader: InstanceLoader
-        loader_version?: string
+	game_version: string
+	protocol_version?: number
+	loader: InstanceLoader
+	loader_version?: string
 
-        group_ids: string[]
-        synced_options: {
-                resource_packs: boolean
-                data_packs: boolean
-                game_options: boolean
-                command_history: boolean
-                multiplayer_servers: boolean
-                creative_hotbars: boolean
-                screenshots: boolean
-        }
+	group_ids: string[]
+	synced_options: {
+		resource_packs: boolean
+		data_packs: boolean
+		game_options: boolean
+		command_history: boolean
+		multiplayer_servers: boolean
+		creative_hotbars: boolean
+		screenshots: boolean
+	}
 
-        link?: InstanceLink | null
-        shared_instance?: SharedInstanceAttachment | null
-        quarantined: boolean
-        launch_blocked: boolean
-        content_locked: boolean
-        update_channel: ReleaseChannel
+	link?: InstanceLink | null
+	shared_instance?: SharedInstanceAttachment | null
+	quarantined: boolean
+	launch_blocked: boolean
+	content_locked: boolean
+	update_channel: ReleaseChannel
 
-        created: Date
-        modified: Date
-        last_played?: Date
+	created: Date
+	modified: Date
+	last_played?: Date
 
-        submitted_time_played: number
-        recent_time_played: number
+	submitted_time_played: number
+	recent_time_played: number
 
-        java_path?: string
-        extra_launch_args?: string[]
-        custom_env_vars?: [string, string][]
+	java_path?: string
+	extra_launch_args?: string[]
+	custom_env_vars?: [string, string][]
 
-        memory?: MemorySettings
-        force_fullscreen?: boolean
-        game_resolution?: [number, number]
-        hooks: Hooks
-        sandbox: SandboxOverrides
-        visible_tabs: {
-                files: boolean
-                worlds: boolean
-                screenshots: boolean
-        }
+	memory?: MemorySettings
+	force_fullscreen?: boolean
+	game_resolution?: [number, number]
+	hooks: Hooks
+	sandbox: SandboxOverrides
+	visible_tabs: {
+		files: boolean
+		worlds: boolean
+		screenshots: boolean
+	}
 }
 
 type InstallStage =
-        | 'installed'
-        | 'minecraft_installing'
-        | 'pack_installed'
-        | 'pack_installing'
-        | 'not_installed'
+	| 'installed'
+	| 'minecraft_installing'
+	| 'pack_installed'
+	| 'pack_installing'
+	| 'not_installed'
 
 type InstanceLinkIdentity = {
-        project_id?: ModrinthId | null
-        version_id?: ModrinthId | null
-        server_project_id?: ModrinthId | null
-        content_project_id?: ModrinthId | null
-        content_version_id?: ModrinthId | null
+	project_id?: ModrinthId | null
+	version_id?: ModrinthId | null
+	server_project_id?: ModrinthId | null
+	content_project_id?: ModrinthId | null
+	content_version_id?: ModrinthId | null
 }
 
 export type InstanceLink = InstanceLinkIdentity &
-        (
-                | {
-                                type: 'modrinth_modpack'
-                                project_id: ModrinthId
-                                version_id: ModrinthId
-                  }
-                | {
-                                type: 'server_project'
-                                project_id: ModrinthId
-                  }
-                | {
-                                type: 'server_project_modpack'
-                                server_project_id: ModrinthId
-                                content_project_id?: ModrinthId | null
-                                content_version_id: ModrinthId
-                                project_id?: ModrinthId
-                                version_id?: ModrinthId
-                  }
-                | {
-                                type: 'imported_modpack'
-                                project_id?: ModrinthId | null
-                                version_id?: ModrinthId | null
-                                name?: string | null
-                                version_number?: string | null
-                                filename?: string | null
-                  }
-                | {
-                                type: 'modrinth_hosting'
-                                server_id: string
-                                instance_ids: string[]
-                                active_instance_id?: string | null
-                  }
-                | {
-                                type: 'shared_instance'
-                                modpack_project_id?: ModrinthId | null
-                                modpack_version_id?: ModrinthId | null
-                  }
-        )
+	(
+		| {
+				type: 'modrinth_modpack'
+				project_id: ModrinthId
+				version_id: ModrinthId
+		  }
+		| {
+				type: 'server_project'
+				project_id: ModrinthId
+		  }
+		| {
+				type: 'server_project_modpack'
+				server_project_id: ModrinthId
+				content_project_id?: ModrinthId | null
+				content_version_id: ModrinthId
+				project_id?: ModrinthId
+				version_id?: ModrinthId
+		  }
+		| {
+				type: 'imported_modpack'
+				project_id?: ModrinthId | null
+				version_id?: ModrinthId | null
+				name?: string | null
+				version_number?: string | null
+				filename?: string | null
+		  }
+		| {
+				type: 'modrinth_hosting'
+				server_id: string
+				instance_ids: string[]
+				active_instance_id?: string | null
+		  }
+		| {
+				type: 'shared_instance'
+				modpack_project_id?: ModrinthId | null
+				modpack_version_id?: ModrinthId | null
+		  }
+	)
 
 export type SharedInstanceAttachment = {
-        id: string
-        role: 'owner' | 'member'
-        manager_id?: string | null
-        server_manager_name?: string | null
-        server_manager_icon_url?: string | null
-        linked_user_id?: string | null
-        status:
-                | 'unknown'
-                | 'up_to_date'
-                | 'update_available'
-                | 'applying'
-                | 'stale'
-                | 'not_ready'
-                | 'error'
-        applied_version?: number | null
-        latest_version?: number | null
-        restored_from_remote?: boolean
+	id: string
+	role: 'owner' | 'member'
+	manager_id?: string | null
+	server_manager_name?: string | null
+	server_manager_icon_url?: string | null
+	linked_user_id?: string | null
+	status:
+		| 'unknown'
+		| 'up_to_date'
+		| 'update_available'
+		| 'applying'
+		| 'stale'
+		| 'not_ready'
+		| 'error'
+	applied_version?: number | null
+	latest_version?: number | null
+	restored_from_remote?: boolean
 }
 
 export type Instance = GameInstance
@@ -141,92 +141,92 @@ type ReleaseChannel = 'release' | 'beta' | 'alpha'
 export type InstanceLoader = 'vanilla' | 'forge' | 'fabric' | 'quilt' | 'neoforge'
 
 export type ContentSourceKind =
-        | 'local'
-        | 'modrinth_modpack'
-        | 'server_project'
-        | 'modrinth_hosting'
-        | 'imported_modpack'
-        | 'shared_instance'
-        | 'curseforge'
-        | 'curseforge_modpack'
+	| 'local'
+	| 'modrinth_modpack'
+	| 'server_project'
+	| 'modrinth_hosting'
+	| 'imported_modpack'
+	| 'shared_instance'
+	| 'curseforge'
+	| 'curseforge_modpack'
 
 export type ContentFile = {
-        enabled: boolean
-        locked: boolean
-        source_kind?: ContentSourceKind | null
-        metadata?: {
-                project_id: string
-                version_id: string
-        }
+	enabled: boolean
+	locked: boolean
+	source_kind?: ContentSourceKind | null
+	metadata?: {
+		project_id: string
+		version_id: string
+	}
 }
 
 export type ContentFileProjectType = 'mod' | 'datapack' | 'resourcepack' | 'shaderpack'
 
 export type CacheBehaviour =
-        // Serve expired data. If fetch fails / launcher is offline, errors are ignored
-        | 'stale_while_revalidate_skip_offline'
-        // Serve expired data, revalidate in background
-        | 'stale_while_revalidate'
-        // Must revalidate if data is expired
-        | 'must_revalidate'
-        // Ignore cache- always fetch updated data from origin
-        | 'bypass'
+	// Serve expired data. If fetch fails / launcher is offline, errors are ignored
+	| 'stale_while_revalidate_skip_offline'
+	// Serve expired data, revalidate in background
+	| 'stale_while_revalidate'
+	// Must revalidate if data is expired
+	| 'must_revalidate'
+	// Ignore cache- always fetch updated data from origin
+	| 'bypass'
 
 type MemorySettings = {
-        maximum: number
+	maximum: number
 }
 
 export type WindowSize = [number, number]
 
 type Hooks = {
-        pre_launch?: string
-        wrapper?: string
-        post_exit?: string
+	pre_launch?: string
+	wrapper?: string
+	post_exit?: string
 }
 
 type SandboxMode = 'never' | 'unrecognized' | 'always'
 
 type SandboxSettings = {
-        mode: SandboxMode
-        allow_network: boolean
-        allow_downloads: boolean
-        allow_documents: boolean
-        extra_paths: string[]
+	mode: SandboxMode
+	allow_network: boolean
+	allow_downloads: boolean
+	allow_documents: boolean
+	extra_paths: string[]
 }
 
 type SandboxOverrides = {
-        [K in keyof SandboxSettings]: SandboxSettings[K] | null
+	[K in keyof SandboxSettings]: SandboxSettings[K] | null
 }
 
 export type Manifest = {
-        gameVersions: ManifestGameVersion[]
-        versionGroups?: ManifestVersionGroup[]
+	gameVersions: ManifestGameVersion[]
+	versionGroups?: ManifestVersionGroup[]
 }
 
 type ManifestGameVersion = {
-        id: string
-        stable: boolean
-        versionGroup?: string
-        loaders: ManifestLoaderVersion[]
+	id: string
+	stable: boolean
+	versionGroup?: string
+	loaders: ManifestLoaderVersion[]
 }
 
 type ManifestVersionGroup = {
-        id: string
-        loaders: ManifestLoaderVersion[]
+	id: string
+	loaders: ManifestLoaderVersion[]
 }
 
 type ManifestLoaderVersion = {
-        id: string
-        url: string
-        stable: boolean
+	id: string
+	url: string
+	stable: boolean
 }
 
 export type AppSettings = {
-        max_concurrent_downloads: number
-        proxy_url?: string | null
-        doh_fallback?: boolean
-        hosted_stop_on_exit?: boolean
-        max_concurrent_writes: number
+	max_concurrent_downloads: number
+	proxy_url?: string | null
+	doh_fallback?: boolean
+	hosted_stop_on_exit?: boolean
+	max_concurrent_writes: number
 
 	theme: 'dark' | 'light' | 'oled' | 'retro' | 'winter' | 'holiday' | 'system'
 	default_page: 'Home' | 'Library'
@@ -243,10 +243,10 @@ export type AppSettings = {
 	show_screenshots_tab_in_instances: boolean
 	show_skin_selector_in_sidebar: boolean
 
-        telemetry: boolean
-        discord_rpc: boolean
-        developer_mode: boolean
-        personalized_ads: boolean
+	telemetry: boolean
+	discord_rpc: boolean
+	developer_mode: boolean
+	personalized_ads: boolean
 
 	extra_launch_args: string[]
 	custom_env_vars: [string, string][]
@@ -272,7 +272,7 @@ export type AppSettings = {
 	hooks: Hooks
 	sandbox: SandboxSettings
 
-        custom_dir?: string
-        prev_custom_dir?: string
-        migrated: boolean
+	custom_dir?: string
+	prev_custom_dir?: string
+	migrated: boolean
 }

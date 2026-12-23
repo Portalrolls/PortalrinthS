@@ -213,7 +213,12 @@ const catalogCopy = (t) => ({
 		'Community-Plugins können Fehler oder Schadcode enthalten. Prüfe die Berechtigungen und installiere nur Plugins von vertrauenswürdigen Autoren.',
 	),
 	close: t('Dismiss', 'Закрыть', 'Закрити', 'Schließen'),
-	search: t('Search plugins, authors or tags', 'Поиск по плагинам, авторам и тегам', 'Пошук за плагінами, авторами й тегами', 'Plugins, Autoren oder Tags suchen'),
+	search: t(
+		'Search plugins, authors or tags',
+		'Поиск по плагинам, авторам и тегам',
+		'Пошук за плагінами, авторами й тегами',
+		'Plugins, Autoren oder Tags suchen',
+	),
 	all: t('All', 'Все', 'Усі', 'Alle'),
 	themes: t('Themes', 'Темы', 'Теми', 'Designs'),
 	sources: t('Content sources', 'Источники', 'Джерела', 'Quellen'),
@@ -224,15 +229,30 @@ const catalogCopy = (t) => ({
 	count: t('Results', 'Найдено', 'Знайдено', 'Treffer'),
 	install: t('Install', 'Установить', 'Установити', 'Installieren'),
 	homepage: t('Website', 'Сайт', 'Сайт', 'Website'),
-	loading: t('Loading catalog…', 'Загрузка каталога…', 'Завантаження каталогу…', 'Katalog wird geladen…'),
-	empty: t('No matching plugins.', 'Плагины не найдены.', 'Плагінів не знайдено.', 'Keine passenden Plugins gefunden.'),
+	loading: t(
+		'Loading catalog…',
+		'Загрузка каталога…',
+		'Завантаження каталогу…',
+		'Katalog wird geladen…',
+	),
+	empty: t(
+		'No matching plugins.',
+		'Плагины не найдены.',
+		'Плагінів не знайдено.',
+		'Keine passenden Plugins gefunden.',
+	),
 	error: t(
 		'Could not load the catalog. Try again later or visit GitHub.',
 		'Не удалось загрузить каталог. Попробуй позже или открой GitHub.',
 		'Не вдалося завантажити каталог. Спробуй пізніше або відкрий GitHub.',
 		'Der Katalog konnte nicht geladen werden. Versuche es später erneut oder öffne GitHub.',
 	),
-	create: t('Build a plugin or theme', 'Создай плагин или тему', 'Створи плагін або тему', 'Plugin oder Design entwickeln'),
+	create: t(
+		'Build a plugin or theme',
+		'Создай плагин или тему',
+		'Створи плагін або тему',
+		'Plugin oder Design entwickeln',
+	),
 	how: t(
 		'Start from the template and submit a pull request for review.',
 		'Возьми шаблон за основу и отправь плагин на проверку через pull request.',
@@ -240,12 +260,13 @@ const catalogCopy = (t) => ({
 		'Nutze die Vorlage und reiche dein Plugin per Pull Request zur Prüfung ein.',
 	),
 	descriptions: {
-		'Detaches the top bar, navigation rail, main viewport, and right sidebar into rounded floating islands with customizable corner radius and accent border.': t(
-			'Separates the toolbar, navigation, content and sidebar into panels with adjustable corners and borders.',
-			'Разделяет верхнюю панель, навигацию, содержимое и правую колонку на отдельные панели. Можно настроить скругление углов и цвет рамки.',
-			'Розділяє верхню панель, навігацію, вміст і праву колонку на окремі панелі. Можна змінити заокруглення кутів і колір рамки.',
-			'Trennt Symbolleiste, Navigation, Inhalt und Seitenleiste in einzelne Bereiche mit einstellbaren Ecken und Rahmen.',
-		),
+		'Detaches the top bar, navigation rail, main viewport, and right sidebar into rounded floating islands with customizable corner radius and accent border.':
+			t(
+				'Separates the toolbar, navigation, content and sidebar into panels with adjustable corners and borders.',
+				'Разделяет верхнюю панель, навигацию, содержимое и правую колонку на отдельные панели. Можно настроить скругление углов и цвет рамки.',
+				'Розділяє верхню панель, навігацію, вміст і праву колонку на окремі панелі. Можна змінити заокруглення кутів і колір рамки.',
+				'Trennt Symbolleiste, Navigation, Inhalt und Seitenleiste in einzelne Bereiche mit einstellbaren Ecken und Rahmen.',
+			),
 	},
 })
 

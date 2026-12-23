@@ -21,7 +21,7 @@ defineProps<{
 	<AutoLink
 		:to="article.path"
 		class="active:scale-[0.99]! group flex flex-col transition-all ease-in-out hover:brightness-125 cursor-pointer"
-	data-glass-kind="card"
+		data-glass-kind="card"
 	>
 		<article class="flex h-full grow flex-col gap-4">
 			<img

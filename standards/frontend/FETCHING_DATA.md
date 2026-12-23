@@ -1,13 +1,13 @@
 - [TanStack Query](#tanstack-query)
-	- [Setup](#setup)
-	- [App frontend](#app-frontend)
-	- [Queries](#queries)
-		- [Query-option factories](#query-option-factories)
-		- [Conditional queries](#conditional-queries)
-	- [Mutations](#mutations)
-		- [Optimistic updates](#optimistic-updates)
-	- [Query keys](#query-keys)
-	- [Key files](#key-files)
+  - [Setup](#setup)
+  - [App frontend](#app-frontend)
+  - [Queries](#queries)
+    - [Query-option factories](#query-option-factories)
+    - [Conditional queries](#conditional-queries)
+  - [Mutations](#mutations)
+    - [Optimistic updates](#optimistic-updates)
+  - [Query keys](#query-keys)
+  - [Key files](#key-files)
 
 # TanStack Query
 
@@ -150,15 +150,13 @@ Use hierarchical arrays for query keys:
 
 ```ts
 // Resource type, version or qualifier, and ID.
-['project', 'v3', projectId]
-
-// Resource type, ID, and subresource.
-['project', projectId, 'members']
-['project', projectId, 'versions', 'v3']
-
-// Domain, action, and ID.
-['backups', 'list', serverId]
-['tech-reviews']
+;['project', 'v3', projectId][
+	// Resource type, ID, and subresource.
+	('project', projectId, 'members')
+][('project', projectId, 'versions', 'v3')][
+	// Domain, action, and ID.
+	('backups', 'list', serverId)
+]['tech-reviews']
 ```
 
 Use `as const` for type safety. Put stable category segments before reactive parameters.

@@ -57,22 +57,22 @@ import { clamp, getGlassEngine, surfaceColorOf } from './engine'
  * Read as each gather begins (the times on every frame), so /toast-lab can tune them.
  */
 export const GATHER = {
-  span: 420,
-  reach: 1.15,
-  in: 360,
-  release: 220,
-  run: 1100,
-  ramp: 140,
-  ringIn: 120,
-  peek: 0.08,
-  tight: 28,
-  pull: 0.16,
-  falloff: 0.45,
-  haze: 16,
-  crest: 22,
-  trough: 8,
-  wake: 14,
-  split: 2,
+	span: 420,
+	reach: 1.15,
+	in: 360,
+	release: 220,
+	run: 1100,
+	ramp: 140,
+	ringIn: 120,
+	peek: 0.08,
+	tight: 28,
+	pull: 0.16,
+	falloff: 0.45,
+	haze: 16,
+	crest: 22,
+	trough: 8,
+	wake: 14,
+	split: 2,
 }
 
 /**
@@ -201,83 +201,110 @@ void main() {
  */
 const SHOWS = 0.19
 function shownWithin(a: number, b: number, l: number, reach: number): number {
-  const most = (dist: number) => dist * a * Math.exp(-dist / l) + b * Math.exp((-2 * dist) / l)
-  // Nowhere: the pull is strongest `l` from the point, the haze where it begins.
-  if ((a * l) / Math.E + b * Math.exp(-96 / l) < SHOWS) return 0
-  if (most(reach) >= SHOWS) return reach
-  let lo = Math.min(l, reach)
-  if (most(lo) < SHOWS) return lo
-  let hi = reach
-  for (let i = 0; i < 24; i++) {
-    const mid = (lo + hi) / 2
-    if (most(mid) >= SHOWS) lo = mid
-    else hi = mid
-  }
-  return hi
+	const most = (dist: number) => dist * a * Math.exp(-dist / l) + b * Math.exp((-2 * dist) / l)
+	// Nowhere: the pull is strongest `l` from the point, the haze where it begins.
+	if ((a * l) / Math.E + b * Math.exp(-96 / l) < SHOWS) return 0
+	if (most(reach) >= SHOWS) return reach
+	let lo = Math.min(l, reach)
+	if (most(lo) < SHOWS) return lo
+	let hi = reach
+	for (let i = 0; i < 24; i++) {
+		const mid = (lo + hi) / 2
+		if (most(mid) >= SHOWS) lo = mid
+		else hi = mid
+	}
+	return hi
 }
 
 type Field = {
-  canvas: HTMLCanvasElement
-  gl: WebGL2RenderingContext
-  at: Record<string, WebGLUniformLocation | null>
-  tex: WebGLTexture | null
-  /** The size the texture's storage was made for. */
-  tw: number
-  th: number
-  picture: HTMLCanvasElement
-  ctx: CanvasRenderingContext2D
+	canvas: HTMLCanvasElement
+	gl: WebGL2RenderingContext
+	at: Record<string, WebGLUniformLocation | null>
+	tex: WebGLTexture | null
+	/** The size the texture's storage was made for. */
+	tw: number
+	th: number
+	picture: HTMLCanvasElement
+	ctx: CanvasRenderingContext2D
 }
 
 let field: Field | null | undefined
 
 /** The one field of the page: its canvas, its context and its program, made on the first gather. `null`: no WebGL2. */
 function fieldOf(): Field | null {
-  if (field !== undefined) return field
-  field = null
-  const canvas = document.createElement('canvas')
-  const gl = canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false })
-  const picture = document.createElement('canvas')
-  const ctx = picture.getContext('2d')
-  if (!gl || !ctx) return null
-  const compile = (type: number, source: string) => {
-    const shader = gl.createShader(type)
-    if (!shader) return null
-    gl.shaderSource(shader, source)
-    gl.compileShader(shader)
-    return shader
-  }
-  const vs = compile(gl.VERTEX_SHADER, VERTEX)
-  const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT)
-  const program = gl.createProgram()
-  if (!vs || !fs || !program) return null
-  gl.attachShader(program, vs)
-  gl.attachShader(program, fs)
-  gl.linkProgram(program)
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
-    for (const s of [vs, fs]) if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.warn('[liquid-glass] gather shader failed to compile', gl.getShaderInfoLog(s))
-    return null
-  }
-  gl.useProgram(program)
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
-  const attr = gl.getAttribLocation(program, 'aPos')
-  gl.enableVertexAttribArray(attr)
-  gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0)
-  gl.uniform1i(gl.getUniformLocation(program, 'uPage'), 0)
-  const at: Field['at'] = {}
-  for (const name of ['uRes', 'uDpr', 'uO', 'uSpan', 'uReach', 'uScale', 'uGather', 'uHaze', 'uFront', 'uWidth', 'uRing', 'uLean', 'uWave', 'uSplit', 'uKeep', 'uKeepR', 'uKeepSoft']) at[name] = gl.getUniformLocation(program, name)
-  // Over the page and under everything that opens over it; it takes no press, and no glass pictures it.
-  canvas.setAttribute('aria-hidden', 'true')
-  canvas.setAttribute('data-glass-skip', '')
-  canvas.setAttribute('data-glass-gather', '')
-  canvas.style.cssText = 'position:fixed;z-index:2147482999;pointer-events:none;margin:0'
-  // A context the GPU took back draws nothing, and gets no second try.
-  canvas.addEventListener('webglcontextlost', () => {
-    running?.end()
-    field = null
-  })
-  field = { canvas, gl, at, tex: null, tw: 0, th: 0, picture, ctx }
-  return field
+	if (field !== undefined) return field
+	field = null
+	const canvas = document.createElement('canvas')
+	const gl = canvas.getContext('webgl2', {
+		alpha: true,
+		premultipliedAlpha: true,
+		antialias: false,
+		depth: false,
+		stencil: false,
+	})
+	const picture = document.createElement('canvas')
+	const ctx = picture.getContext('2d')
+	if (!gl || !ctx) return null
+	const compile = (type: number, source: string) => {
+		const shader = gl.createShader(type)
+		if (!shader) return null
+		gl.shaderSource(shader, source)
+		gl.compileShader(shader)
+		return shader
+	}
+	const vs = compile(gl.VERTEX_SHADER, VERTEX)
+	const fs = compile(gl.FRAGMENT_SHADER, FRAGMENT)
+	const program = gl.createProgram()
+	if (!vs || !fs || !program) return null
+	gl.attachShader(program, vs)
+	gl.attachShader(program, fs)
+	gl.linkProgram(program)
+	if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+		for (const s of [vs, fs])
+			if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+				console.warn('[liquid-glass] gather shader failed to compile', gl.getShaderInfoLog(s))
+		return null
+	}
+	gl.useProgram(program)
+	gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
+	gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW)
+	const attr = gl.getAttribLocation(program, 'aPos')
+	gl.enableVertexAttribArray(attr)
+	gl.vertexAttribPointer(attr, 2, gl.FLOAT, false, 0, 0)
+	gl.uniform1i(gl.getUniformLocation(program, 'uPage'), 0)
+	const at: Field['at'] = {}
+	for (const name of [
+		'uRes',
+		'uDpr',
+		'uO',
+		'uSpan',
+		'uReach',
+		'uScale',
+		'uGather',
+		'uHaze',
+		'uFront',
+		'uWidth',
+		'uRing',
+		'uLean',
+		'uWave',
+		'uSplit',
+		'uKeep',
+		'uKeepR',
+		'uKeepSoft',
+	])
+		at[name] = gl.getUniformLocation(program, name)
+	// Over the page and under everything that opens over it; it takes no press, and no glass pictures it.
+	canvas.setAttribute('aria-hidden', 'true')
+	canvas.setAttribute('data-glass-skip', '')
+	canvas.setAttribute('data-glass-gather', '')
+	canvas.style.cssText = 'position:fixed;z-index:2147482999;pointer-events:none;margin:0'
+	// A context the GPU took back draws nothing, and gets no second try.
+	canvas.addEventListener('webglcontextlost', () => {
+		running?.end()
+		field = null
+	})
+	field = { canvas, gl, at, tex: null, tw: 0, th: 0, picture, ctx }
+	return field
 }
 
 type Run = { end: () => void; gather: number }
@@ -287,23 +314,23 @@ let running: Run | null = null
 const ease = (t: number) => t * t * (3 - 2 * t)
 
 export type GatherOptions = {
-  /** The length the field is measured by, in CSS px (default 420): the page leans most 0.45 × this from the point, and is left alone past 1.15 × this. */
-  span?: number
-  /** Elements left out of the picture of the page, with everything inside them (what is arriving, and what it arrives in). `data-glass-skip` already is. */
-  skip?: (element: Element) => boolean
-  /** An element left as it is, live, with the page leaning in around it: what was pressed, when it draws itself (glass is in no picture of the page). It is followed where it goes and as it changes size. */
-  keep?: Element
-  /**
-   * How far in from `keep`'s edge the picture of the page fades out, in CSS px (default 0: it ends
-   * at the edge). For a `keep` that is a box of empty room around the glass: what the glass casts
-   * into that room (a shadow, the halo of a lit thumb) then fades towards the box's edge, where
-   * the picture would cut it off on a line. Never more than the room: the picture would lie over the glass.
-   */
-  soft?: number
-  /** A line of the viewport the field does not reach above (CSS px from its top): what runs by itself up there (a marquee) is left out of the picture, and is not covered by it. */
-  above?: number
-  /** The blur of the ring around the point, in CSS px (default `GATHER.haze`): a toast asks for a wider one. */
-  haze?: number
+	/** The length the field is measured by, in CSS px (default 420): the page leans most 0.45 × this from the point, and is left alone past 1.15 × this. */
+	span?: number
+	/** Elements left out of the picture of the page, with everything inside them (what is arriving, and what it arrives in). `data-glass-skip` already is. */
+	skip?: (element: Element) => boolean
+	/** An element left as it is, live, with the page leaning in around it: what was pressed, when it draws itself (glass is in no picture of the page). It is followed where it goes and as it changes size. */
+	keep?: Element
+	/**
+	 * How far in from `keep`'s edge the picture of the page fades out, in CSS px (default 0: it ends
+	 * at the edge). For a `keep` that is a box of empty room around the glass: what the glass casts
+	 * into that room (a shadow, the halo of a lit thumb) then fades towards the box's edge, where
+	 * the picture would cut it off on a line. Never more than the room: the picture would lie over the glass.
+	 */
+	soft?: number
+	/** A line of the viewport the field does not reach above (CSS px from its top): what runs by itself up there (a marquee) is left out of the picture, and is not covered by it. */
+	above?: number
+	/** The blur of the ring around the point, in CSS px (default `GATHER.haze`): a toast asks for a wider one. */
+	haze?: number
 }
 
 /** Where the page is, one frame of it: how far in, how soft the ring around the point is, where the crest is (CSS px from the point) and how strong. */
@@ -316,209 +343,241 @@ type Frame = { gather: number; haze: number; front: number; ring: number }
  * takes over from the first. `null` when nothing was started (reduced motion, no WebGL2, a hidden page).
  */
 function play(
-  point: { x: number; y: number },
-  options: GatherOptions,
-  frame: (t: number, from: number, reach: number) => Frame | null,
-  fixed?: () => boolean,
+	point: { x: number; y: number },
+	options: GatherOptions,
+	frame: (t: number, from: number, reach: number) => Frame | null,
+	fixed?: () => boolean,
 ): { end: () => void; canvas: HTMLCanvasElement } | null {
-  if (!canGather()) return null
-  const engine = getGlassEngine()
-  const f = fieldOf()
-  if (!engine || !f) return null
-  const { canvas, gl, at, picture, ctx } = f
+	if (!canGather()) return null
+	const engine = getGlassEngine()
+	const f = fieldOf()
+	if (!engine || !f) return null
+	const { canvas, gl, at, picture, ctx } = f
 
-  const span = Math.max(120, options.span ?? GATHER.span)
-  const reach = span * GATHER.reach
-  // The field: as far as the page is moved, and no further than the viewport.
-  const left = Math.max(0, Math.floor(point.x - reach))
-  const top = Math.max(0, Math.ceil(options.above ?? 0), Math.floor(point.y - reach))
-  const right = Math.min(innerWidth, Math.ceil(point.x + reach))
-  const bottom = Math.min(innerHeight, Math.ceil(point.y + reach))
-  const w = right - left
-  const h = bottom - top
-  if (w < 8 || h < 8) return null
-  const dpr = Math.min(2, devicePixelRatio || 1)
+	const span = Math.max(120, options.span ?? GATHER.span)
+	const reach = span * GATHER.reach
+	// The field: as far as the page is moved, and no further than the viewport.
+	const left = Math.max(0, Math.floor(point.x - reach))
+	const top = Math.max(0, Math.ceil(options.above ?? 0), Math.floor(point.y - reach))
+	const right = Math.min(innerWidth, Math.ceil(point.x + reach))
+	const bottom = Math.min(innerHeight, Math.ceil(point.y + reach))
+	const w = right - left
+	const h = bottom - top
+	if (w < 8 || h < 8) return null
+	const dpr = Math.min(2, devicePixelRatio || 1)
 
-  // The page takes over from where the last gather had it.
-  const from = running?.gather ?? 0
-  running?.end()
+	// The page takes over from where the last gather had it.
+	const from = running?.gather ?? 0
+	running?.end()
 
-  // A picture of the page, the field alone, as it is now.
-  const skip = (el: Element) => el.hasAttribute('data-glass-skip') || !!options.skip?.(el)
-  /** An icon or an image was not ready when the picture was taken, and has loaded since. */
-  let stale = false
-  const take = () => {
-    stale = false
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    ctx.fillStyle = surfaceColorOf(document.body)
-    ctx.fillRect(0, 0, w, h)
-    drawDom(ctx, document.body, { origin: { left, top }, region: { left, top, right, bottom }, skip, onStale: () => void (stale = true) })
-    gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, picture)
-    gl.generateMipmap(gl.TEXTURE_2D)
-  }
-  // Whether something in the field moves by itself right now: an animation or a transition that
-  // is running, on an element that is in the picture and reaches the field.
-  const moving = () =>
-    document.getAnimations().some((animation) => {
-      if (animation.playState !== 'running') return false
-      const target = (animation.effect as KeyframeEffect | null)?.target
-      if (!target) return false
-      for (let el: Element | null = target; el; el = el.parentElement) if (skip(el)) return false
-      const box = target.getBoundingClientRect()
-      return box.width > 0 && box.height > 0 && box.right > left && box.left < right && box.bottom > top && box.top < bottom
-    })
-  picture.width = Math.round(w * dpr)
-  picture.height = Math.round(h * dpr)
-  canvas.width = picture.width
-  canvas.height = picture.height
-  canvas.style.left = `${left}px`
-  canvas.style.top = `${top}px`
-  canvas.style.width = `${w}px`
-  canvas.style.height = `${h}px`
-  gl.viewport(0, 0, canvas.width, canvas.height)
-  gl.activeTexture(gl.TEXTURE0)
-  // Storage is made once for a size, with every mip level (the haze reads them), and written in place.
-  if (!f.tex || f.tw !== picture.width || f.th !== picture.height) {
-    if (f.tex) gl.deleteTexture(f.tex)
-    f.tex = gl.createTexture()
-    gl.bindTexture(gl.TEXTURE_2D, f.tex)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
-    gl.texStorage2D(gl.TEXTURE_2D, Math.floor(Math.log2(Math.max(picture.width, picture.height))) + 1, gl.RGBA8, picture.width, picture.height)
-    f.tw = picture.width
-    f.th = picture.height
-  } else gl.bindTexture(gl.TEXTURE_2D, f.tex)
-  take()
-  let takenAt = performance.now()
+	// A picture of the page, the field alone, as it is now.
+	const skip = (el: Element) => el.hasAttribute('data-glass-skip') || !!options.skip?.(el)
+	/** An icon or an image was not ready when the picture was taken, and has loaded since. */
+	let stale = false
+	const take = () => {
+		stale = false
+		ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+		ctx.fillStyle = surfaceColorOf(document.body)
+		ctx.fillRect(0, 0, w, h)
+		drawDom(ctx, document.body, {
+			origin: { left, top },
+			region: { left, top, right, bottom },
+			skip,
+			onStale: () => void (stale = true),
+		})
+		gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, picture)
+		gl.generateMipmap(gl.TEXTURE_2D)
+	}
+	// Whether something in the field moves by itself right now: an animation or a transition that
+	// is running, on an element that is in the picture and reaches the field.
+	const moving = () =>
+		document.getAnimations().some((animation) => {
+			if (animation.playState !== 'running') return false
+			const target = (animation.effect as KeyframeEffect | null)?.target
+			if (!target) return false
+			for (let el: Element | null = target; el; el = el.parentElement) if (skip(el)) return false
+			const box = target.getBoundingClientRect()
+			return (
+				box.width > 0 &&
+				box.height > 0 &&
+				box.right > left &&
+				box.left < right &&
+				box.bottom > top &&
+				box.top < bottom
+			)
+		})
+	picture.width = Math.round(w * dpr)
+	picture.height = Math.round(h * dpr)
+	canvas.width = picture.width
+	canvas.height = picture.height
+	canvas.style.left = `${left}px`
+	canvas.style.top = `${top}px`
+	canvas.style.width = `${w}px`
+	canvas.style.height = `${h}px`
+	gl.viewport(0, 0, canvas.width, canvas.height)
+	gl.activeTexture(gl.TEXTURE0)
+	// Storage is made once for a size, with every mip level (the haze reads them), and written in place.
+	if (!f.tex || f.tw !== picture.width || f.th !== picture.height) {
+		if (f.tex) gl.deleteTexture(f.tex)
+		f.tex = gl.createTexture()
+		gl.bindTexture(gl.TEXTURE_2D, f.tex)
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+		gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+		gl.texStorage2D(
+			gl.TEXTURE_2D,
+			Math.floor(Math.log2(Math.max(picture.width, picture.height))) + 1,
+			gl.RGBA8,
+			picture.width,
+			picture.height,
+		)
+		f.tw = picture.width
+		f.th = picture.height
+	} else gl.bindTexture(gl.TEXTURE_2D, f.tex)
+	take()
+	let takenAt = performance.now()
 
-  const scale = clamp(span / 600, 0.25, 1)
-  const width = (0.5 * reach) / Math.sqrt(GATHER.tight)
-  gl.uniform2f(at.uRes, w, h)
-  gl.uniform1f(at.uDpr, dpr)
-  gl.uniform2f(at.uO, point.x - left, point.y - top)
-  gl.uniform1f(at.uSpan, span)
-  gl.uniform1f(at.uReach, reach)
-  gl.uniform1f(at.uScale, scale)
-  gl.uniform1f(at.uWidth, width)
-  // (Kept as they were sent: what the field can show is worked out from them, see `shownWithin`.)
-  const pull = GATHER.pull
-  const fades = GATHER.falloff * span
-  const hazePx = (options.haze ?? GATHER.haze) * scale
-  gl.uniform2f(at.uLean, pull, GATHER.falloff)
-  gl.uniform4f(at.uWave, options.haze ?? GATHER.haze, GATHER.crest, GATHER.trough, GATHER.wake)
-  gl.uniform1f(at.uSplit, GATHER.split)
-  // What is left as it is, is followed for as long as the picture is taken: a button that was
-  // pressed changes its size as its label does (GlassActionButton), and the page must not cover it.
-  const keepRadius = options.keep ? parseFloat(getComputedStyle(options.keep).borderTopLeftRadius) || 0 : 0
-  const keepSoft = Math.max(0, options.soft ?? 0)
-  let keptAt = ''
-  const keepWhere = () => {
-    const kept = options.keep?.getBoundingClientRect()
-    const where = kept ? `${kept.left},${kept.top},${kept.width},${kept.height}` : ''
-    if (!kept || where === keptAt) return
-    keptAt = where
-    gl.uniform4f(at.uKeep, kept.left + kept.width / 2 - left, kept.top + kept.height / 2 - top, kept.width / 2, kept.height / 2)
-    gl.uniform1f(at.uKeepR, Math.min(kept.width / 2, kept.height / 2, keepRadius))
-    // Its room is as much smaller as it is drawn smaller (a slide that goes in with the page).
-    const drawn = options.keep instanceof HTMLElement && options.keep.offsetWidth ? kept.width / options.keep.offsetWidth : 1
-    gl.uniform1f(at.uKeepSoft, keepSoft * drawn)
-  }
-  gl.uniform4f(at.uKeep, 0, 0, 0, 0)
-  gl.uniform1f(at.uKeepR, 0)
-  gl.uniform1f(at.uKeepSoft, 0)
-  keepWhere()
+	const scale = clamp(span / 600, 0.25, 1)
+	const width = (0.5 * reach) / Math.sqrt(GATHER.tight)
+	gl.uniform2f(at.uRes, w, h)
+	gl.uniform1f(at.uDpr, dpr)
+	gl.uniform2f(at.uO, point.x - left, point.y - top)
+	gl.uniform1f(at.uSpan, span)
+	gl.uniform1f(at.uReach, reach)
+	gl.uniform1f(at.uScale, scale)
+	gl.uniform1f(at.uWidth, width)
+	// (Kept as they were sent: what the field can show is worked out from them, see `shownWithin`.)
+	const pull = GATHER.pull
+	const fades = GATHER.falloff * span
+	const hazePx = (options.haze ?? GATHER.haze) * scale
+	gl.uniform2f(at.uLean, pull, GATHER.falloff)
+	gl.uniform4f(at.uWave, options.haze ?? GATHER.haze, GATHER.crest, GATHER.trough, GATHER.wake)
+	gl.uniform1f(at.uSplit, GATHER.split)
+	// What is left as it is, is followed for as long as the picture is taken: a button that was
+	// pressed changes its size as its label does (GlassActionButton), and the page must not cover it.
+	const keepRadius = options.keep
+		? parseFloat(getComputedStyle(options.keep).borderTopLeftRadius) || 0
+		: 0
+	const keepSoft = Math.max(0, options.soft ?? 0)
+	let keptAt = ''
+	const keepWhere = () => {
+		const kept = options.keep?.getBoundingClientRect()
+		const where = kept ? `${kept.left},${kept.top},${kept.width},${kept.height}` : ''
+		if (!kept || where === keptAt) return
+		keptAt = where
+		gl.uniform4f(
+			at.uKeep,
+			kept.left + kept.width / 2 - left,
+			kept.top + kept.height / 2 - top,
+			kept.width / 2,
+			kept.height / 2,
+		)
+		gl.uniform1f(at.uKeepR, Math.min(kept.width / 2, kept.height / 2, keepRadius))
+		// Its room is as much smaller as it is drawn smaller (a slide that goes in with the page).
+		const drawn =
+			options.keep instanceof HTMLElement && options.keep.offsetWidth
+				? kept.width / options.keep.offsetWidth
+				: 1
+		gl.uniform1f(at.uKeepSoft, keepSoft * drawn)
+	}
+	gl.uniform4f(at.uKeep, 0, 0, 0, 0)
+	gl.uniform1f(at.uKeepR, 0)
+	gl.uniform1f(at.uKeepSoft, 0)
+	keepWhere()
 
-  // On the clock, not on the engine's count of frames (which never takes a frame for longer than
-  // a thirtieth of a second): what arrives is timed by CSS, and the two keep step on a slow frame.
-  const began = performance.now()
-  let ended = false
-  let release = () => {}
-  const end = () => {
-    if (ended) return
-    ended = true
-    release()
-    removeEventListener('scroll', scrolled, { capture: true })
-    removeEventListener('resize', end)
-    canvas.remove()
-    if (running === run) running = null
-  }
-  // (Once the picture is fixed the page under it is changing, and may scroll as it does: its caller ends it.)
-  const scrolled = () => {
-    if (!fixed?.()) end()
-  }
-  const run: Run = { end, gather: from }
-  running = run
-  /** The canvas is clear: nothing has been drawn into it since it was cleared. */
-  let blank = true
+	// On the clock, not on the engine's count of frames (which never takes a frame for longer than
+	// a thirtieth of a second): what arrives is timed by CSS, and the two keep step on a slow frame.
+	const began = performance.now()
+	let ended = false
+	let release = () => {}
+	const end = () => {
+		if (ended) return
+		ended = true
+		release()
+		removeEventListener('scroll', scrolled, { capture: true })
+		removeEventListener('resize', end)
+		canvas.remove()
+		if (running === run) running = null
+	}
+	// (Once the picture is fixed the page under it is changing, and may scroll as it does: its caller ends it.)
+	const scrolled = () => {
+		if (!fixed?.()) end()
+	}
+	const run: Run = { end, gather: from }
+	running = run
+	/** The canvas is clear: nothing has been drawn into it since it was cleared. */
+	let blank = true
 
-  const step = () => {
-    if (ended) return false
-    const now = performance.now()
-    if (!fixed?.()) {
-      // What was missing from the picture has loaded (an icon drawn for the first time): it is taken again.
-      if (stale) take()
-      // Something in the field moves by itself: the picture is taken again, RETAKE ms apart.
-      else if (now - takenAt >= RETAKE) {
-        takenAt = now
-        if (moving()) take()
-      }
-    }
-    if (options.keep?.isConnected && !fixed?.()) keepWhere()
-    const page = frame(now - began, from, reach)
-    if (!page) {
-      end()
-      return false
-    }
-    run.gather = page.gather
-    // How far out of the point this frame can show anything: all of the field while a ripple runs.
-    const far = page.ring > 0 ? reach : shownWithin(Math.abs(page.gather) * pull, Math.abs(page.haze) * hazePx, fades, reach)
-    if (far <= 0) {
-      // Nothing of it shows: the canvas is cleared once, and left alone until something does.
-      if (!blank) {
-        blank = true
-        gl.clearColor(0, 0, 0, 0)
-        gl.clear(gl.COLOR_BUFFER_BIT)
-      }
-      return true
-    }
-    blank = false
-    gl.uniform1f(at.uGather, page.gather)
-    gl.uniform1f(at.uHaze, page.haze)
-    gl.uniform1f(at.uFront, page.front)
-    gl.uniform1f(at.uRing, page.ring)
-    gl.clearColor(0, 0, 0, 0)
-    gl.clear(gl.COLOR_BUFFER_BIT)
-    // Only as far as it shows (a px to spare): past that every pixel would come out empty.
-    const x0 = Math.max(0, Math.floor((point.x - left - far - 1) * dpr))
-    const x1 = Math.min(canvas.width, Math.ceil((point.x - left + far + 1) * dpr))
-    const y0 = Math.max(0, Math.floor((point.y - top - far - 1) * dpr))
-    const y1 = Math.min(canvas.height, Math.ceil((point.y - top + far + 1) * dpr))
-    const part = x1 - x0 < canvas.width || y1 - y0 < canvas.height
-    if (part) {
-      gl.enable(gl.SCISSOR_TEST)
-      gl.scissor(x0, canvas.height - y1, Math.max(0, x1 - x0), Math.max(0, y1 - y0))
-    }
-    gl.drawArrays(gl.TRIANGLES, 0, 3)
-    if (part) gl.disable(gl.SCISSOR_TEST)
-    return true
-  }
-  // The picture is of the page where it was: a scroll or a new size ends it.
-  addEventListener('scroll', scrolled, { capture: true, passive: true })
-  addEventListener('resize', end)
-  gl.clearColor(0, 0, 0, 0)
-  gl.clear(gl.COLOR_BUFFER_BIT)
-  document.body.appendChild(canvas)
-  release = engine.drive(step)
-  return { end, canvas }
+	const step = () => {
+		if (ended) return false
+		const now = performance.now()
+		if (!fixed?.()) {
+			// What was missing from the picture has loaded (an icon drawn for the first time): it is taken again.
+			if (stale) take()
+			// Something in the field moves by itself: the picture is taken again, RETAKE ms apart.
+			else if (now - takenAt >= RETAKE) {
+				takenAt = now
+				if (moving()) take()
+			}
+		}
+		if (options.keep?.isConnected && !fixed?.()) keepWhere()
+		const page = frame(now - began, from, reach)
+		if (!page) {
+			end()
+			return false
+		}
+		run.gather = page.gather
+		// How far out of the point this frame can show anything: all of the field while a ripple runs.
+		const far =
+			page.ring > 0
+				? reach
+				: shownWithin(Math.abs(page.gather) * pull, Math.abs(page.haze) * hazePx, fades, reach)
+		if (far <= 0) {
+			// Nothing of it shows: the canvas is cleared once, and left alone until something does.
+			if (!blank) {
+				blank = true
+				gl.clearColor(0, 0, 0, 0)
+				gl.clear(gl.COLOR_BUFFER_BIT)
+			}
+			return true
+		}
+		blank = false
+		gl.uniform1f(at.uGather, page.gather)
+		gl.uniform1f(at.uHaze, page.haze)
+		gl.uniform1f(at.uFront, page.front)
+		gl.uniform1f(at.uRing, page.ring)
+		gl.clearColor(0, 0, 0, 0)
+		gl.clear(gl.COLOR_BUFFER_BIT)
+		// Only as far as it shows (a px to spare): past that every pixel would come out empty.
+		const x0 = Math.max(0, Math.floor((point.x - left - far - 1) * dpr))
+		const x1 = Math.min(canvas.width, Math.ceil((point.x - left + far + 1) * dpr))
+		const y0 = Math.max(0, Math.floor((point.y - top - far - 1) * dpr))
+		const y1 = Math.min(canvas.height, Math.ceil((point.y - top + far + 1) * dpr))
+		const part = x1 - x0 < canvas.width || y1 - y0 < canvas.height
+		if (part) {
+			gl.enable(gl.SCISSOR_TEST)
+			gl.scissor(x0, canvas.height - y1, Math.max(0, x1 - x0), Math.max(0, y1 - y0))
+		}
+		gl.drawArrays(gl.TRIANGLES, 0, 3)
+		if (part) gl.disable(gl.SCISSOR_TEST)
+		return true
+	}
+	// The picture is of the page where it was: a scroll or a new size ends it.
+	addEventListener('scroll', scrolled, { capture: true, passive: true })
+	addEventListener('resize', end)
+	gl.clearColor(0, 0, 0, 0)
+	gl.clear(gl.COLOR_BUFFER_BIT)
+	document.body.appendChild(canvas)
+	release = engine.drive(step)
+	return { end, canvas }
 }
 
 /** Whether the page can be gathered here and now: not under reduced motion, not on a hidden page, and with WebGL2. */
 export function canGather() {
-  if (typeof window === 'undefined' || document.hidden) return false
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-  return !!getGlassEngine() && !!fieldOf()
+	if (typeof window === 'undefined' || document.hidden) return false
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+	return !!getGlassEngine() && !!fieldOf()
 }
 
 /**
@@ -526,24 +585,28 @@ export function canGather() {
  * time: a second one takes over from the first where the first had the page. Returns what ends
  * it at once, or `null` when nothing was started (reduced motion, no WebGL2, a hidden page).
  */
-export function gatherPage(point: { x: number; y: number }, options: GatherOptions = {}): (() => void) | null {
-  /** How far in the page was when it was let go. */
-  let top0 = 1
-  const run = play(point, options, (t, from, reach) => {
-    if (t < GATHER.in) {
-      const pull = t / GATHER.in
-      top0 = from + (1 - from) * ease(pull) * pull
-      return { gather: top0, haze: top0, front: 0, ring: 0 }
-    }
-    const since = t - GATHER.in
-    const k = clamp(since / GATHER.run)
-    if (k >= 1) return null
-    const gather = top0 * Math.max(0, 1 - since / GATHER.release) ** 2
-    const front = (GATHER.peek + (1 - GATHER.peek) * (1 - (1 - k) ** 2.4)) * reach
-    const ring = (1 - k) ** 1.2 * ease(clamp(since / GATHER.ramp)) * ease(clamp(since / GATHER.ringIn))
-    return { gather, haze: gather, front, ring }
-  })
-  return run && run.end
+export function gatherPage(
+	point: { x: number; y: number },
+	options: GatherOptions = {},
+): (() => void) | null {
+	/** How far in the page was when it was let go. */
+	let top0 = 1
+	const run = play(point, options, (t, from, reach) => {
+		if (t < GATHER.in) {
+			const pull = t / GATHER.in
+			top0 = from + (1 - from) * ease(pull) * pull
+			return { gather: top0, haze: top0, front: 0, ring: 0 }
+		}
+		const since = t - GATHER.in
+		const k = clamp(since / GATHER.run)
+		if (k >= 1) return null
+		const gather = top0 * Math.max(0, 1 - since / GATHER.release) ** 2
+		const front = (GATHER.peek + (1 - GATHER.peek) * (1 - (1 - k) ** 2.4)) * reach
+		const ring =
+			(1 - k) ** 1.2 * ease(clamp(since / GATHER.ramp)) * ease(clamp(since / GATHER.ringIn))
+		return { gather, haze: gather, front, ring }
+	})
+	return run && run.end
 }
 
 /**
@@ -554,30 +617,30 @@ export function gatherPage(point: { x: number; y: number }, options: GatherOptio
  * always: this one is thrown away. Nothing happens while a gather is on the page.
  */
 export function warmLean(point: { x: number; y: number }, options: GatherOptions = {}): void {
-  if (running) return
-  play(point, options, () => null)?.end()
+	if (running) return
+	play(point, options, () => null)?.end()
 }
 
 /** The furthest a lean goes: twice the gather's own. Past 1 the page is drawn in harder than a gather draws it (a blow, before it is let go). */
 const DEEPEST = 2
 
 export type PageLean = {
-  /**
-   * How far in the page is, and how soft the ring around the point is (0 to 1; as far as the page
-   * is in, when left out). 1 is as far as a gather takes the page; up to 2 is further in still.
-   */
-  lean: (gather: number, haze?: number) => void
-  /**
-   * The crest of the ripple, on its caller's clock: how far out of the point it is, as a share of
-   * the field (0 to 1), and how strong (0: none; 1: a gather's own).
-   */
-  ripple: (along: number, strength: number) => void
-  /** The picture is not taken again from here on: the page under it is about to change. */
-  still: () => void
-  /** The field is taken away at once. */
-  end: () => void
-  /** The field itself, for a caller that has to place it among layers of its own (a view transition). */
-  canvas: HTMLCanvasElement
+	/**
+	 * How far in the page is, and how soft the ring around the point is (0 to 1; as far as the page
+	 * is in, when left out). 1 is as far as a gather takes the page; up to 2 is further in still.
+	 */
+	lean: (gather: number, haze?: number) => void
+	/**
+	 * The crest of the ripple, on its caller's clock: how far out of the point it is, as a share of
+	 * the field (0 to 1), and how strong (0: none; 1: a gather's own).
+	 */
+	ripple: (along: number, strength: number) => void
+	/** The picture is not taken again from here on: the page under it is about to change. */
+	still: () => void
+	/** The field is taken away at once. */
+	end: () => void
+	/** The field itself, for a caller that has to place it among layers of its own (a view transition). */
+	canvas: HTMLCanvasElement
 }
 
 /**
@@ -586,31 +649,34 @@ export type PageLean = {
  * No ripple follows it unless its caller runs one (`ripple`). It starts flat, and ends on a scroll
  * or a new size as a gather does.
  */
-export function leanPage(point: { x: number; y: number }, options: GatherOptions = {}): PageLean | null {
-  let gather = 0
-  let haze = 0
-  let front = 0
-  let ring = 0
-  let fixed = false
-  const run = play(
-    point,
-    options,
-    (_t, _from, reach) => ({ gather, haze, front: front * reach, ring }),
-    () => fixed,
-  )
-  return (
-    run && {
-      lean: (to, soft = to) => {
-        gather = clamp(to, 0, DEEPEST)
-        haze = clamp(soft)
-      },
-      ripple: (along, strength) => {
-        front = clamp(along)
-        ring = clamp(strength, 0, DEEPEST)
-      },
-      still: () => void (fixed = true),
-      end: run.end,
-      canvas: run.canvas,
-    }
-  )
+export function leanPage(
+	point: { x: number; y: number },
+	options: GatherOptions = {},
+): PageLean | null {
+	let gather = 0
+	let haze = 0
+	let front = 0
+	let ring = 0
+	let fixed = false
+	const run = play(
+		point,
+		options,
+		(_t, _from, reach) => ({ gather, haze, front: front * reach, ring }),
+		() => fixed,
+	)
+	return (
+		run && {
+			lean: (to, soft = to) => {
+				gather = clamp(to, 0, DEEPEST)
+				haze = clamp(soft)
+			},
+			ripple: (along, strength) => {
+				front = clamp(along)
+				ring = clamp(strength, 0, DEEPEST)
+			},
+			still: () => void (fixed = true),
+			end: run.end,
+			canvas: run.canvas,
+		}
+	)
 }

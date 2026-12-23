@@ -55,7 +55,22 @@ defineExpose({ element })
 			role="menu"
 			:aria-label="props.label"
 		>
-			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.22" :blur="2" :optics="{ dispersion: 0.08, saturation: 1.25, mirror: 0, reflection: 0, rim: 0.35, cursorLight: false }" :swell="false" :pull="false" />
+			<GlassLayer
+				v-if="liquidGlassActive"
+				material="clear"
+				:tint="0.22"
+				:blur="2"
+				:optics="{
+					dispersion: 0.08,
+					saturation: 1.25,
+					mirror: 0,
+					reflection: 0,
+					rim: 0.35,
+					cursorLight: false,
+				}"
+				:swell="false"
+				:pull="false"
+			/>
 			<span
 				v-if="props.side && props.anchorStyle"
 				aria-hidden="true"

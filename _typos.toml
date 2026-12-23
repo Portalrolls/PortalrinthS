@@ -1,30 +1,30 @@
 [files]
 extend-exclude = [
-  "**/src/locales/",
-  "apps/frontend/",
-  "patches/",
-  "packages/utils/",
-  "packages/ui/",
-  "packages/blog/",
-  # contains payment card IDs like `IY1VMST1MOXS` which are flagged
-  "apps/labrinth/src/queue/payouts/mod.rs",
-  "apps/app-frontend/src/features/settings/syncing/game-settings-modal/languages.ts",
-  # ISO 3166-1 alpha-2 country codes like `BA` and `FO`
-  "packages/modrinth-app-analytics-types/src/iso3166_1_alpha_2.rs",
-  # Obfuscated Minecraft class and method mappings
-  "packages/modrinth-sandbox/agent/src/main/resources/com/modrinth/sandboxagent/*.csv",
-  # vendored
-  "packages/toasty",
+	"**/src/locales/",
+	"apps/frontend/",
+	"patches/",
+	"packages/utils/",
+	"packages/ui/",
+	"packages/blog/",
+	# contains payment card IDs like `IY1VMST1MOXS` which are flagged
+	"apps/labrinth/src/queue/payouts/mod.rs",
+	"apps/app-frontend/src/features/settings/syncing/game-settings-modal/languages.ts",
+	# ISO 3166-1 alpha-2 country codes like `BA` and `FO`
+	"packages/modrinth-app-analytics-types/src/iso3166_1_alpha_2.rs",
+	# Obfuscated Minecraft class and method mappings
+	"packages/modrinth-sandbox/agent/src/main/resources/com/modrinth/sandboxagent/*.csv",
+	# vendored
+	"packages/toasty",
 ]
 
 [default]
 extend-ignore-re = [
-  # Ignore lines that end with `// typos:ignore`
-  "(?Rm)^.*(#|//)\\s*typos:ignore$",
-  # Ignore the line after `// typos:ignore`:
-  "(#|//)\\s*typos:ignore\\n.*",
-  # Ignore blocks between `// typos:off` and `// typos:on`
-  "(?s)(#|//)\\s*typos:off.*?\\n\\s*(#|//)\\s*typos:on",
+	# Ignore lines that end with `// typos:ignore`
+	"(?Rm)^.*(#|//)\\s*typos:ignore$",
+	# Ignore the line after `// typos:ignore`:
+	"(#|//)\\s*typos:ignore\\n.*",
+	# Ignore blocks between `// typos:off` and `// typos:on`
+	"(?s)(#|//)\\s*typos:off.*?\\n\\s*(#|//)\\s*typos:on",
 ]
 
 [default.extend-words]

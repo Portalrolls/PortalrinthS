@@ -41,14 +41,10 @@ const models = () => {
 				const check = (v) => {
 					const m = v?.getModel?.()
 					if (!m) return
-					m.original
-						? out.push(m.original.getValue(), m.modified.getValue())
-						: out.push(m.getValue())
+					m.original ? out.push(m.original.getValue(), m.modified.getValue()) : out.push(m.getValue())
 					done = true
 				}
-				Object.values(f.memoizedProps ?? {}).forEach(
-					(v) => !done && (check(v), check(v?.current)),
-				)
+				Object.values(f.memoizedProps ?? {}).forEach((v) => !done && (check(v), check(v?.current)))
 				for (let st = f.memoizedState, k = 0; st && k < 30 && !done; st = st.next, k++) {
 					check(st.memoizedState)
 					check(st.memoizedState?.current)

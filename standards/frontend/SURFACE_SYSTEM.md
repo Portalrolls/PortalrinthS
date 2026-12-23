@@ -4,13 +4,13 @@ Use `surface-*` variables to show UI elevation and separation. The scale starts 
 
 ## Layers
 
-| Token       | Use                                                               |
-| ----------- | ----------------------------------------------------------------- |
-| `surface-1` | Use for the page background.                                      |
+| Token       | Use                                                                 |
+| ----------- | ------------------------------------------------------------------- |
+| `surface-1` | Use for the page background.                                        |
 | `surface-2` | Use for raised surfaces, table rows, and standard card backgrounds. |
-| `surface-3` | Use for header bands, inputs, dropdowns, and card hover states.    |
-| `surface-4` | Use for standard strokes, outlines, and table outlines.            |
-| `surface-5` | Use for strong strokes that need more separation.                  |
+| `surface-3` | Use for header bands, inputs, dropdowns, and card hover states.     |
+| `surface-4` | Use for standard strokes, outlines, and table outlines.             |
+| `surface-5` | Use for strong strokes that need more separation.                   |
 
 ## Strokes
 

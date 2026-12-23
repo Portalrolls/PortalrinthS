@@ -91,7 +91,8 @@ const managing = ref(false)
 const keyVisible = ref(false)
 
 const viewed = computed<AiProvider>(
-	() => availableProviders.value.find((p) => p.id === viewedId.value) ?? availableProviders.value[0],
+	() =>
+		availableProviders.value.find((p) => p.id === viewedId.value) ?? availableProviders.value[0],
 )
 
 watch(viewedId, () => {
@@ -176,16 +177,18 @@ const visibleModels = computed(() =>
 const searchResults = computed(() => {
 	const needle = query.value.trim().toLowerCase()
 	if (!needle) return []
-	return availableProviders.value.map((p) => ({
-		provider: p,
-		models: p.models.filter(
-			(m) =>
-				modelOn(p, m.id) &&
-				(m.label.toLowerCase().includes(needle) ||
-					m.id.toLowerCase().includes(needle) ||
-					p.label.toLowerCase().includes(needle)),
-		),
-	})).filter((group) => group.models.length > 0)
+	return availableProviders.value
+		.map((p) => ({
+			provider: p,
+			models: p.models.filter(
+				(m) =>
+					modelOn(p, m.id) &&
+					(m.label.toLowerCase().includes(needle) ||
+						m.id.toLowerCase().includes(needle) ||
+						p.label.toLowerCase().includes(needle)),
+			),
+		}))
+		.filter((group) => group.models.length > 0)
 })
 
 const keyDomain = computed(() => {

@@ -269,7 +269,12 @@ const quickInstances = useQuickInstanceLimit()
 const router = useRouter()
 router.beforeEach((to) => {
 	if (to.path.startsWith('/ai') && !aiSettings.value.enabled) return '/'
-	const adminOnly = to.path === '/news' || to.path.startsWith('/messenger') || to.path === '/lan' || to.path.startsWith('/hosting') || to.path.startsWith('/server-hosting')
+	const adminOnly =
+		to.path === '/news' ||
+		to.path.startsWith('/messenger') ||
+		to.path === '/lan' ||
+		to.path.startsWith('/hosting') ||
+		to.path.startsWith('/server-hosting')
 	if (adminOnly && !adminSectionsEnabled.value) return '/'
 	return true
 })

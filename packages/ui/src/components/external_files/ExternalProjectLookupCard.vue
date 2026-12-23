@@ -43,9 +43,7 @@ async function copyProjectLink() {
 </script>
 
 <template>
-	<div class="card-surface p-4 flex flex-col gap-3"
-		data-glass-kind="card"
-	>
+	<div class="card-surface p-4 flex flex-col gap-3" data-glass-kind="card">
 		<div class="flex gap-4 justify-between">
 			<div class="flex flex-col gap-2">
 				<span class="text-contrast font-semibold">{{ title }}</span>

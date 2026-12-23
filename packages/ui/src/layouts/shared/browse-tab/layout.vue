@@ -3,7 +3,6 @@ import type { Labrinth } from '@modrinth/api-client'
 import { FilterIcon, RotateCounterClockwiseIcon, SearchIcon } from '@modrinth/assets'
 import { computed, ref, toValue, watchEffect } from 'vue'
 
-import Admonition from '#ui/components/base/Admonition.vue'
 import { Button, IconButton } from '#ui/components/base/buttons'
 import Combobox, { type ComboboxOption } from '#ui/components/base/Combobox.vue'
 import Input from '#ui/components/base/inputs/Input.vue'
@@ -292,7 +291,7 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 				{{ formatMessage(messages.applySavedPreferences) }}
 			</Button>
 		</template>
-	</Admonition>
+	</Input>
 
 	<div class="flex flex-wrap items-center gap-2">
 		<Combobox

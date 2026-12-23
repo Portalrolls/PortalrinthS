@@ -5,7 +5,6 @@ import com.google.gson.JsonObject;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * Capes from the services whose own mods draw them — LabyMod, MinecraftCapes and SkinMC — for the
@@ -45,20 +44,10 @@ final class CapeServiceSource implements SkinSource.Source {
             return Collections.emptyMap();
         }
 
-        return texturesForId(id, name + "-" + username);
-    }
-
-    @Override
-    public Map<String, SkinSource.Texture> textures(String username, UUID id) throws Exception {
-        final String compactId = MojangSource.compactId(id);
-        return texturesForId(compactId, name + "-" + compactId);
-    }
-
-    private Map<String, SkinSource.Texture> texturesForId(String id, String fileName) throws Exception {
         final byte[] cape = fetch(id);
         return cape == null
                 ? Collections.<String, SkinSource.Texture>emptyMap()
-                : CapeImages.publish(cape, directory, fileName);
+                : CapeImages.publish(cape, directory, name + "-" + username);
     }
 
     private byte[] fetch(String id) throws Exception {

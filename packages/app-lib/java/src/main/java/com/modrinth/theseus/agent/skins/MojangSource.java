@@ -7,7 +7,6 @@ import java.nio.charset.Charset;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.FutureTask;
@@ -55,27 +54,12 @@ final class MojangSource implements SkinSource.Source {
 
     @Override
     public Map<String, SkinSource.Texture> textures(String username) throws Exception {
-        return texturesForProfile(sessionUrl, id(username));
-    }
-
-    @Override
-    public Map<String, SkinSource.Texture> textures(String username, UUID id) throws Exception {
-        return texturesForProfile(sessionUrl, compactId(id));
-    }
-
-    static String compactId(UUID id) {
-        return id.toString().replace("-", "");
-    }
-
-    static Map<String, SkinSource.Texture> texturesForProfile(String sessionUrl, String id) throws Exception {
+        final String id = id(username);
         if (id == null) {
             return Collections.emptyMap();
         }
+
         final JsonElement profile = Http.getJson(sessionUrl + Http.encode(id));
-        final String returnedId = string(profile, "id");
-        if (returnedId == null || !id.equalsIgnoreCase(returnedId.replace("-", ""))) {
-            return Collections.emptyMap();
-        }
         final String packed = packedTextures(profile);
         if (packed == null) {
             return Collections.emptyMap();

@@ -175,7 +175,7 @@ export const AI_PROVIDERS: AiProvider[] = [
 		note: 'Ключ не нужен — бесплатные модели работают сразу. Хороший запасной мозг, если у GLM час пик.',
 		fromRussia: true,
 		visionModel: 'nvidia/nemotron-3.5-super-vl:free',
-		deepModel: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+		deepModel: 'deepseek/deepseek-r1',
 	},
 	{
 		id: 'ovh',
@@ -244,6 +244,7 @@ export const AI_PROVIDERS: AiProvider[] = [
 		needsKey: true,
 		keyUrl: 'https://openrouter.ai/keys',
 		models: [
+			{ id: 'deepseek/deepseek-r1', label: 'DeepSeek R1 (рассуждение)' },
 			{ id: 'openrouter/free', label: 'Авто (бесплатный роутер)' },
 			{ id: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'Nemotron 3 Ultra (умная)' },
 			{ id: 'google/gemma-4-31b-it:free', label: 'Gemma 4 31B' },

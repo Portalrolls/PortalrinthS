@@ -8,17 +8,15 @@ export class LabrinthModerationInternalModule extends AbstractModule {
 
 	public async cancelProjectAutoApprove(
 		projectId: string,
-	): Promise<Labrinth.Moderation.Internal.AutoApprovalStatus> {
-		return this.client.request<Labrinth.Moderation.Internal.AutoApprovalStatus>(
+	): Promise<Labrinth.Moderation.Internal.OutcomeSchedule> {
+		return this.client.request<Labrinth.Moderation.Internal.OutcomeSchedule>(
 			`/moderation/project-auto-approve/${projectId}/cancel`,
-			{ api: 'labrinth', version: 'internal', method: 'POST', timeout: 65 * 1000, retry: false },
+			{ api: 'labrinth', version: 'internal', method: 'POST', retry: false },
 		)
 	}
 
-	public async getAutoApproveQueue(): Promise<
-		Labrinth.Moderation.Internal.AutoApprovalQueueEntry[]
-	> {
-		return this.client.request<Labrinth.Moderation.Internal.AutoApprovalQueueEntry[]>(
+	public async getAutoApproveQueue(): Promise<Labrinth.Moderation.Internal.OutcomeSchedule[]> {
+		return this.client.request<Labrinth.Moderation.Internal.OutcomeSchedule[]>(
 			'/moderation/project-auto-approve',
 			{ api: 'labrinth', version: 'internal', method: 'GET' },
 		)
@@ -58,6 +56,71 @@ export class LabrinthModerationInternalModule extends AbstractModule {
 				version: 'internal',
 				method: 'GET',
 				params,
+			},
+		)
+	}
+
+	public async queryQueue(
+		body: Labrinth.Moderation.Internal.QueueRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.QueueResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.QueueResponse>('/moderation/queue', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'QUERY',
+			body,
+			signal,
+			timeout: 20 * 1000,
+		})
+	}
+
+	/** Queries the moderation queue for matching project IDs instead of full project cards. */
+	public async queryQueueIds(
+		body: Labrinth.Moderation.Internal.QueueRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.QueueIdsResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.QueueIdsResponse>('/moderation/queue', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'QUERY',
+			body: { ...body, only_ids: true },
+			signal,
+			timeout: 20 * 1000,
+		})
+	}
+
+	/** Queries projects whose review outcome changed recently, newest first by default. */
+	public async queryRecentlyChanged(
+		body: Labrinth.Moderation.Internal.RecentlyChangedRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.RecentlyChangedResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.RecentlyChangedResponse>(
+			'/moderation/recently-changed',
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'QUERY',
+				body,
+				signal,
+				timeout: 20 * 1000,
+			},
+		)
+	}
+
+	/** Queries recently changed projects for matching project IDs instead of full project cards. */
+	public async queryRecentlyChangedIds(
+		body: Labrinth.Moderation.Internal.RecentlyChangedRequest,
+		signal?: AbortSignal,
+	): Promise<Labrinth.Moderation.Internal.QueueIdsResponse> {
+		return this.client.request<Labrinth.Moderation.Internal.QueueIdsResponse>(
+			'/moderation/recently-changed',
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'QUERY',
+				body: { ...body, only_ids: true },
+				signal,
+				timeout: 20 * 1000,
 			},
 		)
 	}
@@ -167,6 +230,23 @@ export class LabrinthModerationInternalModule extends AbstractModule {
 
 	public async revokeUserSessions(userId: string): Promise<void> {
 		return this.client.request<void>(`/admin/user/${userId}/sessions`, {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'DELETE',
+		})
+	}
+
+	public async lookupPat(token: string): Promise<Labrinth.Pats.Internal.PatLookup> {
+		return this.client.request<Labrinth.Pats.Internal.PatLookup>('/admin/pat/lookup', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'POST',
+			body: { token },
+		})
+	}
+
+	public async revokePat(patId: string): Promise<void> {
+		return this.client.request<void>(`/admin/pat/${patId}`, {
 			api: 'labrinth',
 			version: 'internal',
 			method: 'DELETE',

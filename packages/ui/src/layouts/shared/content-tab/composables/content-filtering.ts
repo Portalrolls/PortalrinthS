@@ -1,10 +1,3 @@
-import { useSessionStorage } from '@vueuse/core'
-import type { Ref } from 'vue'
-import { computed, ref, watch } from 'vue'
-
-import { defineMessages, useVIntl } from '#ui/composables/i18n'
-import { commonProjectTypeCategoryMessages, normalizeProjectType } from '#ui/utils/common-messages'
-
 import type { ClientWarningType, ContentItem, ContentWarningType } from '../types'
 
 const CLIENT_ONLY_ENVIRONMENTS = new Set(['client_only', 'singleplayer_only'])
@@ -31,7 +24,15 @@ export function getContentWarningType(
 	return item.enabledFor.warningKind ?? null
 }
 
-export interface ContentFilterOption {
+export interf
+export function getContentWarningType(
+	item: ContentItem,
+	showEnvironmentWarnings = false,
+): ContentWarningType | null {
+	if (!item.enabledFor) return getClientWarningType(item, showEnvironmentWarnings)
+	return item.enabledFor.warningKind ?? null
+}
+ace ContentFilterOption {
 	id: string
 	label: string
 }

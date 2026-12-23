@@ -68,7 +68,7 @@ import {
 	type ScreenshotKey,
 	set_screenshot_group_memberships,
 } from '@/helpers/instance'
-import { MAX_INSTANCE_GROUP_NAME_LENGTH } from '@/helpers/instance-groups'
+import { MAX_INSTANCE_GROUP_NAME_LENGTH } from '@/platform/app-lib/instance-groups/types'
 import { setBackgroundFromPath } from '@/helpers/portalrinth-background'
 import { copyFilesToClipboard } from '@/helpers/portalrinth-clipboard'
 import {

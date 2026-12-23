@@ -129,11 +129,10 @@
 		<div class="flex items-center justify-between gap-4">
 			<div class="flex flex-col gap-2.5">
 				<span id="drop-client-mods-label" class="text-lg font-semibold text-contrast">
-					Drop client mods
+					{{ formatMessage(hostingMessages.drop) }}
 				</span>
 				<span id="drop-client-mods-description" class="text-primary">
-					Remove client-only files when installing modpacks instead of keeping them disabled on the
-					server. Applies from the next installation.
+					{{ formatMessage(hostingMessages.dropDescription) }}
 				</span>
 			</div>
 			<Toggle
@@ -178,7 +177,7 @@ import {
 	TrashIcon,
 } from '@modrinth/assets'
 import { useMutation, useQueryClient } from '@tanstack/vue-query'
-import { useNow } from '@vueuse/core'
+import { useIntervalFn, useNow } from '@vueuse/core'
 import { computed, ref } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
@@ -187,6 +186,7 @@ import { ConfirmModal } from '#ui/components/modal'
 import LockServerModal from '#ui/components/servers/LockServerModal.vue'
 import SuspendServerModal from '#ui/components/servers/SuspendServerModal.vue'
 import { useFormatDateTime } from '#ui/composables/format-date-time'
+import { hostingMessages } from '#ui/composables/hosting-messages'
 import { useRelativeTime } from '#ui/composables/how-ago'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { useModrinthServersConsole } from '#ui/composables/server-console'
@@ -356,7 +356,7 @@ const resuspendModal = ref<InstanceType<typeof ConfirmModal>>()
 const isResuspending = ref(false)
 const formatRelativeTime = useRelativeTime()
 const formatDateTime = useFormatDateTime({ dateStyle: 'medium', timeStyle: 'short' })
-const now = useNow({ interval: 30_000 })
+const now = useNow({ scheduler: (cb) => useIntervalFn(cb, 30_000) })
 const suspensionLift = computed(() => {
 	const lift = server.value?.suspension_lift
 	return lift && new Date(lift.until).getTime() > now.value.getTime() ? lift : null
@@ -389,7 +389,7 @@ const { mutate: setDropClientMods, isPending: isSettingDropClientMods } = useMut
 		console.error(error)
 		addNotification({
 			type: 'error',
-			title: 'Failed to update drop client mods',
+			title: formatMessage(hostingMessages.dropError),
 		})
 	},
 })

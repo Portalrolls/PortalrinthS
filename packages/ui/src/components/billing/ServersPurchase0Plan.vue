@@ -4,6 +4,7 @@ import { RightArrowIcon } from '@modrinth/assets'
 import { computed } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
+import { hostingMessages } from '#ui/composables/hosting-messages'
 
 import { useFormatPrice } from '../../composables'
 import { defineMessages, useVIntl } from '../../composables/i18n'
@@ -172,9 +173,10 @@ function selectCustom() {
 			class="!bg-button-bg !shadow-none"
 			:options="availableBillingIntervals"
 		>
-			<template v-if="option === 'monthly'">Monthly</template>
+			<template v-if="option === 'monthly'">{{ formatMessage(hostingMessages.monthly) }}</template>
 			<span v-else-if="option === 'quarterly'">
-				Quarterly <span class="text-brand">(Save 16%)</span>
+				{{ formatMessage(hostingMessages.quarterly) }}
+				<span class="text-brand">({{ formatMessage(hostingMessages.discount) }})</span>
 			</span>
 		</OptionGroup>
 		<div class="text-sm text-secondary text-center">
@@ -190,14 +192,14 @@ function selectCustom() {
 		leave-to-class="opacity-0 max-h-0"
 	>
 		<div v-if="isSameAsExistingPlan" class="text-orange mb-5 text-center" role="alert">
-			Your server is already on this plan, choose a different plan.
+			{{ formatMessage(hostingMessages.different) }}
 		</div>
 	</Transition>
 	<div class="grid grid-cols-3 gap-4 items-start">
 		<!-- Small -->
 		<div
 			v-if="plansByRam.small && smallPrice"
-			class="flex flex-col gap-4 rounded-2xl bg-surface-2 border-2 border-solid border-transparent p-5 h-full"
+			class="card-surface shadow-none flex flex-col gap-4 bg-surface-2 border-2 border-transparent p-5 h-full"
 		>
 			<div>
 				<div class="text-3xl font-semibold text-contrast leading-none">
@@ -208,7 +210,8 @@ function selectCustom() {
 						{{ formatPrice(smallPrice, currency, true) }}
 					</span>
 					<span class="text-sm">
-						/ month<template v-if="selectedInterval !== 'monthly'"
+						{{ formatMessage(hostingMessages.perMonth)
+						}}<template v-if="selectedInterval !== 'monthly'"
 							>,
 							{{ formatMessage(messages.billedInterval, { interval: selectedInterval }) }}</template
 						>
@@ -246,13 +249,13 @@ function selectCustom() {
 			<div
 				class="z-10 -mb-3.5 rounded-full text-sm font-medium text-brand whitespace-nowrap absolute -top-3 right-4 bg-surface-3"
 			>
-				<div class="bg-brand-highlight border border-solid border-brand px-2.5 py-0.5 rounded-full">
+				<div class="bg-brand-highlight border border-brand px-2.5 py-0.5 rounded-full">
 					{{ formatMessage(messages.mostPopular) }}
 				</div>
 			</div>
 
 			<div
-				class="w-full flex flex-col gap-4 rounded-2xl bg-brand-inverted border-brand-highlight border border-solid p-5 h-full"
+				class="card-surface shadow-none w-full flex flex-col gap-4 bg-brand-inverted border-brand-highlight p-5 h-full"
 				:style="{
 					backgroundImage:
 						'radial-gradient(86.12% 101.64% at 95.97% 94.07%, rgba(27, 217, 106, 0.23) 0%, rgba(14, 115, 56, 0.2) 100%)',
@@ -267,7 +270,8 @@ function selectCustom() {
 							{{ formatPrice(mediumPrice, currency, true) }}
 						</span>
 						<span class="text-sm">
-							/ month<template v-if="selectedInterval !== 'monthly'"
+							{{ formatMessage(hostingMessages.perMonth)
+							}}<template v-if="selectedInterval !== 'monthly'"
 								>,
 								{{
 									formatMessage(messages.billedInterval, { interval: selectedInterval })
@@ -306,7 +310,7 @@ function selectCustom() {
 		<!-- Large -->
 		<div
 			v-if="plansByRam.large && largePrice"
-			class="flex flex-col gap-4 rounded-2xl bg-surface-2 border-2 border-solid border-transparent p-5 h-full"
+			class="card-surface shadow-none flex flex-col gap-4 bg-surface-2 border-2 border-transparent p-5 h-full"
 		>
 			<div>
 				<div class="text-3xl font-semibold text-contrast leading-none">
@@ -317,7 +321,8 @@ function selectCustom() {
 						{{ formatPrice(largePrice, currency, true) }}
 					</span>
 					<span class="text-sm">
-						/ month<template v-if="selectedInterval !== 'monthly'"
+						{{ formatMessage(hostingMessages.perMonth)
+						}}<template v-if="selectedInterval !== 'monthly'"
 							>,
 							{{ formatMessage(messages.billedInterval, { interval: selectedInterval }) }}</template
 						>
@@ -354,7 +359,7 @@ function selectCustom() {
 	<!-- Custom plan banner -->
 	<div
 		v-if="customStartingPrice"
-		class="mt-4 flex items-center justify-between gap-4 rounded-2xl bg-surface-2 border-2 border-solid border-transparent p-5"
+		class="card-surface shadow-none mt-4 flex items-center justify-between gap-4 bg-surface-2 border-2 border-transparent p-5"
 	>
 		<div class="flex flex-col gap-1">
 			<div class="text-2xl font-semibold text-contrast">
@@ -369,7 +374,11 @@ function selectCustom() {
 				{{ formatMessage(messages.getStarted) }} <RightArrowIcon class="h-4 w-4" />
 			</Button>
 			<div class="text-sm text-secondary whitespace-nowrap">
-				Starting at {{ formatPrice(customStartingPrice, currency, true) }}/mo
+				{{
+					formatMessage(hostingMessages.starting, {
+						price: formatPrice(customStartingPrice, currency, true),
+					})
+				}}
 			</div>
 		</div>
 	</div>

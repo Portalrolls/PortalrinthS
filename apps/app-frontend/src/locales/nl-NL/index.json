@@ -284,6 +284,9 @@
   "app.browse.project-type.mods": {
     "message": "Mods"
   },
+  "app.browse.project-type.plugins": {
+    "message": "Plug-ins"
+  },
   "app.browse.project-type.resource-packs": {
     "message": "Bronpakketten"
   },
@@ -382,6 +385,9 @@
   },
   "app.download-manager.no-tasks": {
     "message": "Geen taken"
+  },
+  "app.download-manager.open-instance-label": {
+    "message": "Open instantie: {title}"
   },
   "app.download-manager.pause": {
     "message": "Pauzeer installatie"
@@ -687,7 +693,7 @@
     "message": "Controleren..."
   },
   "app.instance.card.icon-alt": {
-    "message": "Instance pictogram"
+    "message": "Instantie pictogram"
   },
   "app.instance.card.installing": {
     "message": "Installeren..."
@@ -740,8 +746,23 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "Gedeelde content"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Dupliceer"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Dupliceer"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Pas aan"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Upload"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Naam"
+  },
   "app.instance.modpack-already-installed.body": {
-    "message": "Deze modpakket is al in de <bold>{instanceName}</bold> instantie geïnstalleerd. Ben je zeker dat je het geen wil dupliceren?"
+    "message": "Dit modpakket is al geïnstalleerd in de <bold>{instanceName}</bold> instantie. Weet je zeker dat je het wil dupliceren?"
   },
   "app.instance.modpack-already-installed.create": {
     "message": "Maak"
@@ -756,7 +777,7 @@
     "message": "project"
   },
   "app.instance.mods.freeze-content": {
-    "message": "Creëer versies"
+    "message": "Vergrendel versie"
   },
   "app.instance.mods.locked-content": {
     "message": "Content van vergrendelde instanties kan niet worden gewijzigd."
@@ -765,7 +786,7 @@
     "message": "\"{name}\" was toegevoegd"
   },
   "app.instance.mods.projects-were-added": {
-    "message": "{count} Projecten waren toegevoegd"
+    "message": "{count, plural, one {# project is toegevoegd} other {# projecten zijn toegevoegd}}"
   },
   "app.instance.mods.share-text": {
     "message": "Bekijk de projecten die ik in mijn modpack gebruik!"
@@ -781,6 +802,15 @@
   },
   "app.instance.navigation.back-to-instance": {
     "message": "Terug naar de instantie"
+  },
+  "app.instance.server.offline.description": {
+    "message": "Deze server is momenteel offline. Je kunt Minecraft nog steeds opstarten, maar het lukt wellicht niet om verbinding te maken."
+  },
+  "app.instance.server.offline.launch-anyway": {
+    "message": "Toch lanceren"
+  },
+  "app.instance.server.offline.title": {
+    "message": "Server is offline."
   },
   "app.instance.server.status.unknown": {
     "message": "Status onbekend"
@@ -906,7 +936,7 @@
     "message": "Snelkoppeling gemaakt"
   },
   "app.instance.shortcut.creation-error": {
-    "message": "Error creating shortcut"
+    "message": "Error tijdens het maken van een snelkoppeling"
   },
   "app.instance.tab.content": {
     "message": "Content"
@@ -956,11 +986,14 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
+  "app.instance.worlds.no-servers-heading": {
+    "message": "Geen servers toegevoegd"
+  },
   "app.instance.worlds.no-worlds-description": {
     "message": "Voeg of zoek een server om te beginnen"
   },
   "app.instance.worlds.no-worlds-heading": {
-    "message": "Noch servers noch werelden toegevoegd"
+    "message": "Nog geen werelden"
   },
   "app.instance.worlds.refreshing": {
     "message": "Verversen..."
@@ -975,7 +1008,7 @@
     "message": "Verwijder hier"
   },
   "app.instance.worlds.remove-server-modal.synced-description": {
-    "message": "Je kan het verwijderen van alleen deze instantie, of alle gesyncte instanties. Als je deze server alleen van deze instantie verwijderd, zullen overrides aangezet worden en zal deze instantie geen gesyncte serverwijzigingen meer krijgen."
+    "message": "Je kan het verwijderen van alleen deze instantie, of alle gesynchroniseerde instanties. Als je deze server alleen van deze instantie verwijderd, zullen overrides aangezet worden en zal deze instantie geen gesynchroniseerde serverwijzigingen meer krijgen."
   },
   "app.instance.worlds.remove-server-modal.synced-header": {
     "message": "Deze server is gesynchroniseerd"
@@ -989,8 +1022,20 @@
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "{name} verwijderen"
   },
+  "app.instance.worlds.search-servers-label": {
+    "message": "Zoek servers"
+  },
+  "app.instance.worlds.search-servers-placeholder": {
+    "message": "Zoek {count, number} servers..."
+  },
+  "app.instance.worlds.search-worlds-label": {
+    "message": "Zoek werelden"
+  },
   "app.instance.worlds.search-worlds-placeholder": {
     "message": "Zoek werelden"
+  },
+  "app.instance.worlds.tab.worlds": {
+    "message": "Werelden"
   },
   "app.java-detection.cancel": {
     "message": "Annuleren"
@@ -1016,6 +1061,9 @@
   "app.java-detection.title": {
     "message": "Selecteer Java-installatie"
   },
+  "app.java-selector.already-installed": {
+    "message": "Al geïnstalleerd"
+  },
   "app.java-selector.browse": {
     "message": "Bladeren"
   },
@@ -1033,6 +1081,9 @@
   },
   "app.java-selector.install-java": {
     "message": "Java installeren {version}"
+  },
+  "app.java-selector.install-recommended": {
+    "message": "Aanbevolen instantie"
   },
   "app.java-selector.installing": {
     "message": "Installeren..."
@@ -1055,6 +1106,9 @@
   "app.java-selector.path.placeholder": {
     "message": "/pad/naar/java"
   },
+  "app.java-selector.test-installation": {
+    "message": "Java-installatie testen"
+  },
   "app.java-selector.valid": {
     "message": "Geldig"
   },
@@ -1063,6 +1117,15 @@
   },
   "app.library.context-menu.create-instance": {
     "message": "Nieuwe instantie"
+  },
+  "app.library.drag.already-in-group": {
+    "message": "Al in deze groep"
+  },
+  "app.library.empty.description": {
+    "message": "Maak een instantie om te starten met spelen."
+  },
+  "app.library.empty.heading": {
+    "message": "Nog geen instanties"
   },
   "app.library.filter.add": {
     "message": "Filter toevoegen"
@@ -1090,6 +1153,24 @@
   },
   "app.library.filter.loader": {
     "message": "Lader"
+  },
+  "app.library.filter.owner": {
+    "message": "Eigenaar"
+  },
+  "app.library.filter.owner.me": {
+    "message": "Jij"
+  },
+  "app.library.filter.owner.others": {
+    "message": "Anderen"
+  },
+  "app.library.filter.sharing": {
+    "message": "Bezig met delen"
+  },
+  "app.library.filter.sharing.not-shared": {
+    "message": "Niet gedeeld"
+  },
+  "app.library.filter.sharing.shared": {
+    "message": "Gedeeld"
   },
   "app.library.group-by.custom-group": {
     "message": "Aangepaste groep"
@@ -1144,6 +1225,9 @@
   },
   "app.library.group.instance.add": {
     "message": "Toevoegen"
+  },
+  "app.library.group.instance.add-with-name": {
+    "message": "Voeg {name} toe"
   },
   "app.library.group.instance.added": {
     "message": "Toegevoegd"
@@ -1221,7 +1305,7 @@
     "message": "Verwijderen"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Instantie dupliceren"
+    "message": "Dupliceer"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Verbergen in bibliotheek"
@@ -1463,6 +1547,9 @@
   "app.modal.install-to-play.shared-instance-unknown-files-description": {
     "message": "Deze gedeelde instantie bevat bestanden die niet op Modrinth zijn gepubliceerd. We raden je ten zeerste aan om alleen bestanden te installeren uit bronnen die je vertrouwt."
   },
+  "app.modal.install-to-play.skip-button": {
+    "message": "Overslaan"
+  },
   "app.modal.install-to-play.unavailable-description": {
     "message": "De modpack versie die deze server gebruikt kan nu niet worden gedownload. Het kan ongepubliceerd worden of onder beoordeling zijn. Probeer het later opnieuw of neem contact op met de servereigenaar."
   },
@@ -1514,6 +1601,9 @@
   "app.modal.update-to-play.update-required": {
     "message": "Update vereist"
   },
+  "app.modal.update-to-play.update-required-description": {
+    "message": "Een update is nodig om <name>{name}</name> te spelen. Update naar de meest recente versie om het spel te starten."
+  },
   "app.nav.add-account": {
     "message": "Account toevoegen"
   },
@@ -1564,6 +1654,9 @@
   },
   "app.news.title": {
     "message": "Nieuws"
+  },
+  "app.news.view-all": {
+    "message": "Bekijk al het nieuws"
   },
   "app.notification.warning": {
     "message": "Waarschuwing"
@@ -1739,6 +1832,9 @@
   "app.screenshots.search": {
     "message": "Zoeken"
   },
+  "app.screenshots.search.label": {
+    "message": "Zoek screenshots"
+  },
   "app.screenshots.select": {
     "message": "Selecteer {name}"
   },
@@ -1777,6 +1873,9 @@
   },
   "app.screenshots.sort-by": {
     "message": "Sorteer op"
+  },
+  "app.screenshots.sort.date": {
+    "message": "Datum genomen"
   },
   "app.screenshots.sort.name": {
     "message": "Naam"
@@ -2462,6 +2561,9 @@
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Vijandige wezens"
   },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Verbeterde mist"
+  },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Verbeterde transparantie"
   },
@@ -2635,6 +2737,9 @@
   },
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Snelle acties"
+  },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Herhaal recept/handel"
   },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Zijwaarts naar rechts"
@@ -2912,6 +3017,12 @@
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
   },
+  "app.settings.privacy.telemetry.description": {
+    "message": "Modrinth verzamelt geanonimiseerde analyse- en gebruiksdata om de gebruikerservaring te verbeteren en je ervaring te personaliseren. Door deze optie uit te schakelen, meld je je af en worden je gegevens niet meer verzameld."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Schakel telemetrie in"
+  },
   "app.settings.privacy.telemetry.title": {
     "message": "Telemetrie"
   },
@@ -2938,6 +3049,9 @@
   },
   "app.settings.resource-management.app-database-backups.title": {
     "message": "Back-ups van de app-database"
+  },
+  "app.settings.resource-management.app-directory.browse": {
+    "message": "Zoek naar een app-folder"
   },
   "app.settings.resource-management.app-directory.cancel-move": {
     "message": "Verplaatsing annuleren"
@@ -3011,6 +3125,9 @@
   "app.settings.resource-management.app-directory.pending": {
     "message": "Uw app-map wordt verplaatst naar {path} de volgende keer dat Modrinth App wordt geopend."
   },
+  "app.settings.resource-management.app-directory.select": {
+    "message": "Kies een nieuwe app-folder"
+  },
   "app.settings.resource-management.app-directory.title": {
     "message": "App-folder"
   },
@@ -3079,6 +3196,12 @@
   },
   "app.settings.resource-management.store.unused.label": {
     "message": "Eigenaarloos"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Kies een map"
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "Zandbox instantie"
   },
   "app.settings.sidebar.label.instance-defaults": {
     "message": "Standaardwaarden instantie"
@@ -3343,6 +3466,24 @@
   },
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Wis app cache?"
+  },
+  "app.settings.troubleshooting.report-ad.copied": {
+    "message": "Gekopieerd"
+  },
+  "app.settings.troubleshooting.report-ad.copy": {
+    "message": "Kopieer advertentiedetails"
+  },
+  "app.settings.troubleshooting.report-ad.description": {
+    "message": "Heb je een ongepaste of aanstootgevende advertentie gezien? Kopieer de details van de advertentie terwijl hij afspeelt en stuur ze naar <support>Modrinth Support</support>. We zullen de advertentie beoordelen en verwijderen als nodig."
+  },
+  "app.settings.troubleshooting.report-ad.no-ad.text": {
+    "message": "Wacht totdat de advertentie geladen is en probeer het dan opnieuw."
+  },
+  "app.settings.troubleshooting.report-ad.no-ad.title": {
+    "message": "Geen advertentie gevonden"
+  },
+  "app.settings.troubleshooting.report-ad.title": {
+    "message": "Meld een reclame"
   },
   "app.shared-instance-publish.preparing": {
     "message": "Update voorbereiden..."
@@ -3749,11 +3890,23 @@
   "friends.action.view-friend-requests": {
     "message": "{count} vriend {count, plural,one {verzoek} other {verzoeken}}"
   },
+  "friends.add-friend.inline.no-results": {
+    "message": "Geen gebruikers gevonden"
+  },
+  "friends.add-friend.inline.placeholder": {
+    "message": "Modrinth gebruikersnaam"
+  },
+  "friends.add-friend.inline.remove-user": {
+    "message": "Verwijder {username}"
+  },
+  "friends.add-friend.inline.send-short": {
+    "message": "Stuur"
+  },
   "friends.add-friend.submit": {
     "message": "Stuur een vriendschapsverzoek"
   },
   "friends.add-friend.title": {
-    "message": "Een vriend toevoegen"
+    "message": "Voeg een vriend toe"
   },
   "friends.add-friend.username.description": {
     "message": "Het kan verschillen van hun Minecraft gebruikersnaam!"
@@ -3773,8 +3926,14 @@
   "friends.friend.cancel-request": {
     "message": "Annuleer verzoek"
   },
+  "friends.friend.ignore-request": {
+    "message": "Negeer"
+  },
   "friends.friend.remove-friend": {
     "message": "Verwijder vriend"
+  },
+  "friends.friend.request-received": {
+    "message": "Wilt vrienden zijn"
   },
   "friends.friend.request-sent": {
     "message": "Vriendschapsverzoek gestuurd"
@@ -3950,11 +4109,56 @@
   "instance.server-modal.resource-pack": {
     "message": "Bronpakket"
   },
+  "instance.settings.defaults.open-app-settings": {
+    "message": "Standaardinstellingen beheren"
+  },
+  "instance.settings.sharing.active-invites.actions": {
+    "message": "Acties"
+  },
+  "instance.settings.sharing.active-invites.code": {
+    "message": "Uitnodigingslink"
+  },
+  "instance.settings.sharing.active-invites.description": {
+    "message": "Iedereen die zo'n uitnodigingslink heeft, kan meedoen zolang deze actief is."
+  },
+  "instance.settings.sharing.active-invites.empty": {
+    "message": "Er zijn geen actieve uitnodigingen."
+  },
+  "instance.settings.sharing.active-invites.expires": {
+    "message": "Vervalt"
+  },
+  "instance.settings.sharing.active-invites.revoke": {
+    "message": "Uitnodiging intrekken"
+  },
+  "instance.settings.sharing.active-invites.revoke-with-code": {
+    "message": "Uitnodiging {code} intrekken"
+  },
+  "instance.settings.sharing.active-invites.title": {
+    "message": "Actieve uitnodigingen"
+  },
+  "instance.settings.sharing.active-invites.uses": {
+    "message": "Keren gebruikt"
+  },
+  "instance.settings.sharing.revoke-invite.admonition-body": {
+    "message": "De uitnodigingslink <monospace>{code}</monospace> zal gelijk niet meer werken. Mensen die zich al hebben aangemeld, behouden hun toegang."
+  },
+  "instance.settings.sharing.revoke-invite.admonition-header": {
+    "message": "Deze actie kan niet ongedaan worden gemaakt"
+  },
+  "instance.settings.sharing.revoke-invite.confirm": {
+    "message": "Uitnodiging intrekken"
+  },
+  "instance.settings.sharing.revoke-invite.header": {
+    "message": "Uitnodiging intrekken"
+  },
   "instance.settings.sidebar.label.game": {
     "message": "Game"
   },
   "instance.settings.sidebar.label.instance": {
     "message": "Instantie"
+  },
+  "instance.settings.source.using-custom": {
+    "message": "Gebruikt aangepaste instellingen voor deze instantie"
   },
   "instance.settings.synced-options.data-override": {
     "message": "Zet deze override uit om gesyncte data te wijzigen."
@@ -4020,7 +4224,7 @@
     "message": "Kan niet dupliceren tijdens installatie."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Instantie dupliceren"
+    "message": "Dupliceer"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Creëert een kopie van deze instantie, inclusief werelden, instellingen, mods, etc."
@@ -4133,20 +4337,47 @@
   "instance.settings.tabs.installation.locked": {
     "message": "Installatie-instellingen zijn niet beschikbaar zolang deze instantie is vergrendeld."
   },
+  "instance.settings.tabs.java.default-settings-description": {
+    "message": "Je instantie gebruikt de standaard Java en geheugen -instellingen tenzij je ze hier overschrijft."
+  },
   "instance.settings.tabs.java.enter-environment-variables": {
     "message": "Voer omgevingsvariabelen in…"
   },
   "instance.settings.tabs.java.enter-java-arguments": {
     "message": "Voer Java-argumenten in…"
   },
+  "instance.settings.tabs.java.environment-variables": {
+    "message": "Aangepaste omgevingsvariabelen"
+  },
   "instance.settings.tabs.java.hooks": {
     "message": "Haakjes"
+  },
+  "instance.settings.tabs.java.java-arguments": {
+    "message": "Aangepaste Java-argumenten"
+  },
+  "instance.settings.tabs.java.java-installation": {
+    "message": "Aangepaste Java-installatie"
+  },
+  "instance.settings.tabs.java.java-memory": {
+    "message": "Aangepaste geheugentoewijzing"
   },
   "instance.settings.tabs.java.java-path-placeholder": {
     "message": "//pad/naar/java"
   },
   "instance.settings.tabs.java.label": {
     "message": "Java en geheugen"
+  },
+  "instance.settings.tabs.java.recommended-java-version": {
+    "message": "Java {version} wordt aanbevolen voor de Minecraft-versie van deze instantie."
+  },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Java en geheugens instellingen"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "Zandboxen"
+  },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "Zandbox instellingen"
   },
   "instance.settings.tabs.sharing": {
     "message": "Delen"
@@ -4192,6 +4423,9 @@
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Gebruik gesynchroniseerd"
+  },
+  "instance.settings.tabs.synced-options.list.command-history": {
+    "message": "commando geschiedenis"
   },
   "instance.settings.tabs.synced-options.multiplayer-servers": {
     "message": "Desynchroniseer multiplayerservers"
@@ -4477,83 +4711,5 @@
   },
   "settings.sidebar.label.display": {
     "message": "Weergave"
-  },
-  "app.java-selector.already-installed": {
-    "message": "Al geïnstalleerd"
-  },
-  "app.java-selector.install-recommended": {
-    "message": "Aanbevolen instantie"
-  },
-  "app.java-selector.test-installation": {
-    "message": "Java-installatie testen"
-  },
-  "app.news.view-all": {
-    "message": "Bekijk al het nieuws"
-  },
-  "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth verzamelt geanonimiseerde analyse- en gebruiksdata om de gebruikerservaring te verbeteren en je ervaring te personaliseren. Door deze optie uit te schakelen, meld je je af en worden je gegevens niet meer verzameld."
-  },
-  "app.settings.resource-management.app-directory.browse": {
-    "message": "Zoek naar een app-folder"
-  },
-  "app.settings.resource-management.app-directory.select": {
-    "message": "Kies een nieuwe app-folder"
-  },
-  "instance.settings.defaults.open-app-settings": {
-    "message": "Standaardinstellingen beheren"
-  },
-  "instance.settings.sharing.active-invites.actions": {
-    "message": "Acties"
-  },
-  "instance.settings.sharing.active-invites.code": {
-    "message": "Uitnodigingslink"
-  },
-  "instance.settings.sharing.active-invites.description": {
-    "message": "Iedereen die zo'n uitnodigingslink heeft, kan meedoen zolang deze actief is."
-  },
-  "instance.settings.sharing.active-invites.empty": {
-    "message": "Er zijn geen actieve uitnodigingen."
-  },
-  "instance.settings.sharing.active-invites.expires": {
-    "message": "Vervalt"
-  },
-  "instance.settings.sharing.active-invites.revoke": {
-    "message": "Uitnodiging intrekken"
-  },
-  "instance.settings.sharing.active-invites.revoke-with-code": {
-    "message": "Uitnodiging {code} intrekken"
-  },
-  "instance.settings.sharing.active-invites.title": {
-    "message": "Actieve uitnodigingen"
-  },
-  "instance.settings.sharing.active-invites.uses": {
-    "message": "Keren gebruikt"
-  },
-  "instance.settings.sharing.revoke-invite.admonition-body": {
-    "message": "De uitnodigingslink <monospace>{code}</monospace> zal gelijk niet meer werken. Mensen die zich al hebben aangemeld, behouden hun toegang."
-  },
-  "instance.settings.sharing.revoke-invite.admonition-header": {
-    "message": "Deze actie kan niet ongedaan worden gemaakt"
-  },
-  "instance.settings.sharing.revoke-invite.confirm": {
-    "message": "Uitnodiging intrekken"
-  },
-  "instance.settings.sharing.revoke-invite.header": {
-    "message": "Uitnodiging intrekken"
-  },
-  "instance.settings.tabs.java.default-settings-description": {
-    "message": "Je instantie gebruikt de standaard Java en geheugen -instellingen tenzij je ze hier overschrijft."
-  },
-  "instance.settings.tabs.java.environment-variables": {
-    "message": "Aangepaste omgevingsvariabelen"
-  },
-  "instance.settings.tabs.java.java-arguments": {
-    "message": "Aangepaste Java-argumenten"
-  },
-  "instance.settings.tabs.java.java-installation": {
-    "message": "Aangepaste Java-installatie"
-  },
-  "instance.settings.tabs.java.java-memory": {
-    "message": "Aangepaste geheugentoewijzing"
   }
 }

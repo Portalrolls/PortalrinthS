@@ -28,7 +28,7 @@
                                         : {
                                                 'w-5 h-5 rounded-md': true,
                                                 'bg-brand border-button-border text-brand-inverted': modelValue,
-                                                'bg-surface-2 border-surface-5 text-primary': !modelValue,
+                                                'bg-checkbox-bg border-surface-5 text-primary': !modelValue,
                                                 'checkbox-shadow group-active:scale-95': !disabled,
                                         },
                         ]"
@@ -84,7 +84,7 @@ function toggle(event: MouseEvent) {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .checkbox-shadow {
         box-shadow: 1px 1px 2px 0 rgba(0, 0, 0, 0.08);
 }

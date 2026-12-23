@@ -269,9 +269,12 @@ import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
 
 import type { Component } from 'vue'
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { onBeforeRouteUpdate } from 'vue-router'
 
 import { Button, ContextMenu } from '#ui/components/base/buttons'
+import EmptyState from '#ui/components/base/EmptyState.vue'
 import FloatingActionBar from '#ui/components/base/FloatingActionBar.vue'
+import FloatingActionBarDivider from '#ui/components/base/FloatingActionBarDivider.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { useStickyObserver } from '#ui/composables/sticky-observer'
 import { useVirtualScroll } from '#ui/composables/virtual-scroll'
@@ -392,8 +395,6 @@ import('vue3-ace-editor').then(async (mod) => {
         editorComponent.value = mod.VAceEditor
 })
 
-const baseId = `files-${Math.random().toString(36).slice(2, 9)}`
-
 const items = computed(() => ctx.items.value)
 const isEditing = computed(() => ctx.editingFile.value !== null)
 const isBusy = computed(
@@ -410,6 +411,8 @@ const breadcrumbSegments = computed(() => {
         }
         return []
 })
+
+const rootLabel = computed(() => ctx.basePath?.value.split(/[\\/]/).filter(Boolean).pop())
 
 // Composables
 const { searchQuery, searchedItems } = useFileSearch(items)
@@ -605,6 +608,8 @@ const unsavedChangesModal = ref<InstanceType<typeof FileUnsavedChangesModal>>()
 
 const hasUnsavedChanges = computed(() => fileEditorRef.value?.hasUnsavedChanges ?? false)
 
+let discardConfirmed = false
+
 async function confirmDiscardChanges(): Promise<boolean> {
         if (!hasUnsavedChanges.value) return true
         const result = await unsavedChangesModal.value?.prompt()
@@ -615,6 +620,18 @@ async function confirmDiscardChanges(): Promise<boolean> {
         }
         return result === 'discard'
 }
+
+watch(
+	() => ctx.editingFile.value?.path,
+	() => {
+		discardConfirmed = false
+	},
+)
+
+onBeforeRouteUpdate(async (to, from) => {
+	if (!from.query.editing || to.query.editing === from.query.editing) return
+	if (!(await confirmDiscardChanges())) return false
+})
 
 // Navigation
 async function navigateToSegment(index: number) {

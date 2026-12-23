@@ -1,24 +1,30 @@
-use std::{collections::BTreeMap, sync::Arc};
+use std::{
+    collections::{BTreeMap, HashMap},
+    sync::Arc,
+};
 
 use anyhow::{Context, Result, anyhow};
+use futures::future::BoxFuture;
+use temporalio_sdk::activities::ActivityContext;
 
-use super::approve::ApprovalHandle;
+use super::heartbeat;
 use super::run::RunSnapshot;
 use super::scan_cache::ProjectFlagScanKind;
 use crate::{
     database::{
         PgPool,
         models::{
-            DBProjectFlagRuleId, DBProjectId, ProjectFlagRunId,
+            DBProjectFlagRuleId, DBProjectFlagRunId, DBProjectId,
             project_flag_item::{
-                DBProjectFlagRunResult, PatternName, ProjectFlagRuleResult,
-                project_flag_ruleset_snapshot,
+                DBProjectFlagRunResult, PatternName, ProjectFlagRuleRef,
+                ProjectFlagRuleResult, project_flag_ruleset_snapshot,
             },
         },
     },
-    models::projects::ProjectReviewOutcome,
+    models::{ids::ProjectId, projects::ReviewOutcome},
     queue::moderation::project_flag::{
-        FlagContext, ProjectFlagEngine, ProjectRuleCall,
+        FileScanProgress, FlagContext, ProjectFlagEngine, ProjectRuleCall,
+        ProjectScanFile,
     },
 };
 
@@ -31,8 +37,8 @@ pub(super) async fn reconcile_rules(
     pool: &PgPool,
     project_id: DBProjectId,
     ruleset_id: Option<uuid::Uuid>,
-    approval_due: bool,
-    approval_workflow: Option<ApprovalHandle>,
+    outcome_due: bool,
+    ctx: &ActivityContext,
 ) -> Result<()> {
     if !super::project_in_review(pool, project_id.into()).await? {
         return Ok(());
@@ -43,22 +49,24 @@ pub(super) async fn reconcile_rules(
     let snapshot = project_flag_ruleset_snapshot(pool, ruleset_id)
         .await?
         .ok_or_else(|| anyhow!("deployed project flag ruleset missing"))?;
+    let ai_scan_errors = HashMap::new();
     scan_batch_inner(
         engine,
         pool,
+        ctx,
         None,
         vec![project_id],
         snapshot,
         Some(ruleset_id),
-        approval_due,
-        None,
-        approval_workflow.as_ref(),
+        outcome_due,
+        &ai_scan_errors,
     )
     .await
 }
 
 struct PreparedRule {
     id: DBProjectFlagRuleId,
+    name: String,
     call: Result<ProjectRuleCall, String>,
     pattern_names: BTreeMap<PatternName, PatternName>,
 }
@@ -66,40 +74,48 @@ struct PreparedRule {
 pub(super) async fn scan_batch(
     engine: &ProjectFlagEngine,
     pool: &PgPool,
-    run_id: Option<ProjectFlagRunId>,
+    run_id: DBProjectFlagRunId,
     project_ids: Vec<DBProjectId>,
     snapshot: RunSnapshot,
-    temporal: &temporalio_client::Client,
     ctx: &temporalio_sdk::activities::ActivityContext,
+    ai_scan_errors: &HashMap<DBProjectId, String>,
 ) -> Result<()> {
     scan_batch_inner(
         engine,
         pool,
-        run_id,
+        ctx,
+        Some(run_id),
         project_ids,
         snapshot,
         None,
         false,
-        Some((temporal, ctx)),
-        None,
+        ai_scan_errors,
     )
     .await
 }
 
+/// Evaluates rules for a batch of projects and persists the results.
+///
+/// `run` is set when scanning as part of a run, in which case results are only
+/// persisted if the activity has not been cancelled.
 async fn scan_batch_inner(
     engine: &ProjectFlagEngine,
     pool: &PgPool,
-    run_id: Option<ProjectFlagRunId>,
+    ctx: &ActivityContext,
+    run_id: Option<DBProjectFlagRunId>,
     project_ids: Vec<DBProjectId>,
     snapshot: RunSnapshot,
     deployed_ruleset_id: Option<uuid::Uuid>,
-    approval_due: bool,
-    guard: Option<(
-        &temporalio_client::Client,
-        &temporalio_sdk::activities::ActivityContext,
-    )>,
-    approval_workflow: Option<&ApprovalHandle>,
+    outcome_due: bool,
+    ai_scan_errors: &HashMap<DBProjectId, String>,
 ) -> Result<()> {
+    let project_count = project_ids.len();
+    heartbeat::record(
+        ctx,
+        heartbeat::Progress::new(heartbeat::Stage::CompilingRules)
+            .with_position(0, project_count),
+    )
+    .await?;
     let snapshot_hash = if run_id.is_none() {
         Some(super::scan_cache::rules_input_hash(&snapshot)?)
     } else {
@@ -123,6 +139,7 @@ async fn scan_batch_inner(
             }
             rules.push(PreparedRule {
                 id: rule.id,
+                name: rule.name,
                 call,
                 pattern_names,
             });
@@ -132,6 +149,12 @@ async fn scan_batch_inner(
     .await
     .context("joining project flag rule compilation")?;
     let rules = Arc::new(rules);
+    heartbeat::record(
+        ctx,
+        heartbeat::Progress::new(heartbeat::Stage::LoadingContexts)
+            .with_position(0, project_count),
+    )
+    .await?;
     let (contexts, files) = tokio::try_join!(
         async {
             if deployed_ruleset_id.is_some() {
@@ -173,6 +196,12 @@ async fn scan_batch_inner(
         },
         engine.load_files(&project_ids),
     )?;
+    heartbeat::record(
+        ctx,
+        heartbeat::Progress::new(heartbeat::Stage::LoadingContexts)
+            .with_position(contexts.len(), project_count),
+    )
+    .await?;
     if deployed_ruleset_id.is_some()
         && project_ids.iter().all(|id| {
             contexts
@@ -190,55 +219,107 @@ async fn scan_batch_inner(
             engine.validate_reconciliation_ai(context, &ai_rules)?;
         }
     }
-    let prepared = futures::future::join_all(
-        project_ids.iter().copied().filter_map(|project_id| {
-            let context = contexts.get(&project_id)?.clone();
-            let engine = &engine;
-            let patterns = &patterns;
-            let files = files
-                .get(&project_id)
-                .map(Vec::as_slice)
-                .unwrap_or_default();
-            Some(async move {
-                let mut manifest = files
-                    .iter()
-                    .map(|file| {
-                        (
-                            file.file_id.0,
-                            file.version_id.0,
-                            &file.filename,
-                            &file.url,
-                            file.size,
+    let prepared = futures::future::try_join_all(
+        project_ids.iter().copied().enumerate().filter_map(
+            |(index, project_id)| {
+                let context = contexts.get(&project_id)?.clone();
+                let engine = &engine;
+                let patterns = &patterns;
+                let files = files
+                    .get(&project_id)
+                    .map(Vec::as_slice)
+                    .unwrap_or_default();
+                let activity = ctx;
+                let project_id_ref = ProjectId::from(project_id);
+                Some(async move {
+                    let mut manifest = files
+                        .iter()
+                        .map(|file| {
+                            (
+                                file.file_id.0,
+                                file.version_id.0,
+                                &file.filename,
+                                &file.url,
+                                file.size,
+                            )
+                        })
+                        .collect::<Vec<_>>();
+                    manifest.sort_by_key(|file| file.0);
+                    let manifest_hash =
+                        super::scan_cache::rules_input_hash(&manifest)?;
+                    let progress_details = heartbeat::Progress::new(
+                        heartbeat::Stage::ScanningFiles,
+                    )
+                    .with_project(project_id_ref)
+                    .with_project_position(index + 1, project_count);
+                    heartbeat::record(activity, progress_details.clone())
+                        .await?;
+                    let progress_ctx = activity.clone();
+                    let progress: Box<FileScanProgress> = Box::new(
+                        move |file: &ProjectScanFile,
+                              file_index: usize,
+                              file_total: usize| {
+                            let ctx = progress_ctx.clone();
+                            let details = progress_details
+                                .clone()
+                                .with_file(format!(
+                                    "{}/{}",
+                                    file.version_id.0, file.filename
+                                ))
+                                .with_position(file_index, file_total);
+                            let future: BoxFuture<'static, Result<()>> =
+                                Box::pin(async move {
+                                    heartbeat::record(&ctx, details).await
+                                });
+                            future
+                        },
+                    );
+                    let (context, scan_error) = match engine
+                        .prepare_context(
+                            context.clone(),
+                            files,
+                            patterns,
+                            Some(progress.as_ref()),
                         )
-                    })
-                    .collect::<Vec<_>>();
-                manifest.sort_by_key(|file| file.0);
-                let manifest_hash =
-                    super::scan_cache::rules_input_hash(&manifest);
-                let (context, scan_error) = match engine
-                    .prepare_context(context.clone(), files, patterns)
-                    .await
-                {
-                    Ok(context) => (context, None),
-                    Err(error) => (context, Some(format!("{error:#}"))),
-                };
-                (project_id, context, scan_error, manifest_hash)
-            })
-        }),
+                        .await
+                    {
+                        Ok(context) => (context, None),
+                        Err(error) => (context, Some(format!("{error:#}"))),
+                    };
+                    anyhow::Ok((
+                        index,
+                        project_id,
+                        context,
+                        scan_error,
+                        manifest_hash,
+                    ))
+                })
+            },
+        ),
     )
-    .await;
+    .await?;
     if run_id.is_none()
-        && let Some(error) =
-            prepared.iter().find_map(|(_, _, error, _)| error.as_ref())
+        && let Some(error) = prepared
+            .iter()
+            .find_map(|(_, _, _, error, _)| error.as_ref())
     {
         return Err(anyhow!("preparing reconciliation file scans: {error}"));
     }
     let tasks = prepared.into_iter().map(
-        |(project_id, context, scan_error, manifest_hash)| {
+        |(index, project_id, context, scan_error, manifest_hash)| {
             let engine = engine.clone();
             let rules = rules.clone();
+            let ai_scan_error = ai_scan_errors.get(&project_id).cloned();
+            let activity = ctx;
+            let project_id_ref = ProjectId::from(project_id);
             async move {
-                let manifest_hash = manifest_hash?;
+                heartbeat::record(
+                    activity,
+                    heartbeat::Progress::new(heartbeat::Stage::EvaluatingRules)
+                        .with_project(project_id_ref)
+                        .with_project_position(index + 1, project_count),
+                )
+                .await?;
                 let cache_hash = snapshot_hash
                     .map(|snapshot_hash| {
                         super::scan_cache::rules_input_hash(&(
@@ -253,6 +334,7 @@ async fn scan_batch_inner(
                     super::scan_cache::load_scan(
                         pool,
                         ProjectFlagScanKind::Rules,
+                        project_id,
                         hash.as_bytes(),
                         super::scan_cache::RULES_CACHE_VERSION,
                     )
@@ -275,6 +357,7 @@ async fn scan_batch_inner(
                             &rules,
                             evaluation_context,
                             scan_error,
+                            ai_scan_error,
                             run_id,
                             project_id,
                         )
@@ -288,6 +371,7 @@ async fn scan_batch_inner(
                         super::scan_cache::persist_scan(
                             pool,
                             ProjectFlagScanKind::Rules,
+                            project_id,
                             hash.as_bytes(),
                             super::scan_cache::RULES_CACHE_VERSION,
                             &serde_json::to_value(&result)
@@ -304,8 +388,7 @@ async fn scan_batch_inner(
                                 &result,
                                 ruleset_id,
                                 manifest_hash,
-                                approval_due,
-                                approval_workflow,
+                                outcome_due,
                             )
                             .await?;
                     }
@@ -333,8 +416,17 @@ async fn scan_batch_inner(
                 error: Some("project no longer exists".to_owned()),
             }),
     );
+    heartbeat::record(
+        ctx,
+        heartbeat::Progress::new(heartbeat::Stage::PersistingResults)
+            .with_position(results.len(), project_count),
+    )
+    .await?;
     let result_count = results.len();
-    DBProjectFlagRunResult::upsert_many_guarded(results, pool, guard).await?;
+    DBProjectFlagRunResult::upsert_many(results, pool, || {
+        run_id.is_some() && ctx.is_cancelled()
+    })
+    .await?;
     tracing::info!(
         ?run_id,
         result_count,
@@ -362,7 +454,8 @@ fn evaluate_rules(
     rules: &[PreparedRule],
     mut context: FlagContext,
     scan_error: Option<String>,
-    run_id: Option<ProjectFlagRunId>,
+    ai_scan_error: Option<String>,
+    run_id: Option<DBProjectFlagRunId>,
     project_id: DBProjectId,
 ) -> DBProjectFlagRunResult {
     let original_patterns = context
@@ -397,8 +490,21 @@ fn evaluate_rules(
             ),
             Err(error) => (Err(anyhow!(error.clone())), Vec::new()),
         };
+        let rule_ref = ProjectFlagRuleRef {
+            id: rule.id.into(),
+            name: rule.name.clone(),
+        };
         let (flags, error) = match evaluation {
-            Ok(flags) => (flags, None),
+            Ok(flags) => (
+                flags
+                    .into_iter()
+                    .map(|mut flag| {
+                        flag.rule = Some(rule_ref.clone());
+                        flag
+                    })
+                    .collect(),
+                None,
+            ),
             Err(error) => (Vec::new(), Some(format!("{error:#}"))),
         };
         results.insert(
@@ -406,17 +512,23 @@ fn evaluate_rules(
             ProjectFlagRuleResult { flags, log, error },
         );
     }
+    let project_error = match (scan_error, ai_scan_error) {
+        (Some(file), Some(ai)) => Some(format!("{file}; AI scan failed: {ai}")),
+        (Some(file), None) => Some(file),
+        (None, Some(ai)) => Some(format!("AI scan failed: {ai}")),
+        (None, None) => None,
+    };
     let proposed_review_outcome = determine_project_review_outcome(
         context.project.in_review,
         results.values(),
-        scan_error.is_some(),
+        project_error.is_some(),
     );
     DBProjectFlagRunResult {
         run_id,
         project_id,
         proposed_review_outcome,
         rules: results,
-        error: scan_error,
+        error: project_error,
     }
 }
 
@@ -425,7 +537,7 @@ pub(crate) fn determine_project_review_outcome<'a>(
     in_review: bool,
     rules: impl IntoIterator<Item = &'a ProjectFlagRuleResult>,
     has_error: bool,
-) -> Option<ProjectReviewOutcome> {
+) -> Option<ReviewOutcome> {
     use crate::database::models::project_flag_item::{
         effective_project_flag_outcome, effective_project_flags,
     };
@@ -455,9 +567,11 @@ mod tests {
                 .enumerate()
                 .map(|(index, outcome)| ProjectFlag {
                     key: format!("test-{index}"),
+                    rule: None,
                     reason: None,
                     flag_outcome: *outcome,
                     retain_when_resolved: false,
+                    apply_issues: Vec::new(),
                     value: serde_json::json!({}),
                 })
                 .collect(),
@@ -471,7 +585,7 @@ mod tests {
         let mut result = DBProjectFlagRunResult {
             run_id: None,
             project_id: DBProjectId(1),
-            proposed_review_outcome: Some(ProjectReviewOutcome::Approved),
+            proposed_review_outcome: Some(ReviewOutcome::Approved),
             rules: BTreeMap::new(),
             error: None,
         };
@@ -487,18 +601,33 @@ mod tests {
 
     #[test]
     fn processing_decisions_and_error_precedence() {
-        use FlagOutcome::{ManualReview, Withheld};
+        use FlagOutcome::{
+            ManualReviewAlways, ManualReviewHigh, ManualReviewLow, Reject,
+            Withhold,
+        };
         for (outcomes, expected) in [
-            (vec![], Some(ProjectReviewOutcome::Approved)),
-            (vec![ManualReview], None),
+            (vec![], Some(ReviewOutcome::Approved)),
+            (vec![ManualReviewLow], None),
+            (vec![ManualReviewHigh], None),
+            (vec![ManualReviewAlways], None),
+            (vec![Withhold], Some(ReviewOutcome::Withheld)),
+            (vec![Reject], Some(ReviewOutcome::Rejected)),
             (
-                vec![Withheld, ManualReview],
-                Some(ProjectReviewOutcome::Withheld),
+                vec![Withhold, ManualReviewLow],
+                Some(ReviewOutcome::Withheld),
             ),
             (
-                vec![ManualReview, Withheld],
-                Some(ProjectReviewOutcome::Withheld),
+                vec![ManualReviewLow, Withhold],
+                Some(ReviewOutcome::Withheld),
             ),
+            (vec![Withhold, ManualReviewHigh], None),
+            (
+                vec![Reject, ManualReviewHigh],
+                Some(ReviewOutcome::Rejected),
+            ),
+            (vec![Reject, Withhold], Some(ReviewOutcome::Rejected)),
+            (vec![Reject, ManualReviewAlways], None),
+            (vec![ManualReviewLow, Reject], Some(ReviewOutcome::Rejected)),
         ] {
             let rules = [rule(&outcomes, false)];
             assert_eq!(
@@ -514,18 +643,41 @@ mod tests {
                 None
             );
         }
-        let rules = [rule(&[Withheld], false), rule(&[], true)];
+        let rules = [rule(&[Withhold], false), rule(&[], true)];
         assert_eq!(determine_project_review_outcome(true, &rules, false), None);
-        let rules = [rule(&[], true), rule(&[Withheld], false)];
+        let rules = [rule(&[], true), rule(&[Reject], false)];
         assert_eq!(determine_project_review_outcome(true, &rules, false), None);
+        let rules =
+            [rule(&[Reject], false), rule(&[ManualReviewAlways], false)];
+        assert_eq!(determine_project_review_outcome(true, &rules, false), None);
+    }
+
+    #[test]
+    fn legacy_flag_outcome_names_deserialize() {
+        for (name, expected) in [
+            ("withheld", FlagOutcome::Withhold),
+            ("manual_review", FlagOutcome::ManualReviewLow),
+            ("manual_review_always", FlagOutcome::ManualReviewAlways),
+            ("reject", FlagOutcome::Reject),
+        ] {
+            assert_eq!(
+                serde_json::from_value::<FlagOutcome>(serde_json::json!(name))
+                    .unwrap(),
+                expected
+            );
+        }
+        let flag: ProjectFlag =
+            serde_json::from_value(serde_json::json!({"key": "k"})).unwrap();
+        assert_eq!(flag.flag_outcome, FlagOutcome::ManualReviewLow);
     }
 
     #[test]
     fn resolved_retained_flags_preserve_evidence_and_block_approval() {
         use crate::database::models::project_flag_item::PersistedProjectFlag;
         for (outcome, expected) in [
-            (FlagOutcome::ManualReview, None),
-            (FlagOutcome::Withheld, Some(ProjectReviewOutcome::Withheld)),
+            (FlagOutcome::ManualReviewLow, None),
+            (FlagOutcome::Withhold, Some(ReviewOutcome::Withheld)),
+            (FlagOutcome::Reject, Some(ReviewOutcome::Rejected)),
         ] {
             let original = serde_json::json!({
                 "key": "retained", "reason": "original reason",
@@ -561,7 +713,7 @@ mod tests {
         .unwrap();
         let mut current = retained.clone();
         current.reason = Some("current".into());
-        current.flag_outcome = FlagOutcome::ManualReview;
+        current.flag_outcome = FlagOutcome::ManualReviewLow;
         current.retain_when_resolved = false;
         current.value =
             serde_json::json!({"evidence": {"file": "current.jar"}});
@@ -583,7 +735,7 @@ mod tests {
         assert_eq!(resolved_original[0].flag.value, retained.value);
         assert_eq!(
             effective_project_flag_outcome(true, &resolved_original, false),
-            Some(ProjectReviewOutcome::Withheld)
+            Some(ReviewOutcome::Withheld)
         );
         assert_eq!(
             effective_project_flag_outcome(true, &resolved_original, true),
@@ -601,13 +753,13 @@ mod tests {
         let combined = effective_project_flags([&current], [&retained, &other]);
         assert_eq!(
             effective_project_flag_outcome(true, &combined, false),
-            Some(ProjectReviewOutcome::Withheld)
+            Some(ReviewOutcome::Withheld)
         );
         let expired = effective_project_flags([], [&current]);
         assert!(expired.is_empty());
         assert_eq!(
             effective_project_flag_outcome(true, &expired, false),
-            Some(ProjectReviewOutcome::Approved)
+            Some(ReviewOutcome::Approved)
         );
     }
 
@@ -616,11 +768,60 @@ mod tests {
         let flag: ProjectFlag =
             serde_json::from_value(serde_json::json!({"key": "test"})).unwrap();
         assert_eq!(flag.reason, None);
-        assert_eq!(flag.flag_outcome, FlagOutcome::ManualReview);
+        assert!(flag.rule.is_none());
+        let flag: ProjectFlag = serde_json::from_value(serde_json::json!({
+            "key": "test",
+            "rule": {"id": "1", "name": "rule name"},
+        }))
+        .unwrap();
+        assert_eq!(
+            flag.rule,
+            Some(ProjectFlagRuleRef {
+                id: crate::models::ids::ProjectFlagRuleId::from(
+                    crate::database::models::DBProjectFlagRuleId(1),
+                ),
+                name: "rule name".into(),
+            })
+        );
+        assert_eq!(flag.flag_outcome, FlagOutcome::ManualReviewLow);
         let flag: ProjectFlag = serde_json::from_value(serde_json::json!({"key": "test", "reason": "explanation", "extra": true})).unwrap();
         assert_eq!(flag.reason.as_deref(), Some("explanation"));
         assert_eq!(flag.value, serde_json::json!({"extra": true}));
         let result: DBProjectFlagRunResult = serde_json::from_value(serde_json::json!({"run_id": null, "project_id": 1, "rule_results": {}, "error": null})).unwrap();
         assert_eq!(result.proposed_review_outcome, None);
+    }
+
+    #[test]
+    fn apply_issues_are_typed_and_omitted_when_empty() {
+        let flag: ProjectFlag =
+            serde_json::from_value(serde_json::json!({"key": "test"})).unwrap();
+        assert!(flag.apply_issues.is_empty());
+        assert!(
+            serde_json::to_value(&flag)
+                .unwrap()
+                .get("apply_issues")
+                .is_none()
+        );
+        let issues = serde_json::json!([{
+            "facets": [{"what": {"type": "modify_title", "value": {"original": "Old", "suggestion": null}}}],
+            "why": {"title": "Rename"},
+        }]);
+        let flag: ProjectFlag = serde_json::from_value(
+            serde_json::json!({"key": "test", "apply_issues": issues}),
+        )
+        .unwrap();
+        assert_eq!(flag.apply_issues.len(), 1);
+        assert_eq!(flag.value, serde_json::json!({}));
+        assert_eq!(
+            serde_json::to_value(&flag).unwrap()["apply_issues"],
+            issues
+        );
+        assert!(
+            serde_json::from_value::<ProjectFlag>(serde_json::json!({
+                "key": "test",
+                "apply_issues": [{"facets": [{"what": {"type": "not_a_target"}}], "why": {}}],
+            }))
+            .is_err()
+        );
     }
 }

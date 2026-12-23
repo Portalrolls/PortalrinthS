@@ -1,6 +1,6 @@
 import { invoke } from '@tauri-apps/api/core'
 
-import type { CrashDiagnosis } from '@/helpers/noctrinth-crash'
+import type { CrashDiagnosis } from '@/helpers/portalrinth-crash'
 
 export interface HistoricalLog {
 	filename: string

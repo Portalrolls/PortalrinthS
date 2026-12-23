@@ -6,6 +6,7 @@ pub mod cache;
 pub mod config_guard;
 pub mod crash_analysis;
 pub mod crash_culprits;
+pub mod crash_win_events;
 pub mod curseforge_blocked;
 pub mod curseforge_browse;
 pub mod curseforge_metadata;
@@ -39,6 +40,7 @@ pub mod tags;
 pub mod upload;
 pub mod users;
 pub mod worlds;
+pub mod yggdrasil_auth;
 
 pub mod data {
     pub use crate::state::{

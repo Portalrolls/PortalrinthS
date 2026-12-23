@@ -632,6 +632,9 @@
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "Modrinth에 게시되지 않은 파일은 검증되지 않았습니다."
   },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "샌드박스에서 실행 및 설치"
+  },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "서버의 일부 콘텐츠를 분석할 수 없었으며, 이번 변경 사항의 영향을 받을 수 있습니다."
   },
@@ -2285,6 +2288,12 @@
   "hosting.save-banner.saved": {
     "defaultMessage": "저장됨"
   },
+  "hosting.settings.auto-restart-on-crash.description": {
+    "defaultMessage": "서버 시작 후 충돌이 발생하면 자동으로 다시 시작합니다."
+  },
+  "hosting.settings.auto-restart-on-crash.title": {
+    "defaultMessage": "충돌 시 다시 시작"
+  },
   "hosting.settings.properties.motd-profanity": {
     "defaultMessage": "Minecraft 사용 방침에 따라 서버 MOTD에는 욕설을 포함할 수 없습니다. 감지됨: \"{value}\"."
   },
@@ -3647,6 +3656,15 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "Modrinth 앱을 사용하는 이유"
   },
+  "modal.tabbed.collapse": {
+    "defaultMessage": "접기"
+  },
+  "modal.tabbed.collapse-sidebar": {
+    "defaultMessage": "측면 패널 접기"
+  },
+  "modal.tabbed.expand-sidebar": {
+    "defaultMessage": "측면 패널 펼치기"
+  },
   "notification.error.title": {
     "defaultMessage": "오류가 발생했습니다"
   },
@@ -4510,6 +4528,33 @@
   },
   "project.follower-count-tooltip": {
     "defaultMessage": "{count, number} {count, plural, one {팔로워} other {팔로워}}"
+  },
+  "project.game-awards.body": {
+    "defaultMessage": "{projectName} 프로젝트가 다섯 개의 후보 중 하나로 선정되었습니다. 지금 여러분의 투표가 필요합니다!"
+  },
+  "project.game-awards.category.best-user-creation": {
+    "defaultMessage": "최고의 사용자 창작물"
+  },
+  "project.game-awards.days-left": {
+    "defaultMessage": "{days, plural, other {#일 남음}}"
+  },
+  "project.game-awards.event-name": {
+    "defaultMessage": "더 게임 어워드 {year}"
+  },
+  "project.game-awards.hide-voting-details": {
+    "defaultMessage": "투표 세부 정보 숨기기"
+  },
+  "project.game-awards.nominee-for": {
+    "defaultMessage": "{category} 부문 후보"
+  },
+  "project.game-awards.official-nominee": {
+    "defaultMessage": "공식 후보"
+  },
+  "project.game-awards.vote": {
+    "defaultMessage": "더 게임 어워드에서 투표하기"
+  },
+  "project.game-awards.vote-now": {
+    "defaultMessage": "지금 투표하기"
   },
   "project.license.error": {
     "defaultMessage": "라이선스 텍스트를 가져올 수 없습니다."
@@ -5405,6 +5450,9 @@
   "servers.access-page.activity-log-filter.action.port-allocation-removed": {
     "defaultMessage": "포트 할당 삭제"
   },
+  "servers.access-page.activity-log-filter.action.server-crash-restarted": {
+    "defaultMessage": "충돌 후 서버가 자동으로 다시 시작됨"
+  },
   "servers.access-page.activity-log-filter.action.server-created": {
     "defaultMessage": "서버 생성"
   },
@@ -5801,6 +5849,9 @@
   "servers.audit-log.event.port-allocation-removed": {
     "defaultMessage": "포트 할당 <port></port> 제거함"
   },
+  "servers.audit-log.event.server-crash-restarted": {
+    "defaultMessage": "충돌 후 서버가 자동으로 다시 시작됨"
+  },
   "servers.audit-log.event.server-created": {
     "defaultMessage": "서버를 생성했습니다"
   },
@@ -6038,6 +6089,12 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "백업 {count, plural, other {#}}개 선택됨"
   },
+  "servers.backups.create.in-progress": {
+    "defaultMessage": "백업이 이미 대기 또는 진행 중입니다"
+  },
+  "servers.backups.create.slots-full": {
+    "defaultMessage": "모든 수동 백업 슬롯 {limit, plural, other {#}}개를 이미 사용 중입니다"
+  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "삭제하면 {count, plural, one {해당 백업은} other {해당 백업들은}} 복구할 수 없습니다. 되돌릴 수 없습니다."
   },
@@ -6052,6 +6109,9 @@
   },
   "servers.backups.delete-modal.header": {
     "defaultMessage": "백업 삭제"
+  },
+  "servers.backups.delete.error": {
+    "defaultMessage": "백업 {count, plural, other {#}}개의 삭제에 실패했습니다"
   },
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "자동"
@@ -6137,8 +6197,74 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "백업이 없습니다"
   },
+  "servers.backups.history.auto-badge": {
+    "defaultMessage": "자동"
+  },
+  "servers.backups.history.column.created": {
+    "defaultMessage": "생성됨"
+  },
+  "servers.backups.history.column.created-by": {
+    "defaultMessage": "만든이"
+  },
+  "servers.backups.history.column.name": {
+    "defaultMessage": "이름"
+  },
+  "servers.backups.history.creator-avatar-alt": {
+    "defaultMessage": "{username}의 아바타"
+  },
+  "servers.backups.history.creator.support": {
+    "defaultMessage": "지원"
+  },
+  "servers.backups.history.more-options": {
+    "defaultMessage": "{name}의 더 많은 옵션"
+  },
+  "servers.backups.history.no-results": {
+    "defaultMessage": "검색과 일치하는 백업이 없습니다."
+  },
+  "servers.backups.history.rename": {
+    "defaultMessage": "이름 변경"
+  },
+  "servers.backups.history.restore": {
+    "defaultMessage": "복원"
+  },
+  "servers.backups.history.search-label": {
+    "defaultMessage": "백업 검색"
+  },
+  "servers.backups.history.search-placeholder": {
+    "defaultMessage": "백업 {count, plural, other {#}}개 검색..."
+  },
+  "servers.backups.history.title": {
+    "defaultMessage": "백업 기록"
+  },
+  "servers.backups.interval.days": {
+    "defaultMessage": "{days, plural, other {#}}일"
+  },
+  "servers.backups.interval.every-days": {
+    "defaultMessage": "매 {days, plural, other {#}}일"
+  },
+  "servers.backups.interval.every-hours": {
+    "defaultMessage": "매 {hours}시간"
+  },
+  "servers.backups.interval.hours": {
+    "defaultMessage": "{hours}시간"
+  },
+  "servers.backups.interval.weekly": {
+    "defaultMessage": "매주"
+  },
   "servers.backups.item.auto": {
     "defaultMessage": "자동"
+  },
+  "servers.backups.load-error.description": {
+    "defaultMessage": "서버의 백업을 불러올 수 없습니다."
+  },
+  "servers.backups.load-error.title": {
+    "defaultMessage": "백업 불러오기에 실패했습니다"
+  },
+  "servers.backups.restore.operation-in-progress": {
+    "defaultMessage": "백업 작업이 이미 대기 또는 진행 중입니다"
+  },
+  "servers.backups.restore.server-running": {
+    "defaultMessage": "백업을 복원하기 전 서버를 중지하세요"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "자동 백업 슬롯이 적으면 오래된 백업{count, plural, one {이} other { #개가}} 영구적으로 삭제됩니다. 이는 되돌릴 수 없습니다."
@@ -6155,8 +6281,47 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "자동 백업을 제거할까요?"
   },
+  "servers.backups.slots.auto.duration-hours-minutes": {
+    "defaultMessage": "{hours}시간 {minutes}분"
+  },
+  "servers.backups.slots.auto.duration-minutes": {
+    "defaultMessage": "{minutes}분"
+  },
+  "servers.backups.slots.auto.next-in": {
+    "defaultMessage": "다음 {time}"
+  },
+  "servers.backups.slots.auto.next-soon": {
+    "defaultMessage": "잠시 후 다음 백업이 시작됨"
+  },
+  "servers.backups.slots.auto.off": {
+    "defaultMessage": "꺼짐"
+  },
+  "servers.backups.slots.auto.off-description": {
+    "defaultMessage": "설정에서 자동 백업 켜기"
+  },
+  "servers.backups.slots.auto.replaces-oldest": {
+    "defaultMessage": "{time} 뒤 오래된 항목 교체"
+  },
+  "servers.backups.slots.auto.replaces-oldest-soon": {
+    "defaultMessage": "오래된 백업이 곧 교체됨"
+  },
+  "servers.backups.slots.auto.title": {
+    "defaultMessage": "자동 백업"
+  },
+  "servers.backups.slots.limit": {
+    "defaultMessage": "/ 슬롯 {limit, plural, other {#}}개"
+  },
+  "servers.backups.slots.manual.kept-until-deleted": {
+    "defaultMessage": "삭제할 때까지 유지됨"
+  },
+  "servers.backups.slots.manual.title": {
+    "defaultMessage": "수동 백업"
+  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "백업 생성"
+  },
+  "servers.backups.toolbar.more-create-options": {
+    "defaultMessage": "추가 백업 옵션"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "백업 생성 진행 중"
@@ -7079,6 +7244,24 @@
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "SFTP 자격 증명 갱신됨"
   },
+  "servers.settings.backups.auto.description": {
+    "defaultMessage": "정기적으로 서버를 자동으로 백업합니다."
+  },
+  "servers.settings.backups.auto.title": {
+    "defaultMessage": "자동 백업"
+  },
+  "servers.settings.backups.interval.title": {
+    "defaultMessage": "백업 주기"
+  },
+  "servers.settings.backups.manual-slots.description": {
+    "defaultMessage": "수동 및 자동 백업에 사용될 백업 슬롯 {limit}개를 선택하세요."
+  },
+  "servers.settings.backups.manual-slots.title": {
+    "defaultMessage": "수동 백업 슬롯"
+  },
+  "servers.settings.backups.save.error-title": {
+    "defaultMessage": "백업 설정 불러오기 실패"
+  },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "활동 내역"
   },
@@ -7309,6 +7492,48 @@
   },
   "settings.authorized-apps.title": {
     "defaultMessage": "승인된 앱"
+  },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5일 무료 체험} monthly {월간} quarterly {분기별} yearly {연간} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "무료"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+ 세금"
+  },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Modrinth Hosting - Medal 무료 체험"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth Hosting"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Modrinth 구매"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "취소됨"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "실패"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "무료 체험"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "결제 완료"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "처리 중"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "환불"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "예정됨"
   },
   "settings.billing.title": {
     "defaultMessage": "결제 및 구독"
@@ -8258,8 +8483,17 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "모두 닫기"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "샌드박스는 Minecraft를 격리하여 모드의 접근을 시스템 파일, .minecraft 및 아래에서 허용된 항목으로 제한합니다. 모드에 필요한 접근을 샌드박스가 차단하면 일부 모드가 작동하지 않을 수 있습니다."
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "자세히 알아보기"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "샌드박스로 모드 접근 제한"
+  },
   "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "설치하지 않음"
+    "defaultMessage": "설치 안 함"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "이 경고를 다시 표시하지 않음"
@@ -8287,6 +8521,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "Modrinth에 게시되지 않은 파일은 검증되지 않았습니다."
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "샌드박스에서 실행 및 설치"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "인식되지 않는 파일"

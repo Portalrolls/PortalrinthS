@@ -15,7 +15,7 @@
     "defaultMessage": "推送更新"
   },
   "app.instance.admonitions.shared-instance.publishing-button": {
-    "defaultMessage": "推送中..."
+    "defaultMessage": "推送中……"
   },
   "app.instance.admonitions.shared-instance.reviewing-button": {
     "defaultMessage": "正在审查……"
@@ -63,7 +63,7 @@
     "defaultMessage": "你即将重新订阅 <server-name>{serverName}</server-name>。你的订阅将会重新启用，且服务器将持续运行。"
   },
   "billing.resubscribe-modal.error.payment-method": {
-    "defaultMessage": "无法更改您的支付方式"
+    "defaultMessage": "无法更改您的支付方式。"
   },
   "billing.resubscribe-modal.error.text": {
     "defaultMessage": "无法重新订阅，获取订阅信息失败。"
@@ -177,7 +177,7 @@
     "defaultMessage": "切换版本"
   },
   "button.clear": {
-    "defaultMessage": "清除"
+    "defaultMessage": "删除"
   },
   "button.close": {
     "defaultMessage": "关闭"
@@ -631,6 +631,9 @@
   },
   "content.diff-modal.reviewed-files": {
     "defaultMessage": "未发布到 Modrinth 的文件未经过审核。"
+  },
+  "content.diff-modal.sandbox-and-install": {
+    "defaultMessage": "在沙盒中安装"
   },
   "content.diff-modal.unknown-content-body": {
     "defaultMessage": "你服务器上的部分内容未能完成分析，可能受此变更影响。"
@@ -3653,6 +3656,15 @@
   "modal.open-in-app.why-use": {
     "defaultMessage": "为何使用 Modrinth App"
   },
+  "modal.tabbed.collapse": {
+    "defaultMessage": "折叠"
+  },
+  "modal.tabbed.collapse-sidebar": {
+    "defaultMessage": "收起侧边栏"
+  },
+  "modal.tabbed.expand-sidebar": {
+    "defaultMessage": "展开侧边栏"
+  },
   "notification.error.title": {
     "defaultMessage": "发生错误"
   },
@@ -6080,6 +6092,12 @@
   "servers.backups.bulk-bar.selected-count": {
     "defaultMessage": "{count,plural,one {#个备份被选中} other {个备份被选中}}"
   },
+  "servers.backups.create.in-progress": {
+    "defaultMessage": "备份已排队或正在进行中"
+  },
+  "servers.backups.create.slots-full": {
+    "defaultMessage": "所有 {limit, plural, one {# 个手动备份槽位} other {# 个手动备份槽位}} 均已被占用。"
+  },
   "servers.backups.delete-modal.admonition-body": {
     "defaultMessage": "一旦删除， {count, plural, one {这个备份将不能} other {这些备份将不能}}被恢复。删除是永久性的。"
   },
@@ -6094,6 +6112,9 @@
   },
   "servers.backups.delete-modal.header": {
     "defaultMessage": "删除{count, plural,one {备份}other {备份}}"
+  },
+  "servers.backups.delete.error": {
+    "defaultMessage": "尝试删除 {count, plural, one {backup} other {# backups}} 时失败。"
   },
   "servers.backups.deleted.auto-badge": {
     "defaultMessage": "自动"
@@ -6179,8 +6200,74 @@
   "servers.backups.empty.heading": {
     "defaultMessage": "暂无备份"
   },
+  "servers.backups.history.auto-badge": {
+    "defaultMessage": "自动"
+  },
+  "servers.backups.history.column.created": {
+    "defaultMessage": "创建于"
+  },
+  "servers.backups.history.column.created-by": {
+    "defaultMessage": "创建者"
+  },
+  "servers.backups.history.column.name": {
+    "defaultMessage": "名称"
+  },
+  "servers.backups.history.creator-avatar-alt": {
+    "defaultMessage": "{username}的头像"
+  },
+  "servers.backups.history.creator.support": {
+    "defaultMessage": "支持"
+  },
+  "servers.backups.history.more-options": {
+    "defaultMessage": "{name} 的更多选项"
+  },
+  "servers.backups.history.no-results": {
+    "defaultMessage": "没有符合搜索条件的备份。"
+  },
+  "servers.backups.history.rename": {
+    "defaultMessage": "重命名"
+  },
+  "servers.backups.history.restore": {
+    "defaultMessage": "还原"
+  },
+  "servers.backups.history.search-label": {
+    "defaultMessage": "搜索备份"
+  },
+  "servers.backups.history.search-placeholder": {
+    "defaultMessage": "正在搜索 {count, plural, one {# backup} other {# backups}} ……"
+  },
+  "servers.backups.history.title": {
+    "defaultMessage": "备份历史"
+  },
+  "servers.backups.interval.days": {
+    "defaultMessage": "{days, plural, one {# 天} other {# 天}}"
+  },
+  "servers.backups.interval.every-days": {
+    "defaultMessage": "每 {days, plural, other {# 天}}"
+  },
+  "servers.backups.interval.every-hours": {
+    "defaultMessage": "每{hours}小时"
+  },
+  "servers.backups.interval.hours": {
+    "defaultMessage": "{hours}小时"
+  },
+  "servers.backups.interval.weekly": {
+    "defaultMessage": "每周"
+  },
   "servers.backups.item.auto": {
     "defaultMessage": "自动"
+  },
+  "servers.backups.load-error.description": {
+    "defaultMessage": "我们无法加载您服务器的备份。"
+  },
+  "servers.backups.load-error.title": {
+    "defaultMessage": "加载备份失败"
+  },
+  "servers.backups.restore.operation-in-progress": {
+    "defaultMessage": "备份已排队或正在进行中"
+  },
+  "servers.backups.restore.server-running": {
+    "defaultMessage": "在恢复备份之前停止您的服务器"
   },
   "servers.backups.rotation-modal.admonition-body": {
     "defaultMessage": "减少自动备份槽位意味着 {count, plural, one {你最旧的自动备份} other {你最旧的 # 个自动备份}} 将被永久删除。此操作无法撤销。"
@@ -6197,8 +6284,47 @@
   "servers.backups.rotation-modal.header": {
     "defaultMessage": "移除自动备份吗？"
   },
+  "servers.backups.slots.auto.duration-hours-minutes": {
+    "defaultMessage": "{hours}小时{minutes}分钟"
+  },
+  "servers.backups.slots.auto.duration-minutes": {
+    "defaultMessage": "{minutes} 分"
+  },
+  "servers.backups.slots.auto.next-in": {
+    "defaultMessage": "下次 {time} 后"
+  },
+  "servers.backups.slots.auto.next-soon": {
+    "defaultMessage": "下一次备份即将开始"
+  },
+  "servers.backups.slots.auto.off": {
+    "defaultMessage": "关闭"
+  },
+  "servers.backups.slots.auto.off-description": {
+    "defaultMessage": "在设置中打开自动备份"
+  },
+  "servers.backups.slots.auto.replaces-oldest": {
+    "defaultMessage": "将在 {time} 后替换最旧的备份"
+  },
+  "servers.backups.slots.auto.replaces-oldest-soon": {
+    "defaultMessage": "即将替换最早的备份"
+  },
+  "servers.backups.slots.auto.title": {
+    "defaultMessage": "自动备份"
+  },
+  "servers.backups.slots.limit": {
+    "defaultMessage": "/ {limit, plural, one {# 个槽位} other {# 个槽位}}"
+  },
+  "servers.backups.slots.manual.kept-until-deleted": {
+    "defaultMessage": "保留直到你删除它们"
+  },
+  "servers.backups.slots.manual.title": {
+    "defaultMessage": "手动备份"
+  },
   "servers.backups.toolbar.create-backup": {
     "defaultMessage": "创建备份"
+  },
+  "servers.backups.toolbar.more-create-options": {
+    "defaultMessage": "更多备份选项"
   },
   "servers.busy.backup-creating": {
     "defaultMessage": "正在创建备份"
@@ -7121,6 +7247,24 @@
   "servers.settings.advanced.sftp.roll-credentials-success-title": {
     "defaultMessage": "SFTP凭据已更换"
   },
+  "servers.settings.backups.auto.description": {
+    "defaultMessage": "定期自动备份您的服务器。"
+  },
+  "servers.settings.backups.auto.title": {
+    "defaultMessage": "自动备份"
+  },
+  "servers.settings.backups.interval.title": {
+    "defaultMessage": "备份间隔"
+  },
+  "servers.settings.backups.manual-slots.description": {
+    "defaultMessage": "指定从 {limit} 个备份槽位中拿出多少个用于手动和自动备份。"
+  },
+  "servers.settings.backups.manual-slots.title": {
+    "defaultMessage": "手动备份槽位"
+  },
+  "servers.settings.backups.save.error-title": {
+    "defaultMessage": "更新备份设置失败"
+  },
   "servers.settings.support.action-log-title": {
     "defaultMessage": "操作日志"
   },
@@ -7351,6 +7495,48 @@
   },
   "settings.authorized-apps.title": {
     "defaultMessage": "已授权的应用"
+  },
+  "settings.billing.charges.interval": {
+    "defaultMessage": "{interval, select, fiveDays {5 天试用} monthly {按月} quarterly {按季度} yearly {按年} other {{interval}}}"
+  },
+  "settings.billing.charges.no-charge": {
+    "defaultMessage": "免费使用"
+  },
+  "settings.billing.charges.plus-tax": {
+    "defaultMessage": "+税"
+  },
+  "settings.billing.charges.product.medal-trial": {
+    "defaultMessage": "Modrinth 托管 - Medal 试用"
+  },
+  "settings.billing.charges.product.midas": {
+    "defaultMessage": "Modrinth Plus"
+  },
+  "settings.billing.charges.product.pyro": {
+    "defaultMessage": "Modrinth 托管"
+  },
+  "settings.billing.charges.product.unknown": {
+    "defaultMessage": "Modrinth 购买"
+  },
+  "settings.billing.charges.status.cancelled": {
+    "defaultMessage": "已取消"
+  },
+  "settings.billing.charges.status.failed": {
+    "defaultMessage": "失败"
+  },
+  "settings.billing.charges.status.free-trial": {
+    "defaultMessage": "免费试用"
+  },
+  "settings.billing.charges.status.paid": {
+    "defaultMessage": "已支付"
+  },
+  "settings.billing.charges.status.processing": {
+    "defaultMessage": "处理中"
+  },
+  "settings.billing.charges.status.refunded": {
+    "defaultMessage": "已退款"
+  },
+  "settings.billing.charges.status.upcoming": {
+    "defaultMessage": "即将发布"
   },
   "settings.billing.title": {
     "defaultMessage": "财务及订阅"
@@ -8300,8 +8486,17 @@
   "ui.stacked-admonitions.dismiss-all": {
     "defaultMessage": "全部忽略"
   },
+  "unknown-file-sandbox-notice.description": {
+    "defaultMessage": "沙盒隔离了 Minecraft，限制模组只能访问你的系统文件、.minecraft 文件夹，以及下方由我们或你明确允许访问的内容。\n如果沙盒阻止了某些模组所需的文件访问权限，这些模组可能无法正常运行。"
+  },
+  "unknown-file-sandbox-notice.learn-more": {
+    "defaultMessage": "了解更多"
+  },
+  "unknown-file-sandbox-notice.title": {
+    "defaultMessage": "使用沙盒限制模组访问权限"
+  },
   "unknown-file-warning-modal.dont-install": {
-    "defaultMessage": "不要安装"
+    "defaultMessage": "请勿安装"
   },
   "unknown-file-warning-modal.dont-show-again": {
     "defaultMessage": "不再显示此警告"
@@ -8329,6 +8524,9 @@
   },
   "unknown-file-warning-modal.reviewed-files": {
     "defaultMessage": "未发布到 Modrinth 的文件未经过审核。"
+  },
+  "unknown-file-warning-modal.sandbox-and-install": {
+    "defaultMessage": "在沙盒中安装"
   },
   "unknown-file-warning-modal.unrecognized-files": {
     "defaultMessage": "未识别文件"

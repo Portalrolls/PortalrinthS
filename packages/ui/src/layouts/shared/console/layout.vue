@@ -82,6 +82,7 @@
 					:has-logs="hasLogs"
 					:show-open-file="ctx.onOpenFile != null"
 					:open-file-label="resolvedOpenFileLabel"
+					:hide-share="hideShare"
 					:share-disabled="resolvedShareDisabled"
 					:sharing="isSharing"
 					:fullscreen="isFullscreen"
@@ -140,7 +141,11 @@
 		max-width="500px"
 	>
 		<div class="flex flex-col gap-6">
-			<Admonition type="critical" :header="formatMessage(messages.irreversibleHeader)">
+			<Admonition
+				class="shadow-none"
+				type="critical"
+				:header="formatMessage(messages.irreversibleHeader)"
+			>
 				{{ formatMessage(messages.deleteModalWarning) }}
 			</Admonition>
 		</div>
@@ -226,6 +231,7 @@ const messages = defineMessages({
 })
 defineProps<{
 	minLogHeight?: string
+	hideShare?: boolean
 }>()
 
 const ctx = injectConsoleManager()

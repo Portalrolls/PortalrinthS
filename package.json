@@ -3,6 +3,7 @@
 	"version": "0.0.0",
 	"private": true,
 	"scripts": {
+		"site:dev": "node scripts/dev-site.mjs",
 		"web:dev": "pnpm i18n:coverage && turbo run dev --filter=@modrinth/frontend",
 		"web:build": "turbo run build --filter=@modrinth/frontend",
 		"app:dev": "turbo run dev --filter=@modrinth/app",
@@ -44,8 +45,8 @@
 		"chalk": "^5.6.2",
 		"keep-a-changelog": "^3.0.2",
 		"prettier": "^3.3.2",
-		"turbo": "^2.11.5",
-		"vue": "^3.5.43",
+		"turbo": "^2.11.14",
+		"vue": "^3.5.46",
 		"yaml": "^2.8.2"
 	},
 	"packageManager": "pnpm@12.11.2",

@@ -35,7 +35,7 @@ const messages = defineMessages({
 <template>
 	<div
 		data-tauri-drag-region
-		class="app-title-bar relative z-[2] flex bg-bg-raised pl-1 [grid-area:status] [.mac-traffic-lights_&]:pl-20"
+		class="app-title-bar group/titlebar relative z-[2] flex bg-bg-raised pl-1 [grid-area:status] [.mac-traffic-lights_&]:pl-20"
 	>
 		<ClockWidget
 			v-if="portalrinthFeatures.clock"

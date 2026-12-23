@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { arrow, autoUpdate, flip, offset, shift, useFloating } from '@floating-ui/vue'
+import { arrow, autoUpdate, flip, hide, offset, shift, useFloating } from '@floating-ui/vue'
 import {
 	computed,
 	defineComponent,
@@ -19,6 +19,7 @@ import {
 	tooltipFocusOut,
 	tooltipLeave,
 	type TooltipPlacement,
+	tooltipReferenceHidden,
 	unbindTooltipSource,
 } from '../../providers/tooltip'
 
@@ -80,7 +81,15 @@ const { floatingStyles, middlewareData, placement, update } = useFloating(refere
 	transform: false,
 	whileElementsMounted: autoUpdate,
 	open: isOpen,
-	middleware: [offset(8), flip(), shift({ padding: 8 }), arrow({ element: arrowEl })],
+	middleware: [offset(8), flip(), shift({ padding: 8 }), arrow({ element: arrowEl }), hide()],
+})
+
+const referenceHidden = computed(() => !!middlewareData.value.hide?.referenceHidden)
+
+watch(referenceHidden, (hidden) => {
+	if (hidden && isOpen.value && referenceEl.value) {
+		tooltipReferenceHidden(referenceEl.value)
+	}
 })
 
 watch(
@@ -99,7 +108,7 @@ watch(
 		if (!el || !prev || !isOpen.value) {
 			return
 		}
-		const from = (floating.value ?? prev).getBoundingClientRect()
+		const from = (prev.isConnected ? prev : (floating.value ?? prev)).getBoundingClientRect()
 		const to = el.getBoundingClientRect()
 		const dx = from.left + from.width / 2 - (to.left + to.width / 2)
 		const dy = from.top + from.height / 2 - (to.top + to.height / 2)
@@ -254,16 +263,23 @@ function onFocusOut(event: FocusEvent) {
 				v-if="isOpen"
 				:key="jumpKey"
 				ref="floating"
-				class="v-popper__inner pointer-events-none z-[100010] rounded-lg border border-solid border-surface-5 bg-surface-3 px-3 py-1.5 text-sm font-medium text-contrast card-shadow"
-				:class="[`v-popper--theme-${theme}`, moving && 'tooltip-moving', panelClass]"
-				:style="[floatingStyles, { transformOrigin }]"
+				class="v-popper__inner z-[100010] rounded-lg border border-surface-5 bg-surface-3 px-3 py-1.5 text-sm font-medium text-contrast shadow-card"
+				:class="[
+					`v-popper--theme-${theme}`,
+					moving && 'tooltip-moving',
+					!interactive && 'pointer-events-none',
+					panelClass,
+				]"
+				:style="[floatingStyles, { transformOrigin }, referenceHidden && { visibility: 'hidden' }]"
+				@mouseenter="tooltipPanelEnter"
+				@mouseleave="tooltipPanelLeave"
 			>
 				<TooltipSlot v-if="content" :render="content" />
 				<template v-else>{{ text }}</template>
 				<div
 					v-if="showArrow"
 					ref="arrowEl"
-					class="tooltip-arrow absolute size-2 border-b border-r border-0 border-solid border-surface-5 bg-surface-3"
+					class="tooltip-arrow absolute size-2 border-b border-r border-0 border-surface-5 bg-surface-3"
 					:style="arrowStyles"
 				/>
 			</div>

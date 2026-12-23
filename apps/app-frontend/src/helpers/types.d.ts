@@ -228,47 +228,49 @@ export type AppSettings = {
         hosted_stop_on_exit?: boolean
         max_concurrent_writes: number
 
-        theme: 'dark' | 'light' | 'oled' | 'retro' | 'winter' | 'holiday' | 'system'
-        default_page: 'Home' | 'Library'
-        collapsed_navigation: boolean
-        advanced_rendering: boolean
-        native_decorations: boolean
-        worlds_in_home: boolean
-        sync_theme_across_devices: boolean
-        sync_behavior_across_devices: boolean
-        sync_features_across_devices: boolean
-        show_files_tab_in_instances: boolean
-        show_worlds_tab_in_instances: boolean
-        show_screenshots_tab_in_instances: boolean
-        show_skin_selector_in_sidebar: boolean
+	theme: 'dark' | 'light' | 'oled' | 'retro' | 'winter' | 'holiday' | 'system'
+	default_page: 'Home' | 'Library'
+	collapsed_navigation: boolean
+	advanced_rendering: boolean
+	app_zoom: number
+	native_decorations: boolean
+	worlds_in_home: boolean
+	sync_theme_across_devices: boolean
+	sync_behavior_across_devices: boolean
+	sync_features_across_devices: boolean
+	show_files_tab_in_instances: boolean
+	show_worlds_tab_in_instances: boolean
+	show_screenshots_tab_in_instances: boolean
+	show_skin_selector_in_sidebar: boolean
 
         telemetry: boolean
         discord_rpc: boolean
         developer_mode: boolean
         personalized_ads: boolean
 
-        extra_launch_args: string[]
-        custom_env_vars: [string, string][]
-        memory: MemorySettings
-        force_fullscreen: boolean
-        game_resolution: [number, number]
-        hide_on_process_start: boolean
-        show_jump_in: boolean
-        always_show_copy_details: boolean
-        hide_installed_modpacks: boolean
-        advanced_filters_collapsed: boolean
-        dismissed_photosensitivity_filter_warning: boolean
-        friends_active_collapsed: boolean
-        friends_online_collapsed: boolean
-        friends_offline_collapsed: boolean
-        friends_pending_collapsed: boolean
-        refocus_on_game_close: boolean
-        compact_instance_cards: boolean
-        show_play_time: boolean
-        warn_on_unknown_modpacks: boolean
-        skip_non_essential_warnings: boolean
-        hooks: Hooks
-        sandbox: SandboxSettings
+	extra_launch_args: string[]
+	custom_env_vars: [string, string][]
+	memory: MemorySettings
+	force_fullscreen: boolean
+	game_resolution: [number, number]
+	hide_on_process_start: boolean
+	show_jump_in: boolean
+	always_show_copy_details: boolean
+	hide_installed_modpacks: boolean
+	advanced_filters_collapsed: boolean
+	dismissed_photosensitivity_filter_warning: boolean
+	friends_active_collapsed: boolean
+	friends_online_collapsed: boolean
+	friends_offline_collapsed: boolean
+	friends_pending_collapsed: boolean
+	friends_requests_collapsed: boolean
+	refocus_on_game_close: boolean
+	compact_instance_cards: boolean
+	show_play_time: boolean
+	warn_on_unknown_modpacks: boolean
+	skip_non_essential_warnings: boolean
+	hooks: Hooks
+	sandbox: SandboxSettings
 
         custom_dir?: string
         prev_custom_dir?: string

@@ -26,6 +26,7 @@ use tracing::{error, info, warn};
 use url::Url;
 use uuid::Uuid;
 
+use super::yggdrasil::{SandboxYggdrasil, YGGDRASIL_PATH, YggdrasilChild};
 use crate::{
     ExposedPath, PathPermission, SandboxHandle,
     api::desktop::{OpenFileDialogArgs, OpenFileDialogFilter},
@@ -76,6 +77,7 @@ struct SandboxApiChildInner {
     notify: Arc<tokio::sync::Notify>,
     child_count: Arc<AtomicU32>,
     inner: Arc<Mutex<SandboxApiServiceInner>>,
+    yggdrasil_route: Option<Arc<str>>,
 }
 
 impl std::fmt::Debug for SandboxApiChild {
@@ -97,6 +99,12 @@ impl SandboxApiChild {
         self.0.port
     }
 
+    pub fn yggdrasil_api_root(&self) -> Option<String> {
+        self.0.yggdrasil_route.as_ref().map(|route| {
+            format!("http://127.0.0.1:{}{YGGDRASIL_PATH}{route}/", self.0.port)
+        })
+    }
+
     /// Arguments which make the game use the sandbox api, when running it with the
     /// sandbox agent.
     pub fn get_jvm_arguments(&self) -> Vec<String> {
@@ -104,7 +112,6 @@ impl SandboxApiChild {
         let mut args = vec![
             format!("-Dmodrinth.sandboxagent.secret={}", self.0.secret),
             format!("-Dmodrinth.sandboxagent.port={port}"),
-            "-Dmodrinth.sandboxagent.transform.auth=true".to_owned(),
             "-Dmodrinth.sandboxagent.transform.openuri=true".to_owned(),
         ];
         for (transform, allowed) in [
@@ -118,6 +125,13 @@ impl SandboxApiChild {
             }
         }
 
+        if self.0.yggdrasil_route.is_some() {
+            args.push(
+                "-Dmodrinth.sandboxagent.transform.auth=false".to_owned(),
+            );
+            return args;
+        }
+        args.push("-Dmodrinth.sandboxagent.transform.auth=true".to_owned());
         args.extend([
             "-Drealms.environment=local".to_owned(),
             "-Dminecraft.api.env=sandboxauth".to_owned(),
@@ -156,6 +170,9 @@ impl Drop for SandboxApiChildInner {
             let mut inner = self.inner.lock();
             inner.children_by_secret.remove(&self.secret);
             inner.dummy_access_tokens.remove(&self.dummy_access_token);
+            if let Some(route) = &self.yggdrasil_route {
+                inner.yggdrasil_children.remove(route);
+            }
         }
 
         self.child_count.fetch_sub(1, Ordering::SeqCst);
@@ -169,6 +186,7 @@ pub struct SandboxApiService {
     notify: Arc<tokio::sync::Notify>,
     child_count: Arc<AtomicU32>,
     http_client: reqwest::Client,
+    yggdrasil_client: reqwest::Client,
     launcher_api: Arc<dyn SandboxApiLauncher>,
     inner: Arc<Mutex<SandboxApiServiceInner>>,
     connections: Arc<Semaphore>,
@@ -186,6 +204,7 @@ struct SandboxApiServiceInner {
     discovered_endpoints: DiscoveredEndpoints,
     children_by_secret: HashMap<Arc<str>, ServiceChildState>,
     dummy_access_tokens: HashMap<Arc<str>, Uuid>,
+    yggdrasil_children: HashMap<Arc<str>, Arc<YggdrasilChild>>,
     running_server: bool,
 }
 
@@ -209,6 +228,12 @@ impl SandboxApiService {
             notify: Arc::default(),
             child_count: Arc::default(),
             http_client,
+            yggdrasil_client: reqwest::Client::builder()
+                .redirect(reqwest::redirect::Policy::none())
+                .connect_timeout(UPSTREAM_CONNECT_TIMEOUT)
+                .timeout(UPSTREAM_READ_TIMEOUT)
+                .build()
+                .expect("Yggdrasil client configuration should be valid"),
             launcher_api,
             inner: Arc::default(),
             connections: Arc::new(Semaphore::new(MAX_CONNECTIONS)),
@@ -216,6 +241,22 @@ impl SandboxApiService {
     }
 
     pub fn start(self, account_uuid: Uuid) -> SandboxApiChild {
+        self.start_child(account_uuid, None)
+    }
+
+    pub fn start_yggdrasil(
+        self,
+        account_uuid: Uuid,
+        yggdrasil: SandboxYggdrasil,
+    ) -> SandboxApiChild {
+        self.start_child(account_uuid, Some(yggdrasil))
+    }
+
+    fn start_child(
+        self,
+        account_uuid: Uuid,
+        yggdrasil: Option<SandboxYggdrasil>,
+    ) -> SandboxApiChild {
         // Create dummy access token
         let mut dummy_access_token = String::from("SandboxAccessToken_");
         for c in rand::rng()
@@ -239,15 +280,34 @@ impl SandboxApiService {
         self.child_count.fetch_add(1, Ordering::SeqCst);
         tokio::task::spawn(self.clone().run_localhost_server());
 
-        {
+        let yggdrasil_route = {
             let mut inner = self.inner.lock();
             inner
                 .children_by_secret
                 .insert(secret.clone(), ServiceChildState::default());
-            inner
-                .dummy_access_tokens
-                .insert(dummy_access_token.clone(), account_uuid);
-        }
+            if let Some(config) = yggdrasil {
+                let route: Arc<str> = rand::rng()
+                    .sample_iter(Alphanumeric)
+                    .take(32)
+                    .map(char::from)
+                    .collect::<String>()
+                    .into();
+                inner.yggdrasil_children.insert(
+                    route.clone(),
+                    Arc::new(YggdrasilChild::new(
+                        config,
+                        account_uuid,
+                        dummy_access_token.clone(),
+                    )),
+                );
+                Some(route)
+            } else {
+                inner
+                    .dummy_access_tokens
+                    .insert(dummy_access_token.clone(), account_uuid);
+                None
+            }
+        };
 
         SandboxApiChild(Arc::new(SandboxApiChildInner {
             dummy_access_token,
@@ -256,6 +316,7 @@ impl SandboxApiService {
             notify: self.notify.clone(),
             child_count: self.child_count.clone(),
             inner: self.inner,
+            yggdrasil_route,
         }))
     }
 
@@ -437,6 +498,41 @@ impl SandboxApiService {
         } else {
             Some(params)
         };
+
+        let Some(method) = request.method else {
+            RequestStatus::MethodNotAllowed.write(stream).await;
+            return;
+        };
+        if !matches!(
+            method,
+            "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD"
+        ) {
+            // Only allow a reasonable set of http methods. We don't want something like
+            // TRACE for example which might leak headers back to the application
+            RequestStatus::MethodNotAllowed.write(stream).await;
+            return;
+        }
+
+        if let Some(path) = path.strip_prefix(YGGDRASIL_PATH) {
+            let (route, endpoint) = path.split_once('/').unwrap_or((path, ""));
+            let child =
+                self.inner.lock().yggdrasil_children.get(route).cloned();
+            if let Some(child) = child {
+                child
+                    .handle(
+                        &self.yggdrasil_client,
+                        &request,
+                        body,
+                        endpoint,
+                        params,
+                        stream,
+                    )
+                    .await;
+            } else {
+                RequestStatus::NotFound.write(stream).await;
+            }
+            return;
+        }
 
         // We check for this authorization header in order to prevent other applications
         // on the system from interacting with our API. This isn't strictly necessary, but
@@ -987,11 +1083,14 @@ impl SandboxApiService {
         child_state: Option<ServiceChildState>,
     ) -> RequestStatus {
         let mut uri = None;
+        let mut select = false;
         for (key, value) in
             params.split("&").filter_map(|arg| arg.split_once('='))
         {
             if key == "uri" {
                 uri = Some(value);
+            } else if key == "select" {
+                select = true;
             } else {
                 warn!("unrecognized option for open-uri: {key}");
             }
@@ -1049,8 +1148,8 @@ impl SandboxApiService {
                 return RequestStatus::OK;
             }
             if let Ok(path) = path.canonicalize() {
-                if path.is_dir() {
-                    tokio::task::spawn(super::desktop::open_dir(path));
+                if path.is_dir() || select {
+                    tokio::task::spawn(super::desktop::open_dir(path, select));
                 } else {
                     tokio::task::spawn(super::desktop::launch_file_safe(
                         path,
@@ -1374,7 +1473,7 @@ fn skip_if_none<T>(value: &Option<T>) -> bool {
 }
 
 #[derive(Clone, Copy)]
-enum RequestStatus {
+pub(super) enum RequestStatus {
     OK,
     BadRequest,
     Unauthorized,
@@ -1423,7 +1522,7 @@ async fn write_text_response(mut stream: TcpStream, t: &str) {
 }
 
 /// Gives up if the client isn't reading the response.
-async fn write_response(stream: &mut TcpStream, response: &[u8]) {
+pub(super) async fn write_response(stream: &mut TcpStream, response: &[u8]) {
     _ = tokio::time::timeout(WRITE_TIMEOUT, async {
         stream.write_all(response).await?;
         stream.shutdown().await

@@ -1,11 +1,11 @@
 use super::events::{InstallProgressReporter, emit_install_job};
 use super::model::{
-    InstallCleanup, InstallErrorContext, InstallErrorView, InstallJobDisplay,
-    InstallJobEventKind, InstallJobSnapshot, InstallJobState, InstallJobStatus,
-    InstallJobSupportDetails, InstallPhaseDetails, InstallPhaseId,
-    InstallPostInstallEdit, InstallProgress, InstallProgressSecondary,
-    InstallRequest, InstallRollbackState, InstallTarget,
-    SharedInstanceInstallData,
+    InstallCleanup, InstallErrorContext, InstallErrorView, InstallInstanceIcon,
+    InstallJobDisplay, InstallJobEventKind, InstallJobSnapshot,
+    InstallJobState, InstallJobStatus, InstallJobSupportDetails,
+    InstallPhaseDetails, InstallPhaseId, InstallPostInstallEdit,
+    InstallProgress, InstallProgressSecondary, InstallRequest,
+    InstallRollbackState, InstallTarget, SharedInstanceInstallData,
 };
 use super::shared_instance::{
     apply_shared_instance_content, apply_shared_instance_update,
@@ -165,6 +165,8 @@ pub async fn import_instance(
 
 pub async fn duplicate_instance(
     source_instance_id: String,
+    name: Option<String>,
+    icon: Option<InstallInstanceIcon>,
 ) -> crate::Result<InstallJobSnapshot> {
     let state = State::get().await?;
     if crate::state::get_instance(&source_instance_id, &state.pool)
@@ -176,7 +178,12 @@ pub async fn duplicate_instance(
         ));
     }
 
-    start(InstallRequest::DuplicateInstance { source_instance_id }).await
+    start(InstallRequest::DuplicateInstance {
+        source_instance_id,
+        name,
+        icon,
+    })
+    .await
 }
 
 pub async fn install_existing_instance(
@@ -835,7 +842,11 @@ async fn prepare_initial_instance(
             )
             .await?
         }
-        InstallRequest::DuplicateInstance { source_instance_id } => {
+        InstallRequest::DuplicateInstance {
+            source_instance_id,
+            name,
+            icon,
+        } => {
             diagnostics::install_step(
                 job_id,
                 "prepare_duplicate_instance",
@@ -848,13 +859,24 @@ async fn prepare_initial_instance(
                     .ok_or(ErrorKind::InputError(
                         "unknown instance".to_string(),
                     ))?;
+                    let name = name
+                        .map(|value| value.trim().to_string())
+                        .filter(|value| !value.is_empty())
+                        .unwrap_or_else(|| metadata.instance.name.clone());
+                    let (icon_path, icon_config) = match icon {
+                        Some(icon) => (icon.path, icon.config),
+                        None => (
+                            metadata.instance.icon_path.clone(),
+                            metadata.icon_config.clone(),
+                        ),
+                    };
                     let created = Box::pin(crate::api::instance::create(
-                        metadata.instance.name,
+                        name,
                         metadata.applied_content_set.game_version,
                         metadata.applied_content_set.loader,
                         metadata.applied_content_set.loader_version,
-                        metadata.instance.icon_path,
-                        None,
+                        icon_path,
+                        icon_config,
                         metadata.link,
                     ))
                     .await?;
@@ -1417,7 +1439,9 @@ async fn run_request(
             )
             .await
         }
-        InstallRequest::DuplicateInstance { source_instance_id } => {
+        InstallRequest::DuplicateInstance {
+            source_instance_id, ..
+        } => {
             diagnostics::install_step(
                 job_id,
                 "duplicate_instance",
@@ -1816,6 +1840,7 @@ async fn remove_pack_content_entries(
                 entry.source_kind,
                 ContentSourceKind::ImportedModpack
                     | ContentSourceKind::ModrinthModpack
+                    | ContentSourceKind::CurseForgeModpack
             )
         })
         .filter_map(|entry| entry.file_id)
@@ -1832,6 +1857,7 @@ async fn remove_pack_content_entries(
             .await?;
         }
     }
+    crate::api::curseforge_blocked::clear_pending(instance_id, state).await?;
 
     Ok(())
 }
@@ -2055,16 +2081,24 @@ async fn install_pack_inner(
                         "This build has no CurseForge API key.".to_string(),
                     )
                 })?;
-            let file = crate::api::curseforge_browse::download_modpack_file(
-                &project_id,
-                file_id,
-            )
-            .await?;
+            let downloaded =
+                crate::api::curseforge_browse::download_modpack_file(
+                    &project_id,
+                    file_id,
+                    &reporter,
+                )
+                .await?;
             install_curseforge_pack_files_with_reporter(
-                crate::pack::install_from::CreatePackFile::Downloaded(file),
+                crate::pack::install_from::CreatePackFile::Downloaded(
+                    downloaded.file,
+                ),
                 &api_key,
                 &instance_id,
                 reason,
+                Some((
+                    format!("cf-{}", downloaded.project_id),
+                    downloaded.file_id.to_string(),
+                )),
                 reporter,
             )
             .await?;
@@ -2104,6 +2138,7 @@ async fn install_pack_inner(
                     &api_key,
                     &instance_id,
                     reason,
+                    None,
                     reporter,
                 )
                 .await?;
@@ -2181,7 +2216,23 @@ async fn prepare_existing_rollback(
     Ok(())
 }
 
-async fn prepare_update_backup(
+fn prepare_update_backup<'a>(
+    job_id: Uuid,
+    request: &'a InstallRequest,
+    shared_update: Option<&'a SharedInstanceInstallData>,
+    job_state: &'a mut InstallJobState,
+    state: &'a State,
+) -> impl std::future::Future<Output = crate::Result<()>> + Send + 'a {
+    Box::pin(prepare_update_backup_inner(
+        job_id,
+        request,
+        shared_update,
+        job_state,
+        state,
+    ))
+}
+
+async fn prepare_update_backup_inner(
     job_id: Uuid,
     request: &InstallRequest,
     shared_update: Option<&SharedInstanceInstallData>,

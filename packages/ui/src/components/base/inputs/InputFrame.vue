@@ -56,10 +56,11 @@ const sizeClass = computed(
 )
 
 const appearanceClass = computed(() => {
-	if (props.invalid) return 'border-red bg-highlight-red'
-	if (props.appearance === 'transparent') return 'border-transparent bg-transparent'
-	if (props.appearance === 'button') return 'border-transparent bg-button-bg'
-	return 'border-surface-5 bg-surface-4'
+	if (props.invalid) return 'border-red bg-highlight-red shadow-none'
+	if (props.appearance === 'transparent') return 'border-transparent bg-transparent shadow-none'
+	if (props.appearance === 'button')
+		return 'border-transparent bg-button-bg shadow-[0_1px_1px_rgba(0,0,0,0.12)]'
+	return 'border-surface-5 bg-surface-4 shadow-[0_1px_1px_rgba(0,0,0,0.12)]'
 })
 </script>
 <style scoped>

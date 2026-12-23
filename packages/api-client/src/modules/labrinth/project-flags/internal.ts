@@ -14,6 +14,7 @@ import type {
 	ProjectFlagRuleSchemaResponse,
 	ProjectFlagRun,
 	ProjectFlagRunActivity,
+	ProjectFlagRunApply,
 	ProjectFlagRunResults,
 	SaveProjectFlagModuleRequest,
 	StartProjectFlagRunRequest,
@@ -96,6 +97,15 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		)
 	}
 
+	/** Lists the keys of every flag across all projects, sorted. */
+	public async listFlagKeys(): Promise<string[]> {
+		return this.client.request<string[]>('/moderation/project-flag/flag-keys', {
+			api: 'labrinth',
+			version: 'internal',
+			method: 'GET',
+		})
+	}
+
 	public async getProjectContext(projectId: string): Promise<ProjectFlagRuleSchemaResponse> {
 		return this.client.request<ProjectFlagRuleSchemaResponse>(
 			`/moderation/project-flag/project/${encodeURIComponent(projectId)}/context`,
@@ -104,6 +114,13 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 				version: 'internal',
 				method: 'GET',
 			},
+		)
+	}
+
+	public async clearProjectScanCache(projectId: string): Promise<void> {
+		return this.client.request<void>(
+			`/moderation/project-flag/project/${encodeURIComponent(projectId)}/scan-cache`,
+			{ api: 'labrinth', version: 'internal', method: 'DELETE', retry: false },
 		)
 	}
 
@@ -125,7 +142,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		})
 	}
 
-	/** Null means Temporal history was deleted or has expired; DB results may still exist. */
+	/** Null when the run does not exist. */
 	public async getRun(id: string): Promise<ProjectFlagRun | null> {
 		return this.client.request<ProjectFlagRun | null>(
 			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}`,
@@ -165,6 +182,13 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		)
 	}
 
+	public async deployRun(id: string): Promise<ProjectFlagDeployment> {
+		return this.client.request<ProjectFlagDeployment>(
+			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/deploy`,
+			{ api: 'labrinth', version: 'internal', method: 'POST', retry: false },
+		)
+	}
+
 	public async deployStaging(): Promise<ProjectFlagDeployment> {
 		return this.client.request<ProjectFlagDeployment>('/moderation/project-flag/deployment', {
 			api: 'labrinth',
@@ -174,9 +198,9 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		})
 	}
 
-	public async deployRun(id: string): Promise<ProjectFlagDeployment> {
-		return this.client.request<ProjectFlagDeployment>(
-			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/deploy`,
+	public async applyRun(id: string): Promise<ProjectFlagRunApply> {
+		return this.client.request<ProjectFlagRunApply>(
+			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/apply`,
 			{ api: 'labrinth', version: 'internal', method: 'POST', retry: false },
 		)
 	}
@@ -188,9 +212,28 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 		)
 	}
 
+	/**
+	 * Downloads the complete data of a run, including every project scan result, as a JSON file
+	 * shaped like `ProjectFlagRunExport`. The body is kept as a Blob because large runs exceed the
+	 * browser's maximum string length when parsed, and it uses a longer timeout than the default.
+	 */
+	public async exportRun(id: string): Promise<Blob> {
+		return this.client.request<Blob>(
+			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/json`,
+			{
+				api: 'labrinth',
+				version: 'internal',
+				method: 'GET',
+				responseType: 'blob',
+				timeout: 120_000,
+			},
+		)
+	}
+
 	public async getRunResults(
 		id: string,
 		params: ListProjectFlagRunResultsParams = {},
+		signal?: AbortSignal,
 	): Promise<ProjectFlagRunResults> {
 		return this.client.request<ProjectFlagRunResults>(
 			`/moderation/project-flag/rules/run/${encodeURIComponent(id)}/results`,
@@ -199,6 +242,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 				version: 'internal',
 				method: 'QUERY',
 				body: params,
+				signal,
 			},
 		)
 	}
@@ -217,6 +261,7 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 			version: 'internal',
 			method: 'POST',
 			body: data,
+			retry: false,
 		})
 	}
 
@@ -226,9 +271,14 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 			version: 'internal',
 			method: 'PUT',
 			body: data,
+			retry: false,
 		})
 	}
 
+	/**
+	 * Evaluates a rule against projects. The server waits up to 45 seconds for
+	 * AI scans before evaluating, so this uses a longer timeout than the default.
+	 */
 	public async evalRule(data: EvalProjectFlagRuleRequest): Promise<ProjectFlagEvaluationResult[]> {
 		return this.client.request<ProjectFlagEvaluationResult[]>(
 			'/moderation/project-flag/rule/eval',
@@ -237,6 +287,8 @@ export class LabrinthProjectFlagsInternalModule extends AbstractModule {
 				version: 'internal',
 				method: 'POST',
 				body: data,
+				timeout: 120_000,
+				retry: false,
 			},
 		)
 	}

@@ -1,6 +1,6 @@
 <template>
 	<div
-		class="transition-all"
+		class="rounded-2xl shadow-card transition-transform"
 		:class="{
 			pressable: !isDisabled,
 			hoverable: !isDisabled,
@@ -13,7 +13,7 @@
 		@keydown.space.prevent.self="navigateToServer"
 	>
 		<div
-			class="flex flex-row items-center overflow-x-hidden rounded-2xl border-[1px] border-solid border-surface-4 bg-bg-raised p-4 transition-all duration-150"
+			class="card-surface flex flex-row items-center overflow-x-hidden bg-bg-raised p-4 shadow-none transition-all duration-150"
 			:class="{
 				'!rounded-b-none border-b-0': hasNotice,
 				'bg-surface-2': isDisabled,
@@ -23,7 +23,7 @@
 		>
 			<div
 				v-if="hasIconOverlay"
-				class="flex size-16 items-center justify-center rounded-xl border-[1px] border-solid border-button-border bg-button-bg shadow-sm"
+				class="flex size-16 items-center justify-center rounded-xl border border-button-border bg-button-bg shadow-sm"
 			>
 				<ServerIcon
 					:image="image"
@@ -47,7 +47,7 @@
 					<div
 						v-if="owner"
 						v-tooltip="formatMessage(messages.ownerTooltip, { username: owner.username })"
-						class="flex min-w-0 items-center gap-1 rounded-full bg-surface-4 px-2 pr-2.5 py-1 text-sm font-medium text-primary !border !border-surface-5 border-solid"
+						class="flex min-w-0 items-center gap-1 rounded-full bg-surface-4 px-2 pr-2.5 py-1 text-sm font-medium text-primary !border !border-surface-5"
 						:class="{ 'opacity-50': isDisabled }"
 					>
 						<Avatar
@@ -62,7 +62,7 @@
 					</div>
 					<div
 						v-if="isConfiguring && noticeType !== 'cancelled' && noticeType !== 'setToCancel'"
-						class="flex min-w-0 items-center gap-2 truncate text-sm font-medium text-brand rounded-full bg-brand-highlight border border-solid border-brand px-2.5 h-[28px]"
+						class="flex min-w-0 items-center gap-2 truncate text-sm font-medium text-brand rounded-full bg-brand-highlight border border-brand px-2.5 h-[28px]"
 					>
 						<SparklesIcon class="size-5 shrink-0 font-semibold" />
 						{{ formatMessage(messages.newLabel) }}
@@ -360,8 +360,8 @@ const messages = defineMessages({
 		defaultMessage: 'Your subscription is set to cancel on <date>{formattedDate}</date>. ',
 	},
 	filesPreservedAfterCancellation: {
-		id: 'servers.listing.notice.files-preserved-after-cancellation',
-		defaultMessage: 'Your files will be preserved for 30 days after cancellation.',
+		id: 'servers.listing.notice.files-preserved-after-cancellation-8-weeks',
+		defaultMessage: 'Your files will be preserved for 8 weeks after cancellation.',
 	},
 	moderatedNotice: {
 		id: 'servers.listing.notice.moderated',
@@ -455,7 +455,7 @@ const isSetToCancel = computed(() => !!props.cancellationDate && props.status !=
 const filesRemainingDays = computed(() => {
 	if (!props.cancellationDate) return 0
 	const cancellation = new Date(props.cancellationDate)
-	const expiresAt = new Date(cancellation.getTime() + 30 * 24 * 60 * 60 * 1000) // expires 30 days after cancellation
+	const expiresAt = new Date(cancellation.getTime() + 8 * 7 * 24 * 60 * 60 * 1000) // expires 8 weeks after cancellation
 	const remaining = Math.ceil((expiresAt.getTime() - Date.now()) / (24 * 60 * 60 * 1000))
 	return Math.max(0, remaining)
 })
@@ -566,11 +566,11 @@ async function copyToClipboard(text: string) {
 
 <style scoped>
 .server-listing-notice {
-	@apply relative flex w-full rounded-b-2xl border-[1px] border-solid p-4 flex-col gap-4 border-surface-4 bg-bg-raised text-primary;
+	@apply relative flex w-full rounded-b-2xl border p-4 flex-col gap-4 border-surface-4 bg-bg-raised text-primary transition-[filter] duration-150;
 }
 
-.hoverable:hover:not(:has([data-subdomain-label]:hover, [data-server-listing-button]:hover)) {
-	filter: brightness(1.2);
+.hoverable:hover:not(:has([data-subdomain-label]:hover, [data-server-listing-button]:hover)) > div {
+	filter: brightness(var(--hover-brightness));
 }
 
 .pressable:active:not(:has([data-subdomain-label]:active, [data-server-listing-button]:active)) {

@@ -1,5 +1,6 @@
 use super::AuthProvider;
 use crate::auth::AuthenticationError;
+use crate::database::PgPool;
 use crate::database::models::{
     DBUser, oauth_token_item::DBOAuthAccessToken,
     pat_item::DBPersonalAccessToken, session_item::DBSession, user_item,
@@ -9,6 +10,7 @@ use crate::models::pats::Scopes;
 use crate::models::users::{Role, User};
 use crate::queue::session::AuthQueue;
 use crate::routes::internal::session::get_session_metadata;
+use crate::util::guards::secret_matches;
 use actix_web::HttpRequest;
 use actix_web::http::header::{AUTHORIZATION, HeaderValue};
 use chrono::Utc;
@@ -190,6 +192,55 @@ where
     token.ok_or(AuthenticationError::InvalidCredentials)
 }
 
+pub async fn revoke_bearer_token(
+    req: &HttpRequest,
+    pool: &PgPool,
+    redis: &RedisPool,
+) -> Result<(), AuthenticationError> {
+    let token =
+        resolve_bearer_token(extract_authorization_header(req)?, pool, redis)
+            .await?;
+
+    let mut transaction = pool.begin().await?;
+    match &token {
+        BearerToken::Session(session) => {
+            DBSession::remove(session.id, &mut transaction).await?;
+        }
+        BearerToken::PersonalAccessToken(pat) => {
+            DBPersonalAccessToken::remove(pat.id, &mut transaction).await?;
+        }
+        BearerToken::OAuthAccessToken(access_token) => {
+            DBOAuthAccessToken::remove(access_token.id, &mut transaction)
+                .await?;
+        }
+    }
+    transaction.commit().await?;
+
+    match token {
+        BearerToken::Session(session) => {
+            DBSession::clear_cache(
+                vec![(
+                    Some(session.id),
+                    Some(session.session),
+                    Some(session.user_id),
+                )],
+                redis,
+            )
+            .await?;
+        }
+        BearerToken::PersonalAccessToken(pat) => {
+            DBPersonalAccessToken::clear_cache(
+                vec![(Some(pat.id), Some(pat.access_token), Some(pat.user_id))],
+                redis,
+            )
+            .await?;
+        }
+        BearerToken::OAuthAccessToken(_) => {}
+    }
+
+    Ok(())
+}
+
 pub async fn get_user_record_from_bearer_token<'a, 'b, E>(
     req: &HttpRequest,
     token: Option<&str>,
@@ -245,13 +296,12 @@ where
                     )
                     .await?;
 
-                    let rate_limit_ignore = &ENV.RATE_LIMIT_IGNORE_KEY;
-                    if req
-                        .headers()
-                        .get("x-ratelimit-key")
-                        .and_then(|x| x.to_str().ok())
-                        .is_none_or(|x| x != rate_limit_ignore)
-                    {
+                    if req.headers().get("x-ratelimit-key").is_none_or(|x| {
+                        !secret_matches(
+                            x.as_bytes(),
+                            &ENV.RATE_LIMIT_IGNORE_KEY,
+                        )
+                    }) {
                         let metadata = get_session_metadata(req).await?;
                         session_queue.add_session(session.id, metadata).await;
                     }
@@ -309,6 +359,7 @@ where
 }
 
 /// Checks the creation time of a bearer token without requiring an HTTP header.
+/// Only sessions qualify: a freshly minted PAT or OAuth token does not prove a recent login.
 pub async fn require_privileged_bearer_token<'a, E>(
     token: &str,
     executor: E,
@@ -317,9 +368,12 @@ pub async fn require_privileged_bearer_token<'a, E>(
 where
     E: crate::database::Executor<'a, Database = sqlx::Postgres>,
 {
-    let (created, expires) = resolve_bearer_token(token, executor, redis)
-        .await?
-        .timestamps();
+    let BearerToken::Session(session) =
+        resolve_bearer_token(token, executor, redis).await?
+    else {
+        return Err(AuthenticationError::InvalidAuthMethod);
+    };
+    let (created, expires) = (session.created, session.expires);
     let now = Utc::now();
     if expires <= now {
         return Err(AuthenticationError::InvalidCredentials);

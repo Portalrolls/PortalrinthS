@@ -44,51 +44,51 @@
 				@click.stop
 				@update:model-value="emit('toggle-select')"
 			/>
-			<Avatar
-				v-if="description?.title || description?.iconUrl"
-				:src="description.iconUrl ?? undefined"
-				:alt="description.title ?? name"
-				size="2rem"
-				class="pointer-events-none shrink-0"
-			/>
-			<div v-else class="pointer-events-none flex size-5 items-center justify-center">
+			<div class="pointer-events-none flex min-w-0 items-center gap-3">
+				<Avatar
+					v-if="description?.title || description?.iconUrl"
+					:src="description.iconUrl ?? undefined"
+					:alt="description.title ?? name"
+					size="2rem"
+					class="pointer-events-none shrink-0"
+				/>
 				<component
 					:is="iconComponent"
-					class="size-5 group-hover:text-contrast group-focus:text-contrast"
+					v-else
+					class="size-5 shrink-0 group-hover:text-contrast group-focus-visible:text-contrast"
 				/>
-			</div>
-			<div v-if="description?.title" class="flex flex-col truncate leading-tight">
-				<span class="truncate">
-					<button
-						v-if="description.open"
-						class="description-link font-semibold text-contrast"
-						@click.stop="description.open()"
-						@pointerdown.stop
-					>
-						{{ description.title }}
-					</button>
-					<span v-else class="font-semibold text-contrast">{{ description.title }}</span>
-				</span>
-				<span class="truncate text-xs text-secondary">
-					<template v-if="description.version">{{ description.version }} · </template>
-					<template v-if="description.author">
+				<div v-if="description?.title" class="flex min-w-0 flex-col truncate leading-tight">
+					<span class="truncate">
 						<button
-							v-if="description.author.open"
-							class="description-link"
-							@click.stop="description.author.open()"
+							v-if="description.open"
+							class="description-link font-semibold text-contrast"
+							@click.stop="description.open()"
 							@pointerdown.stop
 						>
-							{{ description.author.name }}
+							{{ description.title }}
 						</button>
-						<span v-else>{{ description.author.name }}</span>
-						·
-					</template>
-					{{ name }}
-				</span>
-			</div>
-			<div v-else class="pointer-events-none flex flex-col truncate">
+						<span v-else class="font-semibold text-contrast">{{ description.title }}</span>
+					</span>
+					<span class="truncate text-xs text-secondary">
+						<template v-if="description.version">{{ description.version }} · </template>
+						<template v-if="description.author">
+							<button
+								v-if="description.author.open"
+								class="description-link"
+								@click.stop="description.author.open()"
+								@pointerdown.stop
+							>
+								{{ description.author.name }}
+							</button>
+							<span v-else>{{ description.author.name }}</span>
+							·
+						</template>
+						{{ name }}
+					</span>
+				</div>
 				<span
-					class="pointer-events-none truncate group-hover:text-contrast group-focus:text-contrast"
+					v-else
+					class="pointer-events-none truncate group-hover:text-contrast group-focus-visible:text-contrast"
 				>
 					{{ name }}
 				</span>
@@ -180,10 +180,6 @@ const { addNotification } = injectNotificationManager()
 const ctx = injectFileManager()
 
 const messages = defineMessages({
-	itemCount: {
-		id: 'files.row.item-count',
-		defaultMessage: '{count, plural, one {# item} other {# items}}',
-	},
 	createZip: {
 		id: 'files.row.create-zip',
 		defaultMessage: 'Create ZIP',
@@ -348,7 +344,7 @@ const menuOptions = computed<ButtonMenuOption[]>(() => {
 			label: ctx.downloadButtonLabel ?? formatMessage(commonMessages.downloadButton),
 			icon: DownloadIcon,
 			action: () => emit('download', item),
-			shown: props.type !== 'directory',
+			shown: props.type !== 'directory' && !ctx.hideDownload,
 		},
 		{
 			id: 'delete',
@@ -395,7 +391,7 @@ const isEditableFile = computed(() => {
 
 const formattedSize = computed(() => {
 	if (props.type === 'directory') {
-		return formatMessage(messages.itemCount, { count: props.count ?? 0 })
+		return formatMessage(commonMessages.itemCountLabel, { count: props.count ?? 0 })
 	}
 
 	if (props.size == null) return ''

@@ -7,7 +7,11 @@
 			fade="danger"
 			max-width="500px"
 		>
-			<Admonition type="critical" :header="formatMessage(messages.blockUserAdmonitionTitle)">
+			<Admonition
+				class="shadow-none"
+				type="critical"
+				:header="formatMessage(messages.blockUserAdmonitionTitle)"
+			>
 				{{ formatMessage(messages.blockUserAdmonitionBody, { username: user.username }) }}
 			</Admonition>
 
@@ -155,7 +159,7 @@
 								<span class="ml-1">(</span>
 								<button
 									type="button"
-									class="m-0 appearance-none border-0 bg-transparent p-0 font-[inherit] text-link disabled:cursor-wait disabled:opacity-70"
+									class="m-0 appearance-none border-0 bg-transparent p-0 font-[inherit] text-link hover:underline disabled:cursor-wait disabled:opacity-70"
 									:disabled="isLoadingGithubProfile"
 									@click="openGithubProfile"
 								>
@@ -265,7 +269,7 @@
 							<template #support-link>
 								<a
 									href="https://support.modrinth.com"
-									class="text-link"
+									class="text-link hover:underline"
 									target="_blank"
 									rel="noopener noreferrer"
 								>
@@ -275,7 +279,7 @@
 							<template #email>
 								<a
 									href="mailto:support@modrinth.com"
-									class="text-link"
+									class="text-link hover:underline"
 									target="_blank"
 									rel="noopener noreferrer"
 								>
@@ -287,7 +291,21 @@
 				</UserPageHeader>
 			</template>
 
-			<NavTabs v-if="navLinks.length > 2" :links="navLinks" replace page-nav />
+			<div
+				v-if="navLinks.length > 2 || hasPersonalCollection"
+				class="flex flex-wrap items-center gap-x-6"
+			>
+				<div class="min-w-0 flex-[1_1_auto]">
+					<NavTabs :links="navLinks" replace page-nav />
+				</div>
+				<Button
+					v-if="hasPersonalCollection && selectedProjectType === 'collection'"
+					class="mb-3 ml-auto shrink-0"
+					@click="createCollection"
+				>
+					{{ formatMessage(messages.createCollectionButton) }}
+				</Button>
+			</div>
 
 			<div class="flex flex-col gap-3">
 				<ProjectList
@@ -304,7 +322,7 @@
 
 				<EmptyState
 					v-if="showProjectsEmptyState"
-					type="empty"
+					:icon="BoxesIcon"
 					:heading="formatMessage(messages.profileNoProjectsLabel)"
 					:description="
 						isSelf ? formatMessage(messages.profileNoProjectsAuthDescription) : undefined
@@ -322,7 +340,7 @@
 					layout="grid"
 				>
 					<SmartClickable
-						v-for="collection in sortedCollections"
+						v-for="collection in displayedCollections"
 						:key="collection.id"
 						class="h-full w-full"
 					>
@@ -333,7 +351,7 @@
 							/>
 						</template>
 						<div
-							class="smart-clickable:outline-on-focus smart-clickable:highlight-on-hover flex h-full w-full flex-col gap-4 overflow-hidden rounded-2xl border-[1px] border-solid border-surface-4 bg-surface-3 p-4 text-left transition-all"
+							class="card-surface smart-clickable:outline-on-focus smart-clickable:highlight-on-hover flex h-full w-full flex-col gap-4 overflow-hidden p-4 text-left transition-all"
 						>
 							<div class="grid grid-cols-[auto_1fr] gap-4">
 								<Avatar :src="collection.icon_url" size="64px" no-shadow />
@@ -353,7 +371,7 @@
 								{{ collection.description }}
 							</div>
 							<div class="mt-auto flex flex-wrap items-center gap-4">
-								<div class="flex items-center gap-1">
+								<div v-if="collection.projects" class="flex items-center gap-1">
 									<BoxIcon />
 									{{
 										formatMessage(messages.collectionProjectsCount, {
@@ -386,7 +404,7 @@
 
 				<EmptyState
 					v-if="showCollectionsEmptyState"
-					type="empty"
+					:icon="LibraryIcon"
 					:heading="formatMessage(messages.profileNoCollectionsLabel)"
 					:description="
 						isSelf ? formatMessage(messages.profileNoCollectionsAuthDescription) : undefined
@@ -402,8 +420,11 @@
 
 			<template #sidebar>
 				<div class="flex flex-col" :class="{ 'gap-4': variant === 'web' }">
-					<div v-if="sortedOrganizations.length > 0" :class="sidebarSectionClass">
-						<h2 class="m-0 mb-2 text-lg font-semibold text-contrast">
+					<div
+						v-if="sortedOrganizations.length > 0"
+						:class="[sidebarSectionClass, 'flex flex-col gap-3']"
+					>
+						<h2 class="m-0 text-lg font-semibold leading-none text-contrast">
 							{{ formatMessage(messages.profileOrganizations) }}
 						</h2>
 						<div class="flex flex-wrap gap-2">
@@ -442,7 +463,7 @@
 
 	<div v-else class="flex min-h-[24rem] items-center justify-center p-6">
 		<EmptyState
-			type="error"
+			:icon="UserXIcon"
 			:heading="formatMessage(messages.userNotFoundError)"
 			:description="formatMessage(messages.userLoadErrorDescription)"
 		>
@@ -459,6 +480,7 @@
 import type { Labrinth } from '@modrinth/api-client'
 import {
 	BanIcon,
+	BoxesIcon,
 	BoxIcon,
 	CheckIcon,
 	GlobeIcon,
@@ -467,6 +489,7 @@ import {
 	LockIcon,
 	LogOutIcon,
 	SpinnerIcon,
+	UserXIcon,
 	XIcon,
 } from '@modrinth/assets'
 import {
@@ -544,6 +567,7 @@ const props = withDefaults(
 		projectLinkMode?: 'website' | 'app'
 		editProfileLink?: string | (() => void)
 		onCreateProject?: (event?: MouseEvent) => void
+		personalCollection?: { id: string; name: string; description: string; icon_url: string }
 		onCreateCollection?: (event?: MouseEvent) => void
 	}>(),
 	{
@@ -572,8 +596,8 @@ const router = useRouter()
 const { formatMessage } = useVIntl()
 const sidebarSectionClass = computed(() =>
 	props.variant === 'app'
-		? 'border-0 border-b-[1px] border-solid border-[--brand-gradient-border] p-4'
-		: 'rounded-2xl border border-solid border-surface-4 bg-surface-3 p-4',
+		? 'border-0 border-b border-[--brand-gradient-border] p-4'
+		: 'card-surface p-4',
 )
 
 const messages = defineMessages({
@@ -813,10 +837,14 @@ const organizationsQuery = useQuery({
 	staleTime: 30_000,
 })
 const collectionsQuery = useQuery({
-	queryKey: computed(() => ['user', props.userId, 'collections']),
+	queryKey: computed(() =>
+		props.variant === 'app'
+			? ['user', props.userId, 'collections', auth.user.value?.id]
+			: ['user', props.userId, 'collections'],
+	),
 	queryFn: () => userProfile.getCollections(props.userId),
 	enabled: canLoadProfile,
-	placeholderData: (previousData) => previousData,
+	placeholderData: (previousData) => (props.variant === 'web' ? previousData : undefined),
 	staleTime: 30_000,
 })
 const blockedUsersQuery = useQuery({
@@ -879,9 +907,19 @@ const sortedCollections = computed(() =>
 	}),
 )
 
+const hasPersonalCollection = computed(() => isSelf.value && !!props.personalCollection)
+const displayedCollections = computed(() =>
+	hasPersonalCollection.value && props.personalCollection
+		? [
+				{ ...props.personalCollection, projects: null, status: 'private' },
+				...sortedCollections.value,
+			]
+		: sortedCollections.value,
+)
+
 const projectTypes = computed(() => {
 	const types = catalogProjectTypes(projects.value)
-	if (collections.value.length > 0) types.push('collection')
+	if (displayedCollections.value.length > 0) types.push('collection')
 	return sortProjectTypes(types)
 })
 
@@ -927,7 +965,7 @@ const earliestProjectByType = computed(() => {
 
 const isModrinthUser = computed(() => checkIsModrinthUser(user.value?.id))
 const isOfficialAccount = computed(() => checkIsOfficialAccount(user.value?.id))
-const isSelf = computed(() => auth.user.value?.id === user.value?.id)
+const isSelf = computed(() => !!user.value && auth.user.value?.id === user.value.id)
 const isAdminViewing = computed(() => auth.user.value?.role === 'admin')
 const isStaffViewing = computed(
 	() => auth.user.value?.role === 'admin' || auth.user.value?.role === 'moderator',
@@ -949,10 +987,10 @@ const showProjectsEmptyState = computed(
 	() =>
 		selectedProjectType.value !== 'collection' &&
 		filteredProjects.value.length === 0 &&
-		(selectedProjectType.value !== null || collections.value.length === 0),
+		(selectedProjectType.value !== null || displayedCollections.value.length === 0),
 )
 const showCollectionsEmptyState = computed(
-	() => selectedProjectType.value === 'collection' && collections.value.length === 0,
+	() => selectedProjectType.value === 'collection' && displayedCollections.value.length === 0,
 )
 
 const normalizedSiteUrl = computed(() => props.siteUrl.replace(/\/$/, ''))
@@ -989,11 +1027,11 @@ function openPath(path: string): void {
 }
 
 function organizationLink(slug: string): string | (() => void) {
-	return linkTarget(`/organization/${encodeURIComponent(slug)}`)
+	return `/organization/${encodeURIComponent(slug)}`
 }
 
 function collectionLink(id: string): string | (() => void) {
-	return linkTarget(`/collection/${encodeURIComponent(id)}`)
+	return `/collection/${encodeURIComponent(id)}`
 }
 
 async function copyId(): Promise<void> {

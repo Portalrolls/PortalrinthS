@@ -23,8 +23,25 @@ import SelectedProjectsFloatingBar from './components/SelectedProjectsFloatingBa
 import { useScreenshotPreviews } from './composables/use-screenshot-previews'
 import BrowseInstallHeader from './header.vue'
 import { injectBrowseManager } from './providers/browse-manager'
-import type { CardAction } from './types'
 
+const PHOTOSENSITIVITY_FILTER_OPTION = 'epilepsy_triggers'
+
+const props = withDefaults(
+	defineProps<{
+		dense?: boolean
+		stacked?: boolean
+		sidebarSide?: 'left' | 'right'
+		sidebarTo?: string
+	}>(),
+	{
+		sidebarSide: 'left',
+		sidebarTo: undefined,
+	},
+)
+
+defineOptions({ inheritAttrs: false })
+
+const slots = useSlots()
 const ctx = injectBrowseManager()
 const { formatMessage } = useVIntl()
 
@@ -268,18 +285,6 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 				projectType: formatProjectTypeSentence(formatMessage, ctx.projectType.value, 2),
 			})
 		"
-		clearable
-		wrapper-class="w-full"
-		size="large"
-		@clear="ctx.clearSearch()"
-	/>
-
-	<Admonition
-		v-if="ctx.linkOverridesAdvancedPrefs.value"
-		type="info"
-		:header="formatMessage(messages.linkOverridingPreferences)"
-		inline-actions
-		center-content
 	>
 		<template #actions>
 			<Button type="colored" color="blue" @click="ctx.applySavedAdvancedPrefs()">
@@ -389,14 +394,17 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 			{{ formatMessage(messages.offline) }}
 		</section>
 		<section
-			v-else-if="
-				ctx.isServerType.value
-					? ctx.serverHits.value.length === 0
-					: ctx.projectHits.value.length === 0
-			"
-			class="offline text-center"
+			class="flex min-w-0 flex-col gap-2"
+			:class="hasInlineSidebar() && (sidebarSide === 'right' ? 'lg:order-1' : 'lg:order-2')"
 		>
-			<p>{{ formatMessage(messages.noResults) }}</p>
+			<SelectedProjectsFloatingBar v-if="ctx.selection" :selection="ctx.selection" />
+			<BrowseToolbar :stacked="stacked">
+				<template v-if="$slots['tabs-end']" #tabs-end>
+					<slot name="tabs-end" />
+				</template>
+			</BrowseToolbar>
+			<BrowseResults :dense="dense" />
+			<slot name="after" />
 		</section>
 
 		<ProjectCardList v-else :layout="ctx.effectiveLayout.value">
@@ -605,8 +613,10 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 			<LoadingIndicator v-if="ctx.loadingMore?.value" />
 		</div>
 	</div>
-
-	<slot name="after" />
+	<PhotosensitivityWarningModal
+		ref="photosensitivityWarningModal"
+		@dismiss="onPhotosensitivityWarningDismiss"
+	/>
 </template>
 <style scoped>
 .browse-card-reveal {

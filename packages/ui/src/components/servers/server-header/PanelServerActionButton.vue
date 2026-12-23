@@ -9,7 +9,8 @@
 				disabled
 				class="flex-shrink-0"
 			>
-				<LoaderCircleIcon class="size-5 animate-spin" /> Starting server...
+				<LoaderCircleIcon class="size-5 animate-spin" />
+				{{ formatMessage(hostingMessages.startingServer) }}
 			</Button>
 
 			<Button
@@ -20,7 +21,8 @@
 				disabled
 				class="flex-shrink-0"
 			>
-				<LoaderCircleIcon class="size-5 animate-spin" /> Installing...
+				<LoaderCircleIcon class="size-5 animate-spin" />
+				{{ formatMessage(hostingMessages.installing) }}
 			</Button>
 
 			<template v-else-if="showRestartButton">
@@ -65,7 +67,7 @@
 					class="opacity-60"
 				>
 					<StopCircleIcon />
-					Stopping
+					{{ formatMessage(hostingMessages.stopping) }}
 				</SplitButton>
 			</template>
 
@@ -117,6 +119,7 @@ import { computed, ref } from 'vue'
 import type { ButtonMenuOption } from '#ui/components/base/buttons'
 import { Button, SplitButton } from '#ui/components/base/buttons'
 import ServerSharePushModal from '#ui/components/servers/sharing/ServerSharePushModal.vue'
+import { hostingMessages } from '#ui/composables/hosting-messages'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { useServerPermissions } from '#ui/composables/server-permissions'
 import { useSharedInstanceInstalledOnce } from '#ui/composables/server-sharing/shared-instance'

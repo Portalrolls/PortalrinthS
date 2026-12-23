@@ -95,6 +95,42 @@ impl DBOAuthAccessToken {
         Ok(time_until_expiration)
     }
 
+    pub async fn remove(
+        id: DBOAuthAccessTokenId,
+        exec: impl crate::database::Executor<'_, Database = sqlx::Postgres>,
+    ) -> Result<()> {
+        sqlx::query!(
+            "
+            DELETE FROM oauth_access_tokens WHERE id = $1
+            ",
+            id.0
+        )
+        .execute(exec)
+        .await
+        .context("revoking oauth access token")?;
+
+        Ok(())
+    }
+
+    pub async fn remove_all_for_user(
+        user_id: DBUserId,
+        exec: impl crate::database::Executor<'_, Database = sqlx::Postgres>,
+    ) -> Result<u64> {
+        let result = sqlx::query!(
+            r#"
+            DELETE FROM oauth_access_tokens tokens
+            USING oauth_client_authorizations auths
+            WHERE tokens.authorization_id = auths.id AND auths.user_id = $1
+            "#,
+            user_id.0
+        )
+        .execute(exec)
+        .await
+        .context("revoking oauth access tokens for user")?;
+
+        Ok(result.rows_affected())
+    }
+
     pub fn hash_token(token: &str) -> String {
         hex::encode(sha2::Sha512::digest(token.as_bytes()))
     }

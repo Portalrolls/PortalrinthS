@@ -35,6 +35,12 @@
   "nags.add-links.title": {
     "defaultMessage": "Voeg externe links toe"
   },
+  "nags.add-summary.description": {
+    "defaultMessage": "Voeg een korte samenvatting toe die een aansprekende inleiding tot uw project biedt."
+  },
+  "nags.add-summary.title": {
+    "defaultMessage": "Voeg een samenvatting toe"
+  },
   "nags.adjacent-headers.description": {
     "defaultMessage": "Koppen van hetzelfde niveau kunnen niet naast elkaar worden geplaatst."
   },
@@ -199,6 +205,9 @@
   },
   "nags.link-validation.unverifiable": {
     "defaultMessage": "Je {linkField, select, issues {issue-tracker} source {broncode} wiki {wiki} discord {Discord-uitnodiging} site {website} store {winkel} license {licentie} description {beschrijving} patreon {Patreon} bmac {Buy Me a Coffee} paypal {PayPal} github {GitHub Sponsors} kofi {Ko-fi} other {donatie}} link kon niet worden geverifieerd. Controleer of deze online en toegankelijk is."
+  },
+  "nags.link-validation.unverifiable-issue-tracker": {
+    "defaultMessage": "Uw issue tracker link kon niet worden geverifieerd. Check of het toegankelijk is en dat andere gebruikers issues kunnen maken."
   },
   "nags.link-validation.unverifiable.title": {
     "defaultMessage": "Controleer beschikbaarheid van je link"

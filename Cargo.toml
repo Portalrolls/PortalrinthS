@@ -200,7 +200,7 @@ quote = { version = "1.0" }
 rand = "=0.10.3"
 rand_chacha = "=0.10.0"
 rdkafka = { version = "0.39.0", features = ["cmake-build"] }
-redis = "1.7.1"
+redis = "1.8.5"
 md-5 = "0.10.6"
 regex = "1.13.1"
 reqwest = { version = "0.13.5", default-features = false, features = ["form", "json", "query", "stream"] }
@@ -374,6 +374,12 @@ tauri-runtime-wry = { git = "https://github.com/tauri-apps/tauri", rev = "7cc68e
 tauri-utils = { git = "https://github.com/tauri-apps/tauri", rev = "7cc68e74ff6981f5c50a52a67d56c5eb2d227188" }
 # Toasty's unused SQLite driver conflicts with SQLx's native SQLite bindings.
 toasty = { path = "packages/toasty" }
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
 
 [profile.dev.package.fdeflate]
 opt-level = 3

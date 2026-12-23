@@ -23,6 +23,12 @@
   "app.account-provider.offline-hint": {
     "message": "Just a name. Singleplayer and servers in offline mode."
   },
+  "app.account-provider.yggdrasil": {
+    "message": "Custom Yggdrasil server"
+  },
+  "app.account-provider.yggdrasil-hint": {
+    "message": "Use an account from Drasl or another compatible server."
+  },
   "app.account.analytics": {
     "message": "Analytics"
   },
@@ -302,6 +308,9 @@
   "app.appearance-settings.accent.apply": {
     "message": "Use it"
   },
+  "app.appearance-settings.accent.custom": {
+    "message": "Custom"
+  },
   "app.appearance-settings.accent.custom.brightness": {
     "message": "Brightness"
   },
@@ -316,6 +325,9 @@
   },
   "app.appearance-settings.accent.direction": {
     "message": "Direction"
+  },
+  "app.appearance-settings.accent.ember": {
+    "message": "Ember"
   },
   "app.appearance-settings.accent.gradient": {
     "message": "Gradient"
@@ -332,6 +344,15 @@
   "app.appearance-settings.accent.gradient-speed.title": {
     "message": "Pour speed"
   },
+  "app.appearance-settings.accent.lantern": {
+    "message": "Lantern"
+  },
+  "app.appearance-settings.accent.midnight": {
+    "message": "Midnight"
+  },
+  "app.appearance-settings.accent.nightshade": {
+    "message": "Nightshade"
+  },
   "app.appearance-settings.accent.pick": {
     "message": "Pick an accent colour"
   },
@@ -341,14 +362,29 @@
   "app.appearance-settings.accent.remove-stop": {
     "message": "Remove from the gradient"
   },
+  "app.appearance-settings.accent.rose": {
+    "message": "Rose"
+  },
+  "app.appearance-settings.accent.ruby": {
+    "message": "Ruby"
+  },
   "app.appearance-settings.accent.solid": {
     "message": "Colour"
+  },
+  "app.appearance-settings.accent.teal": {
+    "message": "Teal"
+  },
+  "app.appearance-settings.accent.theme": {
+    "message": "Theme"
   },
   "app.appearance-settings.accent.title": {
     "message": "Accent colour"
   },
   "app.appearance-settings.accent.use-colour": {
     "message": "Use {color}"
+  },
+  "app.appearance-settings.accent.verdant": {
+    "message": "Verdant"
   },
   "app.appearance-settings.compact-mode.description": {
     "message": "Display library instances in a compact row layout."
@@ -385,6 +421,9 @@
   },
   "app.appearance-settings.font.minecraft": {
     "message": "Minecraft"
+  },
+  "app.appearance-settings.font.montserrat": {
+    "message": "Montserrat"
   },
   "app.appearance-settings.font.system": {
     "message": "System"
@@ -641,8 +680,26 @@
   "app.browse.back-to-instance": {
     "message": "Back to instance"
   },
+  "app.browse.breadcrumb.hosting": {
+    "message": "Hosting"
+  },
   "app.browse.card-source.label": {
     "message": "Install from"
+  },
+  "app.browse.context.download-file": {
+    "message": "Download file…"
+  },
+  "app.browse.context.download-saved": {
+    "message": "File downloaded"
+  },
+  "app.browse.context.download-unavailable": {
+    "message": "No downloadable file was found for this project."
+  },
+  "app.browse.context.open-on-curseforge": {
+    "message": "Open on CurseForge"
+  },
+  "app.browse.context.save-to-collection": {
+    "message": "Save to collection"
   },
   "app.browse.curseforge.key.action": {
     "message": "Open CurseForge settings"
@@ -661,6 +718,12 @@
   },
   "app.browse.discover-skins": {
     "message": "Discover skins"
+  },
+  "app.browse.filters.hide": {
+    "message": "Hide filters"
+  },
+  "app.browse.filters.show": {
+    "message": "Show filters"
   },
   "app.browse.hide-added-servers": {
     "message": "Hide servers already added"
@@ -682,6 +745,9 @@
   },
   "app.browse.project-type.mods": {
     "message": "Mods"
+  },
+  "app.browse.project-type.plugins": {
+    "message": "Plugins"
   },
   "app.browse.project-type.resource-packs": {
     "message": "Resource Packs"
@@ -705,7 +771,34 @@
     "message": "Modrinth + CurseForge"
   },
   "app.browse.source.label": {
-    "message": "Where to browse"
+    "message": "Source"
+  },
+  "app.changelog.author": {
+    "message": "Author"
+  },
+  "app.changelog.installed": {
+    "message": "Installed"
+  },
+  "app.changelog.modrinth-note": {
+    "message": "Showing recent releases. The full Modrinth App changelog is available on their website."
+  },
+  "app.changelog.noctrinth-note": {
+    "message": "The full Noctrinth changelog is also available online."
+  },
+  "app.changelog.open-modrinth": {
+    "message": "Open Modrinth changelog"
+  },
+  "app.changelog.open-noctrinth": {
+    "message": "Open Noctrinth changelog"
+  },
+  "app.changelog.source.modrinth": {
+    "message": "Modrinth"
+  },
+  "app.changelog.source.noctrinth": {
+    "message": "Noctrinth"
+  },
+  "app.changelog.support": {
+    "message": "Support on Boosty"
   },
   "app.collection.create.created": {
     "message": "Collection created"
@@ -791,6 +884,12 @@
   "app.collection.save-button.sign-in": {
     "message": "Sign in to Modrinth to save projects."
   },
+  "app.collection.save-modal.header": {
+    "message": "Save to collection"
+  },
+  "app.collection.unavailable": {
+    "message": "This collection is unavailable. It may be private or deleted."
+  },
   "app.collection.visibility.listed": {
     "message": "Public"
   },
@@ -830,8 +929,11 @@
   "app.crash-modal.header": {
     "message": "{instance} crashed"
   },
+  "app.crash-modal.more-actions": {
+    "message": "More actions"
+  },
   "app.crash-modal.nothing-found": {
-    "message": "The launcher did not recognise the cause. The log has the details, and can be shared from there."
+    "message": "The launcher did not recognise the cause. Open the log for details."
   },
   "app.crash-modal.open-logs": {
     "message": "Open logs"
@@ -839,17 +941,47 @@
   "app.crash-modal.status": {
     "message": "Exit status: {status}"
   },
+  "app.crash.add-ipv4-arg": {
+    "message": "Add -Djava.net.preferIPv4Stack=true"
+  },
+  "app.crash.config-deleted": {
+    "message": "Config backed up (.broken.bak) — it will regenerate on launch"
+  },
   "app.crash.copied": {
+    "message": "Copied"
+  },
+  "app.crash.copied-line": {
     "message": "Copied"
   },
   "app.crash.copy-file": {
     "message": "Copy the file"
   },
+  "app.crash.copy-line": {
+    "message": "Copy line"
+  },
+  "app.crash.delete-config": {
+    "message": "Reset damaged config (keep backup)"
+  },
+  "app.crash.details": {
+    "message": "Details"
+  },
   "app.crash.disable-mod": {
     "message": "Disable {mod}"
   },
+  "app.crash.discrete-gpu-set": {
+    "message": "High-performance GPU enabled for Java"
+  },
   "app.crash.dismiss": {
     "message": "Dismiss"
+  },
+  "app.crash.duplicates-cleaned": {
+    "message": "Kept {file} and disabled older copies"
+  },
+  "app.crash.ferritecore-fixed": {
+    "message": "FerriteCore config updated"
+  },
+  "app.crash.fix-ferritecore": {
+    "message": "Enable populateNeighborTable"
   },
   "app.crash.found-in": {
     "message": "In {file}"
@@ -863,8 +995,20 @@
   "app.crash.header-note": {
     "message": "Worth knowing about this run"
   },
+  "app.crash.hide-details": {
+    "message": "Collapse"
+  },
   "app.crash.hide-evidence": {
     "message": "Hide the line"
+  },
+  "app.crash.install-missing-dependency": {
+    "message": "Download missing mod"
+  },
+  "app.crash.ipv4-arg-added": {
+    "message": "IPv4 JVM argument added"
+  },
+  "app.crash.keep-latest-duplicate": {
+    "message": "Keep latest & disable older copies"
   },
   "app.crash.memory-hint": {
     "message": "It had {current} GB for {mods} mods. {gb} GB is what a pack this size usually needs, and this computer has it to spare."
@@ -881,6 +1025,30 @@
   "app.crash.open-settings": {
     "message": "Open settings"
   },
+  "app.crash.other-causes": {
+    "message": "Other possible causes ({count})"
+  },
+  "app.crash.primary-cause": {
+    "message": "Most likely cause"
+  },
+  "app.crash.rule.al-lib-alc-cleanup.fix": {
+    "message": "Usually caused by too much or too little memory allocated to the game. Check your instance memory settings."
+  },
+  "app.crash.rule.al-lib-alc-cleanup.title": {
+    "message": "The JVM exited abnormally before audio could close"
+  },
+  "app.crash.rule.azurelib-addon-incompatible-found.fix": {
+    "message": "Bytecode scan found {referencing_mods} referencing {symbol}, which does not exist in your installed AzureLib version. Update or disable it."
+  },
+  "app.crash.rule.azurelib-addon-incompatible-found.title": {
+    "message": "Incompatible AzureLib mod detected: {referencing_mods}"
+  },
+  "app.crash.rule.azurelib-addon-incompatible.fix": {
+    "message": "Missing class {symbol}. Update the mod that depends on AzureLib or match the AzureLib version it expects."
+  },
+  "app.crash.rule.azurelib-addon-incompatible.title": {
+    "message": "An AzureLib addon does not match your AzureLib version"
+  },
   "app.crash.rule.broken-mod-file.fix": {
     "message": "It is not a readable archive — a download that was cut off. Disable it and download it again."
   },
@@ -892,6 +1060,12 @@
   },
   "app.crash.rule.chunk-unreadable.title": {
     "message": "Part of the world could not be read (chunk {chunk})"
+  },
+  "app.crash.rule.config-corrupted.fix": {
+    "message": "Reset this damaged config (a .broken.bak backup is kept) so the mod generates a clean default file."
+  },
+  "app.crash.rule.config-corrupted.title": {
+    "message": "{file} has invalid syntax and cannot be parsed"
   },
   "app.crash.rule.config-file-empty.fix": {
     "message": "The game went down while saving it. Delete it and the mod will write it again with defaults."
@@ -917,6 +1091,12 @@
   "app.crash.rule.connector-fabric-mod.title": {
     "message": "Sinytra Connector could not carry a Fabric mod ({exception})"
   },
+  "app.crash.rule.connector-incompatible-fabric-mod.fix": {
+    "message": "Remove {mod_name} and install its native Forge equivalent ({alternative}) instead."
+  },
+  "app.crash.rule.connector-incompatible-fabric-mod.title": {
+    "message": "{mod_name} (Fabric) cannot run on Forge through Sinytra Connector"
+  },
   "app.crash.rule.corrupted-archive.fix": {
     "message": "Repair the instance so the launcher fetches it again. A download that was interrupted leaves exactly this."
   },
@@ -925,6 +1105,18 @@
   },
   "app.crash.rule.crash-description.title": {
     "message": "The game described it as: {description}"
+  },
+  "app.crash.rule.create6-addon-incompatible-found.fix": {
+    "message": "Bytecode scan found {referencing_mods} referencing {symbol}, which does not exist in your installed Create version. Update or disable it."
+  },
+  "app.crash.rule.create6-addon-incompatible-found.title": {
+    "message": "Incompatible Create addon detected: {referencing_mods}"
+  },
+  "app.crash.rule.create6-addon-incompatible.fix": {
+    "message": "Missing class {symbol}. Create 6 broke compatibility with older Create 0.5 addons — update your Create addons or downgrade Create."
+  },
+  "app.crash.rule.create6-addon-incompatible.title": {
+    "message": "A Create addon does not match your Create version"
   },
   "app.crash.rule.datapack-blocked-world.fix": {
     "message": "A mod that adds recipes or world generation was removed or changed. Put it back, or open the world with \"safe mode\" to load it without the broken datapack."
@@ -949,6 +1141,30 @@
   },
   "app.crash.rule.duplicate-mods.title": {
     "message": "The same mod is installed more than once"
+  },
+  "app.crash.rule.epicfight-addon-incompatible-found.fix": {
+    "message": "Bytecode scan found {referencing_mods} referencing {symbol}, which does not exist in your installed Epic Fight version. Update or disable it."
+  },
+  "app.crash.rule.epicfight-addon-incompatible-found.title": {
+    "message": "Incompatible Epic Fight addon detected: {referencing_mods}"
+  },
+  "app.crash.rule.epicfight-addon-incompatible.fix": {
+    "message": "Missing class {symbol}. Update your Epic Fight addons to match the installed Epic Fight version."
+  },
+  "app.crash.rule.epicfight-addon-incompatible.title": {
+    "message": "An Epic Fight addon does not match your Epic Fight version"
+  },
+  "app.crash.rule.erroring-block-entity.fix": {
+    "message": "Location: {location}. Update or disable the mod that adds this block, or remove it from the world."
+  },
+  "app.crash.rule.erroring-block-entity.title": {
+    "message": "A block entity in the world caused the crash ({block})"
+  },
+  "app.crash.rule.erroring-entity.fix": {
+    "message": "Location: {location}. Update or disable the mod that adds this entity, or remove the entity from the world."
+  },
+  "app.crash.rule.erroring-entity.title": {
+    "message": "An entity in the world caused the crash ({entity})"
   },
   "app.crash.rule.exit-access-violation.fix": {
     "message": "Most often the graphics driver or an overlay. Update the driver, turn shaders and overlays off, and launch again."
@@ -1005,7 +1221,7 @@
     "message": "Two world-generation mods disagree about what comes first"
   },
   "app.crash.rule.ferritecore-neighbor-table.fix": {
-    "message": "Set replaceNeighborLookup to false in config/ferritecore-mixin.toml until the mod named in the line below is fixed."
+    "message": "Enable populateNeighborTable = true in config/ferritecore-mixin.toml until the mod named in the line below is fixed."
   },
   "app.crash.rule.ferritecore-neighbor-table.title": {
     "message": "A mod clashed with FerriteCore’s memory savings"
@@ -1022,6 +1238,12 @@
   "app.crash.rule.forge-missing-dependency.title": {
     "message": "{mod_id} needs {dependency}, which is missing"
   },
+  "app.crash.rule.geckolib-oculus-compat.fix": {
+    "message": "GeckoLib and Oculus already work together on Minecraft 1.20.1 and newer. Disable {mod_name}."
+  },
+  "app.crash.rule.geckolib-oculus-compat.title": {
+    "message": "{mod_name} is unnecessary on 1.20.1+ and can cause crashes"
+  },
   "app.crash.rule.gpu-driver-amd.title": {
     "message": "The AMD graphics driver crashed ({library})"
   },
@@ -1037,6 +1259,12 @@
   "app.crash.rule.gpu-driver.fix": {
     "message": "Update the graphics driver from the maker’s site rather than through Windows Update, and turn off shaders while testing."
   },
+  "app.crash.rule.groovy-mod-loader-ipv6.fix": {
+    "message": "Add -Djava.net.preferIPv4Stack=true to this instance’s Java arguments, or check your network connection."
+  },
+  "app.crash.rule.groovy-mod-loader-ipv6.title": {
+    "message": "Groovy Mod Loader could not download mappings over IPv6"
+  },
   "app.crash.rule.heap-too-large-to-start.fix": {
     "message": "Lower the allocation for this instance and launch again."
   },
@@ -1049,17 +1277,41 @@
   "app.crash.rule.install-incomplete.title": {
     "message": "The game or its loader is not fully installed"
   },
+  "app.crash.rule.integrated-gpu-in-use-discrete.fix": {
+    "message": "Windows handed Java the integrated graphics chip even though {discrete_gpu} is available. Switch Java to High Performance GPU and launch again."
+  },
+  "app.crash.rule.integrated-gpu-in-use-discrete.title": {
+    "message": "The game used {renderer} instead of {discrete_gpu}"
+  },
   "app.crash.rule.integrated-gpu-in-use.fix": {
     "message": "If this computer also has a separate graphics card, the game is using the slower one. The launcher can ask Windows to use the other."
   },
   "app.crash.rule.integrated-gpu-in-use.title": {
     "message": "The game is running on the built-in graphics chip ({renderer})"
   },
+  "app.crash.rule.intel-cpu-instability-microcode.fix": {
+    "message": "Intel 13th and 14th generation CPUs need BIOS microcode 0x129 or newer to prevent voltage instability crashes. Update your motherboard BIOS; changing mods will not fix this."
+  },
+  "app.crash.rule.intel-cpu-instability-microcode.title": {
+    "message": "This processor ({model}) is running vulnerable microcode ({microcode})"
+  },
   "app.crash.rule.intel-cpu-instability.fix": {
     "message": "Intel 13th and 14th generation desktop processors degrade and crash under load. Update the motherboard BIOS to one with Intel’s microcode fix; no change to mods helps if this is the cause."
   },
   "app.crash.rule.intel-cpu-instability.title": {
     "message": "This processor ({model}) is known to become unstable"
+  },
+  "app.crash.rule.irlandacore-backdoor.fix": {
+    "message": "Disable and remove {mod_name} immediately."
+  },
+  "app.crash.rule.irlandacore-backdoor.title": {
+    "message": "IrlandaCore ({mod_name}) is a known malicious mod"
+  },
+  "app.crash.rule.java-module-error-mods.fix": {
+    "message": "These mods both expose package {package}. Update them, or remove one of the conflicting mods."
+  },
+  "app.crash.rule.java-module-error-mods.title": {
+    "message": "Mods conflicted over the same library ({mods})"
   },
   "app.crash.rule.java-module-error.fix": {
     "message": "Java refuses to start when two files claim the same module. The detail below names it — find which mods carry it and keep the newer one."
@@ -1072,6 +1324,12 @@
   },
   "app.crash.rule.java-too-new.title": {
     "message": "This Java is newer than the game can use"
+  },
+  "app.crash.rule.java-too-old-mod.fix": {
+    "message": "Point this instance at a Java {needs} installation, or use a build of {owner_name} made for Java {has}."
+  },
+  "app.crash.rule.java-too-old-mod.title": {
+    "message": "{owner_name} needs Java {needs}, and the instance ran on Java {has}"
   },
   "app.crash.rule.java-too-old.fix": {
     "message": "Point this instance at a Java {needs} installation, or let it download one."
@@ -1090,6 +1348,12 @@
   },
   "app.crash.rule.jna-blocked.title": {
     "message": "A library could not unpack itself into the temporary folder"
+  },
+  "app.crash.rule.jvm-itself-failed-java17.fix": {
+    "message": "This specific Java 17 build has a known Hotspot crash bug. Update to a newer Java 17 release (17.0.10+) in the instance settings."
+  },
+  "app.crash.rule.jvm-itself-failed-java17.title": {
+    "message": "Java 17.0.7–17.0.9 crashed due to a known JVM bug"
   },
   "app.crash.rule.jvm-itself-failed.fix": {
     "message": "A crash inside Java itself is either failing hardware or a bug in that Java build. Test the memory first; if it is clean, install a different Java version for this instance."
@@ -1121,11 +1385,29 @@
   "app.crash.rule.loader-suggestion.title": {
     "message": "The mod loader worked out a fix itself"
   },
+  "app.crash.rule.mcda-mcdw-vs-clumps.fix": {
+    "message": "Update or remove Clumps or the MC Dungeons mod that failed to load."
+  },
+  "app.crash.rule.mcda-mcdw-vs-clumps.title": {
+    "message": "MC Dungeons Armors/Weapons conflicted with Clumps"
+  },
+  "app.crash.rule.medieval-origins-vs-forge-origins.fix": {
+    "message": "Use matching Forge builds of Origins and Medieval Origins, or remove one of them."
+  },
+  "app.crash.rule.medieval-origins-vs-forge-origins.title": {
+    "message": "Medieval Origins (Fabric) conflicted with Origins (Forge)"
+  },
   "app.crash.rule.missing-class-owner.fix": {
     "message": "It expected {symbol}, which the installed {owner_name} does not have. An addon has to match the version of the mod it extends: update both, or roll {owner_name} back to what the addon was made for."
   },
   "app.crash.rule.missing-class-owner.title": {
     "message": "A mod was built for a different version of {owner_name}"
+  },
+  "app.crash.rule.missing-class-referencing.fix": {
+    "message": "Bytecode analysis found {referencing_mods} referencing {symbol}. Install its missing dependency or disable it."
+  },
+  "app.crash.rule.missing-class-referencing.title": {
+    "message": "{referencing_mods} needs something that is not installed"
   },
   "app.crash.rule.missing-class.fix": {
     "message": "It looked for {symbol} and no installed mod has it. Install the mod it depends on, or remove the one that needs it."
@@ -1151,6 +1433,18 @@
   "app.crash.rule.missing-native-library.title": {
     "message": "A library the game loads from disk could not be loaded"
   },
+  "app.crash.rule.mixin-config-corrupted.fix": {
+    "message": "The mod jar carrying this mixin config is damaged or incompatible with this loader. Re-download or disable it."
+  },
+  "app.crash.rule.mixin-config-corrupted.title": {
+    "message": "A mod’s mixin config is missing or unreadable ({config})"
+  },
+  "app.crash.rule.mixin-failed-conflict.fix": {
+    "message": "Both mods modified the same part of the game ({config}). Update both, or disable one of them."
+  },
+  "app.crash.rule.mixin-failed-conflict.title": {
+    "message": "{mod_name} clashed with {conflict_name} while patching the game"
+  },
   "app.crash.rule.mixin-failed.fix": {
     "message": "The name in front of .mixins.json is the mod to update or remove first; when two mods patch the same thing, it is the pair that has to change."
   },
@@ -1168,6 +1462,12 @@
   },
   "app.crash.rule.mixin-invalid-injection.title": {
     "message": "Two mods changed the same part of the game"
+  },
+  "app.crash.rule.mixin-java-version.fix": {
+    "message": "Switch this instance to a newer Java version in its settings."
+  },
+  "app.crash.rule.mixin-java-version.title": {
+    "message": "A mod’s mixin requires {level}, which this Java cannot run"
   },
   "app.crash.rule.mod-for-other-version.fix": {
     "message": "It went looking for {symbol}, which this version does not have. Update the mod, or use the version of it built for this one."
@@ -1253,17 +1553,35 @@
   "app.crash.rule.out-of-memory-metaspace.title": {
     "message": "The game ran out of room for the code it was loading"
   },
+  "app.crash.rule.out-of-memory-system-pagefile.fix": {
+    "message": "Re-enable automatic page file management in Windows Virtual Memory settings, or lower the memory allocation for this instance."
+  },
+  "app.crash.rule.out-of-memory-system-pagefile.title": {
+    "message": "The machine ran out of memory and the Windows page file is disabled"
+  },
   "app.crash.rule.out-of-memory-system.fix": {
     "message": "Lower the memory this instance asks for, or close what else is running. Asking for more than the machine has is what stops it starting at all."
   },
   "app.crash.rule.out-of-memory-system.title": {
     "message": "The machine had no memory left to give"
   },
+  "app.crash.rule.outdated-forge-1-20-1.fix": {
+    "message": "Many modern 1.20.1 mods require Forge 47.3.0 or newer. Update the loader version in instance settings."
+  },
+  "app.crash.rule.outdated-forge-1-20-1.title": {
+    "message": "Forge/NeoForge {loader_version} on 1.20.1 is outdated"
+  },
   "app.crash.rule.resource-location-invalid.fix": {
     "message": "Minecraft only accepts lowercase Latin letters, digits and a few symbols in these names. The usual cause is the Windows account being named in another alphabet, which puts those letters in the path to everything. Move the launcher folder somewhere with a plain Latin path."
   },
   "app.crash.rule.resource-location-invalid.title": {
     "message": "A name the game cannot use got into a path"
+  },
+  "app.crash.rule.sandbox-forge-bootstrap.fix": {
+    "message": "If you trust this modpack, retry with the sandbox disabled for this instance to check whether it is the cause."
+  },
+  "app.crash.rule.sandbox-forge-bootstrap.title": {
+    "message": "Forge could not open a startup library in the sandbox"
   },
   "app.crash.rule.server-config-broken.fix": {
     "message": "It lives in that world’s serverconfig folder, not in config. Delete the file and open the world again — the mod writes a fresh one."
@@ -1276,6 +1594,12 @@
   },
   "app.crash.rule.server-thread-stuck.title": {
     "message": "The world stopped responding and was shut down"
+  },
+  "app.crash.rule.simple-clouds-shaders.fix": {
+    "message": "Remove Oculus/Iris to play with Simple Clouds and Distant Horizons, or remove Simple Clouds to keep shaders."
+  },
+  "app.crash.rule.simple-clouds-shaders.title": {
+    "message": "Simple Clouds cannot run with shaders and Distant Horizons"
   },
   "app.crash.rule.software-renderer.fix": {
     "message": "Windows is falling back to software rendering, which Minecraft cannot run on. Install the driver for your graphics card from its maker."
@@ -1307,6 +1631,30 @@
   "app.crash.rule.too-many-block-ids.title": {
     "message": "The pack ran out of ids for blocks or items"
   },
+  "app.crash.rule.version-1-21-0.fix": {
+    "message": "Most mods targeting 1.21 are built for 1.21.1 and crash on 1.21.0. Switch the instance to Minecraft 1.21.1."
+  },
+  "app.crash.rule.version-1-21-0.title": {
+    "message": "This instance uses Minecraft 1.21 instead of 1.21.1"
+  },
+  "app.crash.rule.watermedia-vlc-missing.fix": {
+    "message": "Install VLC media player for your OS and architecture, then launch again."
+  },
+  "app.crash.rule.watermedia-vlc-missing.title": {
+    "message": "WATERMeDIA could not find VLC for this system"
+  },
+  "app.crash.rule.win-event-faulting-module.fix": {
+    "message": "If this library belongs to an overlay or recorder (RivaTuner, MSI Afterburner, Discord, OBS, Nahimic), disable the overlay; otherwise update the driver or software that owns it."
+  },
+  "app.crash.rule.win-event-faulting-module.title": {
+    "message": "Windows reported a native crash in {library}"
+  },
+  "app.crash.rule.win-event-physx.fix": {
+    "message": "Update Physics Mod or switch its physics backend / disable it if the crash keeps happening."
+  },
+  "app.crash.rule.win-event-physx.title": {
+    "message": "Physics Mod’s native PhysX library crashed ({library})"
+  },
   "app.crash.rule.wrong-jdk-apple-silicon.fix": {
     "message": "An Apple Silicon Mac running an Intel Java, or the reverse. Let the launcher install Java for this instance rather than using one already on the system."
   },
@@ -1315,6 +1663,15 @@
   },
   "app.crash.set-memory": {
     "message": "Give it {gb} GB"
+  },
+  "app.crash.severity.critical": {
+    "message": "Critical"
+  },
+  "app.crash.severity.note": {
+    "message": "Note"
+  },
+  "app.crash.severity.warning": {
+    "message": "Warning"
   },
   "app.crash.show-evidence": {
     "message": "Show the line"
@@ -1327,6 +1684,9 @@
   },
   "app.crash.use-ai": {
     "message": "Use AI"
+  },
+  "app.crash.use-discrete-gpu": {
+    "message": "Use {gpu}"
   },
   "app.creator.analytics.downloads": {
     "message": "Downloads"
@@ -1820,6 +2180,9 @@
   "app.curseforge.pending.all-done": {
     "message": "Everything is installed"
   },
+  "app.curseforge.pending.delete-from-downloads": {
+    "message": "Delete files from Downloads after installing"
+  },
   "app.curseforge.pending.description": {
     "message": "{count, plural, one {This file's author doesn't} other {These files' authors don't}} let launchers download {count, plural, one {it} other {them}}. Download {count, plural, one {it} other {each one}} from CurseForge and it will be picked up from your Downloads folder automatically."
   },
@@ -1835,11 +2198,17 @@
   "app.curseforge.pending.open-all": {
     "message": "Open download pages"
   },
+  "app.curseforge.pending.open-batch": {
+    "message": "Open next {count}"
+  },
   "app.curseforge.pending.open-downloads": {
     "message": "Open Downloads folder"
   },
   "app.curseforge.pending.open-page": {
     "message": "Download"
+  },
+  "app.curseforge.pending.progress": {
+    "message": "{installed} / {total} installed"
   },
   "app.curseforge.pending.skip": {
     "message": "Do without it"
@@ -1870,6 +2239,60 @@
   },
   "app.debug-export.preparing": {
     "message": "Preparing files…"
+  },
+  "app.dependency-graph.action": {
+    "message": "Dependency graph"
+  },
+  "app.dependency-graph.center-view": {
+    "message": "Center view"
+  },
+  "app.dependency-graph.depth": {
+    "message": "Depth"
+  },
+  "app.dependency-graph.embedded": {
+    "message": "Embedded"
+  },
+  "app.dependency-graph.incompatible": {
+    "message": "Incompatible"
+  },
+  "app.dependency-graph.load-error": {
+    "message": "Could not load versions."
+  },
+  "app.dependency-graph.loading": {
+    "message": "Loading"
+  },
+  "app.dependency-graph.no-dependencies": {
+    "message": "This version lists no dependencies."
+  },
+  "app.dependency-graph.optional": {
+    "message": "Optional"
+  },
+  "app.dependency-graph.required": {
+    "message": "Required"
+  },
+  "app.dependency-graph.reset": {
+    "message": "Reset"
+  },
+  "app.dependency-graph.search": {
+    "message": "Search dependencies"
+  },
+  "app.dependency-graph.title": {
+    "message": "Dependency graph"
+  },
+  "app.discord-invite.body": {
+    "message": "Update news, help with crashes, and chat with other players. If you change your mind later, the link is in Settings under Plugins."
+  },
+  "app.discord-invite.close": {
+    "message": "Close"
+  },
+  "app.discord-invite.decline": {
+    "message": "No thanks"
+  },
+  "app.discord-invite.join": {
+    "message": "Join Discord"
+  },
+  "app.discord-invite.title": {
+    "message": "Join our Discord server"
   },
   "app.download-manager.active": {
     "message": "Active"
@@ -1924,6 +2347,12 @@
   },
   "app.download-manager.no-tasks": {
     "message": "No tasks"
+  },
+  "app.download-manager.open-in-folder-label": {
+    "message": "Open in folder: {title}"
+  },
+  "app.download-manager.open-instance-label": {
+    "message": "Open instance: {title}"
   },
   "app.download-manager.pause": {
     "message": "Pause installation"
@@ -2141,6 +2570,9 @@
   "app.features-settings.show-jump-in.title": {
     "message": "Show Jump in section"
   },
+  "app.features-settings.show-quickplay-tab.title": {
+    "message": "Show Quickplay tab in instances"
+  },
   "app.features-settings.show-screenshots-tab.title": {
     "message": "Show Screenshots tab in instances"
   },
@@ -2170,6 +2602,12 @@
   },
   "app.features.browse.page-size.title": {
     "message": "Results on a page"
+  },
+  "app.features.browse.screenshot-previews.description": {
+    "message": "Each card shows how the project looks: the first gallery screenshot in a Minecraft-style frame. No screenshots — the frame keeps the icon colours; nothing in the gallery — the first picture from the description is used. Off by default."
+  },
+  "app.features.browse.screenshot-previews.title": {
+    "message": "Screenshot previews"
   },
   "app.features.browse.scroll-pages.description": {
     "message": "The result list has no pages at all: one long scroll that keeps loading as you go down. Turned off, the usual numbered pages are back."
@@ -2203,6 +2641,234 @@
   },
   "app.file-download.waiting": {
     "message": "Waiting for the server…"
+  },
+  "app.guides.account.ely.body": {
+    "message": "A free alternative account system. It keeps your skin and works on servers that support Ely.by."
+  },
+  "app.guides.account.ely.title": {
+    "message": "Ely.by (free account with skins)"
+  },
+  "app.guides.account.microsoft.body": {
+    "message": "Use this if you bought Minecraft. Signing in opens your browser on Microsoft.com, then your profile shows up in the launcher with access to all licensed servers and skins."
+  },
+  "app.guides.account.microsoft.title": {
+    "message": "Microsoft (official license)"
+  },
+  "app.guides.account.offline.body": {
+    "message": "No registration or password needed. Use it for singleplayer, LAN, or non-licensed (offline-mode) servers. Official licensed servers will not let offline accounts join."
+  },
+  "app.guides.account.offline.title": {
+    "message": "Offline mode (nickname only)"
+  },
+  "app.guides.account.yggdrasil.body": {
+    "message": "Use an account from Drasl or another compatible server. Pick Drasl or enter the server address, then sign in with that server’s account."
+  },
+  "app.guides.account.yggdrasil.title": {
+    "message": "Drasl and other Yggdrasil servers"
+  },
+  "app.guides.cheatsheet.datapack.desc": {
+    "message": "Changes world generation or rules for a specific world. Stored inside saves/<world>/datapacks."
+  },
+  "app.guides.cheatsheet.datapack.name": {
+    "message": "Data pack"
+  },
+  "app.guides.cheatsheet.mod.desc": {
+    "message": "Adds gameplay or boosts FPS. Needs a loader (Fabric, NeoForge, or Forge) and goes into the instance Content tab."
+  },
+  "app.guides.cheatsheet.mod.name": {
+    "message": "Mod"
+  },
+  "app.guides.cheatsheet.modpack.desc": {
+    "message": "A ready-to-play instance with a game version, loader, and mods. Appears as its own card in the library."
+  },
+  "app.guides.cheatsheet.modpack.name": {
+    "message": "Modpack"
+  },
+  "app.guides.cheatsheet.resourcepack.desc": {
+    "message": "Changes textures and sounds, no loader required. Enable it inside Minecraft Options."
+  },
+  "app.guides.cheatsheet.resourcepack.name": {
+    "message": "Resource pack"
+  },
+  "app.guides.cheatsheet.shader.desc": {
+    "message": "Changes lighting, shadows, and water. Needs a shader mod like Iris or Oculus, enabled in Video Settings."
+  },
+  "app.guides.cheatsheet.shader.name": {
+    "message": "Shader"
+  },
+  "app.guides.cheatsheet.subtitle": {
+    "message": "Modpacks, mods, resource packs, shaders, and data packs explained."
+  },
+  "app.guides.cheatsheet.title": {
+    "message": "What am I installing?"
+  },
+  "app.guides.checklist.open-guides": {
+    "message": "Open guides"
+  },
+  "app.guides.create.loader.body": {
+    "message": "Leave this unselected for plain Vanilla Minecraft. Pick Fabric for modern versions and FPS mods, or NeoForge / Forge for large tech and magic mods."
+  },
+  "app.guides.create.loader.title": {
+    "message": "Mod loader"
+  },
+  "app.guides.create.name.body": {
+    "message": "Give your instance a clear name so you can tell it apart in the library, like \"Vanilla 1.21\" or \"Mods with friends\". If left empty, Noctrinth picks one automatically."
+  },
+  "app.guides.create.name.title": {
+    "message": "Instance name"
+  },
+  "app.guides.create.version.body": {
+    "message": "Pick the Minecraft release you want to play. If you plan to join a server or use specific mods, choose the exact version they support."
+  },
+  "app.guides.create.version.title": {
+    "message": "Minecraft version"
+  },
+  "app.guides.demo.content": {
+    "message": "This example shows where installed mods appear. In your own instance, you can add, update, disable, or remove mods in the Content tab."
+  },
+  "app.guides.demo.folder": {
+    "message": "In your own instance, use the three-dot menu and choose Open folder. Back up the saves folder before updating a modpack."
+  },
+  "app.guides.demo.label": {
+    "message": "Example instance"
+  },
+  "app.guides.hub.discord": {
+    "message": "Noctrinth on Discord"
+  },
+  "app.guides.hub.header": {
+    "message": "Guides"
+  },
+  "app.guides.hub.instance-explainer.body": {
+    "message": "An instance in your library works like a separate Minecraft install with its own version, mods, and worlds. Even plain Minecraft without mods runs as an instance."
+  },
+  "app.guides.hub.routes-heading": {
+    "message": "Specific topics"
+  },
+  "app.guides.nav.tooltip": {
+    "message": "Guides"
+  },
+  "app.guides.overlay.all-guides": {
+    "message": "All guides"
+  },
+  "app.guides.overlay.back": {
+    "message": "Back"
+  },
+  "app.guides.overlay.close": {
+    "message": "Close guide"
+  },
+  "app.guides.overlay.finish": {
+    "message": "Done"
+  },
+  "app.guides.overlay.next": {
+    "message": "Next"
+  },
+  "app.guides.overlay.step-counter": {
+    "message": "{current, number} / {total, number}"
+  },
+  "app.guides.tour.after-launch.desc": {
+    "message": "Shaders, RAM allocation, world backups, and crash logs."
+  },
+  "app.guides.tour.after-launch.s1.body": {
+    "message": "In Discover you can switch to Resource Packs, Shaders, Data Packs, and Servers. Shaders need a mod like Iris (on Fabric) or Oculus (on Forge) and are turned on in Minecraft Video Settings."
+  },
+  "app.guides.tour.after-launch.s1.title": {
+    "message": "Resource packs, shaders, and servers"
+  },
+  "app.guides.tour.after-launch.s2.body": {
+    "message": "Default RAM lives in Settings under Java and memory, and you can override it per instance. Usually 2 to 4 GB is enough for Vanilla, 4 to 6 GB for medium packs, and 6 to 8 GB for heavy ones. Leave memory for Windows too."
+  },
+  "app.guides.tour.after-launch.s2.title": {
+    "message": "Memory (RAM)"
+  },
+  "app.guides.tour.after-launch.s3.body": {
+    "message": "Open the three-dots menu here and click \"Open folder\" (or switch to the Files tab). Worlds live in \"saves\", screenshots in \"screenshots\". Copy the \"saves\" folder before updating a modpack."
+  },
+  "app.guides.tour.after-launch.s3.title": {
+    "message": "Worlds folder and backups"
+  },
+  "app.guides.tour.after-launch.s4.body": {
+    "message": "Every instance has a Logs tab. If the game crashes, Noctrinth reads the log, points out the likely cause, and lets you copy or share it."
+  },
+  "app.guides.tour.after-launch.s4.title": {
+    "message": "Logs and crash diagnosis"
+  },
+  "app.guides.tour.after-launch.title": {
+    "message": "What comes up after the first launch?"
+  },
+  "app.guides.tour.first-mod.desc": {
+    "message": "Find compatible mods, manage them in Content, or add .jar files."
+  },
+  "app.guides.tour.first-mod.s2.body": {
+    "message": "You can browse Mods here, or open your instance and click \"Add content\" inside the Content tab so only matching versions appear."
+  },
+  "app.guides.tour.first-mod.s2.title": {
+    "message": "Find compatible mods"
+  },
+  "app.guides.tour.first-mod.s3.body": {
+    "message": "A Fabric mod will not run on Forge, and a 1.20.1 mod will not run on 1.21.4. Noctrinth checks compatibility and pulls required library mods automatically."
+  },
+  "app.guides.tour.first-mod.s3.title": {
+    "message": "Match version and loader"
+  },
+  "app.guides.tour.first-mod.s4.body": {
+    "message": "Inside your instance Content tab you can toggle mods off, update them, delete them, or drop your own .jar files straight into the mods folder."
+  },
+  "app.guides.tour.first-mod.s4.title": {
+    "message": "Manage mods or add .jar files"
+  },
+  "app.guides.tour.first-mod.title": {
+    "message": "Install your own mods"
+  },
+  "app.guides.tour.first-screen.desc": {
+    "message": "Account login (Microsoft, Ely.by, Yggdrasil, offline) and creating an instance field by field."
+  },
+  "app.guides.tour.first-screen.s1.body": {
+    "message": "Click here whenever you want to add or switch your Minecraft account. On the next steps we will open the account menu and look at each option."
+  },
+  "app.guides.tour.first-screen.s1.title": {
+    "message": "Start by adding a Minecraft account"
+  },
+  "app.guides.tour.first-screen.s2.body": {
+    "message": "This is for the Modrinth service, not for launching Minecraft. You can skip it unless you want friends, collections, settings sync, or shared instances."
+  },
+  "app.guides.tour.first-screen.s2.title": {
+    "message": "Modrinth account (optional)"
+  },
+  "app.guides.tour.first-screen.title": {
+    "message": "I opened the launcher. What next?"
+  },
+  "app.guides.tour.modpack.desc": {
+    "message": "Find a modpack on Modrinth, CurseForge, or FTB and install it."
+  },
+  "app.guides.tour.modpack.s1.body": {
+    "message": "A modpack already includes a matching Minecraft version, loader, mods, and configs. You do not have to configure anything by hand."
+  },
+  "app.guides.tour.modpack.s1.title": {
+    "message": "Modpack catalog"
+  },
+  "app.guides.tour.modpack.s2.body": {
+    "message": "Use this dropdown to switch between Modrinth, CurseForge, and FTB catalogs."
+  },
+  "app.guides.tour.modpack.s2.title": {
+    "message": "Pick Modrinth, CurseForge, or FTB"
+  },
+  "app.guides.tour.modpack.s3.body": {
+    "message": "Use the sidebar filters to narrow down by Minecraft version or genre. Note that the Minecraft version (like 1.21.1) and the modpack version (like 2.4) are separate numbers."
+  },
+  "app.guides.tour.modpack.s3.title": {
+    "message": "Filter by Minecraft version"
+  },
+  "app.guides.tour.modpack.s4.body": {
+    "message": "Click Install on any pack. Once the download finishes, switch back to Home and press Play."
+  },
+  "app.guides.tour.modpack.s4.title": {
+    "message": "Install and play from Home"
+  },
+  "app.guides.tour.modpack.title": {
+    "message": "Play a ready-made modpack"
+  },
+  "app.guides.welcome.open-guides": {
+    "message": "How does this work?"
   },
   "app.home.jump-back-in.actions.label": {
     "message": "Instance actions"
@@ -2477,6 +3143,24 @@
   "app.instance.content.managed-content.shared-header": {
     "message": "Shared content"
   },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Duplicate"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Duplicate"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Customize"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Randomize"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Upload"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Name"
+  },
   "app.instance.info.fps.live": {
     "message": "Сейчас"
   },
@@ -2532,7 +3216,7 @@
     "message": "\"{name}\" was added"
   },
   "app.instance.mods.projects-were-added": {
-    "message": "{count} projects were added"
+    "message": "{count, plural, one {# project was added} other {# projects were added}}"
   },
   "app.instance.mods.share-text": {
     "message": "Check out the projects I'm using in my modpack!"
@@ -2596,6 +3280,15 @@
   },
   "app.instance.notes.tasks": {
     "message": "Задачи"
+  },
+  "app.instance.server.offline.description": {
+    "message": "This server is currently offline. You can still launch Minecraft, but you may not be able to connect."
+  },
+  "app.instance.server.offline.launch-anyway": {
+    "message": "Launch anyway"
+  },
+  "app.instance.server.offline.title": {
+    "message": "Server is offline"
   },
   "app.instance.server.status.unknown": {
     "message": "Status unknown"
@@ -2735,6 +3428,9 @@
   "app.instance.tab.notes": {
     "message": "Notes"
   },
+  "app.instance.tab.quickplay": {
+    "message": "Quickplay"
+  },
   "app.instance.tab.screenshots": {
     "message": "Screenshots"
   },
@@ -2774,11 +3470,17 @@
   "app.instance.worlds.filter-vanilla": {
     "message": "Vanilla"
   },
+  "app.instance.worlds.no-servers-description": {
+    "message": "Add a server by its address or browse servers to get started."
+  },
+  "app.instance.worlds.no-servers-heading": {
+    "message": "No servers added"
+  },
   "app.instance.worlds.no-worlds-description": {
-    "message": "Add a server or browse to get started"
+    "message": "Singleplayer worlds you create in this instance will appear here."
   },
   "app.instance.worlds.no-worlds-heading": {
-    "message": "No servers or worlds added"
+    "message": "No worlds yet"
   },
   "app.instance.worlds.refreshing": {
     "message": "Refreshing..."
@@ -2807,8 +3509,23 @@
   "app.instance.worlds.remove-server-modal.warning-header": {
     "message": "Removing {name}"
   },
+  "app.instance.worlds.search-servers-label": {
+    "message": "Search servers"
+  },
+  "app.instance.worlds.search-servers-placeholder": {
+    "message": "Search {count, number} servers..."
+  },
+  "app.instance.worlds.search-worlds-label": {
+    "message": "Search worlds"
+  },
   "app.instance.worlds.search-worlds-placeholder": {
-    "message": "Search {count} worlds..."
+    "message": "Search {count, number} worlds..."
+  },
+  "app.instance.worlds.tab.worlds": {
+    "message": "Worlds"
+  },
+  "app.instance.worlds.tabs-label": {
+    "message": "Quickplay types"
   },
   "app.java-detection.cancel": {
     "message": "Cancel"
@@ -3080,6 +3797,27 @@
   "app.library.context-menu.create-instance": {
     "message": "New instance"
   },
+  "app.library.drag.already-in-group": {
+    "message": "Already in this group"
+  },
+  "app.library.drag.duplicate-into-group": {
+    "message": "{count, plural, one {Duplicate into group} other {Duplicate # instances to group}}"
+  },
+  "app.library.drag.duplicate-to-group": {
+    "message": "Duplicate to group"
+  },
+  "app.library.empty.available.description": {
+    "message": "Any shared instances that aren't installed on this device will appear here."
+  },
+  "app.library.empty.available.heading": {
+    "message": "No shared instances available"
+  },
+  "app.library.empty.description": {
+    "message": "Create an instance to start playing."
+  },
+  "app.library.empty.heading": {
+    "message": "No instances yet"
+  },
   "app.library.filter.add": {
     "message": "Add filter"
   },
@@ -3106,6 +3844,24 @@
   },
   "app.library.filter.loader": {
     "message": "Loader"
+  },
+  "app.library.filter.owner": {
+    "message": "Owner"
+  },
+  "app.library.filter.owner.me": {
+    "message": "You"
+  },
+  "app.library.filter.owner.others": {
+    "message": "Others"
+  },
+  "app.library.filter.sharing": {
+    "message": "Sharing"
+  },
+  "app.library.filter.sharing.not-shared": {
+    "message": "Not shared"
+  },
+  "app.library.filter.sharing.shared": {
+    "message": "Shared"
   },
   "app.library.group-by.custom-group": {
     "message": "Custom group"
@@ -3161,6 +3917,9 @@
   "app.library.group.instance.add": {
     "message": "Add"
   },
+  "app.library.group.instance.add-with-name": {
+    "message": "Add {name}"
+  },
   "app.library.group.instance.added": {
     "message": "Added"
   },
@@ -3178,6 +3937,9 @@
   },
   "app.library.group.instances-modal.title": {
     "message": "Add instances to \"{groupName}\""
+  },
+  "app.library.group.instances-modal.title-ungrouped": {
+    "message": "Add instances to \"Ungrouped\""
   },
   "app.library.group.move-down": {
     "message": "Move group down"
@@ -3240,7 +4002,7 @@
     "message": "Delete"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Duplicate instance"
+    "message": "Duplicate"
   },
   "app.library.instance.action.hide-from-library": {
     "message": "Hide from library"
@@ -3262,6 +4024,9 @@
   },
   "app.library.instance.action.remove-from-group": {
     "message": "Remove from group"
+  },
+  "app.library.instance.action.settings": {
+    "message": "Settings"
   },
   "app.library.instance.action.show-in-library": {
     "message": "Show in library"
@@ -3308,6 +4073,9 @@
   "app.library.instance.open-with-name": {
     "message": "Open {name}"
   },
+  "app.library.instance.pending-install": {
+    "message": "Pending install"
+  },
   "app.library.instance.play": {
     "message": "Play"
   },
@@ -3343,6 +4111,9 @@
   },
   "app.library.search.hint": {
     "message": "↑↓ to pick · Tab to insert · terms combine, and - flips one around"
+  },
+  "app.library.search.label": {
+    "message": "Search instances"
   },
   "app.library.search.no-results.title": {
     "message": "No instances match your search."
@@ -3434,6 +4205,12 @@
   "app.library.sort.name": {
     "message": "Name"
   },
+  "app.library.tabs.cloud": {
+    "message": "Cloud"
+  },
+  "app.library.tabs.label": {
+    "message": "Library sections"
+  },
   "app.library.title": {
     "message": "Library"
   },
@@ -3444,7 +4221,7 @@
     "message": "Unpublishing and leaving shared instances"
   },
   "app.library.unpublish-and-leave-shared-instances.modal.header": {
-    "message": "Unpublish and leave {count} shared instances"
+    "message": "{count, plural, one {Unpublish and leave # shared instance} other {Unpublish and leave # shared instances}}"
   },
   "app.library.unpublish-shared-instance.modal.admonition-body": {
     "message": "{count, plural, one {This deletes the shared instance from Modrinth's servers. People using it in the Modrinth App will stop receiving updates, and it will be removed from your library.} other {This deletes these shared instances from Modrinth's servers. People using them in the Modrinth App will stop receiving updates, and they will be removed from your library.}}"
@@ -3743,6 +4520,9 @@
   "app.modal.install-to-play.header": {
     "message": "Install to play"
   },
+  "app.modal.install-to-play.install-and-review-next": {
+    "message": "Install & review next"
+  },
   "app.modal.install-to-play.install-anyway": {
     "message": "Install anyway"
   },
@@ -3763,6 +4543,9 @@
   },
   "app.modal.install-to-play.owner-install-note": {
     "message": "This downloads the latest version you pushed. Changes on other installations that you haven't pushed won't be included."
+  },
+  "app.modal.install-to-play.queue-header": {
+    "message": "Install to play ({current} of {total})"
   },
   "app.modal.install-to-play.report-description": {
     "message": "Use this form to report instances that may violate our <rules-link>Rules</rules-link> or <terms-link>Terms of Use</terms-link>."
@@ -3802,6 +4585,9 @@
   },
   "app.modal.install-to-play.shared-instance-unknown-files-description": {
     "message": "This shared instance contains files that aren’t published on Modrinth. We strongly recommend only installing files from sources you trust."
+  },
+  "app.modal.install-to-play.skip-button": {
+    "message": "Skip"
   },
   "app.modal.install-to-play.unavailable-description": {
     "message": "The modpack version this server uses can't be downloaded right now. It may be unpublished or under review. Try again later, or contact the server owner."
@@ -3953,6 +4739,27 @@
   "app.notifications.error.mark-read": {
     "message": "Error marking notification as read"
   },
+  "app.notifications.indicator.accept-invite": {
+    "message": "Accept invite"
+  },
+  "app.notifications.indicator.decline-invite": {
+    "message": "Decline invite"
+  },
+  "app.notifications.indicator.label": {
+    "message": "Notifications"
+  },
+  "app.notifications.indicator.more-versions": {
+    "message": "{version} (+{count} more)"
+  },
+  "app.notifications.indicator.no-unread": {
+    "message": "No unread notifications"
+  },
+  "app.notifications.indicator.project-updated": {
+    "message": "{title} has been updated"
+  },
+  "app.notifications.indicator.refresh": {
+    "message": "Refresh notifications"
+  },
   "app.notifications.invited-to-join": {
     "message": "has invited you to join <target>{name}</target>."
   },
@@ -3980,8 +4787,20 @@
   "app.notifications.version-for": {
     "message": "for"
   },
+  "app.organization.badge": {
+    "message": "Organization"
+  },
+  "app.organization.copy-id": {
+    "message": "Copy ID"
+  },
   "app.organization.downloads-count": {
     "message": "{count, plural, one {download} other {downloads}}"
+  },
+  "app.organization.downloads.count": {
+    "message": "{count} downloads"
+  },
+  "app.organization.id-copied": {
+    "message": "Organization ID copied to clipboard."
   },
   "app.organization.label": {
     "message": "Organization"
@@ -3995,13 +4814,31 @@
   "app.organization.members-count": {
     "message": "{count, plural, one {member} other {members}}"
   },
+  "app.organization.members.count": {
+    "message": "{count, plural, one {# member} other {# members}}"
+  },
+  "app.organization.members.heading": {
+    "message": "Members"
+  },
+  "app.organization.more-options": {
+    "message": "More options"
+  },
   "app.organization.no-projects": {
     "message": "This organization has no projects yet"
   },
   "app.organization.not-found": {
     "message": "Organization not found"
   },
+  "app.organization.not-found.description": {
+    "message": "The requested organization could not be loaded."
+  },
+  "app.organization.not-found.title": {
+    "message": "Organization not found"
+  },
   "app.organization.open-on-modrinth": {
+    "message": "Open on Modrinth"
+  },
+  "app.organization.open-website": {
     "message": "Open on Modrinth"
   },
   "app.organization.owner": {
@@ -4010,11 +4847,20 @@
   "app.organization.projects-count": {
     "message": "{count, plural, one {project} other {projects}}"
   },
+  "app.organization.projects.count": {
+    "message": "{count, plural, one {# project} other {# projects}}"
+  },
+  "app.organization.projects.empty": {
+    "message": "This organization has no projects in this category."
+  },
   "app.plugins.action.browse-catalog": {
     "message": "Browse catalog"
   },
   "app.plugins.action.docs": {
     "message": "Docs"
+  },
+  "app.plugins.action.homepage": {
+    "message": "Plugin website"
   },
   "app.plugins.action.install": {
     "message": "Install"
@@ -4024,6 +4870,9 @@
   },
   "app.plugins.action.logs": {
     "message": "Plugin logs"
+  },
+  "app.plugins.action.more": {
+    "message": "More actions"
   },
   "app.plugins.action.open-folder": {
     "message": "Open folder"
@@ -4079,6 +4928,54 @@
   "app.plugins.empty.installed.heading": {
     "message": "No plugins installed"
   },
+  "app.plugins.folders.add-readonly": {
+    "message": "Add read-only folder"
+  },
+  "app.plugins.folders.add-readwrite": {
+    "message": "Add folder"
+  },
+  "app.plugins.folders.badge-readonly": {
+    "message": "Read-only"
+  },
+  "app.plugins.folders.badge-readwrite": {
+    "message": "Read & write"
+  },
+  "app.plugins.folders.empty": {
+    "message": "No folders granted yet. Choose a folder to let this plugin access it."
+  },
+  "app.plugins.folders.revoke": {
+    "message": "Revoke"
+  },
+  "app.plugins.folders.title": {
+    "message": "Granted folders"
+  },
+  "app.plugins.full-access.approved": {
+    "message": "Approved for v{version} ({sha})"
+  },
+  "app.plugins.full-access.confirm-button": {
+    "message": "Allow full access"
+  },
+  "app.plugins.full-access.confirm-desc": {
+    "message": "\"{name}\" v{version} (SHA-256: {sha}) will be allowed to launch an external program with your OS user permissions. Approval applies only to this exact release and is revoked on update."
+  },
+  "app.plugins.full-access.confirm-title": {
+    "message": "Allow full access for \"{name}\"?"
+  },
+  "app.plugins.full-access.inactive": {
+    "message": "Allows this plugin to run an external program with your user permissions. Approval is pinned to this exact release."
+  },
+  "app.plugins.full-access.reapproval": {
+    "message": "This plugin was updated to v{version}. Re-approve full access to allow its external program to run."
+  },
+  "app.plugins.full-access.title": {
+    "message": "Full access mode"
+  },
+  "app.plugins.install.review": {
+    "message": "Review {name} v{version}"
+  },
+  "app.plugins.install.review-file": {
+    "message": "Archive: {file}"
+  },
   "app.plugins.logs.clear": {
     "message": "Clear"
   },
@@ -4100,8 +4997,26 @@
   "app.plugins.permissions.events": {
     "message": "Events: {events}"
   },
+  "app.plugins.permissions.files": {
+    "message": "Files: {perms}"
+  },
+  "app.plugins.permissions.full-access": {
+    "message": "Full access"
+  },
   "app.plugins.permissions.instances": {
     "message": "Instances: {perms}"
+  },
+  "app.plugins.permissions.none": {
+    "message": "No additional permissions requested."
+  },
+  "app.plugins.permissions.scope": {
+    "message": "This report covers the plugin manifest only."
+  },
+  "app.plugins.permissions.theme-css": {
+    "message": "Can apply CSS to the launcher interface"
+  },
+  "app.plugins.permissions.title": {
+    "message": "Permissions"
   },
   "app.plugins.permissions.ui": {
     "message": "UI: {perms}"
@@ -4135,6 +5050,9 @@
   },
   "app.plugins.safe-mode.hint": {
     "message": "Safe Mode: press Ctrl+Shift+Alt+P anytime (or launch with --safe-mode) to disable all plugins and Quick CSS if something breaks the UI."
+  },
+  "app.plugins.safe-mode.title": {
+    "message": "Safe Mode"
   },
   "app.plugins.settings": {
     "message": "Plugin settings"
@@ -4201,6 +5119,147 @@
   },
   "app.project.copy-link.copied": {
     "message": "Link copied to clipboard"
+  },
+  "app.project.extras.dependencies.collapse": {
+    "message": "Collapse dependencies"
+  },
+  "app.project.extras.dependencies.expand": {
+    "message": "Expand dependencies"
+  },
+  "app.project.extras.dependencies.load-error": {
+    "message": "Failed to load dependencies"
+  },
+  "app.project.extras.dependencies.none": {
+    "message": "No dependencies"
+  },
+  "app.project.extras.dependencies.open-explorer": {
+    "message": "Open dependency graph"
+  },
+  "app.project.extras.dependencies.title": {
+    "message": "Dependencies"
+  },
+  "app.project.extras.discord.load-error": {
+    "message": "Failed to load Discord data"
+  },
+  "app.project.extras.discord.members": {
+    "message": "{count, plural, one {# member} other {# members}}"
+  },
+  "app.project.extras.discord.online": {
+    "message": "{count} online"
+  },
+  "app.project.extras.discord.partnered": {
+    "message": "Partnered"
+  },
+  "app.project.extras.loading": {
+    "message": "Loading"
+  },
+  "app.project.extras.modgrade.cannot-check": {
+    "message": "{count, plural, one {# file} other {# files}} can't be downloaded for checks"
+  },
+  "app.project.extras.modgrade.checked": {
+    "message": "{checked} of {total, plural, one {# latest file} other {# latest files}} checked"
+  },
+  "app.project.extras.modgrade.last-checked": {
+    "message": "Last checked {time}"
+  },
+  "app.project.extras.modgrade.load-error": {
+    "message": "Failed to load Modgrade data"
+  },
+  "app.project.extras.modgrade.malware": {
+    "message": "Malware found"
+  },
+  "app.project.extras.modgrade.malware-elsewhere": {
+    "message": "Malware found on another platform only"
+  },
+  "app.project.extras.modgrade.not-checked": {
+    "message": "Not checked yet"
+  },
+  "app.project.extras.modgrade.partly-checked": {
+    "message": "Partly checked"
+  },
+  "app.project.extras.modgrade.passed": {
+    "message": "No issues found"
+  },
+  "app.project.extras.modgrade.possible-malware": {
+    "message": "Possible malware in an included project"
+  },
+  "app.project.extras.modgrade.read-in-part": {
+    "message": "{count, plural, one {# file} other {# files}} only partly readable"
+  },
+  "app.project.extras.modgrade.some-files": {
+    "message": "Only some files are affected"
+  },
+  "app.project.extras.modgrade.view-report": {
+    "message": "View on Modgrade"
+  },
+  "app.project.extras.modgrade.warning": {
+    "message": "Suspicious code found"
+  },
+  "app.project.extras.modpacks.load-error": {
+    "message": "Failed to load modpacks"
+  },
+  "app.project.extras.modpacks.none": {
+    "message": "No modpacks found"
+  },
+  "app.project.extras.modpacks.title": {
+    "message": "Modpacks"
+  },
+  "app.project.extras.platforms.load-error": {
+    "message": "Failed to load other platforms"
+  },
+  "app.project.extras.platforms.title": {
+    "message": "Other platforms"
+  },
+  "app.project.extras.repository.forks": {
+    "message": "{count, plural, one {# fork} other {# forks}}"
+  },
+  "app.project.extras.repository.load-error": {
+    "message": "Failed to load repository data"
+  },
+  "app.project.extras.repository.open-issues": {
+    "message": "{count, plural, one {# open issue} other {# open issues}}"
+  },
+  "app.project.extras.repository.open-prs": {
+    "message": "{count, plural, one {# open pull request} other {# open pull requests}}"
+  },
+  "app.project.extras.repository.stars": {
+    "message": "{count, plural, one {# star} other {# stars}}"
+  },
+  "app.project.extras.repository.title": {
+    "message": "Repository"
+  },
+  "app.project.extras.sidebar.customize": {
+    "message": "Customize sidebar"
+  },
+  "app.project.extras.sidebar.done": {
+    "message": "Done"
+  },
+  "app.project.extras.sidebar.drag-to-reorder": {
+    "message": "Drag to reorder"
+  },
+  "app.project.extras.sidebar.hide-card": {
+    "message": "Hide section"
+  },
+  "app.project.extras.sidebar.revert": {
+    "message": "Revert"
+  },
+  "app.project.extras.sidebar.show-card": {
+    "message": "Show section"
+  },
+  "app.project.extras.tools.copied": {
+    "message": "Copied!"
+  },
+  "app.project.extras.tools.copy-packwiz": {
+    "message": "Copy packwiz command"
+  },
+  "app.project.extras.tools.decompile-slicer": {
+    "message": "Decompile with slicer"
+  },
+  "app.project.extras.tools.generate-embed": {
+    "message": "Generate embed"
+  },
+  "app.project.extras.tools.title": {
+    "message": "Tools"
   },
   "app.project.install-button.already-installed": {
     "message": "This project is already installed"
@@ -4460,6 +5519,12 @@
   "app.screenshots.search": {
     "message": "Search"
   },
+  "app.screenshots.search.label": {
+    "message": "Search screenshots"
+  },
+  "app.screenshots.search.placeholder": {
+    "message": "Search {count, plural, one {# screenshot} other {# screenshots}}..."
+  },
   "app.screenshots.select": {
     "message": "Select {name}"
   },
@@ -4501,6 +5566,9 @@
   },
   "app.screenshots.sort-by": {
     "message": "Sort by"
+  },
+  "app.screenshots.sort.date": {
+    "message": "Date taken"
   },
   "app.screenshots.sort.name": {
     "message": "Name"
@@ -6725,6 +7793,81 @@
   "app.settings.privacy.discord-rich-presence.description": {
     "message": "Show Portalrinth as your current activity on Discord. This does not affect Rich Presence added to instances by mods. Requires an app restart."
   },
+  "app.settings.privacy.discord-rich-presence.editor.advanced-group": {
+    "message": "Advanced"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.button-label": {
+    "message": "Button label"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.button-section": {
+    "message": "Link button"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.button-url": {
+    "message": "Button URL"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.button-url-invalid": {
+    "message": "Enter a valid http:// or https:// URL."
+  },
+  "app.settings.privacy.discord-rich-presence.editor.clear-field": {
+    "message": "Clear field"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.details-label": {
+    "message": "Top line"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.disabled": {
+    "message": "Turn on Rich Presence to edit your activity."
+  },
+  "app.settings.privacy.discord-rich-presence.editor.min-length": {
+    "message": "Use at least 2 characters."
+  },
+  "app.settings.privacy.discord-rich-presence.editor.playing-title": {
+    "message": "Playing"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.preview": {
+    "message": "Activity preview"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.preview-elapsed": {
+    "message": "{time} elapsed"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.preview-hidden": {
+    "message": "Activity hidden while idling"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.preview-idle": {
+    "message": "In launcher"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.preview-playing": {
+    "message": "In game"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.reset": {
+    "message": "Reset to defaults"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.reset-confirmation": {
+    "message": "Restore the default text, display options and link?"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.save-error": {
+    "message": "Could not save"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.saved": {
+    "message": "Saved"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.saving": {
+    "message": "Saving…"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.show-when-idle": {
+    "message": "Launcher activity"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.state-label": {
+    "message": "Bottom line"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.tooltip-label": {
+    "message": "Icon hover text"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.variable-example": {
+    "message": "{token} → {value}"
+  },
+  "app.settings.privacy.discord-rich-presence.editor.variables-hint": {
+    "message": "Insert variable"
+  },
   "app.settings.privacy.discord-rich-presence.title": {
     "message": "Discord Rich Presence"
   },
@@ -6735,7 +7878,7 @@
     "message": "Enable telemetry"
   },
   "app.settings.privacy.telemetry.installation-id.description": {
-    "message": "The installation ID is a randomly generated identifier for this copy of the Modrinth app. It isn't linked to your name, email, or account."
+    "message": "The installation ID is a randomly generated identifier for this copy of Noctrinth. It isn't linked to your name, email, or account."
   },
   "app.settings.privacy.telemetry.installation-id.title": {
     "message": "Installation ID"
@@ -7233,7 +8376,7 @@
     "message": "Choose a sync source before editing this setting."
   },
   "app.settings.synced-options.game-settings": {
-    "message": "Sync game options"
+    "message": "Sync game settings"
   },
   "app.settings.synced-options.game-settings.button": {
     "message": "Edit game settings"
@@ -7248,7 +8391,7 @@
     "message": "Settings added by mods will appear here after Modrinth finds them in one of your instances."
   },
   "app.settings.synced-options.game-settings.description": {
-    "message": "Use the same game options across your instances."
+    "message": "Use the same game settings across your instances."
   },
   "app.settings.synced-options.game-settings.disable-all": {
     "message": "Unsync all"
@@ -7379,6 +8522,9 @@
   "app.settings.tabs.behavior": {
     "message": "Behavior"
   },
+  "app.settings.tabs.changelog": {
+    "message": "Changelog"
+  },
   "app.settings.tabs.changes": {
     "message": "Изменения"
   },
@@ -7415,6 +8561,9 @@
   "app.settings.tabs.resources": {
     "message": "Resources"
   },
+  "app.settings.tabs.sandbox": {
+    "message": "Sandboxing"
+  },
   "app.settings.tabs.sound": {
     "message": "Sound"
   },
@@ -7432,6 +8581,24 @@
   },
   "app.settings.troubleshooting.clear-cache.confirm.title": {
     "message": "Clear the app cache?"
+  },
+  "app.settings.troubleshooting.report-ad.copied": {
+    "message": "Copied"
+  },
+  "app.settings.troubleshooting.report-ad.copy": {
+    "message": "Copy ad details"
+  },
+  "app.settings.troubleshooting.report-ad.description": {
+    "message": "Seen an inappropriate or offensive ad? Copy its details while it's showing and send them to <support>Modrinth Support</support>. We'll review it and remove it."
+  },
+  "app.settings.troubleshooting.report-ad.no-ad.text": {
+    "message": "Wait for the ad to load, then try again."
+  },
+  "app.settings.troubleshooting.report-ad.no-ad.title": {
+    "message": "No ad found"
+  },
+  "app.settings.troubleshooting.report-ad.title": {
+    "message": "Report an ad"
   },
   "app.settings.voice.call-sounds": {
     "message": "Call sounds"
@@ -7745,6 +8912,9 @@
   "app.skins.demo.title": {
     "message": "Editing with a demo account"
   },
+  "app.skins.drop-to-add": {
+    "message": "Drop a skin file to add it"
+  },
   "app.skins.dropped-file-error.text": {
     "message": "Failed to read the dropped file."
   },
@@ -7770,7 +8940,7 @@
     "message": "Your Ely.by skins"
   },
   "app.skins.ely.sign-in-needed.text": {
-    "message": "Ely.by needs you signed in on its website for this. Use \"Change skin on Ely.by\" to sign in, then try again."
+    "message": "Ely.by needs you signed in on its website for this. Use \"Web editor\" to sign in, then try again."
   },
   "app.skins.ely.sign-in-needed.title": {
     "message": "Ely.by did not accept the change"
@@ -7864,6 +9034,9 @@
   },
   "app.skins.reorder-error.title": {
     "message": "Failed to reorder skins"
+  },
+  "app.skins.search-placeholder": {
+    "message": "Search skins"
   },
   "app.skins.section.builders-and-biomes": {
     "message": "Builders & Biomes"
@@ -8198,6 +9371,42 @@
   "app.world.world-item.players-online": {
     "message": "{count} online"
   },
+  "app.yggdrasil.address": {
+    "message": "Server address"
+  },
+  "app.yggdrasil.address-hint": {
+    "message": "Enter the server website or its authlib-injector URL."
+  },
+  "app.yggdrasil.back": {
+    "message": "Back"
+  },
+  "app.yggdrasil.choose-profile": {
+    "message": "Choose a Minecraft profile"
+  },
+  "app.yggdrasil.continue": {
+    "message": "Find server"
+  },
+  "app.yggdrasil.inspect-error": {
+    "message": "Could not detect the Yggdrasil server."
+  },
+  "app.yggdrasil.password": {
+    "message": "Password or login token"
+  },
+  "app.yggdrasil.sign-in": {
+    "message": "Sign in"
+  },
+  "app.yggdrasil.sign-in-error": {
+    "message": "Could not sign in to this server."
+  },
+  "app.yggdrasil.skins": {
+    "message": "Manage your equipped skin on your Yggdrasil server."
+  },
+  "app.yggdrasil.title": {
+    "message": "Sign in to a Yggdrasil server"
+  },
+  "app.yggdrasil.username": {
+    "message": "Username or email"
+  },
   "button.switch-version": {
     "message": "Switch version"
   },
@@ -8216,6 +9425,15 @@
   "collection.following.name": {
     "message": "Followed projects"
   },
+  "collection.label.created-at": {
+    "message": "Created {ago}"
+  },
+  "collection.label.curated-by": {
+    "message": "Curated by"
+  },
+  "collection.label.updated-at": {
+    "message": "Updated {ago}"
+  },
   "collection.loading": {
     "message": "Loading..."
   },
@@ -8230,6 +9448,99 @@
   },
   "collection.open-on-web": {
     "message": "Open on web"
+  },
+  "collection.pack.action": {
+    "message": "Create instance from collection"
+  },
+  "collection.pack.cant-include": {
+    "message": "Can't be included"
+  },
+  "collection.pack.cant-include-description": {
+    "message": "Plugins and modpacks don't go into an instance."
+  },
+  "collection.pack.choose-version": {
+    "message": "Select a Minecraft version"
+  },
+  "collection.pack.conflict": {
+    "message": "Conflicts with another project"
+  },
+  "collection.pack.create-count": {
+    "message": "Create instance ({count, plural, one {# project} other {# projects}})"
+  },
+  "collection.pack.creating": {
+    "message": "Creating instance…"
+  },
+  "collection.pack.dependencies-toggle": {
+    "message": "Include dependencies"
+  },
+  "collection.pack.dependencies-toggle-description": {
+    "message": "Adds the mods that the included mods need to run."
+  },
+  "collection.pack.dependency": {
+    "message": "Missing required dependency"
+  },
+  "collection.pack.dependency-tag": {
+    "message": "Dependency"
+  },
+  "collection.pack.export": {
+    "message": "Export modpack"
+  },
+  "collection.pack.failure": {
+    "message": "Could not create the instance. You can try again."
+  },
+  "collection.pack.included": {
+    "message": "Included"
+  },
+  "collection.pack.kind.datapack": {
+    "message": "Data pack"
+  },
+  "collection.pack.kind.mod": {
+    "message": "Mod"
+  },
+  "collection.pack.kind.resourcepack": {
+    "message": "Resource pack"
+  },
+  "collection.pack.kind.shader": {
+    "message": "Shader"
+  },
+  "collection.pack.loader": {
+    "message": "Loader"
+  },
+  "collection.pack.none-included": {
+    "message": "No project has a version for this game version and loader."
+  },
+  "collection.pack.not-compatible": {
+    "message": "Not compatible"
+  },
+  "collection.pack.not-compatible-description": {
+    "message": "No version for {loader} {gameVersion}."
+  },
+  "collection.pack.not-compatible-version-description": {
+    "message": "No version for {gameVersion}."
+  },
+  "collection.pack.open": {
+    "message": "Open instance"
+  },
+  "collection.pack.partial": {
+    "message": "Installation stopped and the incomplete instance could not be removed."
+  },
+  "collection.pack.preview-error": {
+    "message": "Could not check compatibility. Try again."
+  },
+  "collection.pack.progress": {
+    "message": "Installed {completed} of {total} projects"
+  },
+  "collection.pack.project-count": {
+    "message": "{count, plural, one {# compatible project} other {# compatible projects}}"
+  },
+  "collection.pack.resolving-progress": {
+    "message": "Finding the right versions… {done, number} of {total, number}"
+  },
+  "collection.pack.success": {
+    "message": "{name} is ready to play."
+  },
+  "collection.pack.title": {
+    "message": "Create instance from collection"
   },
   "collection.projects-count": {
     "message": "{count, plural, one {project} other {projects}}"
@@ -8748,7 +10059,7 @@
     "message": "Enter your Ely.by username or email..."
   },
   "ely-skins.change-button": {
-    "message": "Change skin on Ely.by"
+    "message": "Web editor"
   },
   "ely-skins.default-notice": {
     "message": "This account has no custom skin uploaded (or it couldn't be loaded), so the default skin is shown."
@@ -8771,11 +10082,35 @@
   "friends.action.view-friend-requests": {
     "message": "{count} friend {count, plural, one {request} other {requests}}"
   },
+  "friends.add-friend.description": {
+    "message": "See when your friends are online and what they're playing."
+  },
+  "friends.add-friend.heading": {
+    "message": "Keep up with your friends"
+  },
+  "friends.add-friend.helper": {
+    "message": "Search for their Modrinth username, which may be different from their Minecraft one."
+  },
+  "friends.add-friend.inline.no-results": {
+    "message": "No users found"
+  },
+  "friends.add-friend.inline.placeholder": {
+    "message": "Modrinth username"
+  },
+  "friends.add-friend.inline.remove-user": {
+    "message": "Remove {username}"
+  },
+  "friends.add-friend.inline.send": {
+    "message": "Send friend {count, plural, one {request} other {requests}}"
+  },
+  "friends.add-friend.inline.send-short": {
+    "message": "Send"
+  },
   "friends.add-friend.submit": {
     "message": "Send friend request"
   },
   "friends.add-friend.title": {
-    "message": "Adding a friend"
+    "message": "Add a friend"
   },
   "friends.add-friend.username.description": {
     "message": "It may be different from their Minecraft username!"
@@ -8801,14 +10136,32 @@
   "friends.friend.cancel-request": {
     "message": "Cancel request"
   },
+  "friends.friend.ignore-request": {
+    "message": "Ignore"
+  },
   "friends.friend.more-options": {
     "message": "More options"
   },
   "friends.friend.remove-friend": {
     "message": "Remove friend"
   },
+  "friends.friend.request-received": {
+    "message": "Wants to be friends"
+  },
   "friends.friend.request-sent": {
     "message": "Friend request sent"
+  },
+  "friends.friend.status.last-online": {
+    "message": "Last online {time}"
+  },
+  "friends.friend.status.offline": {
+    "message": "Offline"
+  },
+  "friends.friend.status.online": {
+    "message": "Online"
+  },
+  "friends.friend.status.playing": {
+    "message": "Playing {instance}"
   },
   "friends.friend.view-profile": {
     "message": "View profile"
@@ -8817,7 +10170,7 @@
     "message": "Friends"
   },
   "friends.heading.active": {
-    "message": "Active"
+    "message": "Playing"
   },
   "friends.heading.offline": {
     "message": "Offline"
@@ -8826,7 +10179,10 @@
     "message": "Online"
   },
   "friends.heading.pending": {
-    "message": "Pending"
+    "message": "Sent"
+  },
+  "friends.heading.requests": {
+    "message": "Requests"
   },
   "friends.login-choice-browser": {
     "message": "Открыть страницу входа в браузере"
@@ -8836,6 +10192,15 @@
   },
   "friends.no-friends-match": {
     "message": "No friends matching ''{query}''"
+  },
+  "friends.profile-card.friends-since": {
+    "message": "Friends since {date}"
+  },
+  "friends.profile-card.joined": {
+    "message": "Joined Modrinth {date}"
+  },
+  "friends.profile-card.label": {
+    "message": "{username}'s profile"
   },
   "friends.requests.none": {
     "message": "You have no pending friend requests :C"
@@ -9056,6 +10421,18 @@
   "instance.files.save-as": {
     "message": "Save as..."
   },
+  "instance.header-badge.locked": {
+    "message": "Locked"
+  },
+  "instance.header-badge.locked-label": {
+    "message": "Locked instance information"
+  },
+  "instance.header-badge.shared": {
+    "message": "Shared"
+  },
+  "instance.header-badge.shared-label": {
+    "message": "Shared instance information"
+  },
   "instance.last-played": {
     "message": "Last played"
   },
@@ -9067,6 +10444,9 @@
   },
   "instance.metadata.loader-tooltip": {
     "message": "Mod loader and Minecraft version"
+  },
+  "instance.metadata.playtime-tooltip": {
+    "message": "Total playtime"
   },
   "instance.metadata.total-playtime": {
     "message": "Total playtime"
@@ -9245,6 +10625,9 @@
   "instance.settings.tabs.behavior.files": {
     "message": "Show Files tab"
   },
+  "instance.settings.tabs.behavior.quickplay": {
+    "message": "Show Quickplay tab"
+  },
   "instance.settings.tabs.behavior.screenshots": {
     "message": "Show Screenshots tab"
   },
@@ -9279,7 +10662,7 @@
     "message": "Locked instances cannot be duplicated."
   },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Duplicate instance"
+    "message": "Duplicate"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Creates a copy of this instance, including worlds, configs, mods, etc."
@@ -9425,8 +10808,50 @@
   "instance.settings.tabs.java.label": {
     "message": "Java and memory"
   },
+  "instance.settings.tabs.java.modern-java": {
+    "message": "Modern Java"
+  },
+  "instance.settings.tabs.java.modern-java-beta": {
+    "message": "Beta"
+  },
+  "instance.settings.tabs.java.modern-java-beta-note": {
+    "message": "This is new and not widely tested yet. Back up the instance before enabling it, and expect mods that assume Java 8 to misbehave."
+  },
+  "instance.settings.tabs.java.modern-java-description": {
+    "message": "Minecraft {gameVersion} normally only runs on Java 8. {provider} replaces LWJGL 2 and reworks Forge so the instance can run on a current Java release instead."
+  },
+  "instance.settings.tabs.java.modern-java-install": {
+    "message": "Enable"
+  },
+  "instance.settings.tabs.java.modern-java-installed": {
+    "message": "Installed — {provider} {version}, running on Java {javaMajor}"
+  },
+  "instance.settings.tabs.java.modern-java-installing": {
+    "message": "Enabling..."
+  },
+  "instance.settings.tabs.java.modern-java-mods-note": {
+    "message": "Disabling removes the launcher patches. Any mods it installed stay in the instance — remove them from the Mods tab if you no longer want them."
+  },
+  "instance.settings.tabs.java.modern-java-remove": {
+    "message": "Disable"
+  },
+  "instance.settings.tabs.java.modern-java-version": {
+    "message": "Java version"
+  },
+  "instance.settings.tabs.java.modern-java-version-hint": {
+    "message": "Picking a version downloads it and sets it for this instance. The lowest version is the best tested; newer ones are supported but less proven with mods for this Minecraft version."
+  },
+  "instance.settings.tabs.java.recommended-java-version": {
+    "message": "Java {version} is recommended for the Minecraft version of this instance."
+  },
+  "instance.settings.tabs.java.settings-heading": {
+    "message": "Java and memory settings"
+  },
   "instance.settings.tabs.mods-sync": {
     "message": "Mod sync"
+  },
+  "instance.settings.tabs.sandbox": {
+    "message": "Sandboxing"
   },
   "instance.settings.tabs.sandbox.settings-heading": {
     "message": "Sandboxing settings"
@@ -9465,7 +10890,7 @@
     "message": "Game settings syncing is turned off in app settings."
   },
   "instance.settings.tabs.synced-options.heading": {
-    "message": "Synced settings"
+    "message": "Syncing settings"
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
     "message": "The version being replaced will be backed up before anything changes."
@@ -9482,6 +10907,24 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Use synced"
   },
+  "instance.settings.tabs.synced-options.list.command-history": {
+    "message": "command history"
+  },
+  "instance.settings.tabs.synced-options.list.creative-hotbars": {
+    "message": "saved creative hotbars"
+  },
+  "instance.settings.tabs.synced-options.list.data-packs": {
+    "message": "data packs"
+  },
+  "instance.settings.tabs.synced-options.list.game-settings": {
+    "message": "game settings"
+  },
+  "instance.settings.tabs.synced-options.list.multiplayer-servers": {
+    "message": "multiplayer servers"
+  },
+  "instance.settings.tabs.synced-options.list.resource-packs": {
+    "message": "resource packs"
+  },
   "instance.settings.tabs.synced-options.multiplayer-servers": {
     "message": "Unsync multiplayer servers"
   },
@@ -9491,11 +10934,98 @@
   "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
     "message": "Keep this instance's multiplayer servers separate from synced servers."
   },
+  "instance.settings.tabs.synced-options.resync.button": {
+    "message": "Resync"
+  },
+  "instance.settings.tabs.synced-options.resync.title": {
+    "message": "Resync this instance?"
+  },
+  "instance.settings.tabs.synced-options.resync.warning-body": {
+    "message": "It will go back to using your synced {list}, and any changes made in this instance since it stopped syncing will be overwritten."
+  },
+  "instance.settings.tabs.synced-options.resync.warning-header": {
+    "message": "This instance's synced data will be replaced"
+  },
   "instance.settings.tabs.synced-options.shared-settings.description": {
     "message": "Enable an override to stop syncing for this instance."
   },
+  "instance.settings.tabs.synced-options.sync-command-history": {
+    "message": "Sync command history"
+  },
+  "instance.settings.tabs.synced-options.sync-command-history.description": {
+    "message": "Use your synced command history in this instance."
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars": {
+    "message": "Sync saved creative hotbars"
+  },
+  "instance.settings.tabs.synced-options.sync-creative-hotbars.description": {
+    "message": "Use your synced creative hotbars in this instance."
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs": {
+    "message": "Sync data packs"
+  },
+  "instance.settings.tabs.synced-options.sync-data-packs.description": {
+    "message": "Use your synced data packs in this instance."
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings": {
+    "message": "Sync game settings"
+  },
+  "instance.settings.tabs.synced-options.sync-game-settings.description": {
+    "message": "Use the synced options.txt for this instance."
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers": {
+    "message": "Sync multiplayer servers"
+  },
+  "instance.settings.tabs.synced-options.sync-multiplayer-servers.description": {
+    "message": "Use your synced server list in this instance."
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs": {
+    "message": "Sync resource packs"
+  },
+  "instance.settings.tabs.synced-options.sync-resource-packs.description": {
+    "message": "Use your synced resource packs in this instance."
+  },
+  "instance.settings.tabs.synced-options.syncing-off-in-app": {
+    "message": "Syncing is turned off in your app settings."
+  },
   "instance.settings.tabs.syncing": {
     "message": "Syncing"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.copy": {
+    "message": "Copy content list"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.description": {
+    "message": "Copy a link listing everything installed in this instance, handy when asking for help."
+  },
+  "instance.settings.tabs.troubleshooting.content-list.file-names": {
+    "message": "File names"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.link-copied.title": {
+    "message": "Content list link copied"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.markdown-links": {
+    "message": "Markdown links"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.more-options": {
+    "message": "More list formats"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-links": {
+    "message": "Project links"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.project-names": {
+    "message": "Project names"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.text": {
+    "message": "Couldn't create a link, so the list was copied as text instead."
+  },
+  "instance.settings.tabs.troubleshooting.content-list.text-copied.title": {
+    "message": "Content list copied"
+  },
+  "instance.settings.tabs.troubleshooting.content-list.title": {
+    "message": "Content list"
+  },
+  "instance.settings.tabs.troubleshooting.debug-info.description": {
+    "message": "Export this instance's logs and diagnostic data to a ZIP file to share."
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Fullscreen"
@@ -9608,8 +11138,14 @@
   "instance.worlds.desync-server.keep": {
     "message": "Keep"
   },
+  "instance.worlds.desync-server.keep-elsewhere": {
+    "message": "Keep in other instances"
+  },
   "instance.worlds.desync-server.remove": {
     "message": "Remove"
+  },
+  "instance.worlds.desync-server.remove-elsewhere": {
+    "message": "Remove from other instances"
   },
   "instance.worlds.desync-server.title": {
     "message": "Desync server"
@@ -9764,11 +11300,44 @@
   "modal.modrinth-account-required.waiting-for-browser": {
     "message": "Waiting for browser confirmation..."
   },
+  "noctrinth.auth-servers.unreachable.retry": {
+    "message": "Check again"
+  },
+  "noctrinth.auth-servers.unreachable.scope": {
+    "message": "Signing in and playing with a Microsoft account may fail until then. Offline and Ely.by accounts are not affected."
+  },
   "noctrinth.ftb.load-error": {
     "message": "This modpack could not be loaded."
   },
   "noctrinth.ftb.no-versions": {
     "message": "This modpack has no public versions."
+  },
+  "noctrinth.instance.logs.open-file": {
+    "message": "Open file"
+  },
+  "noctrinth.instance.logs.open-folder": {
+    "message": "Logs folder"
+  },
+  "noctrinth.instance.stop-all-copies": {
+    "message": "Stop every copy"
+  },
+  "noctrinth.instance.stop-copy": {
+    "message": "Stop {name} · {time}"
+  },
+  "noctrinth.local-server.description": {
+    "message": "Run a Minecraft Java server on your computer without a hosting subscription."
+  },
+  "noctrinth.local-server.title": {
+    "message": "Host on this PC"
+  },
+  "noctrinth.local-server.wip": {
+    "message": "Self-hosting is still in development. Some features are unavailable."
+  },
+  "noctrinth.news.modrinth-news": {
+    "message": "Modrinth News"
+  },
+  "noctrinth.news.noctrinth-news": {
+    "message": "Noctrinth News"
   },
   "noctrinth.quick-search.discover": {
     "message": "Not installed yet"
@@ -9818,6 +11387,12 @@
   "noctrinth.quick-search.update-available": {
     "message": "Update available"
   },
+  "noctrinth.screenshots.launcher-background-set": {
+    "message": "Launcher background updated"
+  },
+  "noctrinth.screenshots.set-launcher-background": {
+    "message": "Set as launcher background"
+  },
   "noctrinth.settings.appearance.show-hosting": {
     "message": "Show Modrinth Hosting in the sidebar"
   },
@@ -9829,6 +11404,42 @@
   },
   "noctrinth.settings.appearance.show-sidebar-news.description": {
     "message": "Show the latest Noctrinth and Modrinth news in the right sidebar."
+  },
+  "noctrinth.settings.appearance.winter.snow": {
+    "message": "Show falling snow"
+  },
+  "noctrinth.settings.background.blur.description": {
+    "message": "Softens it, so it stays behind what is in front of it."
+  },
+  "noctrinth.settings.background.blur.title": {
+    "message": "Blur the background"
+  },
+  "noctrinth.settings.background.change": {
+    "message": "Change background"
+  },
+  "noctrinth.settings.background.choose": {
+    "message": "Choose a file"
+  },
+  "noctrinth.settings.background.description": {
+    "message": "A picture, an animated GIF or a looping video behind the launcher, showing through its frame and, a little, through the cards on a page. Pictures and GIFs up to 32 MB, MP4 or WebM videos up to 100 MB."
+  },
+  "noctrinth.settings.background.dim.description": {
+    "message": "For a bright or busy background, so what is over it stays easy to read."
+  },
+  "noctrinth.settings.background.dim.title": {
+    "message": "Darken the background"
+  },
+  "noctrinth.settings.background.drop-here": {
+    "message": "Drop it here"
+  },
+  "noctrinth.settings.background.drop-hint": {
+    "message": "Or drop a picture or a video onto the window."
+  },
+  "noctrinth.settings.background.remove": {
+    "message": "Remove"
+  },
+  "noctrinth.settings.background.title": {
+    "message": "Background"
   },
   "noctrinth.settings.curseforge.cache.title": {
     "message": "Кэш"
@@ -9961,6 +11572,87 @@
   },
   "noctrinth.settings.java-provider.title": {
     "message": "Download Java from"
+  },
+  "noctrinth.settings.splash-cube.description": {
+    "message": "Which cube the splash screen shows. Takes effect on the next launch."
+  },
+  "noctrinth.settings.splash-cube.inverted": {
+    "message": "Inverted: black on white, white on black"
+  },
+  "noctrinth.settings.splash-cube.random": {
+    "message": "Random every launch"
+  },
+  "noctrinth.settings.splash-cube.theme": {
+    "message": "Matches the theme (rarely the other way round)"
+  },
+  "noctrinth.settings.splash-cube.title": {
+    "message": "Splash cube"
+  },
+  "noctrinth.settings.translation.auto": {
+    "message": "Translate as soon as a description opens"
+  },
+  "noctrinth.settings.translation.deepl": {
+    "message": "DeepL: more natural, needs your own free API key"
+  },
+  "noctrinth.settings.translation.deepl-key": {
+    "message": "DeepL API key"
+  },
+  "noctrinth.settings.translation.deepl-key-hint": {
+    "message": "A free key translates 500,000 characters a month. Get one at"
+  },
+  "noctrinth.settings.translation.description": {
+    "message": "Offers to translate a project's description into your language, with a switch back to the original."
+  },
+  "noctrinth.settings.translation.google": {
+    "message": "Google Translate: free, no key needed"
+  },
+  "noctrinth.settings.translation.precheck": {
+    "message": "Check the language first, and hide the button when there is nothing to translate"
+  },
+  "noctrinth.settings.translation.service": {
+    "message": "Service"
+  },
+  "noctrinth.settings.translation.skip": {
+    "message": "Languages you read anyway"
+  },
+  "noctrinth.settings.translation.skip-hint": {
+    "message": "Descriptions in these are left as they are."
+  },
+  "noctrinth.settings.translation.target": {
+    "message": "Translate into"
+  },
+  "noctrinth.settings.translation.target-app": {
+    "message": "The launcher's language ({language})"
+  },
+  "noctrinth.settings.translation.test": {
+    "message": "Test the service"
+  },
+  "noctrinth.settings.translation.test-ok": {
+    "message": "Works, {milliseconds} ms: \"{text}\""
+  },
+  "noctrinth.settings.translation.title": {
+    "message": "Translate descriptions"
+  },
+  "noctrinth.translate.button": {
+    "message": "Translate to {language}"
+  },
+  "noctrinth.translate.failed": {
+    "message": "Couldn't translate it: {reason}"
+  },
+  "noctrinth.translate.original": {
+    "message": "Original"
+  },
+  "noctrinth.translate.retry": {
+    "message": "Try again"
+  },
+  "noctrinth.translate.source-language": {
+    "message": "Written in {language}"
+  },
+  "noctrinth.translate.translated-by": {
+    "message": "Translated by {service}"
+  },
+  "noctrinth.translate.translating": {
+    "message": "Translating..."
   },
   "notifications.back": {
     "message": "Back"
@@ -10343,6 +12035,15 @@
   "portalrinth.translate.translating": {
     "message": "Translating..."
   },
+  "project.creators.card.organization": {
+    "message": "Organization"
+  },
+  "project.creators.card.organization-label": {
+    "message": "{name} organization"
+  },
+  "project.creators.card.view-organization": {
+    "message": "View organization"
+  },
   "project.server.status.offline": {
     "message": "Offline"
   },
@@ -10364,16 +12065,22 @@
   "search.filter.locked.server-environment.title": {
     "message": "Only client-side mods can be added to the server instance"
   },
+  "servers.list-empty.modrinth-hosting-label": {
+    "message": "Modrinth Hosting"
+  },
+  "servers.list-empty.sign-in-button": {
+    "message": "Sign in to Modrinth"
+  },
+  "servers.settings.network.local.addresses.this-pc": {
+    "message": "This PC"
+  },
+  "settings.language.coverage.app-tooltip": {
+    "message": "About {percentage}% of the Modrinth App is available in this language."
+  },
   "settings.sidebar.label.account": {
     "message": "Account"
   },
   "settings.sidebar.label.display": {
     "message": "Display"
-  },
-  "app.features.browse.screenshot-previews.title": {
-    "message": "Screenshot previews"
-  },
-  "app.features.browse.screenshot-previews.description": {
-    "message": "Each card shows how the project looks: the first gallery screenshot in a Minecraft-style frame. No screenshots — the frame keeps the icon colours; nothing in the gallery — the first picture from the description is used. Off by default."
   }
 }

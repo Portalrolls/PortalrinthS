@@ -7,7 +7,9 @@
 						<!-- Server name -->
 						<div class="flex flex-col gap-2.5">
 							<label for="server-name-field" class="flex flex-col gap-2 self-start">
-								<span class="text-lg font-semibold text-contrast">Server name</span>
+								<span class="text-lg font-semibold text-contrast">{{
+									formatMessage(hostingMessages.serverName)
+								}}</span>
 							</label>
 							<div class="flex flex-col gap-2.5">
 								<Input
@@ -19,17 +21,21 @@
 									:disabled="!canUseAdvancedSettings"
 									@keyup.enter="!serverName && saveGeneral"
 								/>
-								<span>This name is only visible on Modrinth.</span>
+								<span>{{ formatMessage(hostingMessages.nameScope) }}</span>
 								<div class="text-red font-medium">
-									<span v-if="!isValidServerName"> Server name cannot be empty. </span>
+									<span v-if="!isValidServerName">
+										{{ formatMessage(hostingMessages.emptyName) }}
+									</span>
 								</div>
 							</div>
 						</div>
 
 						<!-- Hostname -->
-						<div class="flex flex-col gap-2.5">
+						<div v-if="!isLocalServer" class="flex flex-col gap-2.5">
 							<label for="server-subdomain" class="flex flex-col gap-2 self-start">
-								<span class="text-lg font-semibold text-contrast">Hostname</span>
+								<span class="text-lg font-semibold text-contrast">{{
+									formatMessage(hostingMessages.hostname)
+								}}</span>
 							</label>
 							<Input
 								id="server-subdomain"
@@ -50,26 +56,26 @@
 							>
 								<template #suffix>.modrinth.gg</template>
 							</Input>
-							<span>Your friends can connect to your server using this address.</span>
+							<span>{{ formatMessage(hostingMessages.connect) }}</span>
 							<div v-if="showSubdomainErrors" class="text-red font-medium">
 								<span v-if="!isValidLengthSubdomain">
-									Subdomain must be at least 5 characters long.
+									{{ formatMessage(hostingMessages.subdomainLength) }}
 								</span>
 								<span v-if="!isValidCharsSubdomain">
-									Subdomain can only contain alphanumeric characters and dashes.
+									{{ formatMessage(hostingMessages.subdomainChars) }}
 								</span>
 							</div>
 							<span v-else-if="subdomainAvailability === 'checking'" class="text-secondary">
-								Checking availability...
+								{{ formatMessage(hostingMessages.checking) }}
 							</span>
 							<span
 								v-else-if="subdomainAvailability === 'available'"
 								class="text-green font-medium"
 							>
-								This subdomain is available.
+								{{ formatMessage(hostingMessages.free) }}
 							</span>
 							<span v-else-if="subdomainAvailability === 'taken'" class="text-red font-medium">
-								This subdomain is already in use.
+								{{ formatMessage(hostingMessages.taken) }}
 							</span>
 						</div>
 					</div>
@@ -85,11 +91,10 @@
 					<span class="text-lg font-semibold text-contrast">
 						{{ formatMessage(messages.updateChannel) }}
 					</span>
-					<Chips
+					<SegmentedControl
 						v-model="updateChannel"
 						:items="updateChannelOptions"
 						:format-label="formatUpdateChannelLabel"
-						:capitalize="false"
 						:disabled-items="canSetup ? [] : updateChannelOptions"
 						:disabled-tooltip="permissionDeniedMessage"
 						:aria-label="formatMessage(messages.selectUpdateChannelAriaLabel)"
@@ -127,7 +132,7 @@
 								v-if="!prefConfig.implemented"
 								class="hidden items-center gap-1 rounded-full bg-surface-2 p-1 px-1.5 text-xs font-semibold sm:flex"
 							>
-								Coming Soon
+								{{ formatMessage(hostingMessages.soon) }}
 							</div>
 						</div>
 						<span>{{ prefConfig.description }}</span>
@@ -145,10 +150,12 @@
 
 				<!-- Info -->
 				<div class="flex flex-col gap-2.5 pb-10">
-					<div class="text-lg m-0 font-semibold text-contrast">Info</div>
+					<div class="text-lg m-0 font-semibold text-contrast">
+						{{ formatMessage(hostingMessages.info) }}
+					</div>
 					<div
-						class="flex flex-col gap-2.5 rounded-[20px] border border-solid border-surface-5 p-4"
-						:class="isApp ? 'bg-surface-3' : 'bg-surface-2'"
+						class="card-surface flex flex-col gap-2.5 rounded-[20px] border-surface-5 p-4"
+						:class="{ 'bg-surface-2': !isApp, 'shadow-none': isApp }"
 					>
 						<div
 							v-for="property in visibleInfoProperties"
@@ -187,9 +194,10 @@ import { refDebounced } from '@vueuse/core'
 import { computed, ref, watch } from 'vue'
 
 import { CopyCode, Input, Toggle } from '#ui/components'
-import Chips from '#ui/components/base/Chips.vue'
+import SegmentedControl from '#ui/components/base/tabs/SegmentedControl.vue'
 import EditServerIcon from '#ui/components/servers/edit-server-icon/EditServerIcon.vue'
 import SaveBanner from '#ui/components/servers/SaveBanner.vue'
+import { hostingMessages } from '#ui/composables/hosting-messages'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { useServerPermissions } from '#ui/composables/server-permissions'
 import { useServerPreferences } from '#ui/composables/server-preferences'
@@ -213,6 +221,7 @@ const advancedActionTooltip = computed(() =>
 	canUseAdvancedSettings.value ? undefined : permissionDeniedMessage.value,
 )
 
+const isLocalServer = computed(() => serverId.startsWith('local-'))
 const serverName = ref(data.value?.name)
 const serverSubdomain = ref(data.value?.net?.domain ?? '')
 
@@ -226,7 +235,9 @@ const isValidLengthSubdomain = computed(() => serverSubdomain.value.length >= 5)
 const isValidCharsSubdomain = computed(
 	() => !serverSubdomain.value || /^[a-zA-Z0-9-]+$/.test(serverSubdomain.value),
 )
-const isValidSubdomain = computed(() => isValidLengthSubdomain.value && isValidCharsSubdomain.value)
+const isValidSubdomain = computed(
+	() => isLocalServer.value || (isValidLengthSubdomain.value && isValidCharsSubdomain.value),
+)
 const subdomainTouched = ref(false)
 const showSubdomainErrors = computed(
 	() => !isValidSubdomain.value && (subdomainTouched.value || !isValidCharsSubdomain.value),
@@ -462,9 +473,17 @@ const getServerSpecs = (product?: Labrinth.Billing.Internal.Product | null) => {
 	}
 }
 
-const serverHostname = computed(() =>
-	serverSubdomain.value ? `${serverSubdomain.value}.modrinth.gg` : 'Unknown',
-)
+const serverHostname = computed(() => {
+	if (!serverSubdomain.value) return 'Unknown'
+	if (
+		isLocalServer.value ||
+		serverSubdomain.value.includes('.') ||
+		serverSubdomain.value.includes(':')
+	) {
+		return serverSubdomain.value
+	}
+	return `${serverSubdomain.value}.modrinth.gg`
+})
 
 const serverSpecs = computed(() => getServerSpecs(serverProduct.value))
 
@@ -543,7 +562,7 @@ const saveGeneral = async () => {
 		if (serverName.value !== data.value?.name) {
 			await client.archon.servers_v0.updateName(serverId, serverName.value ?? '')
 		}
-		if (serverSubdomain.value !== data.value?.net?.domain) {
+		if (!isLocalServer.value && serverSubdomain.value !== data.value?.net?.domain) {
 			try {
 				const result = await client.archon.servers_v0.checkSubdomainAvailability(
 					serverSubdomain.value,
@@ -553,8 +572,8 @@ const saveGeneral = async () => {
 				if (!available) {
 					addNotification({
 						type: 'error',
-						title: 'Subdomain not available',
-						text: 'The subdomain you entered is already in use.',
+						title: formatMessage(hostingMessages.subdomainTaken),
+						text: formatMessage(hostingMessages.domainUsed),
 					})
 					return
 				}
@@ -564,8 +583,8 @@ const saveGeneral = async () => {
 				console.error('Error checking subdomain availability:', error)
 				addNotification({
 					type: 'error',
-					title: 'Error checking availability',
-					text: 'Failed to verify if the subdomain is available.',
+					title: formatMessage(hostingMessages.domainError),
+					text: formatMessage(hostingMessages.verifyDomain),
 				})
 				return
 			}
@@ -596,15 +615,15 @@ const saveGeneral = async () => {
 		})
 		addNotification({
 			type: 'success',
-			title: 'Server settings updated',
-			text: 'Your server settings were successfully changed.',
+			title: formatMessage(hostingMessages.settingsUpdated),
+			text: formatMessage(hostingMessages.settingsSaved),
 		})
 	} catch (error) {
 		console.error(error)
 		addNotification({
 			type: 'error',
-			title: 'Failed to update server settings',
-			text: 'An error occurred while attempting to update your server settings.',
+			title: formatMessage(hostingMessages.settingsFailed),
+			text: formatMessage(hostingMessages.updateError),
 		})
 	} finally {
 		isUpdating.value = false

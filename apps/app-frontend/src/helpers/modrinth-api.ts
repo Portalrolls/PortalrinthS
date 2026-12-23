@@ -120,20 +120,6 @@ export async function getUserCollections(userId: string): Promise<Collection[]> 
 	return await res.json()
 }
 
-export async function getCollection(id: string): Promise<Collection> {
-	// Public collections of other people open without signing in.
-	const creds = await getCreds()
-	const res = await tauriFetch(`${API_BASE}/v3/collection/${encodeURIComponent(id)}`, {
-		method: 'GET',
-		headers: creds ? { Authorization: creds.session } : {},
-	})
-	if (!res.ok) {
-		const body = await readBody(res)
-		throw new Error(friendlyError(res.status, 'load collection', body))
-	}
-	return await res.json()
-}
-
 export interface CollectionCreate {
 	name: string
 	description?: string

@@ -8,11 +8,13 @@ import {
 	FolderOpenIcon,
 	GlobeIcon,
 	IssuesIcon,
+	MoreVerticalIcon,
 	PaintbrushIcon,
 	PlugIcon,
 	RefreshCwIcon,
 	SearchIcon,
 	SettingsIcon,
+	ShieldIcon,
 	TrashIcon,
 	UndoIcon,
 	UploadIcon,
@@ -20,15 +22,20 @@ import {
 import {
 	Admonition,
 	Button,
+	type ButtonMenuOption,
 	Collapsible,
 	Combobox,
+	commonMessages,
 	ConfirmModal,
 	defineMessages,
 	FilterPills,
 	IconButton,
 	injectNotificationManager,
 	Input,
+	NewModal,
 	SegmentedControl,
+	TeleportOverflowMenu,
+	Textarea,
 	Toggle,
 	useVIntl,
 } from '@modrinth/ui'
@@ -45,6 +52,8 @@ import {
 	fetchPluginCatalog,
 	getPluginsDir,
 	getPluginSettings,
+	grantPluginFolder,
+	inspectPluginZip,
 	type InstalledPlugin,
 	installedPlugins,
 	installPluginRemote,
@@ -56,15 +65,21 @@ import {
 	pluginRuntimeErrors,
 	pluginsSafeMode,
 	pluginUpdates,
+	type PluginZipInspection,
 	quickCssContent,
 	quickCssEnabled,
 	reloadPlugin,
 	removePlugin,
+	revokePluginFolder,
 	setPluginEnabled,
+	setPluginFullAccess,
 	setPluginSetting,
 	updateAllPlugins,
 } from '@/helpers/noctrinth-plugins'
 import { openPath } from '@/helpers/utils.js'
+import { NOCTRINTH_DISCORD_URL } from '@/platform/external-links'
+
+import PluginPermissions from './PluginPermissions.vue'
 
 const { formatMessage } = useVIntl()
 const { handleError, addNotification } = injectNotificationManager()
@@ -156,21 +171,76 @@ const messages = defineMessages({
 		id: 'app.plugins.catalog.empty',
 		defaultMessage: 'No plugins match your search.',
 	},
-	permissionsDomains: {
-		id: 'app.plugins.permissions.domains',
-		defaultMessage: 'Network: {domains}',
+	permissions: { id: 'app.plugins.permissions.title', defaultMessage: 'Permissions' },
+	moreActions: { id: 'app.plugins.action.more', defaultMessage: 'More actions' },
+	homepage: { id: 'app.plugins.action.homepage', defaultMessage: 'Plugin website' },
+	safeModeTitle: { id: 'app.plugins.safe-mode.title', defaultMessage: 'Safe Mode' },
+	reviewZip: {
+		id: 'app.plugins.install.review',
+		defaultMessage: 'Review {name} v{version}',
 	},
-	permissionsEvents: {
-		id: 'app.plugins.permissions.events',
-		defaultMessage: 'Events: {events}',
+	reviewZipFile: {
+		id: 'app.plugins.install.review-file',
+		defaultMessage: 'Archive: {file}',
 	},
-	permissionsInstances: {
-		id: 'app.plugins.permissions.instances',
-		defaultMessage: 'Instances: {perms}',
+	grantedFoldersTitle: {
+		id: 'app.plugins.folders.title',
+		defaultMessage: 'Granted folders',
 	},
-	permissionsUi: {
-		id: 'app.plugins.permissions.ui',
-		defaultMessage: 'UI: {perms}',
+	grantedFoldersEmpty: {
+		id: 'app.plugins.folders.empty',
+		defaultMessage: 'No folders granted yet. Choose a folder to let this plugin access it.',
+	},
+	grantFolderReadOnly: {
+		id: 'app.plugins.folders.add-readonly',
+		defaultMessage: 'Add read-only folder',
+	},
+	grantFolderReadWrite: {
+		id: 'app.plugins.folders.add-readwrite',
+		defaultMessage: 'Add folder',
+	},
+	folderReadOnlyBadge: {
+		id: 'app.plugins.folders.badge-readonly',
+		defaultMessage: 'Read-only',
+	},
+	folderReadWriteBadge: {
+		id: 'app.plugins.folders.badge-readwrite',
+		defaultMessage: 'Read & write',
+	},
+	revokeFolder: {
+		id: 'app.plugins.folders.revoke',
+		defaultMessage: 'Revoke',
+	},
+	fullAccessTitle: {
+		id: 'app.plugins.full-access.title',
+		defaultMessage: 'Full access mode',
+	},
+	fullAccessApproved: {
+		id: 'app.plugins.full-access.approved',
+		defaultMessage: 'Approved for v{version} ({sha})',
+	},
+	fullAccessNeedsReapproval: {
+		id: 'app.plugins.full-access.reapproval',
+		defaultMessage:
+			'This plugin was updated to v{version}. Re-approve full access to allow its external program to run.',
+	},
+	fullAccessInactive: {
+		id: 'app.plugins.full-access.inactive',
+		defaultMessage:
+			'Allows this plugin to run an external program with your user permissions. Approval is pinned to this exact release.',
+	},
+	fullAccessConfirmTitle: {
+		id: 'app.plugins.full-access.confirm-title',
+		defaultMessage: 'Allow full access for "{name}"?',
+	},
+	fullAccessConfirmDesc: {
+		id: 'app.plugins.full-access.confirm-desc',
+		defaultMessage:
+			'"{name}" v{version} (SHA-256: {sha}) will be allowed to launch an external program with your OS user permissions. Approval applies only to this exact release and is revoked on update.',
+	},
+	fullAccessConfirmButton: {
+		id: 'app.plugins.full-access.confirm-button',
+		defaultMessage: 'Allow full access',
 	},
 	pluginSettings: {
 		id: 'app.plugins.settings',
@@ -198,8 +268,7 @@ const messages = defineMessages({
 	},
 })
 
-const PLUGIN_DOCS_URL = 'https://everelsu.github.io/Noctrinth/docs/'
-const DISCORD_INVITE_URL = 'https://discord.gg/jfsRQ2Qu9G'
+const PLUGIN_DOCS_URL = 'https://noctrinth.com/docs/'
 const DISCLAIMER_DISMISSED_KEY = 'noctrinth.plugins.disclaimerDismissed'
 const disclaimerDismissed = ref(
 	typeof localStorage !== 'undefined' && localStorage.getItem(DISCLAIMER_DISMISSED_KEY) === '1',
@@ -227,9 +296,64 @@ const reloadingId = ref<string | null>(null)
 const installingId = ref<string | null>(null)
 const pendingRemove = ref<InstalledPlugin | null>(null)
 const removeModal = ref<InstanceType<typeof ConfirmModal> | null>(null)
+const pendingFullAccess = ref<InstalledPlugin | null>(null)
+const fullAccessModal = ref<InstanceType<typeof ConfirmModal> | null>(null)
 const openSettingsPluginId = ref<string | null>(null)
 const openLogsPluginId = ref<string | null>(null)
 const settingsRevision = ref(0)
+
+function shortSha(sha: string): string {
+	const trimmed = sha.trim()
+	return trimmed ? trimmed.slice(0, 12) : 'local'
+}
+
+async function handleGrantFolder(plugin: InstalledPlugin, readOnly: boolean) {
+	try {
+		const selected = await open({
+			directory: true,
+			multiple: false,
+		})
+		if (!selected || Array.isArray(selected)) return
+		await grantPluginFolder(plugin.manifest.id, selected, readOnly)
+	} catch (error) {
+		handleError(error)
+	}
+}
+
+async function handleRevokeFolder(plugin: InstalledPlugin, folderId: string) {
+	try {
+		await revokePluginFolder(plugin.manifest.id, folderId)
+	} catch (error) {
+		handleError(error)
+	}
+}
+
+async function handleToggleFullAccess(plugin: InstalledPlugin, nextValue: boolean) {
+	if (nextValue) {
+		pendingFullAccess.value = plugin
+		fullAccessModal.value?.show()
+		return
+	}
+	try {
+		await setPluginFullAccess(plugin.manifest.id, false)
+	} catch (error) {
+		handleError(error)
+	}
+}
+
+async function confirmEnableFullAccess() {
+	const target = pendingFullAccess.value
+	pendingFullAccess.value = null
+	if (!target) return
+	try {
+		await setPluginFullAccess(target.manifest.id, true, {
+			version: target.manifest.version,
+			sha256: target.sha256,
+		})
+	} catch (error) {
+		handleError(error)
+	}
+}
 
 function readSettingValue(plugin: InstalledPlugin, key: string) {
 	void settingsRevision.value
@@ -326,7 +450,7 @@ function typeIcon(type: NoctrinthPluginType) {
 }
 
 function typeBadgeClass(type: NoctrinthPluginType): string {
-	if (type === 'theme') return 'bg-highlight-purple text-purple'
+	if (type === 'theme') return 'bg-brand-highlight text-brand'
 	if (type === 'content-source') return 'bg-highlight-blue text-blue'
 	return 'bg-highlight-green text-green'
 }
@@ -353,15 +477,85 @@ async function loadCatalog() {
 	}
 }
 
-async function handleInstallZip() {
-	const picked = await open({
-		multiple: false,
-		filters: [{ name: 'Noctrinth Plugin (.zip)', extensions: ['zip'] }],
+const installModal = ref<InstanceType<typeof NewModal> | null>(null)
+const pendingZip = ref<(PluginZipInspection & { path: string }) | null>(null)
+const openPermissionsPluginId = ref<string | null>(null)
+
+const toolbarOptions = computed<ButtonMenuOption[]>(() => [
+	{
+		id: 'folder',
+		label: formatMessage(messages.openFolder),
+		icon: FolderOpenIcon,
+		action: handleOpenPluginsFolder,
+	},
+	{
+		id: 'docs',
+		label: formatMessage(messages.openDocs),
+		icon: ExternalIcon,
+		action: () => openUrl(PLUGIN_DOCS_URL).catch(handleError),
+	},
+	{
+		id: 'discord',
+		label: 'Discord',
+		icon: DiscordIcon,
+		action: () => openUrl(NOCTRINTH_DISCORD_URL).catch(handleError),
+	},
+])
+
+function pluginOptions(plugin: InstalledPlugin): ButtonMenuOption[] {
+	const options: ButtonMenuOption[] = [
+		{
+			id: 'reload',
+			label: formatMessage(messages.reload),
+			icon: RefreshCwIcon,
+			disabled: reloadingId.value === plugin.manifest.id,
+			action: () => handleReloadPlugin(plugin),
+		},
+	]
+	if (plugin.manifest.homepage) {
+		const homepage = plugin.manifest.homepage
+		options.push({
+			id: 'website',
+			label: formatMessage(messages.homepage),
+			icon: ExternalIcon,
+			action: () => openUrl(homepage).catch(handleError),
+		})
+	}
+	options.push({
+		id: 'remove',
+		label: formatMessage(messages.removeConfirmButton),
+		icon: TrashIcon,
+		tone: 'red',
+		action: () => promptRemove(plugin),
 	})
-	if (!picked || Array.isArray(picked)) return
+	return options
+}
+
+async function handleInstallZip() {
+	if (busy.value) return
 	busy.value = true
 	try {
-		const installed = await installPluginZip(picked)
+		const picked = await open({
+			multiple: false,
+			filters: [{ name: 'Noctrinth Plugin (.zip)', extensions: ['zip'] }],
+		})
+		if (typeof picked !== 'string') return
+		pendingZip.value = { path: picked, ...(await inspectPluginZip(picked)) }
+		installModal.value?.show()
+	} catch (error) {
+		handleError(error as Error)
+	} finally {
+		busy.value = false
+	}
+}
+
+async function confirmInstallZip() {
+	const archive = pendingZip.value
+	if (!archive || busy.value) return
+	installModal.value?.hide()
+	busy.value = true
+	try {
+		const installed = await installPluginZip(archive.path, archive.sha256)
 		addNotification({
 			title: formatMessage(messages.installedToast, { name: installed.manifest.name }),
 			type: 'success',
@@ -465,6 +659,48 @@ onMounted(() => {
 </script>
 
 <template>
+	<NewModal
+		ref="installModal"
+		:header="
+			pendingZip
+				? formatMessage(messages.reviewZip, {
+						name: pendingZip.manifest.name,
+						version: pendingZip.manifest.version,
+					})
+				: ''
+		"
+		max-width="36rem"
+	>
+		<div v-if="pendingZip" class="flex flex-col gap-4">
+			<div class="flex flex-wrap items-center gap-2 text-sm text-secondary">
+				<span
+					class="rounded-md px-1.5 py-0.5 text-xs font-medium"
+					:class="typeBadgeClass(pendingZip.manifest.type)"
+				>
+					{{ typeLabel(pendingZip.manifest.type) }}
+				</span>
+				<span v-if="pendingZip.manifest.author">{{ pendingZip.manifest.author }}</span>
+			</div>
+			<p class="m-0 break-words text-sm text-secondary">
+				{{
+					formatMessage(messages.reviewZipFile, {
+						file: pendingZip.path.split(/[\\/]/).pop() ?? pendingZip.path,
+					})
+				}}
+			</p>
+			<PluginPermissions :manifest="pendingZip.manifest" />
+			<div class="flex flex-wrap justify-end gap-2">
+				<Button @click="installModal?.hide()">
+					{{ formatMessage(commonMessages.cancelButton) }}
+				</Button>
+				<Button type="colored" color="brand" :disabled="busy" @click="confirmInstallZip">
+					<UploadIcon aria-hidden="true" />
+					{{ formatMessage(messages.install) }}
+				</Button>
+			</div>
+		</div>
+	</NewModal>
+
 	<ConfirmModal
 		ref="removeModal"
 		:title="formatMessage(messages.removeConfirmTitle)"
@@ -511,7 +747,6 @@ onMounted(() => {
 					</Button>
 				</template>
 			</Admonition>
-			<Admonition v-else type="info" :body="formatMessage(messages.safeModeHint)" />
 
 			<Admonition
 				v-if="!disclaimerDismissed"
@@ -523,6 +758,13 @@ onMounted(() => {
 			/>
 		</section>
 
+		<details v-if="!pluginsSafeMode" class="order-last text-sm text-secondary">
+			<summary class="w-fit cursor-pointer font-medium hover:text-contrast">
+				{{ formatMessage(messages.safeModeTitle) }}
+			</summary>
+			<p class="mb-0 mt-2">{{ formatMessage(messages.safeModeHint) }}</p>
+		</details>
+
 		<template v-if="activeTab === 'installed'">
 			<section class="flex flex-col gap-4 border-0 border-t border-solid border-surface-5 pt-6">
 				<div class="flex flex-wrap items-center justify-between gap-3">
@@ -530,18 +772,6 @@ onMounted(() => {
 						<Button type="colored" color="brand" :disabled="busy" @click="handleInstallZip">
 							<UploadIcon aria-hidden="true" />
 							{{ formatMessage(messages.installZip) }}
-						</Button>
-						<Button @click="handleOpenPluginsFolder">
-							<FolderOpenIcon aria-hidden="true" />
-							{{ formatMessage(messages.openFolder) }}
-						</Button>
-						<Button @click="openUrl(PLUGIN_DOCS_URL)">
-							<ExternalIcon aria-hidden="true" />
-							{{ formatMessage(messages.openDocs) }}
-						</Button>
-						<Button @click="openUrl(DISCORD_INVITE_URL).catch(handleError)">
-							<DiscordIcon aria-hidden="true" />
-							Discord
 						</Button>
 						<Button
 							v-if="pluginUpdates.length > 0"
@@ -554,13 +784,21 @@ onMounted(() => {
 							{{ formatMessage(messages.updateAll, { count: pluginUpdates.length }) }}
 						</Button>
 					</div>
-					<IconButton
-						v-tooltip="formatMessage(messages.refresh)"
-						:label="formatMessage(messages.refresh)"
-						@click="refreshInstalled"
-					>
-						<RefreshCwIcon />
-					</IconButton>
+					<div class="ml-auto flex items-center gap-2">
+						<IconButton
+							v-tooltip="formatMessage(messages.refresh)"
+							:label="formatMessage(messages.refresh)"
+							@click="refreshInstalled"
+						>
+							<RefreshCwIcon />
+						</IconButton>
+						<TeleportOverflowMenu
+							:label="formatMessage(messages.moreActions)"
+							:options="toolbarOptions"
+						>
+							<MoreVerticalIcon />
+						</TeleportOverflowMenu>
+					</div>
 				</div>
 
 				<div v-if="installedPlugins.length > 0" class="flex flex-col gap-3">
@@ -605,136 +843,78 @@ onMounted(() => {
 									<p v-if="plugin.manifest.description" class="m-0 text-sm text-secondary">
 										{{ plugin.manifest.description }}
 									</p>
-									<div
-										v-if="
-											plugin.manifest.author ||
-											plugin.manifest.permissions?.domains?.length ||
-											plugin.manifest.permissions?.events?.length ||
-											plugin.manifest.permissions?.instances?.length ||
-											plugin.manifest.permissions?.ui?.length
-										"
-										class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-secondary"
-									>
-										<span v-if="plugin.manifest.author" class="mr-1 font-medium text-primary">
-											{{ plugin.manifest.author }}
-										</span>
-										<span
-											v-if="plugin.manifest.permissions?.domains?.length"
-											class="rounded-md bg-surface-2 px-2 py-0.5 font-mono text-[11px]"
-										>
-											{{
-												formatMessage(messages.permissionsDomains, {
-													domains: plugin.manifest.permissions.domains.join(', '),
-												})
-											}}
-										</span>
-										<span
-											v-if="plugin.manifest.permissions?.events?.length"
-											class="rounded-md bg-surface-2 px-2 py-0.5 font-mono text-[11px]"
-										>
-											{{
-												formatMessage(messages.permissionsEvents, {
-													events: plugin.manifest.permissions.events.join(', '),
-												})
-											}}
-										</span>
-										<span
-											v-if="plugin.manifest.permissions?.instances?.length"
-											class="rounded-md bg-surface-2 px-2 py-0.5 font-mono text-[11px]"
-										>
-											{{
-												formatMessage(messages.permissionsInstances, {
-													perms: plugin.manifest.permissions.instances.join(', '),
-												})
-											}}
-										</span>
-										<span
-											v-if="plugin.manifest.permissions?.ui?.length"
-											class="rounded-md bg-surface-2 px-2 py-0.5 font-mono text-[11px]"
-										>
-											{{
-												formatMessage(messages.permissionsUi, {
-													perms: plugin.manifest.permissions.ui.join(', '),
-												})
-											}}
-										</span>
-									</div>
+									<span v-if="plugin.manifest.author" class="text-xs text-secondary">
+										{{ plugin.manifest.author }}
+									</span>
 								</div>
 							</div>
 
-							<div class="flex shrink-0 items-center gap-1.5">
-								<Button
-									v-if="updatesById.has(plugin.manifest.id)"
-									type="colored"
-									color="green"
-									size="sm"
-									:disabled="installingId === plugin.manifest.id"
-									@click="handleInstallFromCatalog(updatesById.get(plugin.manifest.id)!)"
-								>
-									<DownloadIcon aria-hidden="true" />
-									v{{ updatesById.get(plugin.manifest.id)!.version }}
-								</Button>
-								<IconButton
-									v-tooltip="formatMessage(messages.reload)"
-									type="quiet"
-									size="sm"
-									:label="formatMessage(messages.reload)"
-									:disabled="reloadingId === plugin.manifest.id"
-									@click="handleReloadPlugin(plugin)"
-								>
-									<RefreshCwIcon :class="{ 'animate-spin': reloadingId === plugin.manifest.id }" />
-								</IconButton>
-								<IconButton
-									v-if="plugin.manifest.entry || (pluginLogs[plugin.manifest.id]?.length ?? 0) > 0"
-									v-tooltip="formatMessage(messages.logs)"
-									:type="openLogsPluginId === plugin.manifest.id ? 'base' : 'quiet'"
-									size="sm"
-									:label="formatMessage(messages.logs)"
-									@click="
-										openLogsPluginId =
-											openLogsPluginId === plugin.manifest.id ? null : plugin.manifest.id
-									"
-								>
-									<CodeIcon />
-								</IconButton>
-								<IconButton
-									v-if="plugin.manifest.settings?.length || plugin.manifest.presets?.length"
-									v-tooltip="formatMessage(messages.pluginSettings)"
-									:type="openSettingsPluginId === plugin.manifest.id ? 'base' : 'quiet'"
-									size="sm"
-									:label="formatMessage(messages.pluginSettings)"
-									@click="
-										openSettingsPluginId =
-											openSettingsPluginId === plugin.manifest.id ? null : plugin.manifest.id
-									"
-								>
-									<SettingsIcon />
-								</IconButton>
-								<IconButton
-									v-if="plugin.manifest.homepage"
-									v-tooltip="plugin.manifest.homepage"
-									type="quiet"
-									size="sm"
-									:label="plugin.manifest.homepage"
-									@click="openUrl(plugin.manifest.homepage!)"
-								>
-									<ExternalIcon />
-								</IconButton>
-								<Toggle
-									:model-value="plugin.enabled"
-									@update:model-value="(val) => handleToggle(plugin, Boolean(val))"
-								/>
-								<IconButton
-									v-tooltip="formatMessage(messages.removeConfirmButton)"
-									type="quiet"
-									size="sm"
-									:label="formatMessage(messages.removeConfirmButton)"
-									class="hover:!text-red"
-									@click="promptRemove(plugin)"
-								>
-									<TrashIcon />
-								</IconButton>
-							</div>
+							<Toggle
+								:aria-label="plugin.manifest.name"
+								:model-value="plugin.enabled"
+								@update:model-value="(val) => handleToggle(plugin, Boolean(val))"
+							/>
+						</div>
+
+						<div
+							class="flex flex-wrap items-center gap-2 border-0 border-t border-solid border-surface-5 pt-3"
+						>
+							<Button
+								:type="openPermissionsPluginId === plugin.manifest.id ? 'base' : 'quiet'"
+								:aria-expanded="openPermissionsPluginId === plugin.manifest.id"
+								size="sm"
+								@click="
+									openPermissionsPluginId =
+										openPermissionsPluginId === plugin.manifest.id ? null : plugin.manifest.id
+								"
+							>
+								<ShieldIcon :class="{ 'text-orange': plugin.full_access_granted }" />
+								{{ formatMessage(messages.permissions) }}
+							</Button>
+							<Button
+								v-if="updatesById.has(plugin.manifest.id)"
+								type="colored"
+								color="green"
+								size="sm"
+								:disabled="installingId === plugin.manifest.id"
+								@click="handleInstallFromCatalog(updatesById.get(plugin.manifest.id)!)"
+							>
+								<DownloadIcon aria-hidden="true" />
+								v{{ updatesById.get(plugin.manifest.id)!.version }}
+							</Button>
+							<Button
+								v-if="plugin.manifest.entry || (pluginLogs[plugin.manifest.id]?.length ?? 0) > 0"
+								:type="openLogsPluginId === plugin.manifest.id ? 'base' : 'quiet'"
+								size="sm"
+								@click="
+									openLogsPluginId =
+										openLogsPluginId === plugin.manifest.id ? null : plugin.manifest.id
+								"
+							>
+								<CodeIcon />
+								{{ formatMessage(messages.logs) }}
+							</Button>
+							<Button
+								v-if="plugin.manifest.settings?.length || plugin.manifest.presets?.length"
+								:type="openSettingsPluginId === plugin.manifest.id ? 'base' : 'quiet'"
+								size="sm"
+								@click="
+									openSettingsPluginId =
+										openSettingsPluginId === plugin.manifest.id ? null : plugin.manifest.id
+								"
+							>
+								<SettingsIcon />
+								{{ formatMessage(messages.pluginSettings) }}
+							</Button>
+							<TeleportOverflowMenu
+								class="ml-auto"
+								type="quiet"
+								size="sm"
+								:label="formatMessage(messages.moreActions)"
+								:options="pluginOptions(plugin)"
+							>
+								<MoreVerticalIcon />
+							</TeleportOverflowMenu>
 						</div>
 
 						<Collapsible
@@ -845,6 +1025,118 @@ onMounted(() => {
 							</div>
 						</Collapsible>
 
+						<Collapsible :collapsed="openPermissionsPluginId !== plugin.manifest.id">
+							<div class="flex flex-col gap-3 border-0 border-t border-solid border-surface-5 pt-3">
+								<PluginPermissions :manifest="plugin.manifest" />
+								<div
+									v-if="plugin.manifest.permissions?.files?.length"
+									class="flex flex-col gap-2 border-0 border-t border-solid border-surface-5 pt-3"
+								>
+									<div class="flex flex-wrap items-center justify-between gap-2">
+										<span class="text-xs font-semibold uppercase tracking-wide text-secondary">
+											{{ formatMessage(messages.grantedFoldersTitle) }}
+										</span>
+										<div class="flex flex-wrap items-center gap-1.5">
+											<Button
+												v-if="plugin.manifest.permissions.files.includes('write')"
+												size="sm"
+												@click="handleGrantFolder(plugin, false)"
+											>
+												<FolderOpenIcon aria-hidden="true" />
+												{{ formatMessage(messages.grantFolderReadWrite) }}
+											</Button>
+											<Button
+												v-if="plugin.manifest.permissions.files.includes('read')"
+												type="quiet"
+												size="sm"
+												@click="handleGrantFolder(plugin, true)"
+											>
+												<FolderOpenIcon aria-hidden="true" />
+												{{ formatMessage(messages.grantFolderReadOnly) }}
+											</Button>
+										</div>
+									</div>
+									<div v-if="!plugin.granted_folders?.length" class="text-xs text-secondary">
+										{{ formatMessage(messages.grantedFoldersEmpty) }}
+									</div>
+									<div v-else class="flex flex-col gap-1.5">
+										<div
+											v-for="folder in plugin.granted_folders"
+											:key="folder.id"
+											class="flex items-center justify-between gap-2 rounded-xl border border-solid border-surface-5 bg-surface-2 px-3 py-2 text-xs"
+										>
+											<div class="flex min-w-0 flex-1 flex-col gap-0.5">
+												<div class="flex items-center gap-2">
+													<span class="truncate font-medium text-contrast">{{ folder.name }}</span>
+													<span
+														class="shrink-0 rounded bg-surface-4 px-1.5 py-0.5 text-[10px] font-medium text-secondary"
+													>
+														{{
+															formatMessage(
+																folder.readOnly
+																	? messages.folderReadOnlyBadge
+																	: messages.folderReadWriteBadge,
+															)
+														}}
+													</span>
+												</div>
+												<span class="truncate font-mono text-[11px] text-secondary">
+													{{ folder.path }}
+												</span>
+											</div>
+											<Button
+												type="quiet"
+												size="sm"
+												class="hover:!text-red"
+												@click="handleRevokeFolder(plugin, folder.id)"
+											>
+												{{ formatMessage(messages.revokeFolder) }}
+											</Button>
+										</div>
+									</div>
+								</div>
+
+								<div
+									v-if="plugin.manifest.permissions?.fullAccess"
+									class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-solid border-surface-5 bg-surface-2 px-3 py-2.5"
+								>
+									<div class="flex min-w-0 flex-1 flex-col gap-0.5">
+										<span class="text-xs font-semibold uppercase tracking-wide text-orange">
+											{{ formatMessage(messages.fullAccessTitle) }}
+										</span>
+										<span v-if="plugin.full_access_granted" class="text-xs text-primary">
+											{{
+												formatMessage(messages.fullAccessApproved, {
+													version: plugin.manifest.version,
+													sha: shortSha(plugin.sha256),
+												})
+											}}
+										</span>
+										<span v-else-if="plugin.full_access_grant" class="text-xs text-orange">
+											{{
+												formatMessage(messages.fullAccessNeedsReapproval, {
+													version: plugin.manifest.version,
+												})
+											}}
+										</span>
+										<span v-else class="text-xs text-secondary">
+											{{ formatMessage(messages.fullAccessInactive) }}
+										</span>
+										<span
+											v-if="plugin.manifest.host?.reason"
+											class="mt-0.5 text-xs italic text-secondary"
+										>
+											{{ plugin.manifest.host.reason }}
+										</span>
+									</div>
+									<Toggle
+										:model-value="plugin.full_access_granted"
+										@update:model-value="(val) => handleToggleFullAccess(plugin, Boolean(val))"
+									/>
+								</div>
+							</div>
+						</Collapsible>
+
 						<Collapsible
 							v-if="plugin.manifest.entry || (pluginLogs[plugin.manifest.id]?.length ?? 0) > 0"
 							:collapsed="openLogsPluginId !== plugin.manifest.id"
@@ -944,12 +1236,15 @@ onMounted(() => {
 					<Toggle v-model="quickCssEnabled" />
 				</div>
 				<div v-if="quickCssEnabled" class="flex flex-col gap-2">
-					<textarea
+					<Textarea
 						v-model="quickCssContent"
-						rows="5"
-						spellcheck="false"
+						:rows="5"
+						resize="vertical"
+						:spellcheck="false"
+						:aria-label="formatMessage(messages.quickCssTitle)"
 						placeholder="/* :root { --color-brand: #a855f7; } */"
-						class="w-full resize-y rounded-xl border border-solid border-surface-5 bg-surface-2 p-3 font-mono text-xs text-contrast outline-none focus:border-brand"
+						wrapper-class="w-full"
+						input-class="font-mono text-xs"
 					/>
 					<div v-if="quickCssContent.trim()" class="flex justify-end">
 						<Button type="quiet" size="sm" @click="quickCssContent = ''">
@@ -1130,5 +1425,22 @@ onMounted(() => {
 				</div>
 			</section>
 		</template>
+		<ConfirmModal
+			ref="fullAccessModal"
+			:title="
+				formatMessage(messages.fullAccessConfirmTitle, {
+					name: pendingFullAccess?.manifest.name ?? '',
+				})
+			"
+			:description="
+				formatMessage(messages.fullAccessConfirmDesc, {
+					name: pendingFullAccess?.manifest.name ?? '',
+					version: pendingFullAccess?.manifest.version ?? '',
+					sha: shortSha(pendingFullAccess?.sha256 ?? ''),
+				})
+			"
+			:proceed-label="formatMessage(messages.fullAccessConfirmButton)"
+			@proceed="confirmEnableFullAccess"
+		/>
 	</div>
 </template>

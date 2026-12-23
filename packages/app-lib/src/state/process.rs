@@ -268,6 +268,7 @@ impl ProcessManager {
         post_exit_command: Option<String>,
         post_exit_env_vars: Vec<(String, String)>,
         xml_logging: bool,
+        yggdrasil_token: Option<&str>,
         rpc_server: RpcServer,
         state: &Arc<State>,
         post_process_init: impl AsyncFnOnce(
@@ -343,6 +344,10 @@ impl ProcessManager {
             .await
             .map_err(|error| anyhow::Error::from_boxed(error.into()))?;
         let child_pid = mc_proc.id();
+        if let (Some(pid), Some(file)) = (child_pid, &log_file) {
+            let _ = (&**file)
+                .write_all(format!("# Process PID: {pid}\n").as_bytes());
+        }
 
         let stdout = mc_proc
             .stdout
@@ -396,10 +401,12 @@ impl ProcessManager {
         let metadata = process.metadata.clone();
         note_new_process(instance_id, &process_uuid.to_string(), additional);
 
+        let yggdrasil_token = yggdrasil_token.map(Arc::<str>::from);
         let stdout_reader = {
             let log_file = log_file.clone();
             let instance_id = metadata.instance_id.clone();
             let pool = state.pool.clone();
+            let token = yggdrasil_token.clone();
             tokio::spawn(async move {
                 Process::process_output(
                     &instance_id,
@@ -407,6 +414,7 @@ impl ProcessManager {
                     stdout,
                     log_file,
                     xml_logging,
+                    token.as_deref(),
                     &pool,
                 )
                 .await;
@@ -417,6 +425,7 @@ impl ProcessManager {
             let log_file = log_file.clone();
             let instance_id = metadata.instance_id.clone();
             let pool = state.pool.clone();
+            let token = yggdrasil_token.clone();
             tokio::spawn(async move {
                 Process::process_output(
                     &instance_id,
@@ -424,6 +433,7 @@ impl ProcessManager {
                     stderr,
                     log_file,
                     xml_logging,
+                    token.as_deref(),
                     &pool,
                 )
                 .await;
@@ -828,11 +838,20 @@ impl Process {
         reader: R,
         log_file: Option<Arc<File>>,
         xml_logging: bool,
+        yggdrasil_token: Option<&str>,
         pool: &SqlitePool,
     ) where
         R: tokio::io::AsyncRead + Unpin,
     {
         let mut buf_reader = BufReader::new(reader);
+        let redact_token = |text: &str| -> String {
+            match yggdrasil_token {
+                Some(token) if token.len() >= 3 => {
+                    text.replace(token, "{YGGDRASIL_TOKEN}")
+                }
+                _ => text.to_owned(),
+            }
+        };
 
         if xml_logging {
             let mut reader = Reader::from_reader(buf_reader);
@@ -906,7 +925,7 @@ impl Process {
                             "log4j:Message" => {
                                 in_message = false;
                                 current_event.message =
-                                    Some(current_content.clone());
+                                    Some(redact_token(&current_content));
                             }
                             "log4j:Throwable" => {
                                 in_throwable = false;
@@ -914,7 +933,7 @@ impl Process {
                                     if current_content.is_empty() {
                                         None
                                     } else {
-                                        Some(current_content.clone())
+                                        Some(redact_token(&current_content))
                                     };
 
                                 // Write log entry + throwable to file
@@ -1022,7 +1041,7 @@ impl Process {
                             && !e.inplace_trim_end()
                             && !e.inplace_trim_start()
                         {
-                            let text = e.xml11_content();
+                            let text = redact_token(&e.xml11_content());
                             if let Err(e) = Process::append_to_log_file(
                                 log_file.as_deref(),
                                 &format!("{text}\n"),
@@ -1057,15 +1076,16 @@ impl Process {
                 }
 
                 if !line.is_empty() {
+                    let censored = redact_token(&line);
                     if let Err(e) =
-                        Self::append_to_log_file(log_file.as_deref(), &line)
+                        Self::append_to_log_file(log_file.as_deref(), &censored)
                     {
                         tracing::warn!("Failed to write to log file: {}", e);
                     }
                     Self::emit_legacy_log(
                         instance_id,
                         process_uuid,
-                        line.trim_ascii_end(),
+                        censored.trim_ascii_end(),
                     );
                     if let Err(e) = Self::maybe_handle_old_server_join_logging(
                         instance_id,

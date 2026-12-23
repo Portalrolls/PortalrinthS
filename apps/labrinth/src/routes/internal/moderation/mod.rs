@@ -10,7 +10,7 @@ use crate::database::models::{
 use crate::database::{PgPool, ReadOnlyPgPool};
 use crate::models::ids::{OrganizationId, ProjectId};
 use crate::models::projects::{
-    ProjectReviewOutcome, ProjectVisibility, VersionStatus,
+    ProjectVisibility, ReviewOutcome, VersionStatus,
 };
 use crate::queue::moderation::{ApprovalType, IdentifiedFile, MissingMetadata};
 use crate::queue::session::AuthQueue;
@@ -18,9 +18,11 @@ use crate::routes::v3::organizations::OrganizationIds;
 use crate::routes::v3::users::UserIds;
 use crate::util::error::ApiContext as _;
 use crate::util::error::Context;
+use crate::workflow::project_flag::approve::ScheduledOutcome;
 use crate::{auth::get_user_from_bearer_token, models::pats::Scopes};
 use actix_web::{HttpRequest, delete, get, post, web};
 use anyhow::anyhow;
+use ariadne::ids::base62_impl::parse_base62;
 use ariadne::ids::{UserId, random_base62};
 use chrono::{DateTime, Utc};
 use futures_util::future::try_join_all;
@@ -33,6 +35,7 @@ pub mod external_license;
 mod ownership;
 pub mod project_flag;
 mod queue;
+mod recently_changed;
 pub mod tech_review;
 pub mod user_restrictions;
 
@@ -41,6 +44,7 @@ pub fn config(cfg: &mut actix_web::web::ServiceConfig) {
         .configure(copyright_archives::config)
         .service(get_projects)
         .configure(queue::config)
+        .configure(recently_changed::config)
         .service(get_project_auto_approve)
         .service(cancel_project_auto_approve)
         .service(get_auto_approve_queue)
@@ -83,7 +87,6 @@ pub async fn get_project_auto_approve(
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<crate::util::temporal::TemporalClient>,
 ) -> Result<
     web::Json<crate::routes::v3::projects::mutation::AutoApprovalDiagnostics>,
     ApiError,
@@ -109,26 +112,27 @@ pub async fn get_project_auto_approve(
             &redis,
         )
         .await?;
-    diagnostics.workflow = crate::workflow::project_flag::approve::status(
-        &temporal.client,
-        project_id,
+    diagnostics.schedule = crate::workflow::project_flag::approve::status(
+        project_id.into(),
+        &ro_pool,
     )
     .await
-    .internal_context("reading approval workflow state")?;
+    .internal_context("reading approval schedule")?;
     diagnostics.can_auto_approve &= !diagnostics
-        .workflow
+        .schedule
         .as_ref()
-        .is_some_and(|state| state.auto_approve_blocked);
+        .is_some_and(|state| state.blocked);
     Ok(web::Json(diagnostics))
 }
 
-/// Cancel delayed automatic approval for the current review, waiting for workflow acknowledgement.
+/// Cancel scheduled review outcomes (automatic approval or withhold) for the
+/// rest of the current review.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
     params(("id" = ProjectId, Path)),
-    responses((status = OK, body = crate::workflow::project_flag::approve::ApprovalStatus), (status = CONFLICT), (status = NOT_FOUND))
+    responses((status = OK, body = crate::workflow::project_flag::approve::OutcomeSchedule), (status = CONFLICT), (status = NOT_FOUND))
 )]
 #[post("/project-auto-approve/{id}/cancel")]
 pub async fn cancel_project_auto_approve(
@@ -137,21 +141,13 @@ pub async fn cancel_project_auto_approve(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<crate::util::temporal::TemporalClient>,
 ) -> Result<
-    web::Json<crate::workflow::project_flag::approve::ApprovalStatus>,
+    web::Json<crate::workflow::project_flag::approve::OutcomeSchedule>,
     ApiError,
 > {
-    cancel_auto_approval(
-        req,
-        path.into_inner(),
-        &pool,
-        &redis,
-        &session_queue,
-        &temporal,
-    )
-    .await
-    .map(web::Json)
+    cancel_auto_approval(req, path.into_inner(), &pool, &redis, &session_queue)
+        .await
+        .map(web::Json)
 }
 
 async fn cancel_auto_approval(
@@ -160,8 +156,7 @@ async fn cancel_auto_approval(
     pool: &PgPool,
     redis: &RedisPool,
     session_queue: &AuthQueue,
-    temporal: &crate::util::temporal::TemporalClient,
-) -> Result<crate::workflow::project_flag::approve::ApprovalStatus, ApiError> {
+) -> Result<crate::workflow::project_flag::approve::OutcomeSchedule, ApiError> {
     let actor = get_user_from_headers(
         &req,
         pool,
@@ -189,52 +184,11 @@ async fn cancel_auto_approval(
             "project is no longer in review"
         )));
     }
-    use crate::workflow::project_flag::{
-        PROJECT_FLAG_TASK_QUEUE, approve::ApproveProjectWorkflow,
-    };
-    let state = tokio::time::timeout(
-        std::time::Duration::from_secs(60),
-        temporal.client.execute_update_with_start_workflow(
-            ApproveProjectWorkflow::run,
-            project_id,
-            ApproveProjectWorkflow::cancel_and_status,
-            (),
-            temporalio_client::WorkflowUpdateWithStartOptions::new(
-                PROJECT_FLAG_TASK_QUEUE,
-                format!("approve-project:{project_id}"),
-                temporalio_client::WorkflowIdConflictPolicy::UseExisting,
-            )
-            .id_reuse_policy(
-                temporalio_client::WorkflowIdReusePolicy::AllowDuplicate,
-            )
-            .build(),
-        ),
-    )
-    .await
-    .internal_context("waiting for approval cancellation acknowledgement")?
-    .internal_context("updating approval cancellation")?;
-    if state.finished {
-        return Err(ApiError::Conflict(anyhow!(
-            "auto approval already finished"
-        )));
-    }
-    let latest = sqlx::query_scalar!(
-        r#"
-        SELECT delta->>'kind' AS kind
-        FROM project_history
-        WHERE project_id = $1
-            AND occurred_at >= (SELECT queued FROM mods WHERE id = $1)
-            AND delta->>'kind' IN ('auto_approval_scheduled', 'auto_approval_cancelled')
-        ORDER BY occurred_at DESC, id DESC
-        LIMIT 1
-        "#,
-        id.0
-    )
-    .fetch_optional(&mut transaction)
-    .await
-    .internal_context("reading approval cancellation history")?
-    .flatten();
-    if latest.as_deref() != Some("auto_approval_cancelled") {
+    let (newly_blocked, state) =
+        crate::workflow::project_flag::approve::block(id, &mut transaction)
+            .await
+            .internal_context("blocking project scheduled outcomes")?;
+    if newly_blocked {
         DBProject::record_history(
             id,
             Some(actor.user.id.into()),
@@ -251,12 +205,12 @@ async fn cancel_auto_approval(
     Ok(state)
 }
 
-/// List active approval executions using eventually consistent Temporal visibility metadata only.
+/// List the scheduled review outcome of every project in review which has one.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    responses((status = OK, body = Vec<crate::workflow::project_flag::approve::ApprovalQueueEntry>))
+    responses((status = OK, body = Vec<crate::workflow::project_flag::approve::OutcomeSchedule>))
 )]
 #[get("/project-auto-approve")]
 pub async fn get_auto_approve_queue(
@@ -264,9 +218,8 @@ pub async fn get_auto_approve_queue(
     ro_pool: web::Data<ReadOnlyPgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-    temporal: web::Data<crate::util::temporal::TemporalClient>,
 ) -> Result<
-    web::Json<Vec<crate::workflow::project_flag::approve::ApprovalQueueEntry>>,
+    web::Json<Vec<crate::workflow::project_flag::approve::OutcomeSchedule>>,
     ApiError,
 > {
     get_user_from_headers(
@@ -279,10 +232,194 @@ pub async fn get_auto_approve_queue(
     .await
     .auth_context("authenticating moderator")?;
     Ok(web::Json(
-        crate::workflow::project_flag::approve::queue(&temporal.client)
+        crate::workflow::project_flag::approve::list(&ro_pool)
             .await
-            .internal_context("listing approval workflows")?,
+            .internal_context("listing approval schedules")?,
     ))
+}
+
+#[derive(
+    Clone, Copy, Debug, Default, Deserialize, Serialize, utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum TechReviewFilter {
+    /// Only projects currently in the technical review queue.
+    Only,
+    /// Exclude projects currently in the technical review queue.
+    Exclude,
+    /// Include projects regardless of technical review queue membership.
+    #[default]
+    Including,
+}
+
+impl TechReviewFilter {
+    pub fn in_tech_review(self) -> Option<bool> {
+        match self {
+            Self::Only => Some(true),
+            Self::Exclude => Some(false),
+            Self::Including => None,
+        }
+    }
+}
+
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(transparent)]
+pub struct ProjectType(pub String);
+
+/// Which moderation queue to query.
+#[derive(Clone, Debug, Default, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+pub enum QueueKind {
+    /// Every project in review.
+    #[default]
+    InReview,
+    /// Projects in review whose current review has a scheduled outcome.
+    Scheduled {
+        /// Scheduled outcomes to include; empty includes every outcome.
+        #[serde(default)]
+        outcomes: Vec<ScheduledOutcome>,
+    },
+}
+
+#[derive(Debug, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum SubmissionKind {
+    New,
+    Resubmission,
+}
+
+#[derive(
+    Clone,
+    Copy,
+    Debug,
+    Default,
+    Deserialize,
+    Serialize,
+    PartialEq,
+    Eq,
+    utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum QueueOrder {
+    OldestFirst,
+    #[default]
+    NewestFirst,
+}
+
+/// Sort order for the moderation queue. Ties fall back to queued time, then project ID.
+#[derive(
+    Clone, Copy, Debug, Deserialize, Serialize, PartialEq, Eq, utoipa::ToSchema,
+)]
+#[serde(rename_all = "snake_case")]
+pub enum QueueSort {
+    /// Oldest submission first.
+    QueuedAsc,
+    /// Newest submission first.
+    QueuedDesc,
+    /// Oldest first submission first.
+    FirstSubmittedAsc,
+    /// Newest first submission first.
+    FirstSubmittedDesc,
+    /// Scheduled outcome due soonest first. Only for the scheduled queue.
+    ScheduledForAsc,
+    /// Scheduled outcome due latest first. Only for the scheduled queue.
+    ScheduledForDesc,
+    /// Fewest flags first.
+    FlagsAsc,
+    /// Most flags first.
+    FlagsDesc,
+}
+
+impl QueueSort {
+    /// The value the queue is sorted by.
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::QueuedAsc | Self::QueuedDesc => "queued",
+            Self::FirstSubmittedAsc | Self::FirstSubmittedDesc => {
+                "first_submitted"
+            }
+            Self::ScheduledForAsc | Self::ScheduledForDesc => "scheduled_for",
+            Self::FlagsAsc | Self::FlagsDesc => "flags",
+        }
+    }
+
+    pub fn descending(self) -> bool {
+        matches!(
+            self,
+            Self::QueuedDesc
+                | Self::FirstSubmittedDesc
+                | Self::ScheduledForDesc
+                | Self::FlagsDesc
+        )
+    }
+}
+
+#[derive(Debug, Clone, Copy, Deserialize, Serialize, utoipa::ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ChangeSource {
+    Auto,
+    Manual,
+}
+
+#[derive(Debug, Deserialize, utoipa::ToSchema)]
+#[serde(default)]
+pub struct ModerationProjectsQuery {
+    /// Filter by how the project's review outcome changed. Only used by recently changed.
+    pub source: Option<ChangeSource>,
+    /// Filter by the review outcome the project changed to. Only used by recently changed.
+    pub outcome: Option<ReviewOutcome>,
+    /// Only include changes at or after this time. Only used by recently changed. Defaults to 3 days ago.
+    pub changed_since: Option<DateTime<Utc>>,
+    /// Only include changes made by these moderators; empty includes every change.
+    /// Only used by recently changed.
+    pub changed_by: Vec<UserId>,
+    /// Only include these projects. Each entry may be a project ID or slug, as with
+    /// `GET /v3/projects?ids=`; empty includes every project.
+    pub project_ids: Vec<String>,
+    /// Queue to query. Only used by the queue endpoint.
+    pub queue: QueueKind,
+    /// Text to search for in the project's name, slug, summary, description, owner,
+    /// organization or project types.
+    pub query: Option<String>,
+    pub project_types: Vec<ProjectType>,
+    pub submission_kind: Option<SubmissionKind>,
+    pub project_flags: Vec<String>,
+    pub tech_review: TechReviewFilter,
+    /// Sort order by change time. Only used by recently changed. Defaults to newest first.
+    pub order: QueueOrder,
+    /// Sort order. Only used by the queue endpoint. Defaults to `scheduled_for_asc` for the
+    /// scheduled queue and `queued_asc` otherwise.
+    pub sort: Option<QueueSort>,
+    /// Number of projects to return; defaults to 100. Zero returns every matching project.
+    #[serde(default = "default_count")]
+    pub limit: u16,
+    pub offset: u32,
+    /// Return only the project IDs instead of full cards, to minimize the response size.
+    #[serde(default)]
+    pub only_ids: bool,
+}
+
+impl Default for ModerationProjectsQuery {
+    fn default() -> Self {
+        Self {
+            source: None,
+            outcome: None,
+            changed_since: None,
+            changed_by: Vec::new(),
+            project_ids: Vec::new(),
+            queue: QueueKind::default(),
+            query: None,
+            project_types: Vec::new(),
+            submission_kind: None,
+            project_flags: Vec::new(),
+            tech_review: TechReviewFilter::default(),
+            order: QueueOrder::default(),
+            sort: None,
+            limit: default_count(),
+            offset: 0,
+            only_ids: false,
+        }
+    }
 }
 
 #[derive(Deserialize, utoipa::ToSchema)]
@@ -296,9 +433,9 @@ pub struct ProjectsRequestOptions {
     /// Whether to filter by modpacks that have external dependencies.
     #[serde(default)]
     pub has_external_dependencies: Option<bool>,
-    /// Whether to exclude projects with pending technical review issues.
+    /// Filter by technical review queue membership. Defaults to `including`.
     #[serde(default)]
-    pub exclude_technical_review: bool,
+    pub tech_review: TechReviewFilter,
     /// Text query to search against project and owner fields.
     #[serde(default)]
     pub query: Option<String>,
@@ -362,7 +499,7 @@ pub struct ModerationQueueProject {
     pub icon_url: Option<String>,
     pub visibility: ProjectVisibility,
     pub in_review: bool,
-    pub review_outcome: ProjectReviewOutcome,
+    pub review_outcome: ReviewOutcome,
     pub effective_visibility: ProjectVisibility,
     pub queued: Option<DateTime<Utc>>,
     pub initial_queued: Option<DateTime<Utc>>,
@@ -470,7 +607,7 @@ pub struct DeleteAllLocksResponse {
 		("count" = Option<u16>, Query),
 		("offset" = Option<u32>, Query),
 		("has_external_dependencies" = Option<bool>, Query),
-		("exclude_technical_review" = bool, Query),
+		("tech_review" = Option<TechReviewFilter>, Query),
 		("query" = Option<String>, Query),
 		("project_type" = Option<String>, Query),
 		("sort" = Option<ModerationProjectsSort>, Query)
@@ -513,7 +650,7 @@ pub async fn get_projects_internal(
     let listed_version_statuses = listed_version_statuses();
     let count = request_opts.count.min(MAX_PROJECTS_PER_PAGE) as i64;
     let offset = request_opts.offset as i64;
-    let exclude_technical_review = request_opts.exclude_technical_review;
+    let tech_review = request_opts.tech_review.in_tech_review();
     let needs_filtered_queue = query.is_some()
         || project_type.is_some()
         || request_opts.has_external_dependencies.is_some()
@@ -539,12 +676,12 @@ pub async fn get_projects_internal(
                 WHERE
                     m.in_review = $1
                     AND (
-                        $9::boolean = false
-                        OR NOT EXISTS (
+                        $9::bool IS NULL
+                        OR EXISTS (
                             SELECT 1
                             FROM delphi_tech_review_queue trq
                             WHERE trq.project_id = m.id
-                        )
+                        ) = $9
                     )
             ),
             external_dependencies AS (
@@ -747,7 +884,7 @@ pub async fn get_projects_internal(
             count,
             offset,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
@@ -799,12 +936,12 @@ pub async fn get_projects_internal(
                 WHERE
                     m.in_review = $1
                     AND (
-                        $6::boolean = false
-                        OR NOT EXISTS (
+                        $6::bool IS NULL
+                        OR EXISTS (
                             SELECT 1
                             FROM delphi_tech_review_queue trq
                             WHERE trq.project_id = m.id
-                        )
+                        ) = $6
                     )
             ),
             total AS (
@@ -933,7 +1070,7 @@ pub async fn get_projects_internal(
             count,
             offset,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
@@ -982,7 +1119,7 @@ pub async fn get_projects_internal(
     tag = "moderation",
     params(
 		("has_external_dependencies" = Option<bool>, Query),
-		("exclude_technical_review" = bool, Query),
+		("tech_review" = Option<TechReviewFilter>, Query),
 		("query" = Option<String>, Query),
 		("project_type" = Option<String>, Query),
 		("sort" = Option<ModerationProjectsSort>, Query)
@@ -1013,7 +1150,7 @@ pub async fn get_project_ids(
         normalize_optional_string(request_opts.project_type.as_deref());
     let sort = request_opts.sort.unwrap_or_default().as_str();
     let listed_version_statuses = listed_version_statuses();
-    let exclude_technical_review = request_opts.exclude_technical_review;
+    let tech_review = request_opts.tech_review.in_tech_review();
     let needs_filtered_queue = query.is_some()
         || project_type.is_some()
         || request_opts.has_external_dependencies.is_some()
@@ -1039,12 +1176,12 @@ pub async fn get_project_ids(
                 WHERE
                     m.in_review = $1
                     AND (
-                        $7::boolean = false
-                        OR NOT EXISTS (
+                        $7::bool IS NULL
+                        OR EXISTS (
                             SELECT 1
                             FROM delphi_tech_review_queue trq
                             WHERE trq.project_id = m.id
-                        )
+                        ) = $7
                     )
             ),
             external_dependencies AS (
@@ -1150,7 +1287,7 @@ pub async fn get_project_ids(
             project_type,
             request_opts.has_external_dependencies,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
@@ -1168,12 +1305,12 @@ pub async fn get_project_ids(
             WHERE
                 in_review = $1
                 AND (
-                    $3::boolean = false
-                    OR NOT EXISTS (
+                    $3::bool IS NULL
+                    OR EXISTS (
                         SELECT 1
                         FROM delphi_tech_review_queue trq
                         WHERE trq.project_id = mods.id
-                    )
+                    ) = $3
                 )
             ORDER BY
                 CASE WHEN $2 = 'newest' THEN COALESCE(queued, published) END DESC NULLS LAST,
@@ -1183,7 +1320,7 @@ pub async fn get_project_ids(
             "#,
             true,
             sort,
-            exclude_technical_review,
+            tech_review,
         )
         .fetch_all(&**pool)
         .await
@@ -1245,7 +1382,7 @@ fn row_to_queue_project(
         anyhow!("project {project_id} is missing `review_outcome` in moderation queue row")
     })?;
     let visibility = ProjectVisibility::from_string(&visibility);
-    let review_outcome = ProjectReviewOutcome::from_string(&review_outcome);
+    let review_outcome = ReviewOutcome::from_string(&review_outcome);
     let effective_visibility =
         DBProject::calculate_effective_visibility(visibility, review_outcome);
     let published = published.internal_context_with(|| {
@@ -1287,6 +1424,22 @@ fn row_to_queue_project(
         ownership,
         external_dependencies_count: external_dependencies_count.unwrap_or(0),
     }))
+}
+
+/// Splits a project filter into the IDs it could name and the lowercased slugs, as
+/// project lookups do, since each entry may be either.
+fn project_filter(projects: &[String]) -> (Vec<i64>, Vec<String>) {
+    let projects = projects
+        .iter()
+        .map(|project| project.trim())
+        .filter(|project| !project.is_empty());
+    let ids = projects
+        .clone()
+        .filter_map(|project| parse_base62(project).ok())
+        .map(|id| id as i64)
+        .collect();
+    let slugs = projects.map(str::to_lowercase).collect();
+    (ids, slugs)
 }
 
 fn normalize_optional_string(value: Option<&str>) -> Option<&str> {
@@ -2000,14 +2153,14 @@ pub async fn delete_all_locks(
     Ok(web::Json(DeleteAllLocksResponse { deleted_count }))
 }
 
-/// Get project id's for a given user with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a given user with them grouped by their `ReviewOutcome`.
 ///
 /// Only review outcomes with at least one project are present in the map.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    responses((status = OK, body = HashMap<ProjectReviewOutcome, Vec<ProjectId>>))
+    responses((status = OK, body = HashMap<ReviewOutcome, Vec<ProjectId>>))
 )]
 #[get("/user/{user_id}/all-projects-by-status")]
 pub async fn get_user_project_by_status(
@@ -2016,8 +2169,7 @@ pub async fn get_user_project_by_status(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<web::Json<HashMap<ProjectReviewOutcome, Vec<ProjectId>>>, ApiError>
-{
+) -> Result<web::Json<HashMap<ReviewOutcome, Vec<ProjectId>>>, ApiError> {
     get_user_from_headers(
         &req,
         &**pool,
@@ -2040,7 +2192,7 @@ pub async fn get_user_project_by_status(
     Ok(web::Json(counts))
 }
 
-/// Get project id's for a list of user's with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a list of user's with them grouped by their `ReviewOutcome`.
 ///
 /// Users that don't exist are silently omitted from the response; users
 /// that exist but have no projects are included with an empty map.
@@ -2049,7 +2201,7 @@ pub async fn get_user_project_by_status(
     tag = "moderation",
     security(("bearer_auth" = [])),
     params(("ids" = String, Query)),
-    responses((status = OK, body = HashMap<UserId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>))
+    responses((status = OK, body = HashMap<UserId, HashMap<ReviewOutcome, Vec<ProjectId>>>))
 )]
 #[get("/users/all-projects-by-status")]
 pub async fn get_users_project_by_status(
@@ -2059,7 +2211,7 @@ pub async fn get_users_project_by_status(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<
-    web::Json<HashMap<UserId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>>,
+    web::Json<HashMap<UserId, HashMap<ReviewOutcome, Vec<ProjectId>>>>,
     ApiError,
 > {
     get_user_from_headers(
@@ -2102,14 +2254,14 @@ pub async fn get_users_project_by_status(
     Ok(web::Json(grouped_projects_by_user))
 }
 
-/// Get project id's for a given organization with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a given organization with them grouped by their `ReviewOutcome`.
 ///
 /// Only review outcomes with at least one project are present in the map.
 #[utoipa::path(
     context_path = "/moderation",
     tag = "moderation",
     security(("bearer_auth" = [])),
-    responses((status = OK, body = HashMap<ProjectReviewOutcome, Vec<ProjectId>>))
+    responses((status = OK, body = HashMap<ReviewOutcome, Vec<ProjectId>>))
 )]
 #[get("/organization/{organization_id}/all-projects-by-status")]
 pub async fn get_organization_project_by_status(
@@ -2118,8 +2270,7 @@ pub async fn get_organization_project_by_status(
     pool: web::Data<PgPool>,
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
-) -> Result<web::Json<HashMap<ProjectReviewOutcome, Vec<ProjectId>>>, ApiError>
-{
+) -> Result<web::Json<HashMap<ReviewOutcome, Vec<ProjectId>>>, ApiError> {
     get_user_from_headers(
         &req,
         &**pool,
@@ -2145,7 +2296,7 @@ pub async fn get_organization_project_by_status(
     Ok(web::Json(grouped_projects))
 }
 
-/// Get project id's for a list of organization's with them grouped by their `ProjectReviewOutcome`.
+/// Get project id's for a list of organization's with them grouped by their `ReviewOutcome`.
 ///
 /// Organizations that don't exist are silently omitted from the
 /// response; organizations that exist but have no projects are included
@@ -2155,7 +2306,7 @@ pub async fn get_organization_project_by_status(
     tag = "moderation",
     security(("bearer_auth" = [])),
     params(("ids" = String, Query)),
-    responses((status = OK, body = HashMap<OrganizationId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>))
+    responses((status = OK, body = HashMap<OrganizationId, HashMap<ReviewOutcome, Vec<ProjectId>>>))
 )]
 #[get("/organizations/all-projects-by-status")]
 pub async fn get_organizations_project_by_status(
@@ -2165,9 +2316,7 @@ pub async fn get_organizations_project_by_status(
     redis: web::Data<RedisPool>,
     session_queue: web::Data<AuthQueue>,
 ) -> Result<
-    web::Json<
-        HashMap<OrganizationId, HashMap<ProjectReviewOutcome, Vec<ProjectId>>>,
-    >,
+    web::Json<HashMap<OrganizationId, HashMap<ReviewOutcome, Vec<ProjectId>>>>,
     ApiError,
 > {
     get_user_from_headers(
@@ -2216,12 +2365,12 @@ pub async fn get_organizations_project_by_status(
     Ok(web::Json(grouped_projects_by_org))
 }
 
-/// Groups the given User projects by their `ProjectReviewOutcome`.
+/// Groups the given User projects by their `ReviewOutcome`.
 async fn user_projects_by_status<'a, E>(
     user_id: database::models::DBUserId,
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectReviewOutcome, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -2235,12 +2384,12 @@ where
     group_projects_by_status(&project_ids, pool, redis).await
 }
 
-/// Groups the given Organization projects by their `ProjectReviewOutcome`.
+/// Groups the given Organization projects by their `ReviewOutcome`.
 async fn organization_projects_by_status<'a, E>(
     organization_id: DBOrganizationId,
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectReviewOutcome, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -2253,12 +2402,12 @@ where
     group_projects_by_status(&project_ids, pool, redis).await
 }
 
-/// Groups the given input Projects by their `ProjectReviewOutcome`.
+/// Groups the given input Projects by their `ReviewOutcome`.
 async fn group_projects_by_status<'a, E>(
     project_ids: &[DBProjectId],
     pool: E,
     redis: &RedisPool,
-) -> Result<HashMap<ProjectReviewOutcome, Vec<ProjectId>>, ApiError>
+) -> Result<HashMap<ReviewOutcome, Vec<ProjectId>>, ApiError>
 where
     E: database::Executor<'a, Database = sqlx::Postgres>
         + database::Acquire<'a, Database = sqlx::Postgres>
@@ -2272,7 +2421,7 @@ where
         .await
         .internal_context("fetching projects from database")?;
 
-    let mut grouped_projects: HashMap<ProjectReviewOutcome, Vec<ProjectId>> =
+    let mut grouped_projects: HashMap<ReviewOutcome, Vec<ProjectId>> =
         HashMap::new();
     for project in &projects {
         grouped_projects

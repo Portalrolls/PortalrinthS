@@ -15,18 +15,19 @@
 		</Teleport>
 
 		<div class="flex flex-col gap-1">
-			<span class="text-lg font-semibold text-contrast">Backup repository reparation</span>
+			<span class="text-lg font-semibold text-contrast">{{
+				formatMessage(hostingMessages.repository)
+			}}</span>
 			<span class="text-primary">
-				Check a backup repository for damage and repair it. Backups of the repository are paused
-				while an operation runs.
+				{{ formatMessage(hostingMessages.repoCheck) }}
 			</span>
 		</div>
 
 		<span v-if="serverQuery.isPending.value" class="text-secondary">
-			Loading backup repositories…
+			{{ formatMessage(hostingMessages.repoLoading) }}
 		</span>
 		<span v-else-if="repositoryIds.length === 0" class="text-secondary">
-			This server has no backup repositories.
+			{{ formatMessage(hostingMessages.noRepo) }}
 		</span>
 		<template v-else>
 			<div v-if="repositoryIds.length > 1" class="max-w-xs">
@@ -41,20 +42,21 @@
 
 			<Admonition
 				v-if="activeOperation"
+				class="shadow-none"
 				type="info"
 				waiting
 				:header="`${operationLabels[activeOperation.operation_type]} is ${statusLabels[activeOperation.status]}`"
 				:timestamp="activeOperation.started_at ?? activeOperation.created_at"
 			>
-				Other operations can start once it finishes. This page refreshes automatically.
+				{{ formatMessage(hostingMessages.queue) }}
 			</Admonition>
 
 			<div class="flex flex-col gap-2.5">
-				<span class="font-semibold text-contrast">Check</span>
+				<span class="font-semibold text-contrast">{{ formatMessage(hostingMessages.check) }}</span>
 				<Checkbox
 					v-model="readData"
-					label="Read all pack data (very slow)"
-					description="Not recommended. Downloads and verifies every pack, which can take hours on large repositories. Only use it when a regular check passes but restores still fail."
+					:label="formatMessage(hostingMessages.packs)"
+					:description="formatMessage(hostingMessages.slow)"
 					:disabled="!!activeOperation"
 				/>
 				<div>
@@ -72,26 +74,31 @@
 				</div>
 			</div>
 
-			<div v-if="checkOutput" class="flex flex-col gap-2.5 rounded-2xl bg-surface-2 p-4">
-				<span class="font-semibold text-contrast">Check results</span>
+			<div
+				v-if="checkOutput"
+				class="card-surface flex flex-col gap-2.5 border-0 bg-surface-2 p-4 shadow-none"
+			>
+				<span class="font-semibold text-contrast">{{
+					formatMessage(hostingMessages.results)
+				}}</span>
 				<div class="flex flex-wrap gap-6">
 					<div class="flex flex-col">
-						<span class="text-secondary">Errors</span>
+						<span class="text-secondary">{{ formatMessage(hostingMessages.errors) }}</span>
 						<span class="text-2xl font-semibold text-contrast">{{ checkOutput.num_errors }}</span>
 					</div>
 					<div class="flex flex-col">
-						<span class="text-secondary">Broken packs</span>
+						<span class="text-secondary">{{ formatMessage(hostingMessages.broken) }}</span>
 						<span class="text-2xl font-semibold text-contrast">{{
 							checkOutput.broken_packs.length
 						}}</span>
 					</div>
 					<div class="flex flex-col">
-						<span class="text-secondary">Missing pack errors</span>
+						<span class="text-secondary">{{ formatMessage(hostingMessages.missing) }}</span>
 						<span class="text-2xl font-semibold text-contrast">{{ missingPackErrors }}</span>
 					</div>
 				</div>
 				<div class="flex flex-col gap-1">
-					<span class="text-secondary">Recommended action</span>
+					<span class="text-secondary">{{ formatMessage(hostingMessages.recommendation) }}</span>
 					<ul class="m-0 flex flex-col gap-1 pl-5 text-primary">
 						<li v-for="recommendation in recommendations" :key="recommendation">
 							{{ recommendation }}
@@ -111,7 +118,9 @@
 			</div>
 
 			<div v-if="latestRun" class="flex flex-col gap-2.5">
-				<span class="font-semibold text-contrast">Repairs</span>
+				<span class="font-semibold text-contrast">{{
+					formatMessage(hostingMessages.repairs)
+				}}</span>
 				<div class="flex flex-wrap gap-2">
 					<Button
 						v-for="operationType in runnableOperations"
@@ -129,12 +138,14 @@
 
 			<div v-if="latestRun" class="flex flex-col gap-2.5">
 				<span class="font-semibold text-contrast">
-					Run {{ latestRun.id }}, started {{ formatRelativeTime(latestRun.created_at) }}
+					{{ formatMessage(hostingMessages.run) }} {{ latestRun.id
+					}}{{ formatMessage(hostingMessages.started) }}
+					{{ formatRelativeTime(latestRun.created_at) }}
 				</span>
 				<div
 					v-for="operation in latestRun.operations"
 					:key="operation.id"
-					class="flex flex-col gap-1.5 rounded-2xl bg-surface-2 p-4"
+					class="card-surface flex flex-col gap-1.5 border-0 bg-surface-2 p-4 shadow-none"
 				>
 					<div class="flex flex-wrap items-center gap-2">
 						<component :is="operationIcons[operation.operation_type]" class="size-5" />
@@ -154,7 +165,9 @@
 						operation.error
 					}}</span>
 					<details v-if="operation.results">
-						<summary class="cursor-pointer text-secondary">Raw results</summary>
+						<summary class="cursor-pointer text-secondary">
+							{{ formatMessage(hostingMessages.raw) }}
+						</summary>
 						<pre
 							class="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-xl bg-surface-3 p-3 font-mono text-sm"
 							>{{ JSON.stringify(operation.results, null, 2) }}</pre
@@ -185,7 +198,9 @@ import Checkbox from '#ui/components/base/Checkbox.vue'
 import Combobox from '#ui/components/base/Combobox.vue'
 import SimpleBadge from '#ui/components/base/SimpleBadge.vue'
 import { ConfirmModal } from '#ui/components/modal'
+import { hostingMessages } from '#ui/composables/hosting-messages'
 import { useRelativeTime } from '#ui/composables/how-ago'
+import { useVIntl } from '#ui/composables/i18n'
 import { injectModrinthClient, injectNotificationManager } from '#ui/providers'
 
 type OperationType = Archon.BackupRepositories.Internal.OperationType
@@ -196,6 +211,8 @@ type ReparationRun = Archon.BackupRepositories.Internal.ReparationRun
 type RepairOutput = Archon.BackupRepositories.Internal.RepairOutput
 type RepairSnapshotsResults = Archon.BackupRepositories.Internal.RepairSnapshotsResults
 type RestoreHiddenVersionsResults = Archon.BackupRepositories.Internal.RestoreHiddenVersionsResults
+
+const { formatMessage } = useVIntl()
 
 const props = defineProps<{
 	serverId: string

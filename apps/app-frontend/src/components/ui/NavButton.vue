@@ -10,7 +10,7 @@
 			'subpage-active': isSubpage && isSubpage(route),
 			disabled: disabled,
 		}"
-		class="nav-button border-none text-primary cursor-pointer w-12 rounded-full h-12 flex items-center justify-center text-2xl transition-all bg-transparent hover:bg-button-bg hover:text-contrast"
+		class="nav-button border-none text-primary cursor-pointer w-12 rounded-full h-12 flex items-center justify-center text-2xl transition-[transform,opacity,background-color,color] bg-transparent hover:bg-button-bg hover:text-contrast active:scale-95 disabled:active:scale-100"
 		@click="onClick"
 		:data-glass-host="liquidGlassActive ? '' : undefined"
 		:data-glass-kind="liquidGlassActive ? 'icon' : undefined"
@@ -58,7 +58,7 @@ defineOptions({
 })
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .nav-button {
 	position: relative;
 	isolation: isolate;

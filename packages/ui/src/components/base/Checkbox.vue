@@ -55,6 +55,7 @@
 <script setup lang="ts">
 import { CheckIcon, MinusIcon } from '@modrinth/assets'
 import type { HTMLAttributes } from 'vue'
+
 import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 

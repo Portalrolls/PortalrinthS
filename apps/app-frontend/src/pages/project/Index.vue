@@ -304,10 +304,10 @@ import {
 	GlobeIcon,
 	HeartIcon,
 	MoreVerticalIcon,
-	ShareIcon,
 	PlayIcon,
 	PlusIcon,
 	ReportIcon,
+	ShareIcon,
 	SpinnerIcon,
 	StopCircleIcon,
 	TrashIcon,
@@ -347,6 +347,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { SwapIcon } from '@/assets/icons/index.js'
 import InstallProgressPopover from '@/components/ui/InstallProgressPopover.vue'
 import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
+import { openResourceShare } from '@/components/ui/messenger/ui-bus'
 import ProjectMoreFromCreator from '@/components/ui/ProjectMoreFromCreator.vue'
 import SaveToCollectionButton from '@/components/ui/SaveToCollectionButton.vue'
 import {
@@ -376,12 +377,11 @@ import {
 import { get_loader_versions as getLoaderManifest } from '@/helpers/metadata'
 import { followProject, isFollowingProject, unfollowProject } from '@/helpers/modrinth-api'
 import { get as getCreds } from '@/helpers/mr_auth.ts'
+import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
 import { get_by_instance_id } from '@/helpers/process'
 import { get_categories, get_game_versions, get_loaders } from '@/helpers/tags'
 import { getServerAddress } from '@/helpers/worlds'
 import { injectContentInstall } from '@/providers/content-install'
-import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
-import { openResourceShare } from '@/components/ui/messenger/ui-bus'
 import { injectServerInstall } from '@/providers/server-install'
 import { createServerInstallContent } from '@/providers/setup/server-install-content'
 import { provideBreadcrumbParent, useBreadcrumb } from '@/shared/breadcrumbs'

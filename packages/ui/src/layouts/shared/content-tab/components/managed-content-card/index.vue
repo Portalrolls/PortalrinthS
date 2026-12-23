@@ -6,9 +6,9 @@ import AutoLink from '#ui/components/base/AutoLink.vue'
 import Avatar from '#ui/components/base/Avatar.vue'
 import { Button, IconButton } from '#ui/components/base/buttons'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
+
 import { GlassLayer } from '../../../../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../../../../vendor/liquid-glass/glass-mode'
-
 import type { ManagedContentCardData } from '../../types'
 import ManagedContentCardFooter from './managed-content-card-footer.vue'
 import ManagedContentCardSummary from './managed-content-card-summary.vue'

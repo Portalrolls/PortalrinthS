@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
-import type { Anchor } from './ui-bus'
 import { GlassLayer } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-mode'
+import type { Anchor } from './ui-bus'
 
 const props = withDefaults(
 	defineProps<{

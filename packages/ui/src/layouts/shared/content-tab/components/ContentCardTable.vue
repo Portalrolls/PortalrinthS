@@ -7,9 +7,9 @@ import { useVIntl } from '#ui/composables/i18n'
 import { useStickyObserver } from '#ui/composables/sticky-observer'
 import { useVirtualScroll } from '#ui/composables/virtual-scroll'
 import { commonMessages } from '#ui/utils/common-messages'
+
 import { GlassLayer } from '../../../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../../../vendor/liquid-glass/glass-mode'
-
 import type {
 	ContentCardTableItem,
 	ContentCardTableSortColumn,

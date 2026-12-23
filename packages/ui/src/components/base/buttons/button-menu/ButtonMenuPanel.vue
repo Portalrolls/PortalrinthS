@@ -3,9 +3,9 @@ import type { CSSProperties } from 'vue'
 import { computed, ref } from 'vue'
 
 import type { AnchoredTeleportSide } from '../../../../utils/use-anchored-teleport'
-import { buttonMenuPanelClasses } from './button-menu'
 import { GlassLayer } from '../../../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../../../vendor/liquid-glass/glass-mode'
+import { buttonMenuPanelClasses } from './button-menu'
 
 defineOptions({ inheritAttrs: false })
 

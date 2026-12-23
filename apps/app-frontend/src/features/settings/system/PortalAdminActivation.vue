@@ -84,8 +84,8 @@ async function activate() {
 			<button
 				type="button"
 				:disabled="adminActivationBusy || !key.trim()"
-				@click="activate"
 				class="w-fit rounded-lg bg-brand px-4 py-2 font-semibold text-white disabled:opacity-50"
+				@click="activate"
 			>
 				{{ formatMessage(adminActivationBusy ? messages.checking : messages.activate) }}
 			</button>

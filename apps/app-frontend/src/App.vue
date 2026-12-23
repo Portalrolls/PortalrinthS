@@ -69,8 +69,8 @@ import {
 	UserRoleIcon,
 	useVIntl,
 } from '@modrinth/ui'
-import { initLiquidGlass } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
 import { dismissTooltip } from '@modrinth/ui/src/providers/tooltip'
+import { initLiquidGlass } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
 import { renderString } from '@modrinth/utils/parse'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { getVersion } from '@tauri-apps/api/app'
@@ -121,7 +121,6 @@ import { useCheckDisableMouseover } from '@/composables/macCssFix.js'
 import { showAccent } from '@/composables/use-accent.ts'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
 import { useError } from '@/composables/use-error.js'
 import { setInterfaceFont } from '@/composables/use-font.ts'
 import { useInstanceMetadataRefresh } from '@/composables/use-instance-metadata-refresh'
@@ -174,6 +173,7 @@ import {
 	removeUser,
 	setActive,
 } from '@/helpers/mr_auth.ts'
+import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
 import { loadBackground } from '@/helpers/portalrinth-background'
 import { startDesignWatcher } from '@/helpers/portalrinth-design'
 import { handleHotkeyKeyEvent, registerHotkeyHandler } from '@/helpers/portalrinth-hotkeys'
@@ -2946,8 +2946,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 				<SparklesIcon />
 			</NavButton>
 			<NavButton
-				v-tooltip.right="formatMessage(messages.news)"
 				v-if="adminSectionsEnabled"
+				v-tooltip.right="formatMessage(messages.news)"
 				to="/news"
 				:is-primary="(r) => r.path === '/news'"
 				:is-subpage="(r) => r.path.startsWith('/news')"
@@ -2955,8 +2955,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 				<NewspaperIcon />
 			</NavButton>
 			<NavButton
-				v-tooltip.right="formatMessage(messages.messenger)"
 				v-if="adminSectionsEnabled"
+				v-tooltip.right="formatMessage(messages.messenger)"
 				to="/messenger"
 				:is-primary="(r) => r.path === '/messenger'"
 				:is-subpage="(r) => r.path.startsWith('/messenger')"
@@ -2964,6 +2964,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 				<MessagesSquareIcon />
 			</NavButton>
 			<NavButton
+				v-if="adminSectionsEnabled"
 				v-tooltip.right="
 					formatMessage(
 						netMode === 'hosting'
@@ -2973,7 +2974,6 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 								: messages.lan,
 					)
 				"
-				v-if="adminSectionsEnabled"
 				:to="netTarget"
 				:is-primary="(r) => r.path === netTarget"
 				:is-subpage="(r) => !!netPrefix && r.path.startsWith(netPrefix)"

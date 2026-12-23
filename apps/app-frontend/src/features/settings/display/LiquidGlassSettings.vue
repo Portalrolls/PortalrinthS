@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
 import { Toggle } from '@modrinth/ui'
 import { GlassLayer } from '@modrinth/ui/src/vendor/liquid-glass/glass-layer'
 import {
 	LIQUID_GLASS_QUALITY,
+	type LiquidGlassAdvanced,
 	liquidGlassAdvanced,
 	liquidGlassEnabled,
 	liquidGlassFilledIcons,
+	type LiquidGlassQuality,
 	liquidGlassQuality,
+	type LiquidGlassShape,
 	liquidGlassShape,
 	liquidGlassSupported,
 	setLiquidGlass,
@@ -15,10 +17,8 @@ import {
 	setLiquidGlassFilledIcons,
 	setLiquidGlassQuality,
 	setLiquidGlassShape,
-	type LiquidGlassAdvanced,
-	type LiquidGlassQuality,
-	type LiquidGlassShape,
 } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
+import { computed, ref } from 'vue'
 
 const enabled = computed({ get: () => liquidGlassEnabled.value, set: setLiquidGlass })
 const filledIcons = computed({

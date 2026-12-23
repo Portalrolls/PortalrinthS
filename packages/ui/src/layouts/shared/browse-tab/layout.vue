@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Labrinth } from '@modrinth/api-client'
 import { FilterIcon, RotateCounterClockwiseIcon, SearchIcon } from '@modrinth/assets'
-import { computed, ref, toValue, watchEffect } from 'vue'
+import { computed, nextTick, ref, toValue, useSlots, useTemplateRef, watch, watchEffect } from 'vue'
 
 import { Button, IconButton } from '#ui/components/base/buttons'
 import Combobox, { type ComboboxOption } from '#ui/components/base/Combobox.vue'
@@ -9,6 +9,7 @@ import Input from '#ui/components/base/inputs/Input.vue'
 import LoadingIndicator from '#ui/components/base/LoadingIndicator.vue'
 import NavTabs from '#ui/components/base/NavTabs.vue'
 import Pagination from '#ui/components/base/Pagination.vue'
+import PhotosensitivityWarningModal from '#ui/components/modal/PhotosensitivityWarningModal.vue'
 import ProjectCard from '#ui/components/project/card/ProjectCard.vue'
 import ProjectCardList from '#ui/components/project/ProjectCardList.vue'
 import SearchFilterControl from '#ui/components/search/SearchFilterControl.vue'
@@ -40,9 +41,36 @@ const props = withDefaults(
 
 defineOptions({ inheritAttrs: false })
 
-const slots = useSlots()
 const ctx = injectBrowseManager()
 const { formatMessage } = useVIntl()
+
+const slots = useSlots()
+
+function hasInlineSidebar() {
+	return !!slots.sidebar && !props.sidebarTo
+}
+
+const photosensitivityWarningModal = useTemplateRef('photosensitivityWarningModal')
+
+watch(
+	() =>
+		ctx.view.filters.value.some(
+			(filter) => filter.type === 'advanced' && filter.option === PHOTOSENSITIVITY_FILTER_OPTION,
+		),
+	(selected, previous) => {
+		if (!previous) return
+		const dismissed = ctx.preferences?.dismissedPhotosensitivityWarning.value
+		if (selected && !previous && !dismissed) {
+			void nextTick(() => photosensitivityWarningModal.value?.show())
+		}
+	},
+)
+
+function onPhotosensitivityWarningDismiss(dontShowAgain: boolean) {
+	if (dontShowAgain && ctx.preferences) {
+		ctx.preferences.dismissedPhotosensitivityWarning.value = true
+	}
+}
 
 /**
  * The screenshot preview cards can show, when the launcher turns the feature
@@ -393,224 +421,219 @@ function getProjectCardTags(result: Labrinth.Search.v3.ResultSearchProject, disp
 			{{ formatMessage(messages.offline) }}
 		</section>
 		<section
+			v-else
 			class="flex min-w-0 flex-col gap-2"
 			:class="hasInlineSidebar() && (sidebarSide === 'right' ? 'lg:order-1' : 'lg:order-2')"
 		>
 			<SelectedProjectsFloatingBar v-if="ctx.selection" :selection="ctx.selection" />
-			<BrowseToolbar :stacked="stacked">
-				<template v-if="$slots['tabs-end']" #tabs-end>
-					<slot name="tabs-end" />
-				</template>
-			</BrowseToolbar>
-			<BrowseResults :dense="dense" />
 			<slot name="after" />
-		</section>
 
-		<ProjectCardList v-else :layout="ctx.effectiveLayout.value">
-			<template v-if="ctx.isServerType.value">
-				<ProjectCard
-					v-for="result in ctx.serverHits.value"
-					:key="`server-card-${result.project_id}`"
-					:title="result.name"
-					:icon-url="result.icon_url || undefined"
-					:summary="result.summary"
-					:tags="result.categories"
-					:link="ctx.getServerProjectLink(result)"
-					:server-online-players="result.minecraft_java_server?.ping?.data?.players_online ?? 0"
-					:server-region="result.minecraft_server?.region"
-					:server-recent-plays="result.minecraft_java_server?.verified_plays_2w ?? 0"
-					:server-modpack-content="ctx.getServerModpackContent?.(result)"
-					:server-ping="ctx.serverPings?.value?.[result.project_id]"
-					:server-status-online="!!result.minecraft_java_server?.ping?.data"
-					:hide-online-players-label="ctx.variant === 'app'"
-					:hide-recent-plays-label="ctx.variant === 'app'"
-					:layout="ctx.effectiveLayout.value"
-					:max-tags="2"
-					is-server-project
-					exclude-loaders
-					:color="result.color ?? undefined"
-					:banner="previewBannerFor(result)"
-					:banner-pure-color="previewColorsOnlyFor(result)"
-					:preview="previewsOn ? previewImageFor(result) : undefined"
-					:preview-color="previewColorFor(result)"
-					:framed="previewsOn"
-					@contextmenu.prevent.stop="(event: MouseEvent) => ctx.onContextMenu?.(event, result)"
-					@mouseenter="ctx.onServerProjectHover?.(result)"
-					@mouseleave="ctx.onProjectHoverEnd?.()"
-				>
-					<template v-if="ctx.getCardActions?.(result, ctx.projectType.value)?.length" #actions>
-						<div class="flex flex-col gap-1">
-							<div class="flex gap-2">
-								<template v-for="action in cardActionsFor(result)" :key="action.key">
-									<IconButton
-										v-if="action.circular"
-										v-tooltip="action.tooltip"
-										:type="cardActionType(action)"
-										:color="cardActionColor(action)"
-										:class="[cardActionClass(action), cardRevealClass(action)]"
-										:label="action.label || action.tooltip || action.key"
-										:disabled="action.disabled"
-										@click.stop="action.onClick"
-									>
-										<component :is="action.icon" :class="action.iconClass" />
-									</IconButton>
-									<Button
-										v-else
-										v-tooltip="action.tooltip"
-										:type="cardActionType(action)"
-										:color="cardActionColor(action)"
-										:class="[cardActionClass(action), cardRevealClass(action)]"
-										:disabled="action.disabled"
-										@click.stop="action.onClick"
-									>
-										<component :is="action.icon" :class="action.iconClass" />
-										{{ action.label }}
-									</Button>
-								</template>
-							</div>
-							<div
-								v-if="cardInstallProgress(result) !== undefined"
-								class="browse-card-progress"
-								role="progressbar"
-							>
+			<ProjectCardList :layout="ctx.effectiveLayout.value">
+				<template v-if="ctx.isServerType.value">
+					<ProjectCard
+						v-for="result in ctx.serverHits.value"
+						:key="`server-card-${result.project_id}`"
+						:title="result.name"
+						:icon-url="result.icon_url || undefined"
+						:summary="result.summary"
+						:tags="result.categories"
+						:link="ctx.getServerProjectLink(result)"
+						:server-online-players="result.minecraft_java_server?.ping?.data?.players_online ?? 0"
+						:server-region="result.minecraft_server?.region"
+						:server-recent-plays="result.minecraft_java_server?.verified_plays_2w ?? 0"
+						:server-modpack-content="ctx.getServerModpackContent?.(result)"
+						:server-ping="ctx.serverPings?.value?.[result.project_id]"
+						:server-status-online="!!result.minecraft_java_server?.ping?.data"
+						:hide-online-players-label="ctx.variant === 'app'"
+						:hide-recent-plays-label="ctx.variant === 'app'"
+						:layout="ctx.effectiveLayout.value"
+						:max-tags="2"
+						is-server-project
+						exclude-loaders
+						:color="result.color ?? undefined"
+						:banner="previewBannerFor(result)"
+						:banner-pure-color="previewColorsOnlyFor(result)"
+						:preview="previewsOn ? previewImageFor(result) : undefined"
+						:preview-color="previewColorFor(result)"
+						:framed="previewsOn"
+						@contextmenu.prevent.stop="(event: MouseEvent) => ctx.onContextMenu?.(event, result)"
+						@mouseenter="ctx.onServerProjectHover?.(result)"
+						@mouseleave="ctx.onProjectHoverEnd?.()"
+					>
+						<template v-if="ctx.getCardActions?.(result, ctx.projectType.value)?.length" #actions>
+							<div class="flex flex-col gap-1">
+								<div class="flex gap-2">
+									<template v-for="action in cardActionsFor(result)" :key="action.key">
+										<IconButton
+											v-if="action.circular"
+											v-tooltip="action.tooltip"
+											:type="cardActionType(action)"
+											:color="cardActionColor(action)"
+											:class="[cardActionClass(action), cardRevealClass(action)]"
+											:label="action.label || action.tooltip || action.key"
+											:disabled="action.disabled"
+											@click.stop="action.onClick"
+										>
+											<component :is="action.icon" :class="action.iconClass" />
+										</IconButton>
+										<Button
+											v-else
+											v-tooltip="action.tooltip"
+											:type="cardActionType(action)"
+											:color="cardActionColor(action)"
+											:class="[cardActionClass(action), cardRevealClass(action)]"
+											:disabled="action.disabled"
+											@click.stop="action.onClick"
+										>
+											<component :is="action.icon" :class="action.iconClass" />
+											{{ action.label }}
+										</Button>
+									</template>
+								</div>
 								<div
-									class="browse-card-progress-fill"
-									:class="{
-										'browse-card-progress-fill--wait': cardInstallProgress(result) === null,
-									}"
-									:style="
-										cardInstallProgress(result) == null
-											? undefined
-											: { width: `${Math.round(cardInstallProgress(result)! * 100)}%` }
-									"
-								/>
+									v-if="cardInstallProgress(result) !== undefined"
+									class="browse-card-progress"
+									role="progressbar"
+								>
+									<div
+										class="browse-card-progress-fill"
+										:class="{
+											'browse-card-progress-fill--wait': cardInstallProgress(result) === null,
+										}"
+										:style="
+											cardInstallProgress(result) == null
+												? undefined
+												: { width: `${Math.round(cardInstallProgress(result)! * 100)}%` }
+										"
+									/>
+								</div>
 							</div>
-						</div>
-					</template>
-				</ProjectCard>
-			</template>
-			<template v-else>
-				<ProjectCard
-					v-for="result in ctx.projectHits.value"
-					:key="result.project_id"
-					:link="ctx.getProjectLink(result)"
-					:title="result.name"
-					:icon-url="result.icon_url ?? undefined"
-					:author="{
-						name: result.organization == null ? result.author : result.organization,
-						link: result.project_id.startsWith('cf-')
-							? curseforgeMemberLink(result)
-							: result.organization_id == null
-								? `/user/${encodeURIComponent(result.author_id ?? result.author)}`
-								: `/organization/${result.organization_id}`,
-						avatar: ctx.getAuthorAvatar?.(result),
-						organization: result.organization_id != null,
-					}"
-					:date-updated="result.date_modified"
-					:date-published="result.date_created"
-					:displayed-date="
-						ctx.effectiveCurrentSortType.value.name === 'newest' ? 'published' : 'updated'
-					"
-					:downloads="result.downloads"
-					:summary="result.summary"
-					:project-types="result.project_types"
-					:tags="getProjectCardTags(result, true)"
-					:all-tags="getProjectCardTags(result, false)"
-					:deprioritized-tags="ctx.deprioritizedTags.value"
-					:exclude-loaders="ctx.excludeLoaders.value"
-					:followers="result.follows"
-					:banner="previewBannerFor(result)"
-					:banner-pure-color="previewColorsOnlyFor(result)"
-					:preview="previewsOn ? previewImageFor(result) : undefined"
-					:preview-color="previewColorFor(result)"
-					:framed="previewsOn"
-					:color="result.color ?? undefined"
-					:environment="
-						['mod', 'modpack'].includes(ctx.projectType.value)
-							? result.project_loader_fields?.environment?.[0]
-							: undefined
-					"
-					:layout="ctx.effectiveLayout.value"
-					@contextmenu.prevent.stop="(event: MouseEvent) => ctx.onContextMenu?.(event, result)"
-					@mouseenter="ctx.onProjectHover?.(result)"
-					@mouseleave="ctx.onProjectHoverEnd?.()"
-				>
-					<template v-if="ctx.getCardActions?.(result, ctx.projectType.value)?.length" #actions>
-						<div class="flex flex-col gap-1">
-							<div class="flex gap-2">
-								<CardSourcePicker
-									v-if="ctx.getCardSources?.(result)"
-									:sources="ctx.getCardSources(result)!"
-								/>
-								<template v-for="action in cardActionsFor(result)" :key="action.key">
-									<IconButton
-										v-if="action.circular"
-										v-tooltip="action.tooltip"
-										:type="cardActionType(action)"
-										:color="cardActionColor(action)"
-										:class="[cardActionClass(action), cardRevealClass(action)]"
-										:label="action.label || action.tooltip || action.key"
-										:disabled="action.disabled"
-										@click.stop="action.onClick"
-									>
-										<component :is="action.icon" :class="action.iconClass" />
-									</IconButton>
-									<Button
-										v-else
-										v-tooltip="action.tooltip"
-										:type="cardActionType(action)"
-										:color="cardActionColor(action)"
-										:class="[cardActionClass(action), cardRevealClass(action)]"
-										:disabled="action.disabled"
-										@click.stop="action.onClick"
-									>
-										<component :is="action.icon" :class="action.iconClass" />
-										{{ action.label }}
-									</Button>
-								</template>
-							</div>
-							<div
-								v-if="cardInstallProgress(result) !== undefined"
-								class="browse-card-progress"
-								role="progressbar"
-							>
+						</template>
+					</ProjectCard>
+				</template>
+				<template v-else>
+					<ProjectCard
+						v-for="result in ctx.projectHits.value"
+						:key="result.project_id"
+						:link="ctx.getProjectLink(result)"
+						:title="result.name"
+						:icon-url="result.icon_url ?? undefined"
+						:author="{
+							name: result.organization == null ? result.author : result.organization,
+							link: result.project_id.startsWith('cf-')
+								? curseforgeMemberLink(result)
+								: result.organization_id == null
+									? `/user/${encodeURIComponent(result.author_id ?? result.author)}`
+									: `/organization/${result.organization_id}`,
+							avatar: ctx.getAuthorAvatar?.(result),
+							organization: result.organization_id != null,
+						}"
+						:date-updated="result.date_modified"
+						:date-published="result.date_created"
+						:displayed-date="
+							ctx.effectiveCurrentSortType.value.name === 'newest' ? 'published' : 'updated'
+						"
+						:downloads="result.downloads"
+						:summary="result.summary"
+						:project-types="result.project_types"
+						:tags="getProjectCardTags(result, true)"
+						:all-tags="getProjectCardTags(result, false)"
+						:deprioritized-tags="ctx.deprioritizedTags.value"
+						:exclude-loaders="ctx.excludeLoaders.value"
+						:followers="result.follows"
+						:banner="previewBannerFor(result)"
+						:banner-pure-color="previewColorsOnlyFor(result)"
+						:preview="previewsOn ? previewImageFor(result) : undefined"
+						:preview-color="previewColorFor(result)"
+						:framed="previewsOn"
+						:color="result.color ?? undefined"
+						:environment="
+							['mod', 'modpack'].includes(ctx.projectType.value)
+								? result.project_loader_fields?.environment?.[0]
+								: undefined
+						"
+						:layout="ctx.effectiveLayout.value"
+						@contextmenu.prevent.stop="(event: MouseEvent) => ctx.onContextMenu?.(event, result)"
+						@mouseenter="ctx.onProjectHover?.(result)"
+						@mouseleave="ctx.onProjectHoverEnd?.()"
+					>
+						<template v-if="ctx.getCardActions?.(result, ctx.projectType.value)?.length" #actions>
+							<div class="flex flex-col gap-1">
+								<div class="flex gap-2">
+									<CardSourcePicker
+										v-if="ctx.getCardSources?.(result)"
+										:sources="ctx.getCardSources(result)!"
+									/>
+									<template v-for="action in cardActionsFor(result)" :key="action.key">
+										<IconButton
+											v-if="action.circular"
+											v-tooltip="action.tooltip"
+											:type="cardActionType(action)"
+											:color="cardActionColor(action)"
+											:class="[cardActionClass(action), cardRevealClass(action)]"
+											:label="action.label || action.tooltip || action.key"
+											:disabled="action.disabled"
+											@click.stop="action.onClick"
+										>
+											<component :is="action.icon" :class="action.iconClass" />
+										</IconButton>
+										<Button
+											v-else
+											v-tooltip="action.tooltip"
+											:type="cardActionType(action)"
+											:color="cardActionColor(action)"
+											:class="[cardActionClass(action), cardRevealClass(action)]"
+											:disabled="action.disabled"
+											@click.stop="action.onClick"
+										>
+											<component :is="action.icon" :class="action.iconClass" />
+											{{ action.label }}
+										</Button>
+									</template>
+								</div>
 								<div
-									class="browse-card-progress-fill"
-									:class="{
-										'browse-card-progress-fill--wait': cardInstallProgress(result) === null,
-									}"
-									:style="
-										cardInstallProgress(result) == null
-											? undefined
-											: { width: `${Math.round(cardInstallProgress(result)! * 100)}%` }
-									"
-								/>
+									v-if="cardInstallProgress(result) !== undefined"
+									class="browse-card-progress"
+									role="progressbar"
+								>
+									<div
+										class="browse-card-progress-fill"
+										:class="{
+											'browse-card-progress-fill--wait': cardInstallProgress(result) === null,
+										}"
+										:style="
+											cardInstallProgress(result) == null
+												? undefined
+												: { width: `${Math.round(cardInstallProgress(result)! * 100)}%` }
+										"
+									/>
+								</div>
 							</div>
-						</div>
-					</template>
-				</ProjectCard>
-			</template>
-		</ProjectCardList>
+						</template>
+					</ProjectCard>
+				</template>
+			</ProjectCardList>
 
-		<div
-			v-if="!ctx.infiniteScroll?.value"
-			:class="ctx.variant === 'web' ? 'pagination-after mt-3' : 'flex justify-end mt-3'"
-		>
-			<Pagination
-				:page="ctx.currentPage.value"
-				:count="ctx.pageCount.value"
-				:class="ctx.variant === 'web' ? 'justify-end' : 'pagination-after'"
-				@switch-page="ctx.setPage"
-			/>
-		</div>
+			<div
+				v-if="!ctx.infiniteScroll?.value"
+				:class="ctx.variant === 'web' ? 'pagination-after mt-3' : 'flex justify-end mt-3'"
+			>
+				<Pagination
+					:page="ctx.currentPage.value"
+					:count="ctx.pageCount.value"
+					:class="ctx.variant === 'web' ? 'justify-end' : 'pagination-after'"
+					@switch-page="ctx.setPage"
+				/>
+			</div>
 
-		<!--
+			<!--
                         One long scroll: the end of the list is where the next page is
                         asked for, and a spinner is there while it comes.
                 -->
-		<div v-else ref="scrollEndRef" class="flex justify-center py-6">
-			<LoadingIndicator v-if="ctx.loadingMore?.value" />
-		</div>
+			<div v-else ref="scrollEndRef" class="flex justify-center py-6">
+				<LoadingIndicator v-if="ctx.loadingMore?.value" />
+			</div>
+		</section>
 	</div>
 	<PhotosensitivityWarningModal
 		ref="photosensitivityWarningModal"

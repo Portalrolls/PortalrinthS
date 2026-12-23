@@ -2,14 +2,14 @@
 import type { Component, CSSProperties } from 'vue'
 import { computed, ref } from 'vue'
 
+import { useAnimatedWidth } from '#ui/composables/animated-width'
+
 import { GlassLayer, type GlassMaterial } from '../../../vendor/liquid-glass/glass-layer'
 import {
 	liquidGlassActive,
-	liquidGlassShape,
 	liquidGlassFilledIcons,
+	liquidGlassShape,
 } from '../../../vendor/liquid-glass/glass-mode'
-import { useAnimatedWidth } from '#ui/composables/animated-width'
-
 import type {
 	ButtonColor,
 	ButtonInteraction,

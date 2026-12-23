@@ -292,7 +292,6 @@ import type { RouteLocationRaw } from 'vue-router'
 
 import { GlassLayer } from '../../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
-
 import { AutoLink, Avatar } from '../../base'
 import { SmartClickable } from '../../base/index.ts'
 import ProjectStatusBadge from '../ProjectStatusBadge.vue'

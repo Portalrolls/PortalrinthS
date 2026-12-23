@@ -56,9 +56,9 @@ import type {
 	World,
 } from '@/platform/app-lib/worlds/types'
 
-import { getWorldDisplayName, getWorldIdentifier } from './world-utils'
 import { GlassLayer } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-mode'
+import { getWorldDisplayName, getWorldIdentifier } from './world-utils'
 
 const { formatMessage } = useVIntl()
 const formatRelativeTime = useRelativeTime()

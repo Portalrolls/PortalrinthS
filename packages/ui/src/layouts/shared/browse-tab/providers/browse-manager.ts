@@ -5,9 +5,18 @@ import type { RouteLocationRaw } from 'vue-router'
 import { createContext } from '#ui/providers/create-context'
 import type { FilterType, FilterValue, SortType } from '#ui/utils/search'
 
+import type { BrowseViewState as BrowsePageViewState } from '../composables/use-browse-view-state'
 import type {
+	BrowseDisplayMode as BrowsePageDisplayMode,
+	BrowseHit as BrowsePageHit,
+	BrowseInstallCapability as BrowsePageInstallCapability,
 	BrowseInstallContext,
+	BrowseLockedFilterMessages as BrowsePageLockedFilterMessages,
+	BrowseProjectTypeLink as BrowsePageProjectTypeLink,
 	BrowseSearchResponse,
+	BrowseSelection as BrowsePageSelection,
+	BrowseTags as BrowsePageTags,
+	BrowseToggle as BrowsePageToggle,
 	CardAction,
 	CardSources,
 	ServerModpackContent,
@@ -126,18 +135,6 @@ export interface BrowseManagerContext {
 
 	loadingComponent?: Component
 }
-
-import type {
-	BrowseDisplayMode as BrowsePageDisplayMode,
-	BrowseHit as BrowsePageHit,
-	BrowseInstallCapability as BrowsePageInstallCapability,
-	BrowseLockedFilterMessages as BrowsePageLockedFilterMessages,
-	BrowseProjectTypeLink as BrowsePageProjectTypeLink,
-	BrowseSelection as BrowsePageSelection,
-	BrowseTags as BrowsePageTags,
-	BrowseToggle as BrowsePageToggle,
-} from '../types'
-import type { BrowseViewState as BrowsePageViewState } from '../composables/use-browse-view-state'
 
 export const [injectBrowseManager, provideBrowseManager] = createContext<BrowseManagerContext>(
 	'BrowsePageLayout',

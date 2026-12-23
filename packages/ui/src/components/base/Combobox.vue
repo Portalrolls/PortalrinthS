@@ -255,8 +255,6 @@ import {
 	watch,
 } from 'vue'
 
-import { createSearchMatcher } from '#ui/utils/search-text'
-
 import { dismissTooltip } from '../../providers/tooltip'
 import ButtonFrame from './buttons/ButtonFrame.vue'
 import type {
@@ -573,7 +571,7 @@ const shouldRenderDropdown = computed(() => {
 })
 
 const listboxId = useId()
-const resolvedSearchInputAttrs = computed(() =>
+const _resolvedSearchInputAttrs = computed(() =>
 	props.listbox
 		? {
 				role: 'combobox',
@@ -590,7 +588,7 @@ const resolvedSearchInputAttrs = computed(() =>
 		: { 'aria-labelledby': props.ariaLabelledby, ...props.searchInputAttrs },
 )
 
-function getOptionClasses(item: ComboboxOption<T> & { key: string }, index: number) {
+function getOptionClasses(item: ComboboxOption<T> & { key: string }, _index: number) {
 	const isSelected = props.listbox && item.value === props.modelValue
 
 	if (menuDropdown.value) {
@@ -1144,7 +1142,7 @@ let searchClickClosed = false
  * the focus straight back and open it again: a flicker. The focus is kept
  * where it is instead, and the press opens or closes the list once.
  */
-function handleSearchMousedown(event: MouseEvent) {
+function _handleSearchMousedown(event: MouseEvent) {
 	searchClickClosed = false
 	if (props.disabled || event.button !== 0) return
 	const input = effectiveTriggerEl.value?.querySelector('input')

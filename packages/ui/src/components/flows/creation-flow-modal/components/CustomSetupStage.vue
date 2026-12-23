@@ -223,16 +223,8 @@
 
 <script setup lang="ts">
 import type { Paper } from '@modrinth/api-client'
-import {
-	EyeIcon,
-	EyeOffIcon,
-	LockIcon,
-	PaletteIcon,
-	RefreshCwIcon,
-	SpinnerIcon,
-	UploadIcon,
-	XIcon,
-} from '@modrinth/assets'import { commonMessages, defineMessages, useVIntl } from '@modrinth/ui'
+import { LockIcon } from '@modrinth/assets'
+import { commonMessages, defineMessages, useVIntl } from '@modrinth/ui'
 import { computed, onMounted, ref, watch } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'

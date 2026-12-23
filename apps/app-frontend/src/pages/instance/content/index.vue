@@ -120,10 +120,10 @@ import type { Labrinth } from '@modrinth/api-client'
 import {
 	ClipboardCopyIcon,
 	DownloadIcon,
-	ShareIcon,
 	FolderOpenIcon,
 	LockIcon,
 	LockOpenIcon,
+	ShareIcon,
 } from '@modrinth/assets'
 import {
 	Admonition,
@@ -163,20 +163,19 @@ import { useRoute, useRouter } from 'vue-router'
 import CurseforgePendingFilesModal from '@/components/ui/curseforge/CurseforgePendingFilesModal.vue'
 import ExportModal from '@/components/ui/ExportModal.vue'
 import SyncedContentModal from '@/components/ui/instance/SyncedContentModal.vue'
+import { openResourceShare } from '@/components/ui/messenger/ui-bus'
 import ShareModalWrapper from '@/components/ui/modal/ShareModalWrapper.vue'
 import { useManagedContentPolicy } from '@/composables/instances/use-managed-content-policy'
 import { useSyncedPackActions } from '@/composables/instances/use-synced-pack-actions'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
-import { openResourceShare } from '@/components/ui/messenger/ui-bus'
 import { trackEvent } from '@/helpers/analytics'
 import { get_project_versions, get_version, get_version_many } from '@/helpers/cache.js'
 import {
-	curseforgeMemberPath,
 	curseforgeForInstallFlow,
 	curseforgeGetFiles,
 	curseforgeIdOf,
+	curseforgeMemberPath,
 	curseforgePendingFiles,
 	type CurseforgeProject,
 	curseforgeVersionQueryOptions,
@@ -197,6 +196,7 @@ import {
 	update_managed_modrinth_version,
 } from '@/helpers/instance'
 import { type InstanceContentData, loadInstanceContentData } from '@/helpers/instance-content'
+import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
 import { backupInstance } from '@/helpers/portalrinth-mods'
 import { get as getSettings, set as setSettings } from '@/helpers/settings'
 import { set_synced_pack_enabled, syncedPackKeys } from '@/helpers/synced-packs'

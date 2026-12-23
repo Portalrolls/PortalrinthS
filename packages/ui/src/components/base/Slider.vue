@@ -110,9 +110,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import Input from './inputs/Input.vue'
 import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
+import Input from './inputs/Input.vue'
 import type { InputSize } from './inputs/types'
 
 const emit = defineEmits<{ 'update:modelValue': [number] }>()

@@ -52,6 +52,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import InstallProgressPopover from '@/components/ui/InstallProgressPopover.vue'
 import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
+import { openResourceShare } from '@/components/ui/messenger/ui-bus'
 import {
 	curseforgeDescriptionQueryOptions,
 	curseforgeFilesIn,
@@ -70,11 +71,10 @@ import {
 	getInstanceIconUrl,
 	remove_project,
 } from '@/helpers/instance'
+import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
 import { get_game_versions, get_loaders } from '@/helpers/tags'
 import type { GameInstance } from '@/helpers/types'
 import { injectContentInstall } from '@/providers/content-install'
-import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
-import { openResourceShare } from '@/components/ui/messenger/ui-bus'
 import { provideBreadcrumbParent, useBreadcrumb } from '@/shared/breadcrumbs'
 
 const props = defineProps<{ id: string }>()

@@ -282,17 +282,12 @@ import {
 	TrashIcon,
 } from '@modrinth/assets'
 import { useElementSize } from '@vueuse/core'
-import { GlassLayer } from '../../../vendor/liquid-glass/glass-layer'
-import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
-
 import type { Component } from 'vue'
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { onBeforeRouteUpdate } from 'vue-router'
 
 import { Button, ContextMenu } from '#ui/components/base/buttons'
-import EmptyState from '#ui/components/base/EmptyState.vue'
 import FloatingActionBar from '#ui/components/base/FloatingActionBar.vue'
-import FloatingActionBarDivider from '#ui/components/base/FloatingActionBarDivider.vue'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { useStickyObserver } from '#ui/composables/sticky-observer'
 import { useVirtualScroll } from '#ui/composables/virtual-scroll'
@@ -301,6 +296,8 @@ import { injectNotificationManager } from '#ui/providers/web-notifications'
 import { commonMessages } from '#ui/utils/common-messages'
 import { canOpenInFileEditor } from '#ui/utils/file-extensions'
 
+import { GlassLayer } from '../../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
 import FileEditor from './components/editor/FileEditor.vue'
 import FileManagerError from './components/FileManagerError.vue'
 import FileNavbar from './components/FileNavbar.vue'
@@ -430,7 +427,7 @@ const breadcrumbSegments = computed(() => {
 	return []
 })
 
-const rootLabel = computed(() => ctx.basePath?.value.split(/[\\/]/).filter(Boolean).pop())
+const _rootLabel = computed(() => ctx.basePath?.value.split(/[\\/]/).filter(Boolean).pop())
 
 // Composables
 const { searchQuery, searchedItems } = useFileSearch(items)
@@ -626,7 +623,7 @@ const unsavedChangesModal = ref<InstanceType<typeof FileUnsavedChangesModal>>()
 
 const hasUnsavedChanges = computed(() => fileEditorRef.value?.hasUnsavedChanges ?? false)
 
-let discardConfirmed = false
+let _discardConfirmed = false
 
 async function confirmDiscardChanges(): Promise<boolean> {
 	if (!hasUnsavedChanges.value) return true
@@ -642,7 +639,7 @@ async function confirmDiscardChanges(): Promise<boolean> {
 watch(
 	() => ctx.editingFile.value?.path,
 	() => {
-		discardConfirmed = false
+		_discardConfirmed = false
 	},
 )
 

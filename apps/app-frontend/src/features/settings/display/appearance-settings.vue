@@ -31,7 +31,6 @@ import {
 	useAccentPreset,
 } from '@/composables/use-accent.ts'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import LiquidGlassSettings from '@/features/settings/display/LiquidGlassSettings.vue'
 import {
 	FONT_PRESETS,
 	fontFamilyCss,
@@ -41,6 +40,7 @@ import {
 } from '@/composables/use-font.ts'
 import { type ColorTheme, isDarkTheme, useTheme } from '@/composables/use-theme.ts'
 import { injectAppSettingsModal } from '@/features/settings/app-settings-modal/context'
+import LiquidGlassSettings from '@/features/settings/display/LiquidGlassSettings.vue'
 import NoctrinthBackgroundSettings from '@/features/settings/display/NoctrinthBackgroundSettings.vue'
 import { type AppSettings, get, set } from '@/helpers/settings.ts'
 

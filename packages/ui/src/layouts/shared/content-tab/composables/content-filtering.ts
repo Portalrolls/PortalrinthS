@@ -1,3 +1,4 @@
+import { defineMessages } from '#ui/composables/i18n'
 import type { ClientWarningType, ContentItem, ContentWarningType } from '../types'
 
 const CLIENT_ONLY_ENVIRONMENTS = new Set(['client_only', 'singleplayer_only'])

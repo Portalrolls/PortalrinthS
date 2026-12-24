@@ -184,7 +184,7 @@ import {
 	setPluginNotifyHook,
 	setPluginSafeMode,
 } from '@/helpers/portalrinth-plugins'
-import { prefetchRouteChunks, startProjectHoverPrefetch } from '@/helpers/portalrinth-prefetch'
+import { startProjectHoverPrefetch } from '@/helpers/portalrinth-prefetch'
 import { installSoundEffects } from '@/helpers/portalrinth-sfx'
 import { markSidebarMoving } from '@/helpers/portalrinth-sidebar-motion'
 import { cacheSplashCubeChoice } from '@/helpers/portalrinth-splash-cube'
@@ -1814,8 +1814,9 @@ watch(
 
 onMounted(() => {
 	void revealMainWindow()
-	prefetchRouteChunks(router)
-	startProjectHoverPrefetch()
+	// Avoid downloading every route chunk at startup: load pages on demand.
+	// Project data is still warmed only when the pointer rests on a project link.
+	startProjectHoverPrefetch(queryClient)
 	startDesignWatcher()
 
 	error.setErrorModal(errorModal.value)

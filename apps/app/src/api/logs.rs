@@ -1,6 +1,6 @@
 use crate::api::Result;
 use theseus::logs::LogType;
-use theseus::logs::{self, CensoredString, LatestLogCursor, Logs};
+use theseus::logs::{self, CensoredString, HistoricalLogCursor, HistoricalLogPage, LatestLogCursor, Logs};
 
 /*
 A log is a struct containing the filename string, stdout, and stderr, as follows:
@@ -24,6 +24,7 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             logs_get_logs_by_filename,
             logs_get_output_by_filename,
             logs_get_output_tail_by_filename,
+            logs_get_historical_page,
             logs_delete_logs,
             logs_delete_logs_by_filename,
             logs_get_latest_log_cursor,
@@ -101,6 +102,17 @@ pub async fn logs_get_output_tail_by_filename(
     max_bytes: Option<u64>,
 ) -> Result<CensoredString> {
     Ok(logs::get_output_tail_by_filename(instance_id, log_type, &filename, max_bytes).await?)
+}
+
+/// Read one bounded page from an archived log file.
+#[tauri::command]
+pub async fn logs_get_historical_page(
+    instance_id: &str,
+    log_type: LogType,
+    filename: String,
+    cursor: Option<HistoricalLogCursor>,
+) -> Result<HistoricalLogPage> {
+    Ok(logs::get_historical_log_page(instance_id, log_type, &filename, cursor).await?)
 }
 
 /// Delete all logs for an instance.

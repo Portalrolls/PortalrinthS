@@ -715,6 +715,8 @@ fn main() {
                         "curseforge_dismiss_pending_file",
                     
                         "curseforge_get_required_file_dependencies",
+                        "curseforge_link_handler_get",
+                        "curseforge_link_handler_set",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,

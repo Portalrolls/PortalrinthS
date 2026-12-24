@@ -125,6 +125,8 @@ fn main() {
                         "logs_clear_live_log_buffer",
                         "logs_clear_live_log_buffer_for_process",
                         "logs_log_webview",
+                    
+                        "logs_get_output_tail_by_filename",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,
@@ -216,6 +218,9 @@ fn main() {
                         "install_job_cancel",
                         "install_job_dismiss",
                         "install_job_support_details",
+                    
+                        "install_job_support_paste_url",
+                        "install_job_set_support_paste_url",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,
@@ -385,6 +390,10 @@ fn main() {
                         "store_set_cache_limit",
                         "store_verify",
                         "cancel_directory_change",
+                    
+                        "default_app_directory",
+                        "settings_sandbox_unavailable_reason",
+                        "reset_analytics_installation_id",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,
@@ -630,6 +639,8 @@ fn main() {
                         "music_remove",
                         "music_usage",
                         "music_list",
+                    
+                        "music_add_bytes",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,
@@ -650,6 +661,13 @@ fn main() {
                         "crash_analyze_instance",
                         "crash_analyze_text",
                         "crash_analyze_file",
+                    
+                        "crash_delete_config",
+                        "crash_add_jvm_arg",
+                        "crash_fix_ferritecore",
+                        "crash_keep_latest_duplicate",
+                        "crash_find_class_dependents",
+                        "crash_collect_logs",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,
@@ -693,6 +711,8 @@ fn main() {
                         "curseforge_pending_files",
                         "curseforge_check_pending_downloads",
                         "curseforge_dismiss_pending_file",
+                    
+                        "curseforge_get_required_file_dependencies",
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,

@@ -602,6 +602,18 @@ fn main() {
             Ok(())
         });
 
+    // Record whether the main WebView actually starts and finishes navigation.
+    builder = builder.on_page_load(|webview, payload| {
+        if webview.label() == "main" {
+            tracing::info!(
+                target: "portalrinth::startup",
+                "Main WebView page load {:?}: {}",
+                payload.event(),
+                payload.url()
+            );
+        }
+    });
+
     builder = builder
         .plugin(api::auth::init())
         .plugin(api::ely_auth::init())
@@ -664,35 +676,6 @@ fn main() {
 
     tracing::info!("Initializing app...");
 
-    // Boot trace: a single-instance handoff or a stale store.lock makes every
-    // fresh launch look broken while an invisible zombie holds the door. Log
-    // who is alive before anything can exit on us.
-    #[cfg(windows)]
-    {
-        match std::process::Command::new("tasklist")
-            .args(["/FI", "IMAGENAME eq Portalrinth.exe", "/FO", "CSV", "/NH"])
-            .output()
-        {
-            Ok(output) => {
-                let text = String::from_utf8_lossy(&output.stdout);
-                let others: Vec<&str> = text
-                    .lines()
-                    .filter(|line| line.contains("Portalrinth.exe"))
-                    .collect();
-                tracing::info!(
-                    "[boot] Portalrinth.exe processes visible at startup: {}",
-                    others.len()
-                );
-                for entry in others {
-                    tracing::info!("[boot] existing process: {entry}");
-                }
-            }
-            Err(error) => {
-                tracing::info!("[boot] tasklist probe failed: {error}");
-            }
-        }
-    }
-
     let app = builder.build(tauri_context);
     tracing::info!("[boot] builder.build() returned");
 
@@ -700,7 +683,32 @@ fn main() {
         Ok(app) => {
             app.run(|app, event| {
                 if matches!(&event, tauri::RunEvent::Ready) {
-                    tracing::info!("[boot] RunEvent::Ready");
+                    tracing::info!(target: "portalrinth::startup", "RunEvent::Ready; scheduling 10-second main-thread heartbeat");
+                    let ready_app = app.clone();
+                    std::thread::spawn(move || {
+                        std::thread::sleep(std::time::Duration::from_secs(10));
+                        tracing::info!(target: "portalrinth::startup", "10-second heartbeat: dispatching to Tauri main thread");
+                        let main_thread_app = ready_app.clone();
+                        if let Err(error) = ready_app.run_on_main_thread(move || {
+                            tracing::info!(target: "portalrinth::startup", "10-second heartbeat reached Tauri main thread");
+                            let Some(window) = main_thread_app.get_webview_window("main") else {
+                                tracing::error!(target: "portalrinth::startup", "Heartbeat: main WebView window not found");
+                                return;
+                            };
+
+                            match window.is_visible() {
+                                Ok(visible) => tracing::info!(target: "portalrinth::startup", "Heartbeat: main window is_visible={visible}"),
+                                Err(error) => tracing::error!(target: "portalrinth::startup", "Heartbeat: is_visible failed: {error}"),
+                            }
+
+                            match window.show() {
+                                Ok(()) => tracing::info!(target: "portalrinth::startup", "Heartbeat: window.show() succeeded"),
+                                Err(error) => tracing::error!(target: "portalrinth::startup", "Heartbeat: window.show() failed: {error}"),
+                            }
+                        }) {
+                            tracing::error!(target: "portalrinth::startup", "Heartbeat: run_on_main_thread failed: {error}");
+                        }
+                    });
                 }
                 if matches!(&event, tauri::RunEvent::ExitRequested { .. }) {
                     tracing::info!("[boot] RunEvent::ExitRequested");

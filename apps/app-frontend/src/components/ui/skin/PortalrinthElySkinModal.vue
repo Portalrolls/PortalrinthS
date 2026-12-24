@@ -19,6 +19,7 @@
 				<SkinPreviewRenderer
 					:variant="variant"
 					:texture-src="previewTexture"
+					:ears-loader="getSkinEars"
 					framing="modal"
 					:initial-rotation="Math.PI / 8"
 					class="h-full w-full"
@@ -81,6 +82,7 @@ import {
 import { computed, ref, useTemplateRef } from 'vue'
 
 import type { Skin, SkinModel } from '@/helpers/skins.ts'
+import { getSkinEars } from '@/platform/app-lib/skins/commands'
 
 const props = defineProps<{ saving?: boolean }>()
 

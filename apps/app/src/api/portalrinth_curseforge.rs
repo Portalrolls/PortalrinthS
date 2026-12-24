@@ -53,6 +53,8 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             curseforge_pending_files,
             curseforge_check_pending_downloads,
             curseforge_dismiss_pending_file,
+            curseforge_link_handler_get,
+            curseforge_link_handler_set,
         ])
         .build()
 }
@@ -240,4 +242,49 @@ pub async fn curseforge_install_mod(
         )
         .await?,
     )
+}
+
+
+/// Whether Portalrinth is registered to open CurseForge install links.
+/// Runtime registration is supported on Windows and Linux; macOS registers
+/// configured schemes at build time and cannot toggle them from the app.
+#[tauri::command]
+pub async fn curseforge_link_handler_get<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
+) -> Result<Option<bool>> {
+    #[cfg(any(target_os = "windows", target_os = "linux"))]
+    {
+        use tauri_plugin_deep_link::DeepLinkExt;
+        return Ok(Some(app.deep_link().is_registered("curseforge")?));
+    }
+
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+    {
+        let _ = app;
+        Ok(None)
+    }
+}
+
+/// Registers or unregisters the CurseForge install-link protocol for this user.
+#[tauri::command]
+pub async fn curseforge_link_handler_set<R: tauri::Runtime>(
+    app: tauri::AppHandle<R>,
+    enabled: bool,
+) -> Result<()> {
+    #[cfg(any(target_os = "windows", target_os = "linux"))]
+    {
+        use tauri_plugin_deep_link::DeepLinkExt;
+        if enabled {
+            app.deep_link().register("curseforge")?;
+        } else {
+            app.deep_link().unregister("curseforge")?;
+        }
+    }
+
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
+    {
+        let _ = (app, enabled);
+    }
+
+    Ok(())
 }

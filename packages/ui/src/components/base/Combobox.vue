@@ -251,6 +251,7 @@ import {
 	onUnmounted,
 	ref,
 	shallowRef,
+	useId,
 	useSlots,
 	watch,
 } from 'vue'

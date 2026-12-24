@@ -543,8 +543,14 @@ fn main() {
             {
                 use tauri_plugin_deep_link::DeepLinkExt;
 
-                if let Err(e) = app.deep_link().register_all() {
-                    tracing::warn!("Failed to register deep link schemes: {e}");
+                // The CurseForge scheme is configured so incoming links can be
+                // parsed, but unlike our own schemes it is registered only when
+                // the user enables the setting. Do not use register_all here:
+                // it would silently re-enable CurseForge on every app launch.
+                for scheme in ["portalrinth", "modrinth"] {
+                    if let Err(e) = app.deep_link().register(scheme) {
+                        tracing::warn!("Failed to register {scheme} deep link scheme: {e}");
+                    }
                 }
             }
 

@@ -190,7 +190,11 @@ export function isEarsModFeature(object: THREE.Object3D) {
 	return object.name.startsWith(EARS_FEATURE_PREFIX)
 }
 
-export function applyEarsMod(model: THREE.Object3D, ears: SkinEarsData) {
+export function applyEarsMod(model: THREE.Object3D, ears: SkinEarsData): boolean {
+	const quads = Array.isArray(ears.quads) ? ears.quads : []
+	const hasTextureData = TEXTURE_SLOTS.some((slot) => Boolean(ears[slot]))
+	if (!quads.length && !hasTextureData) return false
+
 	removeEarsMod(model)
 
 	const resources: EarsModResources = {
@@ -232,7 +236,7 @@ export function applyEarsMod(model: THREE.Object3D, ears: SkinEarsData) {
 		return material
 	}
 
-	for (const quad of ears.quads) {
+	for (const quad of quads) {
 		const anchor = anchors.get(quad.part)
 		const pair = textures.get(quad.texture)
 		if (!anchor || !pair) continue
@@ -257,4 +261,6 @@ export function applyEarsMod(model: THREE.Object3D, ears: SkinEarsData) {
 			anchor.group.add(emissiveMesh)
 		}
 	}
+
+	return true
 }

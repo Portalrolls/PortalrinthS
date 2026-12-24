@@ -16,7 +16,9 @@ use urlencoding::decode;
 ///
 /// Kept in sync with `deep-link.desktop.schemes` in `apps/app/tauri.conf.json`
 /// and `APP_DEEP_LINK_SCHEME` in `packages/ui/src/utils/deep-link.ts`.
-pub const DEEP_LINK_SCHEME: &str = "noctrinth";
+pub const DEEP_LINK_SCHEME: &str = "portalrinth";
+/// Previous launcher scheme kept working for links saved before the rename.
+const LEGACY_DEEP_LINK_SCHEME: &str = "noctrinth";
 
 /// Modrinth's scheme. The app registers it as well, so install links on
 /// modrinth.com open Noctrinth — the whole point of a launcher that speaks the
@@ -61,7 +63,7 @@ fn curseforge_install_link(command_string: &str) -> Option<CommandPayload> {
 /// Handles external functions (such as through URL deep linkage)
 /// Link is extracted value (link) in somewhat URL format, such as
 /// subdomain1/subdomain2
-/// (Does not include the `noctrinth://` prefix)
+/// (Does not include the `portalrinth://` prefix)
 pub async fn handle_url(sublink: &str) -> crate::Result<CommandPayload> {
     Ok(match sublink.split_once('/') {
         // /mod/{id}   -    Installs a mod of mod id
@@ -190,6 +192,7 @@ pub async fn handle_url(sublink: &str) -> crate::Result<CommandPayload> {
 fn strip_deep_link_scheme(command_string: &str) -> Option<&str> {
     let (scheme, rest) = command_string.split_once("://")?;
     (scheme.eq_ignore_ascii_case(DEEP_LINK_SCHEME)
+        || scheme.eq_ignore_ascii_case(LEGACY_DEEP_LINK_SCHEME)
         || scheme.eq_ignore_ascii_case(MODRINTH_DEEP_LINK_SCHEME))
     .then_some(rest)
 }
@@ -203,7 +206,7 @@ pub async fn parse_command(
         return Ok(command);
     }
 
-    // noctrinth://some-command
+    // portalrinth://some-command
     // This occurs when following a web redirect link
     if let Some(sublink) = strip_deep_link_scheme(command_string) {
         Ok(handle_url(sublink).await?)
@@ -239,6 +242,22 @@ pub async fn parse_and_emit_command(command_string: &str) -> crate::Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_current_and_legacy_launcher_schemes() {
+        assert_eq!(
+            strip_deep_link_scheme("portalrinth://mod/sodium"),
+            Some("mod/sodium"),
+        );
+        assert_eq!(
+            strip_deep_link_scheme("noctrinth://mod/sodium"),
+            Some("mod/sodium"),
+        );
+        assert_eq!(
+            strip_deep_link_scheme("modrinth://mod/sodium"),
+            Some("mod/sodium"),
+        );
+    }
 
     #[test]
     fn reads_curseforge_install_links() {

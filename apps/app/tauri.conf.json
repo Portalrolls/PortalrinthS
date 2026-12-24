@@ -69,7 +69,7 @@
 	"plugins": {
 		"deep-link": {
 			"desktop": {
-				"schemes": ["portalrinth", "modrinth", "curseforge"]
+				"schemes": ["portalrinth", "modrinth", "curseforge", "noctrinth"]
 			},
 			"mobile": []
 		},

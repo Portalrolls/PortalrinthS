@@ -1024,6 +1024,83 @@ fn dependency_type(relation_type: i64) -> Option<&'static str> {
     }
 }
 
+#[derive(Serialize)]
+pub struct RequiredFileDependencies {
+    project_id: String,
+    file_id: String,
+    required_project_ids: Vec<String>,
+}
+
+pub async fn get_required_file_dependencies(
+    files: Vec<(String, String)>,
+) -> crate::Result<Vec<RequiredFileDependencies>> {
+    use futures::{StreamExt, TryStreamExt};
+
+    let mut requested = HashSet::new();
+    for (project, file) in files {
+        let project_id = parse_project_id(&project)?;
+        let file_id = file
+            .parse::<i64>()
+            .map_err(|_| input(format!("Not a CurseForge file id: {file}")))?;
+        requested.insert((project_id, file_id));
+    }
+    if requested.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let state = State::get().await?;
+    let mut ids: Vec<_> = requested.iter().map(|(_, file)| *file).collect();
+    ids.sort_unstable();
+    ids.dedup();
+    let chunks: Vec<_> = ids
+        .chunks(MAX_IDS_PER_REQUEST)
+        .map(<[i64]>::to_vec)
+        .collect();
+    let batches: Vec<Vec<ApiFile>> = futures::stream::iter(chunks)
+        .map(|chunk| {
+            let state = state.clone();
+            async move {
+                let response: Data<Vec<ApiFile>> = post(
+                    &format!("{API}/mods/files"),
+                    serde_json::json!({ "fileIds": chunk }),
+                    &state,
+                )
+                .await?;
+                Ok::<_, crate::Error>(response.data)
+            }
+        })
+        .buffer_unordered(3)
+        .try_collect()
+        .await?;
+
+    Ok(batches
+        .into_iter()
+        .flatten()
+        .filter_map(|file| {
+            if !requested.remove(&(file.mod_id, file.id)) {
+                return None;
+            }
+            Some(RequiredFileDependencies {
+                project_id: format!("{ID_PREFIX}{}", file.mod_id),
+                file_id: file.id.to_string(),
+                required_project_ids: file
+                    .dependencies
+                    .iter()
+                    .filter(|dependency| {
+                        matches!(
+                            dependency_type(dependency.relation_type),
+                            Some("required" | "embedded")
+                        )
+                    })
+                    .map(|dependency| {
+                        format!("{ID_PREFIX}{}", dependency.mod_id)
+                    })
+                    .collect(),
+            })
+        })
+        .collect())
+}
+
 pub async fn get_version(
     id: &str,
     file_id: &str,

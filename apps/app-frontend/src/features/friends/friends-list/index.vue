@@ -31,6 +31,10 @@ import { search_user } from '@/helpers/users.ts'
 
 import { useFriends } from '../use-friends'
 import FriendsSection from './section.vue'
+import { setupFriendProfileCard } from './profile-card-context'
+
+// The profile card and every friends section share this provider.
+setupFriendProfileCard()
 
 const { formatMessage } = useVIntl()
 const router = useRouter()

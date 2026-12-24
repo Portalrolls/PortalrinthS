@@ -31,8 +31,8 @@ const sortLabels = {
 const sortFields = computed<SortField<LibrarySort>[]>(() =>
 	sortOptions.value.map((option) => ({
 		value: option,
-		label: formatMessage(sortLabels[option]),
-		kind: librarySortKinds[option],
+		label: sortLabels[option] ? formatMessage(sortLabels[option]) : String(option ?? ''),
+		kind: librarySortKinds[option] ?? 'alphabetical',
 	})),
 )
 </script>

@@ -59,6 +59,7 @@ import { offline_player_cape, type PlayerCapeSource } from '@/helpers/offline_au
 import { componentLayouts } from '@/helpers/portalrinth-layouts.ts'
 import { playSoundEffect } from '@/helpers/portalrinth-sfx'
 import { cleanupUnusedPreviews } from '@/helpers/rendering/skin-previews'
+import { getSkinEars } from '@/platform/app-lib/skins/commands'
 import type { Cape, Skin, SkinModel, SkinTextureUrl } from '@/helpers/skins.ts'
 import {
 	determineModelType,
@@ -1912,6 +1913,7 @@ async function checkUserChanges() {
 					:cape-src="capeTexture"
 					:texture-src="skinTexture || ''"
 					:ears-texture-src="selectedSkin?.texture"
+					:ears-loader="getSkinEars"
 					:variant="skinVariant"
 					:nametag="skinNametag"
 					:initial-rotation="Math.PI / 8"

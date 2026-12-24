@@ -56,8 +56,8 @@ import type {
 	World,
 } from '@/platform/app-lib/worlds/types'
 
-import { GlassLayer } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-layer'
-import { liquidGlassActive } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-mode'
+import { GlassLayer } from '../../../../../packages/ui/src/vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../../../../packages/ui/src/vendor/liquid-glass/glass-mode'
 import { getWorldDisplayName, getWorldIdentifier } from './world-utils'
 
 const { formatMessage } = useVIntl()

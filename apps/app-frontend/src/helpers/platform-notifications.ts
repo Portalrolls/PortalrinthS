@@ -476,3 +476,118 @@ export function writeNotificationsCache(userId: string, data: PlatformNotificati
 if (typeof window !== 'undefined') {
 	window.addEventListener('pagehide', flushNotificationsCache)
 }
+
+// --- Portalrinth grafted: dashboard Notifications page (main) ---
+interface CacheEntity {
+	id?: string
+	project_id?: string
+}
+
+export async function fetchExtraNotificationData(
+	notifications: PlatformNotification[],
+): Promise<PlatformNotification[]> {
+	const bulk = {
+		projects: new Set<string>(),
+		versions: new Set<string>(),
+		users: new Set<string>(),
+		organizations: new Set<string>(),
+	}
+
+	for (const n of notifications) {
+		if (n.body) {
+			if (n.body.project_id) bulk.projects.add(n.body.project_id)
+			if (n.body.version_id) bulk.versions.add(n.body.version_id)
+			if (n.body.invited_by) bulk.users.add(n.body.invited_by)
+			if (n.body.organization_id) bulk.organizations.add(n.body.organization_id)
+		}
+	}
+
+	// All four bulk fetches launch in parallel — the previous implementation
+	// awaited versions first to discover extra project IDs, which serialised
+	// the slowest call with the second-slowest one (~2× the latency). The few
+	// version-derived projects not already in `bulk.projects` are fetched in
+	// a fast follow-up round-trip below.
+	const [versions, projects, users, organizations] = await Promise.all([
+		safe<CacheEntity>(() =>
+			bulk.versions.size > 0 ? get_version_many([...bulk.versions]) : Promise.resolve([]),
+		),
+		safe<CacheEntity>(() =>
+			bulk.projects.size > 0 ? get_project_many([...bulk.projects]) : Promise.resolve([]),
+		),
+		safe<CacheEntity>(() =>
+			bulk.users.size > 0 ? get_user_many([...bulk.users]) : Promise.resolve([]),
+		),
+		safe<CacheEntity>(() =>
+			bulk.organizations.size > 0
+				? get_organization_many([...bulk.organizations])
+				: Promise.resolve([]),
+		),
+	])
+
+	// Pick up any project ids referenced only via a version (and not already
+	// fetched). In practice this set is usually empty.
+	const fetchedProjectIds = new Set(projects.map((p) => p?.id).filter(Boolean))
+	const extraIds: string[] = []
+	for (const v of versions) {
+		if (v?.project_id && !fetchedProjectIds.has(v.project_id)) extraIds.push(v.project_id)
+	}
+	const allProjects =
+		extraIds.length > 0
+			? [...projects, ...(await safe<CacheEntity>(() => get_project_many([...new Set(extraIds)])))]
+			: projects
+
+	// Index for O(1) lookup instead of repeated .find() per notification.
+	const projectMap = new Map<string, CacheEntity>(
+		allProjects.filter((p) => p?.id).map((p) => [p.id as string, p]),
+	)
+	const versionMap = new Map<string, CacheEntity>(
+		versions.filter((v) => v?.id).map((v) => [v.id as string, v]),
+	)
+	const userMap = new Map<string, CacheEntity>(
+		users.filter((u) => u?.id).map((u) => [u.id as string, u]),
+	)
+	const orgMap = new Map<string, CacheEntity>(
+		organizations.filter((o) => o?.id).map((o) => [o.id as string, o]),
+	)
+
+	for (const n of notifications) {
+		n.extra_data = {}
+		if (!n.body) continue
+		if (n.body.project_id) n.extra_data.project = projectMap.get(n.body.project_id)
+		if (n.body.organization_id) n.extra_data.organization = orgMap.get(n.body.organization_id)
+		if (n.body.invited_by) n.extra_data.invited_by = userMap.get(n.body.invited_by)
+		if (n.body.version_id) {
+			const v = versionMap.get(n.body.version_id)
+			n.extra_data.version = v
+			if (!n.extra_data.project && v?.project_id) {
+				n.extra_data.project = projectMap.get(v.project_id)
+			}
+		}
+	}
+
+	return notifications
+}
+
+export async function deleteIds(ids: string[]): Promise<void> {
+	if (ids.length === 0) return
+	const auth = await authHeader()
+	const params = new URLSearchParams()
+	params.set('ids', JSON.stringify(ids))
+	const res = await tauriFetch(`${API_BASE}/v3/notifications?${params.toString()}`, {
+		method: 'DELETE',
+		headers: { Authorization: auth },
+	})
+	if (!res.ok && res.status !== 204) {
+		throw new Error(`Failed to delete notifications (HTTP ${res.status})`)
+	}
+}
+
+export function patchCachedNotifications(
+	userId: string,
+	patch: (n: PlatformNotification) => PlatformNotification | null,
+): void {
+	const data = readNotificationsCache(userId)
+	if (!data) return
+	const next = data.map((n) => patch(n)).filter((n): n is PlatformNotification => n !== null)
+	writeNotificationsCache(userId, next)
+}

@@ -19,6 +19,12 @@ export function parseModrinthProfileLink(href: string): string | null {
 	}
 }
 
+// Our web-link alias: renders Markdown user links into app routes the same way
+// profiles and collections are handled upstream.
+export function parse_modrinth_user_link(href: string): string | null {
+	return parseModrinthProfileLink(href)
+}
+
 export async function search_user(query: string): Promise<Labrinth.Users.v3.SearchUser[]> {
 	return await invoke<Labrinth.Users.v3.SearchUser[]>('plugin:users|search_user', { query })
 }

@@ -132,9 +132,9 @@ import {
 	commonMessages,
 	ConfirmDisableModal,
 	ConfirmModpackUpdateModal,
-	ContentCardLayout as ContentPageLayout,
 	type ContentItem,
 	type ContentOwner,
+	ContentPageLayout,
 	ContentUpdaterModal,
 	dedupeManagedContentItems,
 	defineMessages,
@@ -169,6 +169,8 @@ import { useManagedContentPolicy } from '@/composables/instances/use-managed-con
 import { useSyncedPackActions } from '@/composables/instances/use-synced-pack-actions'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import { injectInstancePage } from '@/features/instances/instance-context'
+import { injectSharedInstance } from '@/features/instances/shared-instance-context'
 import { trackEvent } from '@/helpers/analytics'
 import { get_project_versions, get_version, get_version_many } from '@/helpers/cache.js'
 import {
@@ -204,9 +206,7 @@ import type { CacheBehaviour } from '@/helpers/types'
 import { highlightModInInstance } from '@/helpers/utils.js'
 import { injectContentInstall } from '@/providers/content-install'
 
-import { injectInstancePage } from '../instance-context'
 import { instanceContentQueryOptions, instanceKeys } from '../query-options'
-import { injectSharedInstance } from '../shared-instance-context'
 
 const messages = defineMessages({
 	curseforgePendingHeader: {

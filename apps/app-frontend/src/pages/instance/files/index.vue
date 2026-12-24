@@ -24,11 +24,11 @@ import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import { useAppEvent } from '@/composables/use-app-event'
+import { injectInstancePage } from '@/features/instances/instance-context'
 import { curseforgeIdOf, isCurseforgeContent } from '@/helpers/curseforge'
 import { get_full_path, get_linked_modpack_content } from '@/helpers/instance'
 import { highlightInFolder } from '@/helpers/utils'
 
-import { injectInstancePage } from '../instance-context'
 import {
 	instanceContentQueryOptions,
 	instanceKeys,

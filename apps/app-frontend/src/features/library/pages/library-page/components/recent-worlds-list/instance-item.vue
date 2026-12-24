@@ -38,8 +38,8 @@ import type { GameInstance } from '@/helpers/types'
 import { showInstanceInFolder } from '@/helpers/utils'
 import { injectServerInstall } from '@/providers/server-install'
 
-import { GlassLayer } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-layer'
-import { liquidGlassActive } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-mode'
+import { GlassLayer } from '../../../../../../../../../packages/ui/src/vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../../../../../../../../packages/ui/src/vendor/liquid-glass/glass-mode'
 
 const { handleError } = injectNotificationManager()
 const { playServerProject } = injectServerInstall()

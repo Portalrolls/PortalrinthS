@@ -1,5 +1,5 @@
 /**
- * Noctrinth's accent presets.
+ * Portalrinth's accent presets.
  *
  * A theme fixes its accent at one colour, and the accent is most of what the
  * interface's own character comes from — so this is a second, smaller choice
@@ -44,7 +44,17 @@ export interface AccentPreset {
 	dark: string
 }
 
-export const DEFAULT_ACCENT_PRESET = 'theme'
+export const DEFAULT_ACCENT_PRESET = 'crimson'
+
+/** The id the wheel writes under, and the one a colour of its own takes. */
+export const CUSTOM_ACCENT_ID = 'custom'
+
+/**
+ * The one id that is not a colour but an instruction: leave the interface in
+ * whatever the theme drew it in. Everything else on the swatch row paints.
+ */
+export const THEME_ACCENT_ID = 'theme'
+const DEFAULT_CUSTOM_ACCENT = '#4d9227'
 
 /**
  * The list, in the order it is drawn.
@@ -55,14 +65,21 @@ export const DEFAULT_ACCENT_PRESET = 'theme'
  */
 export const ACCENT_PRESETS: AccentPreset[] = [
 	{ id: 'theme', name: 'Theme', light: '#8e32f3', dark: '#c78aff' },
+	// The dark and the light are the same hue at two depths: a brighter accent
+	// carries further on a light theme, and a deeper one does not turn to mud on
+	// a dark one. Kept as one entry so nobody has to invent the pair twice.
+	{ id: 'crimson', name: 'Crimson', light: '#c1121f', dark: '#ff4d5e' },
+	{ id: 'blood', name: 'Blood', light: '#8b0f1c', dark: '#e0364a' },
+	{ id: 'ember', name: 'Ember', light: '#c9510c', dark: '#ff8f4a' },
+	{ id: 'sunset', name: 'Sunset', light: '#b8336a', dark: '#ff6ba5' },
+	{ id: 'amethyst', name: 'Amethyst', light: '#7b2cbf', dark: '#a855f7' },
 	{ id: 'nightshade', name: 'Nightshade', light: '#5b45d6', dark: '#8b7bff' },
 	{ id: 'midnight', name: 'Midnight', light: '#1f68c0', dark: '#4f9cff' },
+	{ id: 'glacier', name: 'Glacier', light: '#0e8fa8', dark: '#3ad2ec' },
 	{ id: 'verdant', name: 'Verdant', light: '#0faa4f', dark: '#42e686' },
+	{ id: 'moss', name: 'Moss', light: '#4a6b16', dark: '#9fd356' },
 	{ id: 'lantern', name: 'Lantern', light: '#a86a00', dark: '#ffc857' },
-	{ id: 'ember', name: 'Ember', light: '#c9510c', dark: '#ff8f4a' },
 	{ id: 'rose', name: 'Rose', light: '#cb2245', dark: '#ff6f95' },
-	{ id: 'teal', name: 'Teal', light: '#087b82', dark: '#38d6cf' },
-	{ id: 'ruby', name: 'Ruby', light: '#b52824', dark: '#ff6267' },
 ]
 
 /**
@@ -78,7 +95,7 @@ const ACCENT_VARIABLES = [
 	// carrying a theme class of its own — the splash screen does — re-declares
 	// every colour the theme defines on itself, which would drop the accent
 	// chosen for the window; such a place can reach for this instead.
-	'--noctrinth-accent',
+	'--portalrinth-accent',
 	'--color-brand',
 	'--color-brand-highlight',
 	'--color-brand-shadow',
@@ -110,7 +127,6 @@ const SURFACE_VARIABLES = [
  * compete with the accent drawn on top of it.
  */
 const SURFACE_TINT = 0.016
-const ACCENT_TRANSITION_MS = 220
 
 /**
  * The gradients the fork paints its sidebar and promo cards with.
@@ -164,15 +180,180 @@ function loadingBarGradient(accent: string, active: string): string {
 	return `linear-gradient(to right, rgb(${accent}) 0%, ${far} 100%)`
 }
 
-const GRADIENT_VARIABLES = [
-	'--brand-gradient-bg',
-	'--brand-gradient-strong-bg',
-	'--brand-gradient-border',
-	'--brand-gradient-fade-out-color',
-	'--modal-overlay-standard',
-	'--loading-bar-gradient',
-	'--splash-wash',
-] as const
+/**
+ * A run of colours chosen as the accent, written the way CSS draws it:
+ * `linear-gradient(<angle>deg, #hex, #hex, ...)`, evenly spaced, two to ten.
+ *
+ * Kept in the same setting a single colour of one's own is, because it is the
+ * same choice - a colour of one's own - only more of it.
+ */
+export interface AccentGradient {
+	angle: number
+	stops: string[]
+}
+
+export const MAX_ACCENT_GRADIENT_STOPS = 10
+const GRADIENT = /^linear-gradient\(\s*(-?\d+(?:\.\d+)?)deg\s*,(.+)\)$/i
+
+export function parseAccentGradient(value: string | null | undefined): AccentGradient | null {
+	if (typeof value !== 'string') return null
+	const match = GRADIENT.exec(value.trim())
+	if (!match) return null
+	const stops = match[2].split(',').map((part) => part.trim().toLowerCase())
+	if (
+		stops.length < 2 ||
+		stops.length > MAX_ACCENT_GRADIENT_STOPS ||
+		stops.some((stop) => !/^#[\da-f]{6}$/.test(stop))
+	)
+		return null
+	return { angle: ((Number(match[1]) % 360) + 360) % 360, stops }
+}
+
+function gradientCss({ angle, stops }: AccentGradient, direction: string = `${angle}deg`): string {
+	return `linear-gradient(${direction}, ${stops.join(', ')})`
+}
+
+/** Whether a value is something the accent can be: one colour, or a run of them. */
+export function isAccentColor(value: string | null | undefined): value is string {
+	if (typeof value !== 'string') return false
+	return /^#[\da-f]{6}$/i.test(value.trim()) || parseAccentGradient(value) !== null
+}
+
+/**
+ * The one colour an accent comes down to where only one will do - a label, a
+ * border, the window's icon. For a run, its first colour: the one it starts
+ * from, and the one the picker was opened on.
+ */
+export function accentBaseColor(value: string): string {
+	return parseAccentGradient(value)?.stops[0] ?? value
+}
+
+/**
+ * The parts of the interface that are filled with the accent rather than
+ * drawn in it: brand buttons, switches that are on, anything painted
+ * `bg-brand`. With a run of colours chosen, those are filled with the run.
+ */
+const GRADIENT_STYLE_ID = 'portalrinth-accent-gradient'
+const GRADIENT_CLASS = 'portalrinth-accent-gradient'
+/** The class that sets the run moving, when that is asked for. */
+const ANIMATED_CLASS = 'portalrinth-accent-gradient-animated'
+const G = `html.${GRADIENT_CLASS}`
+/** Where a rule for the moving run anchors: both classes on the html. */
+const GA = `html.${GRADIENT_CLASS}.${ANIMATED_CLASS}`
+const BRAND = '[style*="var(--color-brand)"]'
+
+/** Everything painted outright with the run, under a scope of its own. */
+const filledSelectors = (scope: string) => `${scope} .bg-brand,
+${scope} .\\!bg-brand,
+${scope} .btn.btn-primary:not(.btn-outline):not(.btn-transparent),
+${scope} .button-frame--colored${BRAND},
+${scope}.light-mode .bg-button-bgSelected,
+${scope}.light-mode .nav-button.router-link-active::before,
+${scope} .selected-option,
+${scope} .portalrinth-gradient-fill`
+
+/** Everything washed with the run, under a scope of its own. */
+const softSelectors = (scope: string) => `${scope} .bg-brand-highlight,
+${scope} .\\!bg-brand-highlight,
+${scope} .chips .selected,
+${scope} .btn.btn-secondary,
+${scope}:not(.light-mode) .bg-button-bgSelected,
+${scope} .button-frame--colored-text${BRAND},
+${scope} .button-frame--outlined${BRAND},
+${scope}:not(.light-mode) .nav-button.router-link-active::before,
+${scope} [class*='bg-[color-mix(in_srgb,var(--color-brand)'],
+${scope} .bg-brand\\/8,
+${scope} .bg-brand\\/10,
+${scope} .bg-brand\\/20,
+${scope} .btn.featured,
+${scope} .indicator[data-tone='green']`
+
+const GRADIENT_STYLESHEET = `
+/* Filled with the accent: filled with the run. */
+${filledSelectors(G)} {
+        background-image: var(--portalrinth-accent-gradient) !important;
+}
+
+/* Washed with the accent - a selected chip, the current page, a tab - washed with the run. */
+${softSelectors(G)} {
+        background-color: transparent !important;
+        background-image: var(--portalrinth-accent-gradient-soft) !important;
+}
+
+/* Outlined in the accent: outlined in the run. */
+${G} .chips .selected,
+${G} .button-frame--outlined${BRAND} {
+        border-color: transparent !important;
+        box-shadow: none !important;
+}
+${G} .chips .selected {
+        position: relative;
+}
+${G} .chips .selected::after,
+${G} .button-frame--outlined${BRAND}::after {
+        position: absolute;
+        inset: 0;
+        padding: 1px;
+        pointer-events: none;
+        content: '';
+        border-radius: inherit;
+        background: var(--portalrinth-accent-gradient);
+        -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+}
+
+/* The run set moving: drawn twice as wide and walked across what it fills.
+   Only where that is asked for, and never for those who turn motion away. */
+@media (prefers-reduced-motion: no-preference) {
+${filledSelectors(GA)},
+${softSelectors(GA)} {
+        background-size: 280% 280% !important;
+        animation: portalrinth-accent-shimmer var(--portalrinth-shimmer-duration, 9s) ease-in-out infinite;
+}
+}
+
+@keyframes portalrinth-accent-shimmer {
+        0%,
+        100% {
+                background-position: 0% 50%;
+        }
+        50% {
+                background-position: 100% 50%;
+        }
+}
+`
+
+/** The run at the strength a highlight is drawn at, for washes under content. */
+function softGradientCss({ angle, stops }: AccentGradient): string {
+	const soft = stops.map((stop) => {
+		const rgb = parseHex(stop)
+		return rgb ? `rgb(${rgb[0]} ${rgb[1]} ${rgb[2]} / 0.25)` : stop
+	})
+	return `linear-gradient(${angle}deg, ${soft.join(', ')})`
+}
+
+function setGradient(gradient: AccentGradient | null): void {
+	const html = document.documentElement
+	html.classList.toggle(ANIMATED_CLASS, gradient !== null && accentGradientAnimated.value)
+	if (!gradient) {
+		html.classList.remove(GRADIENT_CLASS)
+		html.style.removeProperty('--portalrinth-accent-gradient')
+		html.style.removeProperty('--portalrinth-accent-gradient-soft')
+		return
+	}
+	if (!document.getElementById(GRADIENT_STYLE_ID)) {
+		const style = document.createElement('style')
+		style.id = GRADIENT_STYLE_ID
+		style.textContent = GRADIENT_STYLESHEET
+		document.head.appendChild(style)
+	}
+	html.style.setProperty('--portalrinth-accent-gradient', gradientCss(gradient))
+	html.style.setProperty('--portalrinth-accent-gradient-soft', softGradientCss(gradient))
+	html.classList.add(GRADIENT_CLASS)
+}
 
 const HEX = /^#([0-9a-f]{3,8})$/i
 const RGB = /^rgba?\(([^)]+)\)$/i
@@ -270,6 +451,13 @@ function lightnessOf(color: [number, number, number]): number {
 	return toOklab(color)[0]
 }
 
+/** Oklab chroma - how far the colour stands from grey. Off-whites stay near
+    zero however bright they are; the bright but coloured presets do not. */
+function chromaOf(color: [number, number, number]): number {
+	const [, a, b] = toOklab(color)
+	return Math.hypot(a, b)
+}
+
 function round(value: number, places: number): number {
 	const factor = 10 ** places
 	return Math.round(value * factor) / factor
@@ -280,63 +468,58 @@ export function findAccentPreset(id: string): AccentPreset | undefined {
 }
 
 /**
- * A colour picked on the wheel rather than from the list, stored in place of a
- * preset id as `#rrggbb`. It is drawn as picked on every theme: the picker
- * repaints the window as it moves, so what reads well is the user's to see.
- */
-const CUSTOM_ACCENT = /^#[0-9a-f]{6}$/i
-
-export function isCustomAccent(id: string): boolean {
-	return CUSTOM_ACCENT.test(id)
-}
-
-/**
- * Presets that were dropped from the list, kept as the colour they drew on dark
- * themes so that whoever had picked one keeps it, now as a custom colour.
- */
-const RETIRED_PRESETS: Record<string, string> = {
-	amethyst: '#a855f7',
-	glacier: '#3ad2ec',
-}
-
-function knownAccent(id: unknown): string | null {
-	if (typeof id !== 'string') return null
-	if (RETIRED_PRESETS[id]) return RETIRED_PRESETS[id]
-	return isCustomAccent(id) || findAccentPreset(id) ? id : null
-}
-
-/** The colour an accent id is drawn in under the theme on screen. */
-export function accentColorOf(id: string, active: string = theme.active): string | null {
-	if (isCustomAccent(id)) return id.toLowerCase()
-	const preset = findAccentPreset(id)
-	return preset ? accentColorFor(preset, active) : null
-}
-
-/**
  * What was chosen last time, read before anything is drawn.
  *
  * The database is the real home of both of these; this is only so the window
  * opens in the right colour rather than repainting itself once the settings
  * arrive.
  */
-const CACHE_KEY = 'noctrinth-accent'
+const CACHE_KEY = 'portalrinth-accent'
 
-function readCache(): { preset: string; tint: boolean } {
+function readCache(): {
+	preset: string
+	tint: boolean
+	color: string | null
+	customColors: string[]
+} {
 	try {
 		const raw = localStorage.getItem(CACHE_KEY)
-		const cached = raw ? (JSON.parse(raw) as { preset?: unknown; tint?: unknown }) : null
+		const cached = raw
+			? (JSON.parse(raw) as {
+					preset?: unknown
+					tint?: unknown
+					color?: unknown
+					customColors?: unknown
+				})
+			: null
 		return {
-			preset: knownAccent(cached?.preset) ?? DEFAULT_ACCENT_PRESET,
+			preset:
+				typeof cached?.preset === 'string' &&
+				(cached.preset === CUSTOM_ACCENT_ID || findAccentPreset(cached.preset))
+					? cached.preset
+					: DEFAULT_ACCENT_PRESET,
 			tint: cached?.tint !== false,
+			color: typeof cached?.color === 'string' && isAccentColor(cached.color) ? cached.color : null,
+			customColors: Array.isArray(cached?.customColors)
+				? cached.customColors.filter((color): color is string => isAccentColor(color))
+				: [],
 		}
 	} catch {
-		return { preset: DEFAULT_ACCENT_PRESET, tint: true }
+		return { preset: DEFAULT_ACCENT_PRESET, tint: true, color: null, customColors: [] }
 	}
 }
 
-function writeCache(preset: string, tint: boolean): void {
+function writeCache(): void {
 	try {
-		localStorage.setItem(CACHE_KEY, JSON.stringify({ preset, tint }))
+		localStorage.setItem(
+			CACHE_KEY,
+			JSON.stringify({
+				preset: presetId.value,
+				tint: tintBackground.value,
+				color: customColor.value,
+				customColors: customColors.value,
+			}),
+		)
 	} catch (error) {
 		console.warn('Failed to remember the accent for the next launch:', error)
 	}
@@ -345,81 +528,325 @@ function writeCache(preset: string, tint: boolean): void {
 const cached = readCache()
 const presetId = ref(cached.preset)
 const tintBackground = ref(cached.tint)
+const customColor = ref(cached.color ?? DEFAULT_CUSTOM_ACCENT)
+/**
+ * The colours the person has kept of their own.
+ *
+ * A colour that took a moment to find in the wheel is worth keeping, and
+ * worth finding again next time without looking for it.
+ */
+const customColors = ref<string[]>(cached.customColors)
 const theme = useTheme()
+
+/**
+ * Whether the run of colours, once chosen, slowly moves across what it
+ * fills. A setting of its own, off until it is switched on, kept beside the
+ * accent's own choice rather than in the database - it changes nothing the
+ * rest of the launcher needs to know about.
+ */
+const ANIMATED_KEY = 'portalrinth-accent-gradient-animated'
+
+function readAnimated(): boolean {
+	try {
+		return localStorage.getItem(ANIMATED_KEY) === 'true'
+	} catch {
+		return false
+	}
+}
+
+export const accentGradientAnimated = ref(readAnimated())
+
+/** Sets the run moving, or stills it, and keeps the choice. */
+export function setAccentGradientAnimated(animated: boolean): void {
+	accentGradientAnimated.value = animated
+	try {
+		localStorage.setItem(ANIMATED_KEY, animated ? 'true' : 'false')
+	} catch {
+		// Not kept, but still in effect until the window is closed.
+	}
+}
+
+/** How many seconds one walk of the run takes, from a crawl to a blink.
+ * A setting of its own, next to the switch that starts the walk at all. */
+const SPEED_KEY = 'portalrinth-accent-gradient-speed'
+
+function readSpeed(): number {
+	try {
+		const raw = Number(localStorage.getItem(SPEED_KEY))
+		return Number.isFinite(raw) && raw >= 1 && raw <= 60 ? raw : 9
+	} catch {
+		return 9
+	}
+}
+
+export const accentGradientSpeed = ref(readSpeed())
+
+function applyShimmerSpeed(seconds: number): void {
+	try {
+		document.documentElement.style.setProperty('--portalrinth-shimmer-duration', `${seconds}s`)
+	} catch {
+		/* no document yet - it is applied on the next set */
+	}
+}
+
+/** Changes how fast the run pours, and keeps the choice. */
+export function setAccentGradientSpeed(seconds: number): void {
+	const clamped = Math.max(1, Math.min(60, seconds))
+	accentGradientSpeed.value = clamped
+	applyShimmerSpeed(clamped)
+	try {
+		localStorage.setItem(SPEED_KEY, String(clamped))
+	} catch {
+		// Not kept, but still in effect until the window is closed.
+	}
+}
+
+applyShimmerSpeed(accentGradientSpeed.value)
+
+/**
+ * Whether the icons that carry a brand's own colour - Modrinth, CurseForge,
+ * the rest of them, and the mark in the title bar and on the desktop -
+ * take the accent instead. Account icons keep their own faces. Where the
+ * accent is a run of colours, the icons take its first, the one colour a
+ * single small picture can hold.
+ *
+ * The rule covers several places of the interface, and each can be left out:
+ * the gear beside the master switch lists them. A place turns on only while
+ * the master switch is on too.
+ */
+const ICONS_KEY = 'portalrinth-icons-accent'
+const ICONS_CLASS = 'portalrinth-icons-accent'
+const ICONS_STYLE_ID = 'portalrinth-icons-accent-style'
+
+/** The places that can follow the accent, each with its own class on <html>. */
+export type IconsAccentPlace =
+	| 'brand'
+	| 'platform'
+	| 'updateall'
+	| 'clock'
+	| 'shortcuts'
+	| 'running'
+	| 'server'
+
+export const ICONS_ACCENT_PLACES: IconsAccentPlace[] = [
+	'brand',
+	'platform',
+	'updateall',
+	'clock',
+	'shortcuts',
+	'running',
+	'server',
+]
+
+const PLACES_KEY = 'portalrinth-icons-accent-places'
+const PLACE_CLASS_PREFIX = 'portalrinth-ia-'
+const ACCENT_COLOR = 'var(--portalrinth-accent, var(--color-brand))'
+
+const ICONS_STYLESHEET = `
+/* The source pickers, the badges on combined search results: everything
+   painted in a brand's colour follows the accent instead. */
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}brand .portalrinth-brand-icon,
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}brand .browse-source-icon--modrinth,
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}brand .browse-source-icon--curseforge {
+        color: ${ACCENT_COLOR} !important;
+}
+
+/* The platform badge on a project's page. */
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}platform .portalrinth-accent-platform {
+        color: ${ACCENT_COLOR} !important;
+}
+
+/* The green "update all" button wears the accent instead of green. */
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}updateall .portalrinth-accent-update-all {
+        --button-color: ${ACCENT_COLOR} !important;
+}
+
+/* The clock's part-of-day icon. */
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}clock .portalrinth-accent-clock {
+        color: ${ACCENT_COLOR} !important;
+}
+
+/* The hotkeys tab's keyboard icon. */
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}shortcuts .portalrinth-accent-shortcuts {
+        color: ${ACCENT_COLOR} !important;
+}
+
+/* The running instance: the red stop button turns into an accent one, and
+   the pill in the title bar takes a wash of the same colour. */
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}running .portalrinth-accent-stop {
+        --button-color: ${ACCENT_COLOR} !important;
+        color: ${ACCENT_COLOR} !important;
+}
+
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}running .portalrinth-accent-running-pill {
+        border-color: color-mix(in srgb, ${ACCENT_COLOR} 45%, transparent) !important;
+        background-color: color-mix(in srgb, ${ACCENT_COLOR} 16%, transparent) !important;
+}
+
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}running .portalrinth-accent-running-pill .portalrinth-accent-stop-icon,
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}running .portalrinth-accent-running-pill .nm-live {
+        color: ${ACCENT_COLOR} !important;
+}
+
+/* The server page's restart and stop buttons. */
+html.${ICONS_CLASS}.${PLACE_CLASS_PREFIX}server .portalrinth-accent-server {
+        --button-color: ${ACCENT_COLOR} !important;
+}
+
+/* The account provider marks in the messenger (the profile card and the
+   profile window) follow the accent too: the coloured logos turn into
+   one accent-coloured mark. */
+html.${ICONS_CLASS} .portalrinth-accent-provider .account-provider-icon {
+        background: transparent !important;
+        color: ${ACCENT_COLOR} !important;
+}
+
+html.${ICONS_CLASS} .portalrinth-accent-provider .account-provider-icon svg rect {
+        fill: currentColor !important;
+}
+`
+
+function readIconsAccent(): boolean {
+	try {
+		return localStorage.getItem(ICONS_KEY) === 'true'
+	} catch {
+		return false
+	}
+}
+
+export const iconsAccent = ref(readIconsAccent())
+
+/** Sets the icons following the accent, and keeps the choice. */
+export function setIconsAccent(on: boolean): void {
+	iconsAccent.value = on
+	try {
+		localStorage.setItem(ICONS_KEY, on ? 'true' : 'false')
+	} catch {
+		// Not kept, but still in effect until the window is closed.
+	}
+}
+
+/** Every place starts following the accent; the gear can hold one back. */
+function readIconsAccentPlaces(): Record<IconsAccentPlace, boolean> {
+	const places = {} as Record<IconsAccentPlace, boolean>
+	for (const place of ICONS_ACCENT_PLACES) places[place] = true
+	try {
+		const raw = localStorage.getItem(PLACES_KEY)
+		if (!raw) return places
+		const kept = JSON.parse(raw) as Record<string, unknown>
+		for (const place of ICONS_ACCENT_PLACES) {
+			if (typeof kept[place] === 'boolean') places[place] = kept[place]
+		}
+	} catch {
+		// Whatever is kept unreadable, every place stays on.
+	}
+	return places
+}
+
+export const iconsAccentPlaces = ref<Record<IconsAccentPlace, boolean>>(readIconsAccentPlaces())
+
+/** Holds one place back from the accent, or lets it back in. */
+export function setIconsAccentPlace(place: IconsAccentPlace, on: boolean): void {
+	iconsAccentPlaces.value = { ...iconsAccentPlaces.value, [place]: on }
+	try {
+		localStorage.setItem(PLACES_KEY, JSON.stringify(iconsAccentPlaces.value))
+	} catch {
+		// Not kept, but still in effect until the window is closed.
+	}
+}
+
+/** Whether a place is wearing the accent right now: master switch first. */
+export function iconsAccentOn(place: IconsAccentPlace): boolean {
+	return iconsAccent.value && iconsAccentPlaces.value[place] !== false
+}
+
+/** The title bar's own rule lives with the logo; this one is for the rest. */
+function applyIconsAccent(): void {
+	if (!document.getElementById(ICONS_STYLE_ID)) {
+		const style = document.createElement('style')
+		style.id = ICONS_STYLE_ID
+		style.textContent = ICONS_STYLESHEET
+		document.head.appendChild(style)
+	}
+	document.documentElement.classList.toggle(ICONS_CLASS, iconsAccent.value)
+	for (const place of ICONS_ACCENT_PLACES) {
+		document.documentElement.classList.toggle(
+			PLACE_CLASS_PREFIX + place,
+			iconsAccent.value && iconsAccentPlaces.value[place],
+		)
+	}
+}
 
 /** The colour a preset is drawn in under the theme currently on screen. */
 /**
  * The accent of a theme that is not purple, which is what "the theme's own"
  * means there: the swatch, the window icon and the shortcuts show it.
  */
-const THEME_ACCENTS: Record<string, string> = {
-	retro: '#4d9227',
-	winter: '#8cdec0',
-	holiday: '#ff9398',
-}
+const THEME_ACCENTS: Record<string, string> = { retro: '#4d9227' }
 
 export function accentColorFor(preset: AccentPreset, active: string = theme.active): string {
-	if (preset.id === DEFAULT_ACCENT_PRESET && THEME_ACCENTS[active]) return THEME_ACCENTS[active]
+	if (preset.id === CUSTOM_ACCENT_ID) return accentBaseColor(customColor.value)
+	if (preset.id === THEME_ACCENT_ID)
+		return THEME_ACCENTS[active] ?? (active === 'light' ? preset.light : preset.dark)
 	return active === 'light' ? preset.light : preset.dark
 }
 
-function clear(html: HTMLElement, variables: readonly string[]): void {
-	for (const variable of variables) {
-		html.style.removeProperty(variable)
-	}
-}
-
-const ALL_VARIABLES = [...ACCENT_VARIABLES, ...SURFACE_VARIABLES, ...GRADIENT_VARIABLES]
-
 /**
- * What the theme on screen gives the variables this repaints, read once per
- * theme rather than on every repaint.
+ * What the theme on screen defines for the variables the accent repaints.
  *
- * Reading them means taking the overrides off and asking for the computed
- * style, which recalculates the style of the whole window there and then — and
- * again once the overrides go back on. Done for every step of a drag across the
- * colour wheel, that was most of why the wheel lagged. Not kept while the theme
- * has not reached the page yet, which is what an empty brand colour means.
+ * Reading them means taking the overrides off and asking the browser for the
+ * computed style, which makes it restyle the whole window there and then. That
+ * used to happen on every change of accent - twice, since the new values went
+ * straight back on - and is most of what made switching colours stutter. The
+ * theme's own values only change with the theme, so they are read once per
+ * theme and kept.
  */
-let themeValues: { active: string; values: Map<string, string> } | null = null
+const THEME_VARIABLES = [
+	...ACCENT_VARIABLES,
+	...SURFACE_VARIABLES,
+	'--brand-gradient-border',
+] as const
+let themeBase: { theme: string; values: Map<string, string> } | null = null
 
-function readThemeValues(html: HTMLElement): Map<string, string> {
-	if (themeValues?.active === theme.active) return themeValues.values
+/** What this last wrote onto the document, so only what changed is written again. */
+const written = new Map<string, string>()
 
-	// Cleared first, so what is read back is the theme's own colour and not the
-	// last thing this wrote.
-	clear(html, ALL_VARIABLES)
+function themeValues(): Map<string, string> {
+	if (themeBase?.theme === theme.active) return themeBase.values
+	const html = document.documentElement
+	for (const variable of written.keys()) html.style.removeProperty(variable)
+	written.clear()
 	const styles = getComputedStyle(html)
-	const values = new Map(
-		[...ACCENT_VARIABLES, ...SURFACE_VARIABLES, '--brand-gradient-border'].map((variable) => [
-			variable,
-			styles.getPropertyValue(variable),
-		]),
-	)
-	themeValues = values.get('--color-brand')?.trim() ? { active: theme.active, values } : null
+	const values = new Map<string, string>()
+	for (const variable of THEME_VARIABLES) values.set(variable, styles.getPropertyValue(variable))
+	themeBase = { theme: theme.active, values }
 	return values
 }
 
-type Rgb = ParsedColor['rgb']
+/** The overrides an accent comes to, before any of it touches the document. */
+function overridesFor(id: string, tint: boolean): Map<string, string> {
+	const next = new Map<string, string>()
 
-interface AccentPaint {
-	rgb: Rgb
-	tint: number
-}
+	// Only `theme` is a request to leave the interface as the theme drew it.
+	// Every other id, the default one included, is a colour to paint: the default
+	// being crimson means crimson is what has to appear, not a reason to do
+	// nothing and let the theme's purple show through underneath.
+	if (id === THEME_ACCENT_ID) return next
 
-let painted: AccentPaint | null = null
+	// A colour of someone's own is not a preset; it is drawn from where the wheel
+	// left it, and everything below works on it exactly as on one.
+	const hex = id === CUSTOM_ACCENT_ID ? accentBaseColor(customColor.value) : null
+	const preset = findAccentPreset(id)
+	if (!preset && !hex) return next
 
-function paint(html: HTMLElement, { rgb, tint }: AccentPaint): void {
-	painted = { rgb, tint }
+	const rgb = parseHex(hex ?? accentColorFor(preset as AccentPreset))
+	if (!rgb) return next
+
+	const base = themeValues()
 	const [red, green, blue] = rgb
-	const values = readThemeValues(html)
-
 	for (const variable of ACCENT_VARIABLES) {
-		const rawAlpha = alphaOf(values.get(variable) ?? '')
-		const isHighlight =
-			variable === '--color-brand-highlight' || variable === '--color-purple-highlight'
-		const alpha = isHighlight && rawAlpha >= 1 ? 0.25 : rawAlpha
-		html.style.setProperty(
+		const alpha = alphaOf(base.get(variable) ?? '')
+		next.set(
 			variable,
 			alpha >= 1 ? `rgb(${red} ${green} ${blue})` : `rgb(${red} ${green} ${blue} / ${alpha})`,
 		)
@@ -429,111 +856,146 @@ function paint(html: HTMLElement, { rgb, tint }: AccentPaint): void {
 	// sidebar, the promo cards, the dialog dimmer, the loading bar — follows the
 	// preset whether or not the greys do. It was the brand's before; it is the
 	// brand's now.
-	const accent = `${red} ${green} ${blue}`
-	const borderAlpha = alphaOf(values.get('--brand-gradient-border') ?? '')
-	for (const [variable, value] of Object.entries(brandGradients(accent, borderAlpha))) {
-		html.style.setProperty(variable, value)
-	}
-	html.style.setProperty('--loading-bar-gradient', loadingBarGradient(accent, theme.active))
+	// The one colour the run comes down to: the first stop of a chosen
+	// gradient, or the accent itself. Text selection takes it.
+	next.set('--portalrinth-accent-first', hex ?? accentColorFor(preset as AccentPreset))
 
-	if (!tint) return clear(html, SURFACE_VARIABLES)
+	const accent = `${red} ${green} ${blue}`
+	const borderAlpha = alphaOf(base.get('--brand-gradient-border') ?? '')
+	for (const [variable, value] of Object.entries(brandGradients(accent, borderAlpha))) {
+		next.set(variable, value)
+	}
+
+	// A very light accent - white above all - swallows the white text the theme
+	// draws on top of the brand colour: a checked switch, a selected row, the
+	// tick of the picker all turn into one blank rectangle. Where the accent is
+	// light, the text on it goes dark instead. Near-white counts, not just
+	// pure white: a pick a shade off the top of the wheel («чуть менее белым»)
+	// swallows white text just the same, and the old threshold let it through.
+	// Greyness is part of the test (Oklab chroma) so the bright but coloured
+	// presets (Lantern, Moss) keep the theme's own choice, which their colours
+	// still read under - and it is written only then, so every other accent
+	// leaves the theme's value standing.
+	if (lightnessOf(rgb) > 0.9 || (lightnessOf(rgb) > 0.82 && chromaOf(rgb) < 0.035)) {
+		next.set('--color-accent-contrast', 'rgb(0 0 0)')
+	}
+	const gradient = id === CUSTOM_ACCENT_ID ? parseAccentGradient(customColor.value) : null
+	next.set(
+		'--loading-bar-gradient',
+		gradient ? gradientCss(gradient, 'to right') : loadingBarGradient(accent, theme.active),
+	)
+
+	if (!tint) return next
 
 	// The surfaces keep their lightness — that is the theme's depth and its
 	// contrast — and are given the preset's hue at a fraction of its strength.
 	const hue = round(hueOf(rgb), 2)
 	for (const variable of SURFACE_VARIABLES) {
-		const original = values.get(variable)?.trim() ?? ''
-		const surface = parseHex(original)
+		const surface = parseHex(base.get(variable) ?? '')
 		if (!surface) continue
-
-		const lightness = lightnessOf(surface)
-		const tinted = `oklch(${round(lightness, 4)} ${SURFACE_TINT} ${hue})`
-		html.style.setProperty(
-			variable,
-			tint === 1 ? tinted : `color-mix(in oklab, ${tinted} ${tint * 100}%, ${original})`,
-		)
+		next.set(variable, `oklch(${round(lightnessOf(surface), 4)} ${SURFACE_TINT} ${hue})`)
 	}
+	return next
 }
 
-let iconTimer: ReturnType<typeof setTimeout> | undefined
-let frame = 0
-let animateNextChange = false
-
-function applyAccent(id: string, tint: boolean, animate: boolean, immediately: boolean): void {
+function apply(id: string, tint: boolean): void {
 	const html = document.documentElement
-	const color = accentColorOf(id)
-	const rgb = color && parseHex(color)
-	const useThemeAccent = id === DEFAULT_ACCENT_PRESET || !rgb
-	const target: AccentPaint | null = rgb ? { rgb, tint: !useThemeAccent && tint ? 1 : 0 } : null
-	const previous = painted
+	// Read before anything is written, so the theme's values are its own.
+	if (id !== THEME_ACCENT_ID) themeValues()
 
-	function finish() {
-		if (!useThemeAccent && target) {
-			paint(html, target)
-		} else {
-			clear(html, ALL_VARIABLES)
-			painted = target
+	const next = overridesFor(id, tint)
+	for (const variable of [...written.keys()]) {
+		if (next.has(variable)) continue
+		html.style.removeProperty(variable)
+		written.delete(variable)
+	}
+	for (const [variable, value] of next) {
+		if (written.get(variable) === value) continue
+		html.style.setProperty(variable, value)
+		written.set(variable, value)
+	}
+	setGradient(id === CUSTOM_ACCENT_ID ? parseAccentGradient(customColor.value) : null)
+}
+
+/**
+ * Changes of accent arrive faster than the window can draw them - a drag across
+ * the wheel is a change per pointer event - so they are folded into one per
+ * frame. The very first one is applied at once, so the window never opens in
+ * the wrong colour.
+ */
+let frame: number | null = null
+let pending: { id: string; tint: boolean; themeChanged: boolean } | null = null
+
+function scheduleApply(id: string, tint: boolean, themeChanged: boolean): void {
+	pending = { id, tint, themeChanged: themeChanged || (pending?.themeChanged ?? false) }
+	if (frame !== null) return
+	frame = requestAnimationFrame(() => {
+		frame = null
+		const next = pending
+		pending = null
+		if (!next) return
+		// A new theme's class is on the document by now, so its colours can be read.
+		if (next.themeChanged) themeBase = null
+		apply(next.id, next.tint)
+	})
+}
+
+/**
+ * The cache and the window's icon follow the accent, but nothing has to wait
+ * for them - the icon in particular is redrawn and handed to the window, which
+ * is far too much to do for every colour passed on the way to the one chosen.
+ */
+let settleTimer: ReturnType<typeof setTimeout> | null = null
+
+function settle(id: string): void {
+	if (settleTimer) clearTimeout(settleTimer)
+	settleTimer = setTimeout(() => {
+		settleTimer = null
+		writeCache()
+
+		// The window's own icon is the last purple thing left when the app is not
+		// purple any more. Loaded lazily: it is the one part of this that talks to
+		// the window, and nothing waits on it.
+		const preset =
+			id === CUSTOM_ACCENT_ID ? ({ id: CUSTOM_ACCENT_ID } as AccentPreset) : findAccentPreset(id)
+		if (preset) {
+			void import('@/helpers/portalrinth-window-icon').then(({ paintWindowIcon }) =>
+				paintWindowIcon(
+					accentColorFor(preset),
+					// The shortcuts go back to the executable's icon only when that
+					// icon is the right colour. It never is once an accent other than
+					// the theme's own has been chosen, and the default - crimson -
+					// is such a choice, so this asks about the theme rather than
+					// about whether the preset happens to be the default.
+					preset.id === THEME_ACCENT_ID,
+				),
+			)
 		}
-	}
-
-	if (immediately) return finish()
-	if (
-		!animate ||
-		!previous ||
-		!target ||
-		html.ownerDocument.defaultView?.matchMedia('(prefers-reduced-motion: reduce)').matches ||
-		(previous.tint === target.tint && previous.rgb.every((channel, i) => channel === target.rgb[i]))
-	) {
-		frame = requestAnimationFrame(finish)
-		return
-	}
-
-	const start = performance.now()
-	const step = (now: number) => {
-		const elapsed = Math.max(0, now - start)
-		if (elapsed >= ACCENT_TRANSITION_MS) return finish()
-		const progress = elapsed / ACCENT_TRANSITION_MS
-		const eased = progress * progress * (3 - 2 * progress)
-		const mix = (from: number, to: number) => from + (to - from) * eased
-		paint(html, {
-			rgb: [
-				mix(previous.rgb[0], target.rgb[0]),
-				mix(previous.rgb[1], target.rgb[1]),
-				mix(previous.rgb[2], target.rgb[2]),
-			],
-			tint: mix(previous.tint, target.tint),
-		})
-		frame = requestAnimationFrame(step)
-	}
-	frame = requestAnimationFrame(step)
+	}, 400)
 }
 
 // Each theme carries its own alphas, and a preset is drawn differently on light
 // than on dark, so the override is recomputed rather than kept.
+let firstApply = true
 watch(
-	[presetId, tintBackground, () => theme.active],
-	([id, tint, active], previous) => {
-		cancelAnimationFrame(frame)
-		applyAccent(id, tint, animateNextChange, previous?.[2] !== active)
-		animateNextChange = false
-
-		// Remembering it, and the window's own icon, which is the last purple thing
-		// left when the app is not purple any more, wait until the colour settles:
-		// the icon is redrawn by the backend, along with every shortcut's.
-		clearTimeout(iconTimer)
-		iconTimer = setTimeout(() => {
-			writeCache(id, tint)
-			const color = accentColorOf(id)
-			if (!color) return
-			void import('@/helpers/portalrinth-window-icon').then(({ paintWindowIcon }) =>
-				paintWindowIcon(
-					color,
-					// The shortcuts go back to the executable's icon only when that
-					// icon is the right colour, which it is not for a green theme.
-					id === DEFAULT_ACCENT_PRESET && !THEME_ACCENTS[theme.active],
-				),
-			)
-		}, 400)
+	[
+		presetId,
+		tintBackground,
+		customColor,
+		accentGradientAnimated,
+		() => theme.active,
+		iconsAccent,
+		iconsAccentPlaces,
+	],
+	([id, tint, , , active], previous) => {
+		applyIconsAccent()
+		if (firstApply) {
+			firstApply = false
+			apply(id, tint)
+		} else {
+			scheduleApply(id, tint, previous?.[4] !== active)
+		}
+		settle(id)
 	},
 	{ immediate: true },
 )
@@ -542,19 +1004,80 @@ export function useAccentPreset() {
 	return {
 		id: presetId,
 		tintBackground,
+		customColor,
 		preset: computed(() => findAccentPreset(presetId.value) ?? ACCENT_PRESETS[0]),
+		customColors: computed(() => customColors.value),
 	}
 }
 
-/** Sets the accent without going through the settings tab — used at startup. */
-export function setAccentPreset(
+/**
+ * Sets the accent to a colour of someone's own choosing.
+ *
+ * The colour is remembered alongside the presets rather than as one of them,
+ * because a list that could hold a hundred and fifty thousand entries is not a
+ * list. The id becomes `custom`, which is what `apply` resolves through here.
+ */
+export function setCustomAccentColor(hex: string | null | undefined): void {
+	const next = typeof hex === 'string' ? hex.trim().toLowerCase() : ''
+	customColor.value = isAccentColor(next) ? next : DEFAULT_CUSTOM_ACCENT
+	presetId.value = CUSTOM_ACCENT_ID
+}
+
+/**
+ * Paints the interface in an accent without deciding on it.
+ *
+ * Used for previews — a colour under the pointer, a colour chosen but not yet
+ * saved — and to put back the saved one afterwards. Nothing is written to the
+ * settings here; that is the settings page's Save.
+ */
+export function showAccent(
 	id: string | null | undefined,
-	tint = true,
-	{ animate = false } = {},
+	tint: boolean,
+	hex?: string | null,
 ): void {
-	const preset = knownAccent(id) ?? DEFAULT_ACCENT_PRESET
-	if (presetId.value === preset && tintBackground.value === tint) return
-	animateNextChange = animate
-	presetId.value = preset
+	if (id === CUSTOM_ACCENT_ID) {
+		setCustomAccentColor(hex ?? customColor.value)
+		tintBackground.value = tint
+		return
+	}
+	setAccentPreset(id, tint)
+}
+
+/** Sets the accent without going through the settings tab — used at startup. */
+/**
+ * Keeps a colour of the person's own in the row under the picker.
+ *
+ * Keeping a colour is not choosing it: the accent changes only once the
+ * settings are saved.
+ *
+ * The row of kept colours has room for a fixed number, and the number is
+ * however many the row can show at once: a colour kept past that would push
+ * the others onto a second line, and the row is meant to be one line.
+ */
+export const MAX_CUSTOM_ACCENT_COLORS = 8
+
+export function addCustomAccentColor(hex: string | null | undefined): boolean {
+	const color = hex?.trim().toLowerCase()
+	if (!color || !isAccentColor(color)) return false
+	if (customColors.value.length >= MAX_CUSTOM_ACCENT_COLORS) return false
+	if (!customColors.value.includes(color)) {
+		customColors.value = [...customColors.value, color]
+		writeCache()
+	}
+	return true
+}
+
+export function removeCustomAccentColor(hex: string): void {
+	customColors.value = customColors.value.filter((kept) => kept !== hex)
+	writeCache()
+}
+
+export function setAccentPreset(id: string | null | undefined, tint = true): void {
+	presetId.value =
+		id === CUSTOM_ACCENT_ID
+			? CUSTOM_ACCENT_ID
+			: id && findAccentPreset(id)
+				? id
+				: DEFAULT_ACCENT_PRESET
 	tintBackground.value = tint
 }

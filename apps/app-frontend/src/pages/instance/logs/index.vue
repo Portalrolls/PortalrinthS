@@ -39,10 +39,10 @@ import PortalrinthCopiesConsole from '@/components/ui/PortalrinthCopiesConsole.v
 import PortalrinthCrashDiagnosis from '@/components/ui/PortalrinthCrashDiagnosis.vue'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useInstanceConsole } from '@/composables/useInstanceConsole'
+import { injectInstancePage } from '@/features/instances/instance-context'
 import { delete_logs_by_filename, get_output_by_filename } from '@/helpers/logs.js'
 import { analyzeCrashText, analyzeInstanceCrash } from '@/helpers/portalrinth-crash'
 
-import { injectInstancePage } from '../instance-context'
 import { instanceKeys, instanceProcessesQueryOptions } from '../query-options'
 
 const { formatMessage } = useVIntl()

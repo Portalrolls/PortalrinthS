@@ -610,6 +610,9 @@ fn main() {
         .plugin(api::instance::init())
         .plugin(api::logs::init())
         .plugin(api::portalrinth_background::init())
+        .plugin(api::noctrinth_plugins::init())
+        .plugin(api::noctrinth_local_server::init())
+        .plugin(api::yggdrasil_auth::init())
         .plugin(api::portalrinth_music::init())
         .plugin(api::portalrinth_clipboard::init())
         .plugin(api::portalrinth_crash::init())
@@ -670,6 +673,21 @@ fn main() {
                 // given a deadline: an unreachable skin server used to be able
                 // to park this thread for the rest of the process's life, which
                 // Windows shows as a window that never repaints or closes.
+                if matches!(
+                    &event,
+                    tauri::RunEvent::ExitRequested { .. } | tauri::RunEvent::Exit
+                ) {
+                    tauri::async_runtime::block_on(
+                        api::noctrinth_plugins::stop_all_plugin_hosts(),
+                    );
+                }
+
+                if matches!(&event, tauri::RunEvent::ExitRequested { .. }) {
+                    tauri::async_runtime::block_on(
+                        api::noctrinth_local_server::shutdown(),
+                    );
+                }
+
                 if matches!(&event, tauri::RunEvent::ExitRequested { .. }) {
                     // The timeout is built inside the block rather than passed
                     // into it: a Tokio timer can only be created from within a

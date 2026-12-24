@@ -5,9 +5,18 @@ import type { RouteLocationRaw } from 'vue-router'
 import { createContext } from '#ui/providers/create-context'
 import type { FilterType, FilterValue, SortType } from '#ui/utils/search'
 
+import type { BrowseViewState as BrowsePageViewState } from '../composables/use-browse-view-state'
 import type {
+	BrowseDisplayMode as BrowsePageDisplayMode,
+	BrowseHit as BrowsePageHit,
+	BrowseInstallCapability as BrowsePageInstallCapability,
 	BrowseInstallContext,
+	BrowseLockedFilterMessages as BrowsePageLockedFilterMessages,
+	BrowseProjectTypeLink as BrowsePageProjectTypeLink,
 	BrowseSearchResponse,
+	BrowseSelection as BrowsePageSelection,
+	BrowseTags as BrowsePageTags,
+	BrowseToggle as BrowsePageToggle,
 	CardAction,
 	CardSources,
 	ServerModpackContent,
@@ -131,3 +140,57 @@ export const [injectBrowseManager, provideBrowseManager] = createContext<BrowseM
 	'BrowsePageLayout',
 	'browseManagerContext',
 )
+
+/**
+ * The redesigned browse page's context (its own layout, toolbar and result
+ * renderers). Kept beside the launcher's long-standing browse manager so the
+ * two generations can coexist: the website routes through this one, the
+ * launcher through the one above.
+ */
+export interface BrowsePageManagerContext {
+	view: BrowsePageViewState
+	tags: Readonly<Ref<BrowsePageTags>>
+	projectType: Readonly<Ref<string>>
+	projectTypes?: Readonly<Ref<BrowsePageProjectTypeLink[]>>
+
+	selection?: BrowsePageSelection
+	install?: BrowsePageInstallCapability
+	actions?: (hit: BrowsePageHit) => CardAction[]
+
+	providedFilters?: Readonly<Ref<FilterValue[]>>
+	hiddenFilterTypes?: Readonly<Ref<string[]>>
+	lockedFilterMessages?: MaybeRef<BrowsePageLockedFilterMessages>
+	toggles?: Readonly<Ref<BrowsePageToggle[]>>
+	serverEnvironment?: {
+		selected: Ref<ServerContentEnvironment | null>
+		shown: Readonly<Ref<boolean>>
+	}
+
+	links: {
+		project: (hit: BrowsePageHit) => string | RouteLocationRaw | undefined
+		server: (hit: BrowsePageHit) => string | RouteLocationRaw
+		organization: (organizationId: string) => string | RouteLocationRaw
+	}
+
+	serverPings?: Readonly<Ref<Record<string, number | undefined>>>
+	serverModpackContent?: (hit: BrowsePageHit) => ServerModpackContent | undefined
+
+	display?: {
+		mode: Readonly<Ref<BrowsePageDisplayMode>>
+		cycle: () => void
+	}
+	preferences?: {
+		advancedFiltersCollapsed: Ref<boolean>
+		dismissedPhotosensitivityWarning: Ref<boolean>
+	}
+	filtersMenuOpen?: Ref<boolean>
+	offline?: Readonly<Ref<boolean>>
+	loadingComponent?: Component
+
+	onHover?: (hit: BrowsePageHit) => void
+	onHoverEnd?: () => void
+	onContextMenu?: (event: MouseEvent, hit: BrowsePageHit) => void
+}
+
+export const [injectBrowsePageManager, provideBrowsePageManager] =
+	createContext<BrowsePageManagerContext>('BrowsePageLayoutV2', 'browsePageManagerContext')

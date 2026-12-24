@@ -3,7 +3,7 @@
     "message": "Завантаження Java {version}"
   },
   "app.action-bar.downloading-update": {
-    "message": "Завантаження оновлення"
+    "message": "Завантажуємо оновлення"
   },
   "app.action-bar.downloads": {
     "message": "Завантаження"
@@ -17,14 +17,11 @@
   "app.action-bar.install.copied-details": {
     "message": "Скопійовано"
   },
-  "app.action-bar.install.copy-details": {
-    "message": "Скопіювати деталі"
-  },
   "app.action-bar.install.dismiss": {
     "message": "Відхилити"
   },
-  "app.action-bar.install.open-instance": {
-    "message": "Відкрити примірник"
+  "app.action-bar.install.inspect-details": {
+    "message": "Переглянути подробиці"
   },
   "app.action-bar.install.retry": {
     "message": "Повторити"
@@ -39,7 +36,7 @@
     "message": "Скасовано"
   },
   "app.action-bar.install.summary.cleanup-incomplete": {
-    "message": "Очищення не завершено"
+    "message": "Чищення не завершено"
   },
   "app.action-bar.install.summary.content-download-failed": {
     "message": "Не вдалося завантажити файли"
@@ -81,7 +78,7 @@
     "message": "Не вдалося зʼєднатися з Modrinth"
   },
   "app.action-bar.install.summary.no-write-permission": {
-    "message": "Бракує прав для запису"
+    "message": "Немає прав на запис"
   },
   "app.action-bar.install.summary.pack-download-failed": {
     "message": "Не вдалося встановити збірку"
@@ -162,10 +159,10 @@
     "message": "Приховати ім'я користувача над попереднім переглядом у меню «Вибір скіна»."
   },
   "app.appearance-settings.hide-nametag.title": {
-    "message": "Приховати ім'я"
+    "message": "Приховати імʼя над скіном"
   },
   "app.appearance-settings.minimize-launcher.description": {
-    "message": "Згортати Modrinth App під час запуску Minecraft."
+    "message": "Згортати Modrinth App, коли запуститься Minecraft."
   },
   "app.appearance-settings.minimize-launcher.title": {
     "message": "Згортати застосунок"
@@ -177,19 +174,19 @@
     "message": "Показати час гри"
   },
   "app.appearance-settings.skip-non-essential-warnings.description": {
-    "message": "Пропускати підтвердження для дій із низьким ризиком, як-от дублювання інсталяцій, звичайне видалення вмісту, масові оновлення, відв'язування та відновлення. Попередження про небезпечні показуються завжди."
+    "message": "Пропускати підтвердження для дій із низьким ризиком, як-от дублювання інсталяцій, звичайне видалення вмісту, масові оновлення, відвʼязування та відновлення. Попередження про небезпечні дії показуватимуться завжди."
   },
   "app.appearance-settings.skip-non-essential-warnings.title": {
     "message": "Пропускати несуттєві попередження"
   },
   "app.appearance-settings.toggle-sidebar.description": {
-    "message": "Приховати праву бічну панель і додати кнопку для її перемикання."
+    "message": "Приховує праву бічну панель і додає кнопку, що її перемикає."
   },
   "app.appearance-settings.toggle-sidebar.title": {
     "message": "Приховати праву бічну панель"
   },
   "app.appearance-settings.unknown-pack-warning.description": {
-    "message": "Показувати попередження про безпеку перед встановленням Modrinth Pack (.mrpack), який не розміщено на Modrinth."
+    "message": "Показувати попередження про небезпеку встановлення Modrinth Pack (.mrpack), який не розміщено на Modrinth."
   },
   "app.appearance-settings.unknown-pack-warning.title": {
     "message": "Попереджати перед установленням невідомих збірок"
@@ -205,6 +202,21 @@
   },
   "app.behavior-settings.content.title": {
     "message": "Головна й уміст"
+  },
+  "app.behavior-settings.hidden-instances.description": {
+    "message": "Примірники, які ви приховали в бібліотеці на цьому пристрої. Приховані примірники не синхронізуються з обліковим записом Modrinth."
+  },
+  "app.behavior-settings.hidden-instances.empty": {
+    "message": "Ще немає прихованих примірників."
+  },
+  "app.behavior-settings.hidden-instances.more-options": {
+    "message": "Додаткові опції"
+  },
+  "app.behavior-settings.hidden-instances.not-installed": {
+    "message": "Не встановлено"
+  },
+  "app.behavior-settings.hidden-instances.title": {
+    "message": "Приховані примірники"
   },
   "app.behavior-settings.refocus-on-game-close.description": {
     "message": "Виводити Modrinth App на передній план, коли Minecraft закривається."
@@ -269,6 +281,9 @@
   "app.browse.project-type.mods": {
     "message": "Моди"
   },
+  "app.browse.project-type.plugins": {
+    "message": "Плагіни"
+  },
   "app.browse.project-type.resource-packs": {
     "message": "Пакети ресурсів"
   },
@@ -285,13 +300,13 @@
     "message": "Установлення"
   },
   "app.content-install.no-compatible-versions": {
-    "message": "Жодна доступна версія не сумісна з {compatibilityLabel}. Виберіть версію, щоб усе одно її встановити. Залежності не встановлюватимуться автоматично."
+    "message": "Жодна доступна версія не сумісна з {compatibilityLabel}. Виберіть версію, щоб усе одно встановити. Залежності не встановлюватимуться автоматично."
   },
   "app.content.desync-pack": {
     "message": "Розсинхронізувати"
   },
   "app.content.sync-data-packs-disabled": {
-    "message": "Спершу ввімкніть синхронізацію пакетів даних в налаштуваннях застосунку."
+    "message": "Спершу ввімкніть синхронізацію пакетів даних у налаштуваннях застосунку."
   },
   "app.content.sync-pack": {
     "message": "Синхронізувати"
@@ -315,7 +330,7 @@
     "message": "Готуємо файли…"
   },
   "app.download-manager.active": {
-    "message": "Активно"
+    "message": "Активні"
   },
   "app.download-manager.attention": {
     "message": "Потребує уваги"
@@ -329,20 +344,14 @@
   "app.download-manager.canceling": {
     "message": "Скасування встановлення…"
   },
-  "app.download-manager.clear-all": {
-    "message": "Очистити все"
-  },
   "app.download-manager.clear-completed": {
     "message": "Очистити всі завершені завдання"
   },
   "app.download-manager.complete": {
-    "message": "Завершено"
+    "message": "Завершені"
   },
   "app.download-manager.duplicated-instance": {
     "message": "Дубльований примірник"
-  },
-  "app.download-manager.empty": {
-    "message": "Немає завдань установлення"
   },
   "app.download-manager.estimated-rate": {
     "message": "Приблизна швидкість завантаження"
@@ -350,8 +359,8 @@
   "app.download-manager.eta": {
     "message": "Приблизний час, що залишився для цього завантаження"
   },
-  "app.download-manager.hide": {
-    "message": "Приховати завдання встановлення"
+  "app.download-manager.hide-tasks": {
+    "message": "Приховати завдання"
   },
   "app.download-manager.imported-instance": {
     "message": "Імпортований примірник"
@@ -365,8 +374,8 @@
   "app.download-manager.modpack-installation": {
     "message": "Установлення збірки"
   },
-  "app.download-manager.new-instance": {
-    "message": "Новий примірник"
+  "app.download-manager.no-tasks": {
+    "message": "Немає завдань"
   },
   "app.download-manager.pause": {
     "message": "Призупинити встановлення"
@@ -386,8 +395,8 @@
   "app.download-manager.shared-instance-update": {
     "message": "Оновлення спільного примірника"
   },
-  "app.download-manager.show": {
-    "message": "Показати завдання встановлення"
+  "app.download-manager.show-tasks": {
+    "message": "Показати завдання"
   },
   "app.download-manager.tasks": {
     "message": "Завдання"
@@ -395,8 +404,11 @@
   "app.download-manager.title": {
     "message": "Менеджер завантажень"
   },
-  "app.download-manager.verifying": {
-    "message": "Перевірка"
+  "app.error.copied-debug-info": {
+    "message": "Скопійовано"
+  },
+  "app.error.inspect-debug-info": {
+    "message": "Переглянути інформацію налагодження"
   },
   "app.error.state-init.open-backups-folder": {
     "message": "Відкрити теку резервних копій"
@@ -422,9 +434,6 @@
   "app.export-modal.modpack-name-placeholder": {
     "message": "Назва збірки"
   },
-  "app.export-modal.version-number-label": {
-    "message": "Номер версії"
-  },
   "app.export-modal.version-number-placeholder": {
     "message": "1.0.0"
   },
@@ -432,7 +441,7 @@
     "message": "Примірники"
   },
   "app.features-settings.play-page.title": {
-    "message": "Сторінка з грою"
+    "message": "Сторінка гри"
   },
   "app.features-settings.quick-instances.description": {
     "message": "Виберіть максимальну кількість останніх примірників у лівій бічній панелі. Ви також можете регулювати це перетягуванням роздільника."
@@ -441,10 +450,10 @@
     "message": "Швидкі примірники в бічній панелі"
   },
   "app.features-settings.show-all-screenshots.description": {
-    "message": "Показує кнопку в лівій бічній панелі для перегляду знімків з усіх ваших примірників."
+    "message": "Показує на лівій бічній панелі кнопку переходу в меню знімків екрана, де можна переглядати знімки з усіх примірників."
   },
   "app.features-settings.show-all-screenshots.title": {
-    "message": "Показувати знятки на бічній панелі"
+    "message": "Показувати «Знімки екрана» на бічній панелі"
   },
   "app.features-settings.show-files-tab.title": {
     "message": "Показувати вкладку «Файли» в примірниках"
@@ -456,28 +465,25 @@
     "message": "Показувати «Швидкий перехід»"
   },
   "app.features-settings.show-screenshots-tab.title": {
-    "message": "Показувати вкладку «Знімки» в примірниках"
+    "message": "Показувати вкладку знімків екрана в примірниках"
   },
   "app.features-settings.show-skin-selector.description": {
-    "message": "Показувати кнопку вибору скінів у лівій бічній панелі."
+    "message": "Показує на лівій бічній панелі кнопку переходу в меню вибору скінів."
   },
   "app.features-settings.show-skin-selector.title": {
-    "message": "Показувати гардероб у бічній панелі"
-  },
-  "app.features-settings.show-worlds-tab.title": {
-    "message": "Показувати вкладку «Світи» в примірниках"
+    "message": "Показувати «Вибір скіна» на бічній панелі"
   },
   "app.features-settings.sidebar.title": {
     "message": "Бічна панель"
   },
   "app.features-settings.sync-across-devices.description": {
-    "message": "Використовуватиме ці особливості всюди, де ви ввійшли. Вимкніть це, щоб зберегти окремі налаштування на цьому пристрої."
+    "message": "Використовуватиме ці налаштування у всіх авторизованих пристроях. Вимкніть, щоб зберегти окремі налаштування на цьому пристрої."
   },
   "app.features-settings.sync-across-devices.signed-out-tooltip": {
     "message": "Увійдіть в обліковий запис Modrint, щоб синхронізувати налаштування."
   },
   "app.features-settings.sync-across-devices.title": {
-    "message": "Синхронізувати особливості між пристроями"
+    "message": "Синхронізувати налаштування між пристроями"
   },
   "app.file-download.canceling": {
     "message": "Скасування завантаження…"
@@ -503,17 +509,11 @@
   "app.home.jump-back-in.never-played": {
     "message": "Не запускалось"
   },
-  "app.home.jump-back-in.new-instance": {
-    "message": "Новий примірник"
-  },
   "app.home.jump-back-in.resize": {
     "message": "Перетягніть для зміни розміру"
   },
   "app.home.jump-back-in.title": {
     "message": "Швидкий перехід"
-  },
-  "app.home.jump-back-in.view-instance": {
-    "message": "Переглянути примірник"
   },
   "app.hosting.update-required.description": {
     "message": "Вам потрібно оновитися, щоб використовувати Modrinth Hosting через застосунок Modrinth"
@@ -546,7 +546,7 @@
     "message": "У черзі на встановлення"
   },
   "app.install.phase.preparing_java": {
-    "message": "Підготовлення Java"
+    "message": "Підготовка Java"
   },
   "app.install.phase.preparing_java.downloading": {
     "message": "Завантаження Java {version}"
@@ -558,28 +558,28 @@
     "message": "Отримання Java {version}"
   },
   "app.install.phase.preparing_java.resolving": {
-    "message": "Підготовлення Java {version}"
+    "message": "Підготовка Java {version}"
   },
   "app.install.phase.preparing_java.validating": {
     "message": "Перевірка Java {version}"
   },
   "app.install.phase.reading_pack_manifest": {
-    "message": "Читання маніфесту пакета"
+    "message": "Читаємо маніфест збірки"
   },
   "app.install.phase.resolving_loader": {
-    "message": "Визначення завантажувача"
+    "message": "Визначаємо завантажувач"
   },
   "app.install.phase.resolving_minecraft": {
-    "message": "Узгодження версії Minecraft"
+    "message": "Узгоджуємо версії Minecraft"
   },
   "app.install.phase.resolving_pack": {
-    "message": "Узгодження вмісту"
+    "message": "Узгоджуємо вміст"
   },
   "app.install.phase.rolling_back": {
     "message": "Повернення"
   },
   "app.install.phase.running_loader_processors": {
-    "message": "Запуск процесорів завантажувача"
+    "message": "Запускаємо процесори завантажувача"
   },
   "app.instance.action.add-content": {
     "message": "Додати вміст"
@@ -632,6 +632,15 @@
   "app.instance.admonitions.shared-instance.changes-header": {
     "message": "Ви ще не поділилися своїми змінами"
   },
+  "app.instance.admonitions.shared-instance.owner-update-body": {
+    "message": "Ви опублікували оновлення для цього спільного примірника з іншої інсталяції Modrinth App. Завантажте останні оновлення, щоб мати змогу керувати ним."
+  },
+  "app.instance.admonitions.shared-instance.owner-update-button": {
+    "message": "Завантажити оновлення"
+  },
+  "app.instance.admonitions.shared-instance.owner-update-header": {
+    "message": "Доступне оновлення"
+  },
   "app.instance.admonitions.shared-instance.publish-button": {
     "message": "Опублікувати оновлення"
   },
@@ -640,6 +649,12 @@
   },
   "app.instance.admonitions.shared-instance.removed-label": {
     "message": "Видалено"
+  },
+  "app.instance.admonitions.shared-instance.restored-body": {
+    "message": "Цей примірник відновлено з останньої опублікованої версії. Усе досі неопубліковане на іншій інсталяції, як-от зміни конфігурації чи вмісту, тут не включене."
+  },
+  "app.instance.admonitions.shared-instance.restored-header": {
+    "message": "Завантажено лише опублікований уміст"
   },
   "app.instance.admonitions.shared-instance.review-admonition-header": {
     "message": "Публікація оновлення"
@@ -657,10 +672,10 @@
     "message": "Значок примірника"
   },
   "app.instance.card.installing": {
-    "message": "Установлення..."
+    "message": "Установлюємо..."
   },
   "app.instance.card.loading": {
-    "message": "Примірник завантажується..."
+    "message": "Примірник завантажується…"
   },
   "app.instance.card.never-played": {
     "message": "Ніколи не запускалось"
@@ -681,13 +696,22 @@
     "message": "Усі дані вашого примірника будуть видалені назавжди, включно з вашими світами, налаштуваннями та всім установленим умістом."
   },
   "app.instance.confirm-delete.admonition-header": {
-    "message": "Ця дія є незворотною"
+    "message": "Цю дію неможливо скасувати"
+  },
+  "app.instance.confirm-delete.bulk-admonition-body": {
+    "message": "Усі дані цих {count} примірників будуть видалені назавжди, включно з вашими світами, налаштуваннями та всім установленим умістом."
+  },
+  "app.instance.confirm-delete.bulk-delete-button": {
+    "message": "Видалити ці примірники"
+  },
+  "app.instance.confirm-delete.bulk-header": {
+    "message": "Видалення {count} примірників"
   },
   "app.instance.confirm-delete.delete-button": {
     "message": "Видалити примірник"
   },
   "app.instance.confirm-delete.header": {
-    "message": "Видалити примірник"
+    "message": "Видалення примірника"
   },
   "app.instance.confirm-delete.instances-label": {
     "message": "{count, plural, one {Примірник} other {Примірники ({count})}}"
@@ -697,6 +721,24 @@
   },
   "app.instance.content.managed-content.shared-header": {
     "message": "Спільний уміст"
+  },
+  "app.instance.duplicate-modal.duplicate": {
+    "message": "Клонувати"
+  },
+  "app.instance.duplicate-modal.header": {
+    "message": "Клонувати"
+  },
+  "app.instance.duplicate-modal.icon.customize": {
+    "message": "Змінити"
+  },
+  "app.instance.duplicate-modal.icon.randomize": {
+    "message": "Випадковий"
+  },
+  "app.instance.duplicate-modal.icon.upload": {
+    "message": "Вивантажити"
+  },
+  "app.instance.duplicate-modal.name.label": {
+    "message": "Назва"
   },
   "app.instance.modpack-already-installed.body": {
     "message": "Ця збірка вже встановлена в примірнику <bold>«{instanceName}»</bold>. Справді бажаєте її дублювати?"
@@ -740,6 +782,9 @@
   "app.instance.navigation.back-to-instance": {
     "message": "Назад до примірника"
   },
+  "app.instance.server.status.unknown": {
+    "message": "Статус невідомий"
+  },
   "app.instance.share.empty.description": {
     "message": "Ви можете поділитися цим примірником із друзями!"
   },
@@ -749,11 +794,23 @@
   "app.instance.share.empty.invite-friends-button": {
     "message": "Запросити друзів"
   },
+  "app.instance.share.invite-friends": {
+    "message": "Запросити друзів"
+  },
   "app.instance.share.invite-modal.heading": {
     "message": "Поділитися {name}"
   },
   "app.instance.share.invite-modal.user-limit-reached": {
-    "message": "Цей примірник досяг ліміту в {limit} користувачів."
+    "message": "Цей примірник досяг межі в {limit} користувачів."
+  },
+  "app.instance.share.limit-reached.description": {
+    "message": "Ви вже завантажили максимальну кількість у {limit} примірників."
+  },
+  "app.instance.share.limit-reached.heading": {
+    "message": "Досягнено межі спільних примірників"
+  },
+  "app.instance.share.limit-reached.manage-button": {
+    "message": "Керувати спільними примірниками"
   },
   "app.instance.share.locked.empty-description-prefix": {
     "message": "Ви повинні ввійти як"
@@ -762,22 +819,13 @@
     "message": "для отримання доступу до цієї сторінки."
   },
   "app.instance.share.locked.linked-account-fallback": {
-    "message": "прив'язаний обліковий запис"
+    "message": "привʼязаний обліковий запис"
   },
   "app.instance.share.locked.signed-out-heading": {
     "message": "Вхід не виконано"
   },
-  "app.instance.share.locked.switch-account-button": {
-    "message": "Змінити обліковий запис"
-  },
   "app.instance.share.locked.wrong-account-heading": {
     "message": "Неправильний обліковий запис"
-  },
-  "app.instance.share.members.empty": {
-    "message": "Жоден користувач ще не приєднався"
-  },
-  "app.instance.share.members.no-filter-results": {
-    "message": "Жоден користувач не відповідає вашим фільтрам."
   },
   "app.instance.share.remove-user-modal.effect-access": {
     "message": "Він більше не зможе отримувати оновлення для цього спільного примірника"
@@ -810,16 +858,16 @@
     "message": "Увійти"
   },
   "app.instance.share.unable-to-connect.description": {
-    "message": "Сервіс спільних примірників наразі недоступний, спробуйте знову пізніше"
+    "message": "Сервіс спільних примірників у цю мить недоступний. Спробуйте пізніше"
   },
   "app.instance.share.unable-to-connect.heading": {
-    "message": "Не вдалося під'єднатися"
+    "message": "Не вдалося підʼєднатися"
   },
   "app.instance.share.unlink.body": {
-    "message": "Ви повинні від'єднати цю збірку, щоб поділитися своїм примірником"
+    "message": "Ви повинні відʼєднати цю збірку, щоб поділитися своїм примірником"
   },
   "app.instance.share.unlink.header": {
-    "message": "Спільний доступ вимагає відв'язування"
+    "message": "Спільний доступ вимагає відвʼязування"
   },
   "app.instance.shared-instance-already-installed.body": {
     "message": "Цей спільний примірник уже встановлено як <bold>«{instanceName}»</bold>. Справді бажаєте встановити ще одну копію?"
@@ -834,7 +882,7 @@
     "message": "Примірник"
   },
   "app.instance.shared-instance-wrong-account.fallback-username": {
-    "message": "пов'язаний обліковий запис"
+    "message": "привʼязаний обліковий запис"
   },
   "app.instance.shared-instance-wrong-account.owner-admonition-body-v2": {
     "message": "для керування цим спільним примірником. Ви не зможете надсилати оновлення користувачам."
@@ -906,7 +954,7 @@
     "message": "Стандартний"
   },
   "app.instance.worlds.no-worlds-description": {
-    "message": "Додати сервер або переглянути, щоб почати"
+    "message": "Додайте сервер або знайдіть його, щоб почати"
   },
   "app.instance.worlds.no-worlds-heading": {
     "message": "Сервера або світи не додано"
@@ -924,7 +972,7 @@
     "message": "Видалити тут"
   },
   "app.instance.worlds.remove-server-modal.synced-description": {
-    "message": "Його можна видалити з цього конкретного примірника або з усіх синхронізованих примірників. Видалення лише з цього увімкне перевизначення, і цей примірник більше не отримуватиме змін із сервера."
+    "message": "Його можна видалити з цього примірника або з усіх синхронізованих примірників. Видалення лише з цього примірника ввімкне перевизначення, і він більше не отримуватиме змін від сервера."
   },
   "app.instance.worlds.remove-server-modal.synced-header": {
     "message": "Цей сервер синхронізовано"
@@ -971,8 +1019,20 @@
   "app.java-selector.browse": {
     "message": "Огляд"
   },
+  "app.java-selector.copy-failed-title": {
+    "message": "Не вдалося скопіювати шлях"
+  },
+  "app.java-selector.copy-path": {
+    "message": "Скопіювати шлях"
+  },
   "app.java-selector.detect": {
     "message": "Виявити"
+  },
+  "app.java-selector.edit-path": {
+    "message": "Редагувати шлях"
+  },
+  "app.java-selector.install-java": {
+    "message": "Установити Java {version}"
   },
   "app.java-selector.install-recommended": {
     "message": "Установити рекомендоване"
@@ -980,23 +1040,32 @@
   "app.java-selector.installing": {
     "message": "Установлюємо..."
   },
+  "app.java-selector.invalid": {
+    "message": "Недійсна"
+  },
+  "app.java-selector.more-options": {
+    "message": "Інші варіанти Java"
+  },
+  "app.java-selector.not-set": {
+    "message": "Java не вибрано"
+  },
+  "app.java-selector.path-copied-text": {
+    "message": "Шлях до Java скопійовано до буфера обміну."
+  },
+  "app.java-selector.path-copied-title": {
+    "message": "Шлях скопійовано"
+  },
   "app.java-selector.path.placeholder": {
     "message": "/шлях/до/java"
   },
   "app.java-selector.test-installation": {
     "message": "Протестувати інсталяцію Java"
   },
+  "app.java-selector.valid": {
+    "message": "Дійсна"
+  },
   "app.library.actions.label": {
     "message": "Дії з бібліотекою"
-  },
-  "app.library.context-menu.create-instance": {
-    "message": "Новий примірник"
-  },
-  "app.library.filter.add": {
-    "message": "Додати фільтр"
-  },
-  "app.library.filter.clear": {
-    "message": "Очистити фільтри"
   },
   "app.library.filter.game-version": {
     "message": "Версія гри"
@@ -1005,7 +1074,7 @@
     "message": "Тип примірника"
   },
   "app.library.filter.instance-type.custom": {
-    "message": "Власний"
+    "message": "Свій"
   },
   "app.library.filter.instance-type.modpack": {
     "message": "Збірка"
@@ -1013,14 +1082,29 @@
   "app.library.filter.instance-type.server": {
     "message": "Сервер"
   },
-  "app.library.filter.label": {
-    "message": "Упорядковувати за"
-  },
   "app.library.filter.loader": {
     "message": "Завантажувач"
   },
+  "app.library.filter.owner": {
+    "message": "Власник"
+  },
+  "app.library.filter.owner.me": {
+    "message": "Ви"
+  },
+  "app.library.filter.owner.others": {
+    "message": "Інші"
+  },
+  "app.library.filter.sharing": {
+    "message": "Доступ"
+  },
+  "app.library.filter.sharing.not-shared": {
+    "message": "Без доступу"
+  },
+  "app.library.filter.sharing.shared": {
+    "message": "Спільний"
+  },
   "app.library.group-by.custom-group": {
-    "message": "Власні групи"
+    "message": "Свої групи"
   },
   "app.library.group-by.game-version": {
     "message": "Версія гри"
@@ -1028,20 +1112,11 @@
   "app.library.group-by.instance-type": {
     "message": "Тип примірника"
   },
-  "app.library.group-by.label": {
-    "message": "Групування"
-  },
   "app.library.group-by.loader": {
     "message": "Завантажувач"
   },
-  "app.library.group-by.none": {
-    "message": "Без групування"
-  },
   "app.library.group.actions.label": {
     "message": "Дії з групою"
-  },
-  "app.library.group.collapse": {
-    "message": "Згорнути групу"
   },
   "app.library.group.context-menu.add-to-group": {
     "message": "Додати до групи"
@@ -1052,9 +1127,6 @@
   "app.library.group.create.cancel": {
     "message": "Скасувати"
   },
-  "app.library.group.delete": {
-    "message": "Видалити групу"
-  },
   "app.library.group.delete-description": {
     "message": "Примірники в цій групі буде розгруповано."
   },
@@ -1063,9 +1135,6 @@
   },
   "app.library.group.empty": {
     "message": "Перетягніть, щоб додати примірники."
-  },
-  "app.library.group.expand": {
-    "message": "Розгорнути групу"
   },
   "app.library.group.favorites": {
     "message": "Обране"
@@ -1091,12 +1160,6 @@
   "app.library.group.instances-modal.title": {
     "message": "Додати примірники до «{groupName}»"
   },
-  "app.library.group.move-down": {
-    "message": "Перемістити групу вниз"
-  },
-  "app.library.group.move-up": {
-    "message": "Перемістити групу вгору"
-  },
   "app.library.group.name": {
     "message": "Назва групи"
   },
@@ -1112,9 +1175,6 @@
   "app.library.group.name-too-long": {
     "message": "Назви груп не можуть бути довшими за {maxLength} символів."
   },
-  "app.library.group.new": {
-    "message": "Нова група"
-  },
   "app.library.group.no-instances-found": {
     "message": "Примірників не знайдено"
   },
@@ -1124,14 +1184,14 @@
   "app.library.group.search-instance": {
     "message": "Пошук примірників"
   },
-  "app.library.group.ungrouped": {
-    "message": "Без групи"
-  },
   "app.library.group.unknown": {
     "message": "Невідома група"
   },
-  "app.library.instance.action.add-content": {
-    "message": "Додати вміст"
+  "app.library.instance-hidden.text": {
+    "message": "Ви можете показати його, вибравши «Налаштування» > «Поведінка»."
+  },
+  "app.library.instance-hidden.title": {
+    "message": "Приховано з бібліотеки"
   },
   "app.library.instance.action.add-to-favorites": {
     "message": "Додати до обраного"
@@ -1143,7 +1203,13 @@
     "message": "Видалити"
   },
   "app.library.instance.action.duplicate": {
-    "message": "Клонувати примірник"
+    "message": "Клонувати"
+  },
+  "app.library.instance.action.hide-from-library": {
+    "message": "Приховати з бібліотеки"
+  },
+  "app.library.instance.action.leave": {
+    "message": "Вийти"
   },
   "app.library.instance.action.open-folder": {
     "message": "Відкрити теку"
@@ -1157,11 +1223,20 @@
   "app.library.instance.action.remove-from-group": {
     "message": "Видалити з групи"
   },
+  "app.library.instance.action.settings": {
+    "message": "Налаштування"
+  },
+  "app.library.instance.action.show-in-library": {
+    "message": "Показати в бібліотеці"
+  },
   "app.library.instance.action.stop": {
     "message": "Зупинити"
   },
-  "app.library.instance.action.view-instance": {
-    "message": "Переглянути примірник"
+  "app.library.instance.action.unpublish": {
+    "message": "Видалити публікацію"
+  },
+  "app.library.instance.action.unpublish-and-leave": {
+    "message": "Видалити публікацію та вийти"
   },
   "app.library.instance.actions.label": {
     "message": "Дії з примірником"
@@ -1172,14 +1247,17 @@
   "app.library.instance.deselect-with-name": {
     "message": "Зняти виділення «{name}»"
   },
+  "app.library.instance.install": {
+    "message": "Установити"
+  },
+  "app.library.instance.install-with-name": {
+    "message": "Установити {name}"
+  },
   "app.library.instance.installing": {
     "message": "Установлення..."
   },
   "app.library.instance.loading": {
     "message": "Примірник завантажується..."
-  },
-  "app.library.instance.new": {
-    "message": "Новий примірник"
   },
   "app.library.instance.open-with-name": {
     "message": "Відкрити {name}"
@@ -1196,8 +1274,26 @@
   "app.library.instance.select-with-name": {
     "message": "Вибрати {name}"
   },
+  "app.library.instance.shared-by": {
+    "message": "Доступ від {name}"
+  },
+  "app.library.instance.shared-by-owner": {
+    "message": "Доступ від <owner>{name}</owner>"
+  },
+  "app.library.instance.shared-by-you": {
+    "message": "Доступ від вас"
+  },
   "app.library.instance.stop": {
     "message": "Зупинити"
+  },
+  "app.library.leave-shared-instance.modal.admonition-body": {
+    "message": "{count, plural, one {Ви втратите доступ до цього спільного примірника, і його буде видалено з вашої бібліотеки. Ви потребуватимете нового запрошення, якщо бажатимете знову приєднатися до нього.} other {Ви втратите доступ до цих спільних примірників, і їх буде видалено з вашої бібліотеки. Ви потребуватимете нового запрошення, якщо бажатимете знову приєднатися до них.}}"
+  },
+  "app.library.leave-shared-instance.modal.admonition-header": {
+    "message": "{count, plural, one {Вихід зі спільного примірника} =11 {Вихід з # спільних примірників} other {Вихід із # спільних примірників}}"
+  },
+  "app.library.leave-shared-instance.modal.header": {
+    "message": "{count, plural, one {Вихід зі спільного примірника} =11 {Вихід з # спільних примірників} other {Вихід із # спільних примірників}}"
   },
   "app.library.search.no-results.title": {
     "message": "За вашим запитом не знайдено жодного примірника."
@@ -1211,14 +1307,8 @@
   "app.library.selection.deleting": {
     "message": "Видалення виділених примірників"
   },
-  "app.library.selection.new-group": {
-    "message": "Нова група"
-  },
-  "app.library.selection.remove-from-group": {
-    "message": "Видалити з групи"
-  },
-  "app.library.selection.selected-count": {
-    "message": "Вибрано {count}"
+  "app.library.selection.removing-shared-instances": {
+    "message": "Видалення вибраних спільних примірників"
   },
   "app.library.sort.date-created": {
     "message": "Час створення"
@@ -1232,9 +1322,6 @@
   "app.library.sort.hours-played": {
     "message": "Годин зіграно"
   },
-  "app.library.sort.label": {
-    "message": "Упорядкування"
-  },
   "app.library.sort.last-played": {
     "message": "Востаннє зіграно"
   },
@@ -1246,6 +1333,24 @@
   },
   "app.library.title": {
     "message": "Бібліотека"
+  },
+  "app.library.unpublish-and-leave-shared-instances.modal.admonition-body": {
+    "message": "{unpublishCount, plural, one {Ваш # спільний примірник буде видалено із серверів Modrinth, а його користувачі} few {Ваші # спільні примірники буде видалено із серверів Modrinth, а їхні користувачі} other {Ваші # спільних примірників буде видалено із серверів Modrinth, а їхні користувачі}} більше не отримуватимуть оновлення. {leaveCount, plural, one {Ви втратите доступ до іншого спільного примірника та потребуватимете нового запрошення до нього.} other {Ви втратите доступ до інших # спільних примірників та потребуватимете нового запрошення до них.}} Усі з них буде видалено з вашої бібліотеки."
+  },
+  "app.library.unpublish-and-leave-shared-instances.modal.admonition-header": {
+    "message": "Видалення публікації й вихід зі спільних примірників"
+  },
+  "app.library.unpublish-and-leave-shared-instances.modal.header": {
+    "message": "Видалення публікації й вихід із {count} спільних примірників"
+  },
+  "app.library.unpublish-shared-instance.modal.admonition-body": {
+    "message": "{count, plural, one {Це видалить вибраний спільний примірник із серверів Modrinth. Люди, які його використовують, більше не отримуватимуть оновлення, і його буде видалено з вашої бібліотеки.} other {Це видалить вибрані спільні примірники із серверів Modrinth. Люди, які їх використовують, більше не отримуватимуть оновлення, і їх буде видалено з вашої бібліотеки.}}"
+  },
+  "app.library.unpublish-shared-instance.modal.admonition-header": {
+    "message": "{count, plural, one {Видалення публікації спільного примірника} other {Видалення публікації # спільних примірників}}"
+  },
+  "app.library.unpublish-shared-instance.modal.header": {
+    "message": "{count, plural, one {Видалення публікації спільного примірника} other {Видалення публікації # спільних примірників}}"
   },
   "app.modal.install-to-play.additional-context": {
     "message": "Додатковий контекст"
@@ -1286,6 +1391,9 @@
   "app.modal.install-to-play.mod-count": {
     "message": "{count, plural, one {# мод} few {# мода} other {# модів}}"
   },
+  "app.modal.install-to-play.owner-install-note": {
+    "message": "Завантажує останню опубліковану версію. Неопубліковані зміни в інших інсталяціях не будуть уключені."
+  },
   "app.modal.install-to-play.report-description": {
     "message": "Використайте цю форму, щоб поскаржитися на примірники, які можуть порушувати наші <rules-link>Правила</rules-link> чи <terms-link>Умови використання</terms-link>."
   },
@@ -1308,10 +1416,13 @@
     "message": "Скаргу відправлено"
   },
   "app.modal.install-to-play.report-support-and-bugs": {
-    "message": "Для отримання допомоги зв'яжіться з нашою <support-link>командою підтримки</support-link>. Для створення звіту про помилки відкрийте <github-link>issue в GitHub</github-link>."
+    "message": "Для отримання допомоги зверніться до нашої <support-link>команди підтримки</support-link>. Для створення звіту про помилки відкрийте <github-link>issue в GitHub</github-link>."
   },
   "app.modal.install-to-play.reviewed-files": {
     "message": "Файли, які не опубліковані на Modrinth, не перевіряються."
+  },
+  "app.modal.install-to-play.sandbox-and-install": {
+    "message": "Установити в пісочниці"
   },
   "app.modal.install-to-play.shared-instance": {
     "message": "Спільний примірник"
@@ -1323,7 +1434,7 @@
     "message": "Цей спільний примірник містить файли, які не опубліковані на Modrinth. Наполегливо радимо встановлювати вміст лише з тих джерел, яким ви довіряєте."
   },
   "app.modal.install-to-play.unavailable-description": {
-    "message": "Версія збірки, яку використовує цей сервер, наразі не може завантажитися. Вона може бути неопублікована або під розглядом. Спробуйте пізніше або зв'яжіться з власником сервера."
+    "message": "Версію збірки, яку використовує цей сервер, у цей час не можна завантажити. Вона може бути неопублікована або під розглядом. Спробуйте пізніше або звʼяжіться з власником сервера."
   },
   "app.modal.install-to-play.unavailable-header": {
     "message": "Збірка цього сервера недоступна"
@@ -1346,6 +1457,15 @@
   "app.modal.update-to-play.header": {
     "message": "Оновлення для гри"
   },
+  "app.modal.update-to-play.owner-admonition-header": {
+    "message": "Опубліковано з іншої інсталяції"
+  },
+  "app.modal.update-to-play.owner-description": {
+    "message": "Ці зміни були опубліковані з іншої інсталяції Modrinth App. Неопубліковані зміни на цій інсталяції будуть перезаписані."
+  },
+  "app.modal.update-to-play.owner-header": {
+    "message": "Доступне оновлення"
+  },
   "app.modal.update-to-play.removed": {
     "message": "Видалено"
   },
@@ -1365,7 +1485,7 @@
     "message": "Необхідне оновлення"
   },
   "app.modal.update-to-play.update-required-description": {
-    "message": "Щоб запустити гру, вам необхідно встановити оновлення «{name}»."
+    "message": "<name>{name}</name> потребує оновлення, щоб грати. Будь ласка, оновіть до останньої версії, щоб запустити гру."
   },
   "app.nav.add-account": {
     "message": "Додати обліковий запис"
@@ -1497,7 +1617,7 @@
     "message": "Копіювати зображення"
   },
   "app.screenshots.delete-description": {
-    "message": "Видалити \"{name}\" остаточно? Цю дію неможливо скасувати."
+    "message": "Остаточно видалити «{name}»? Цю дію не скасувати."
   },
   "app.screenshots.delete-success": {
     "message": "Знімок видалено"
@@ -1512,10 +1632,10 @@
     "message": "Редагувати знімок"
   },
   "app.screenshots.empty-description": {
-    "message": "Тут з'являтимуться зроблені в грі знімки."
+    "message": "Тут буде показано зроблені в грі знімки."
   },
   "app.screenshots.empty-heading": {
-    "message": "Ще немає знімків"
+    "message": "Знімків поки нема"
   },
   "app.screenshots.error-heading": {
     "message": "Не вдалося завантажити знімки"
@@ -1523,17 +1643,11 @@
   "app.screenshots.go-to-instance": {
     "message": "Перейти до примірника"
   },
-  "app.screenshots.group-by": {
-    "message": "Тип групування"
-  },
   "app.screenshots.group.all-screenshots": {
     "message": "Усі знімки"
   },
-  "app.screenshots.group.collapse": {
-    "message": "Згорнути групу"
-  },
   "app.screenshots.group.custom": {
-    "message": "Власна група"
+    "message": "Своя група"
   },
   "app.screenshots.group.date": {
     "message": "Дата"
@@ -1542,16 +1656,13 @@
     "message": "Видалити групу"
   },
   "app.screenshots.group.delete-description": {
-    "message": "Знімки екрану в цій групі будуть розгруповані."
+    "message": "Знімки в цій групі будуть розгруповані."
   },
   "app.screenshots.group.edit": {
     "message": "Змінити назву групи"
   },
   "app.screenshots.group.empty": {
-    "message": "Перетягніть, щоб додати знімки екрана."
-  },
-  "app.screenshots.group.expand": {
-    "message": "Розгорнути групу"
+    "message": "Перетягніть, щоб додати знімки."
   },
   "app.screenshots.group.instance": {
     "message": "Примірник"
@@ -1584,16 +1695,13 @@
     "message": "Інші дії"
   },
   "app.screenshots.no-results-description": {
-    "message": "Спробуйте інший пошук або фільтр."
+    "message": "Змініть запит або фільтр."
   },
   "app.screenshots.no-results-heading": {
     "message": "Немає відповідних знімків"
   },
   "app.screenshots.preview.instance-and-date": {
     "message": "{instance} · {date}"
-  },
-  "app.screenshots.search": {
-    "message": "Пошук"
   },
   "app.screenshots.select": {
     "message": "Вибрати {name}"
@@ -1608,16 +1716,16 @@
     "message": "{count, plural, one {# знімок} few {# знімки} many {# знімків} other {# знімків}} видалено"
   },
   "app.screenshots.selection.delete-title": {
-    "message": "Видалити обрані знімки"
+    "message": "Видалити вибрані знімки"
   },
   "app.screenshots.selection.export-zip": {
     "message": "Експортувати ZIP"
   },
   "app.screenshots.selection.global-export-filename": {
-    "message": "Знімки екрана Modrinth.zip"
+    "message": "Знімки Modrinth.zip"
   },
   "app.screenshots.selection.instance-export-filename": {
-    "message": "Знімки екрана {instance}.zip"
+    "message": "Знімки {instance}.zip"
   },
   "app.screenshots.selection.remove-from-group": {
     "message": "Вилучити з групи"
@@ -1631,17 +1739,29 @@
   "app.screenshots.show-in-folder": {
     "message": "Показати в теці"
   },
-  "app.screenshots.sort-by": {
-    "message": "Сортування"
-  },
   "app.screenshots.sort.name": {
-    "message": "Ім'я"
+    "message": "Назва"
   },
   "app.screenshots.sort.newest": {
     "message": "Найновіші"
   },
   "app.screenshots.sort.oldest": {
     "message": "Найстаріші"
+  },
+  "app.server-sharing-update.notification.description": {
+    "message": "Запросіть друзів зіграти в примірнику вашого сервера."
+  },
+  "app.server-sharing-update.notification.dismiss": {
+    "message": "Відхилити"
+  },
+  "app.server-sharing-update.notification.purchase-description": {
+    "message": "Отримайте сервер і запросіть друзів до його примірника."
+  },
+  "app.server-sharing-update.notification.view-update": {
+    "message": "Переглянути оновлення"
+  },
+  "app.server-sharing-update.title": {
+    "message": "Поділитися серверами з друзями"
   },
   "app.settings.app-version": {
     "message": "Modrinth App {version}"
@@ -1689,7 +1809,7 @@
     "message": "Запускається після закриття гри."
   },
   "app.settings.default-instance-options.post-exit-hook.placeholder": {
-    "message": "Введіть команду після виходу..."
+    "message": "Уведіть команду після виходу…"
   },
   "app.settings.default-instance-options.post-exit-hook.title": {
     "message": "Команда після виходу"
@@ -1698,7 +1818,7 @@
     "message": "Запускається перед відкриттям примірника."
   },
   "app.settings.default-instance-options.pre-launch-hook.placeholder": {
-    "message": "Введіть команду перед запуском..."
+    "message": "Уведіть команду перед запуском…"
   },
   "app.settings.default-instance-options.pre-launch-hook.title": {
     "message": "Команда перед запуском"
@@ -1716,7 +1836,7 @@
     "message": "Команда, що використовується для обгортки процесу запуску Minecraft."
   },
   "app.settings.default-instance-options.wrapper-hook.placeholder": {
-    "message": "Введіть команду обгортки..."
+    "message": "Уведіть команду обгортки…"
   },
   "app.settings.default-instance-options.wrapper-hook.title": {
     "message": "Команда обгортки"
@@ -1752,7 +1872,7 @@
     "message": "Налаштування додані модами"
   },
   "app.settings.game-options.category.custom.label": {
-    "message": "Власні налаштування"
+    "message": "Свої налаштування"
   },
   "app.settings.game-options.category.language.description": {
     "message": "Мова гри"
@@ -1761,7 +1881,7 @@
     "message": "Мова"
   },
   "app.settings.game-options.category.music-and-sound.description": {
-    "message": "Налаштування гучності й звуку"
+    "message": "Налаштування гучности й звуку"
   },
   "app.settings.game-options.category.music-and-sound.label": {
     "message": "Музика та звуки"
@@ -1773,10 +1893,10 @@
     "message": "Мережа"
   },
   "app.settings.game-options.category.skin-customization.description": {
-    "message": "Шари скіну та ведуча рука"
+    "message": "Шари скіна й основна рука"
   },
   "app.settings.game-options.category.skin-customization.label": {
-    "message": "Налаштування скіну"
+    "message": "Налаштування скіна"
   },
   "app.settings.game-options.category.video.description": {
     "message": "Налаштування камери та екрана"
@@ -1785,7 +1905,7 @@
     "message": "Графіка"
   },
   "app.settings.game-options.choice.all": {
-    "message": "Всі (всюди)"
+    "message": "Повністю"
   },
   "app.settings.game-options.choice.balanced": {
     "message": "Збалансовано"
@@ -1806,7 +1926,7 @@
     "message": "Під прицілом"
   },
   "app.settings.game-options.choice.custom": {
-    "message": "Користувацькі"
+    "message": "Своє"
   },
   "app.settings.game-options.choice.decreased": {
     "message": "Менше"
@@ -1905,10 +2025,10 @@
     "message": "Коли згорнуто"
   },
   "app.settings.game-options.choice.while-afk": {
-    "message": "За бездіяльності"
+    "message": "За бездіяльности"
   },
   "app.settings.game-options.compatibility.none": {
-    "message": "Деякі з ваших примірників не можуть використовувати цей параметр"
+    "message": "Деякі ваші примірники не можуть використовувати це налаштування"
   },
   "app.settings.game-options.compatibility.reason.launcher-controlled": {
     "message": "Цей параметр керується налаштуваннями запуску Modrinth."
@@ -1917,7 +2037,7 @@
     "message": "Уведіть значення"
   },
   "app.settings.game-options.keybind.assigned-status": {
-    "message": "{setting} тепер прив'язано до {binding}."
+    "message": "{setting} тепер привʼязано до {binding}."
   },
   "app.settings.game-options.keybind.cancelled-status": {
     "message": "Зміну призначення клавіші скасовано."
@@ -1968,7 +2088,7 @@
     "message": "Insert"
   },
   "app.settings.game-options.keybind.key.keypad-key": {
-    "message": "{key} цифрового блоку"
+    "message": "{key} (цифр. кл.)"
   },
   "app.settings.game-options.keybind.key.left-alt": {
     "message": "Лівий Alt"
@@ -2058,7 +2178,7 @@
     "message": "Super"
   },
   "app.settings.game-options.keybind.mouse.button": {
-    "message": "{button} миші"
+    "message": "Кнопка миші {button}"
   },
   "app.settings.game-options.keybind.mouse.left": {
     "message": "ЛКМ"
@@ -2094,7 +2214,7 @@
     "message": "Альтернативні блоки"
   },
   "app.settings.game-options.setting.ambient-occlusion.label": {
-    "message": "М'яке освітлення"
+    "message": "Мʼяке освітлення"
   },
   "app.settings.game-options.setting.ambient-volume.label": {
     "message": "Оточення/Середовище"
@@ -2103,7 +2223,7 @@
     "message": "3D анагліф"
   },
   "app.settings.game-options.setting.anisotropic-filtering.label": {
-    "message": "Анізотропна фільтрація"
+    "message": "Анізотропне фільтрування"
   },
   "app.settings.game-options.setting.anisotropy.label": {
     "message": "Анізотропія"
@@ -2193,7 +2313,7 @@
     "message": "Хмари"
   },
   "app.settings.game-options.setting.ctrl-click-right-click.label": {
-    "message": "Control як ПКМ"
+    "message": "Емуляція ПКМ через Ctrl"
   },
   "app.settings.game-options.setting.cutout-leaves.label": {
     "message": "Прозоре листя"
@@ -2232,7 +2352,7 @@
     "message": "Ексклюзивний повноекранний режим"
   },
   "app.settings.game-options.setting.extra-telemetry.label": {
-    "message": "Необов'язкова телеметрія"
+    "message": "Необовʼязкова телеметрія"
   },
   "app.settings.game-options.setting.focused-chat-height.label": {
     "message": "Висота у фокусі"
@@ -2271,7 +2391,7 @@
     "message": "Масштаб інтерфейсу"
   },
   "app.settings.game-options.setting.hat.description": {
-    "message": "Показати шар капелюха скіну."
+    "message": "Показати шар капелюха скіна."
   },
   "app.settings.game-options.setting.hat.label": {
     "message": "Капелюх"
@@ -2295,13 +2415,16 @@
     "message": "Контрастний контур блоків"
   },
   "app.settings.game-options.setting.high-contrast.description": {
-    "message": "Підвищення контрастності елементів інтерфейсу."
+    "message": "Підвищує контраст елементів інтерфейсу."
   },
   "app.settings.game-options.setting.high-contrast.label": {
     "message": "Висока контрастність"
   },
   "app.settings.game-options.setting.hostile-volume.label": {
     "message": "Ворожі сутності"
+  },
+  "app.settings.game-options.setting.improved-fog.label": {
+    "message": "Покращений туман"
   },
   "app.settings.game-options.setting.improved-transparency.label": {
     "message": "Покращена прозорість"
@@ -2382,7 +2505,7 @@
     "message": "Покращена прозорість перегляду налагодження"
   },
   "app.settings.game-options.setting.key-debug-lightmap-texture.label": {
-    "message": "Текстура світлової карти"
+    "message": "Текстура світлової мапи"
   },
   "app.settings.game-options.setting.key-debug-modifier.label": {
     "message": "Модифікатор налагодження"
@@ -2477,6 +2600,9 @@
   "app.settings.game-options.setting.key-quick-actions.label": {
     "message": "Швидкі дії"
   },
+  "app.settings.game-options.setting.key-repeat-recipe-or-trade.label": {
+    "message": "Повторити рецепт/обмін"
+  },
   "app.settings.game-options.setting.key-right.label": {
     "message": "Рух праворуч"
   },
@@ -2562,7 +2688,7 @@
     "message": "Частота музики"
   },
   "app.settings.game-options.setting.music-toast.description": {
-    "message": "Визначає, де з'являтиметься підказка з назвою й виконавцем чи виконавицею пісні."
+    "message": "Укажіть, чи показувати назву музики в меню павзи та спливному вікні."
   },
   "app.settings.game-options.setting.music-toast.label": {
     "message": "Сповіщення музики"
@@ -2599,6 +2725,9 @@
   },
   "app.settings.game-options.setting.players-volume.label": {
     "message": "Гравці"
+  },
+  "app.settings.game-options.setting.prefer-dxgi-present.label": {
+    "message": "Надавати перевагу DXGI"
   },
   "app.settings.game-options.setting.prioritize-chunk-updates.label": {
     "message": "Пріоритет оновлень чанків"
@@ -2649,7 +2778,7 @@
     "message": "Показувати присутність"
   },
   "app.settings.game-options.setting.simulation-distance.description": {
-    "message": "Як далеко сутності оновлюються, а блоки й рідини тікають."
+    "message": "Протягом якої відстані сутності, блоки й рідини оновлюються."
   },
   "app.settings.game-options.setting.simulation-distance.label": {
     "message": "Дистанція симуляції"
@@ -2676,13 +2805,13 @@
     "message": "Перемкнути атаку"
   },
   "app.settings.game-options.setting.toggle-crouch.description": {
-    "message": "Натисніть один раз, щоб залишатися присілим."
+    "message": "Продовжуйте присідати, натиснувши один раз."
   },
   "app.settings.game-options.setting.toggle-crouch.label": {
     "message": "Перемикання присідання"
   },
   "app.settings.game-options.setting.toggle-sprint.description": {
-    "message": "Натисніть один раз, щоб залишатися бігучим."
+    "message": "Продовжуйте бігти, натиснувши один раз."
   },
   "app.settings.game-options.setting.toggle-sprint.label": {
     "message": "Перемкнути біг"
@@ -2736,7 +2865,7 @@
     "message": "Спочатку виберіть значення."
   },
   "app.settings.game-options.validation.no-compatible-instances": {
-    "message": "Деякі з ваших примірників не можуть використовувати цей параметр"
+    "message": "Деякі ваші примірники не можуть використовувати це налаштування"
   },
   "app.settings.java-installations.location.title": {
     "message": "Розташування Java {version, number}"
@@ -2754,22 +2883,37 @@
     "message": "Discord Rich Presence"
   },
   "app.settings.privacy.telemetry.description": {
-    "message": "Modrinth збирає анонімізовану аналітику та дані про використання для покращення зручності та адаптації сервісу. Вимкнувши цю опцію, ви відмовляєтеся від збору, і ваші дані більше не збиратимуться."
+    "message": "Modrinth збирає аналітику та дані про використання (наприклад, які функції використовуються), щоб допомагати нам покращувати застосунок. Ці дані не привʼязуються до вашого імені, електронної пошти чи облікового запису Modrinth. Якщо ви вимкнете цю опцію, ваші дані більше не збиратимуться."
+  },
+  "app.settings.privacy.telemetry.enable.title": {
+    "message": "Увімкнути телеметрію"
+  },
+  "app.settings.privacy.telemetry.installation-id.description": {
+    "message": "Ідентифікатор інсталяції генерується випадковим чином для цієї копії Modrinth App. Він не привʼязується до електронної пошти, імені чи облікового запису."
+  },
+  "app.settings.privacy.telemetry.installation-id.title": {
+    "message": "Ідентифікатор інсталяції"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id": {
+    "message": "Скинути ідентифікатор інсталяції"
+  },
+  "app.settings.privacy.telemetry.reset-installation-id.success.title": {
+    "message": "Ідентифікатор інсталяції скинуто"
   },
   "app.settings.privacy.telemetry.title": {
     "message": "Телеметрія"
   },
   "app.settings.resource-management.always-show-copy-details.description": {
-    "message": "Показувати кнопку «Копіювати деталі», коли встановлення перебуває в черзі або виконується. Вона завжди доступна для невдалих або перерваних встановлень."
+    "message": "Показувати дію перегляду деталей, поки триває встановлення. Вона завжди показується для невдалих або перерваних установлень."
   },
   "app.settings.resource-management.always-show-copy-details.title": {
-    "message": "Завжди показувати деталі копіювання"
+    "message": "Завжди показувати деталі"
   },
   "app.settings.resource-management.app-cache.confirm.description": {
     "message": "Застосунок може завантажуватися повільніше, поки кеш не відновиться."
   },
   "app.settings.resource-management.app-cache.description": {
-    "message": "Очистити кешовані дані та завантажити їх знову з Modrinth. Застосунок може завантажуватися повільніше, поки кеш відновиться."
+    "message": "Очистити кешовані дані та завантажити їх знову з Modrinth. Застосунок може завантажуватися повільніше, доки кеш не відновиться."
   },
   "app.settings.resource-management.app-cache.title": {
     "message": "Кеш застосунку"
@@ -2786,8 +2930,83 @@
   "app.settings.resource-management.app-directory.browse": {
     "message": "Оглянути каталог застосунку"
   },
+  "app.settings.resource-management.app-directory.cancel-move": {
+    "message": "Скасувати перенесення"
+  },
+  "app.settings.resource-management.app-directory.change": {
+    "message": "Змінити каталог"
+  },
+  "app.settings.resource-management.app-directory.change-to-default": {
+    "message": "Змінити на усталену"
+  },
   "app.settings.resource-management.app-directory.description": {
-    "message": "Де Modrinth App зберігає примірники й інші файли. Зміни набудуть чинності після перезапуску застосунку."
+    "message": "Де Modrinth App зберігає примірники та інші файли."
+  },
+  "app.settings.resource-management.app-directory.modal.admonition-body": {
+    "message": "Ви не зможете користуватися Modrinth App, поки ми переносимо ваші дані. Це може зайняти багато часу."
+  },
+  "app.settings.resource-management.app-directory.modal.admonition-header": {
+    "message": "Усі ваші файли буде перенесено"
+  },
+  "app.settings.resource-management.app-directory.modal.choose": {
+    "message": "Виберіть теку"
+  },
+  "app.settings.resource-management.app-directory.modal.current": {
+    "message": "Поточна"
+  },
+  "app.settings.resource-management.app-directory.modal.drive-root": {
+    "message": "Вибирайте теку, а не корінь диску, щоб ваші файли не засмічували його."
+  },
+  "app.settings.resource-management.app-directory.modal.header": {
+    "message": "Зміна каталогу застосунку"
+  },
+  "app.settings.resource-management.app-directory.modal.instances-running": {
+    "message": "Закрийте всі запущені примірники, перш ніж змінювати каталог застосунку."
+  },
+  "app.settings.resource-management.app-directory.modal.more-options": {
+    "message": "Інші варіанти перенесення"
+  },
+  "app.settings.resource-management.app-directory.modal.move-and-restart": {
+    "message": "Перенести й перезапустити"
+  },
+  "app.settings.resource-management.app-directory.modal.move-later": {
+    "message": "Перенести під час наступного запуску"
+  },
+  "app.settings.resource-management.app-directory.modal.nested": {
+    "message": "Нова тека не може перебувати всередині поточної чи містити її."
+  },
+  "app.settings.resource-management.app-directory.modal.new": {
+    "message": "Нова"
+  },
+  "app.settings.resource-management.app-directory.modal.picker-title": {
+    "message": "Вибір нового каталогу застосунку"
+  },
+  "app.settings.resource-management.app-directory.more-change-options": {
+    "message": "Інші варіанти каталогу"
+  },
+  "app.settings.resource-management.app-directory.move-now": {
+    "message": "Перенести й перезапустити вже"
+  },
+  "app.settings.resource-management.app-directory.open-folder": {
+    "message": "Відкрити теку"
+  },
+  "app.settings.resource-management.app-directory.open-in-explorer": {
+    "message": "Відкрити в провіднику"
+  },
+  "app.settings.resource-management.app-directory.open-in-finder": {
+    "message": "Відкрити в Finder"
+  },
+  "app.settings.resource-management.app-directory.path-copied-text": {
+    "message": "Шлях каталогу застосунку скопійовано до буфера обміну."
+  },
+  "app.settings.resource-management.app-directory.path-copied-title": {
+    "message": "Шлях скопійовано"
+  },
+  "app.settings.resource-management.app-directory.path-copy-failed-title": {
+    "message": "Не вдалося скопіювати шлях"
+  },
+  "app.settings.resource-management.app-directory.pending": {
+    "message": "Ваш каталог застосунку буде перенесено до {path}, коли Modrinth App запуститься."
   },
   "app.settings.resource-management.app-directory.select": {
     "message": "Вибрати новий каталог застосунку"
@@ -2805,28 +3024,25 @@
     "message": "Інформація налагодження"
   },
   "app.settings.resource-management.maximum-concurrent-downloads.description": {
-    "message": "Кількість файлів, які застосунок може завантажувати одночасно. Зменште це значення, якщо завантаження нестабільне на вашому з'єднанні. Потребує перезапуску застосунку."
+    "message": "Кількість файлів, які застосунок може завантажувати одночасно. Зменште, якщо завантаження нестабільне на вашому зʼєднанні. Потребує перезапуску застосунку."
   },
   "app.settings.resource-management.maximum-concurrent-downloads.title": {
     "message": "Максимум одночасних завантажень"
   },
   "app.settings.resource-management.maximum-concurrent-writes.description": {
-    "message": "Кількість файлів, які застосунок може записувати на диск одночасно. Зменште це значення, якщо ви часто стикаєтеся з помилками вводу-виводу I/O. Потребує перезапуску застосунку."
+    "message": "Кількість файлів, які застосунок може записувати на диск одночасно. Зменште це значення, якщо часто стикаєтеся з помилками вводу-виводу. Потребує перезапуску застосунку."
   },
   "app.settings.resource-management.maximum-concurrent-writes.title": {
     "message": "Максимум одночасних записів"
   },
-  "app.settings.resource-management.store.attention": {
-    "message": "Деякі файли потребують уваги"
-  },
   "app.settings.resource-management.store.cache-limit.description": {
-    "message": "Зберігати такий обсяг невикористовуваного вмісту для майбутніх установлень. Зберігання більшого обсягу може заощадити час на завантаження."
+    "message": "Зберігає вказаний обсяг невикористовуваного вмісту для майбутніх завантажень. Більший обсяг може пришвидшити завантаження."
   },
   "app.settings.resource-management.store.cache-limit.label": {
     "message": "Зберігати невикористовувані завантаження"
   },
   "app.settings.resource-management.store.cache-limit.unit": {
-    "message": "Гіб"
+    "message": "ГіБ"
   },
   "app.settings.resource-management.store.calculating": {
     "message": "Обчислення"
@@ -2846,26 +3062,11 @@
   "app.settings.resource-management.store.description": {
     "message": "Заощаджуйте місце, повторно використовуючи наявні інсталяції ігор, модів та пакетів між вашими примірниками."
   },
-  "app.settings.resource-management.store.issues": {
-    "message": "Переглянути {count, plural, one {# проблему} few {# проблеми} many {# проблем} other {# проблем}}"
-  },
   "app.settings.resource-management.store.nothing-to-clear": {
     "message": "Немає невикористаного вмісту для очищення."
   },
-  "app.settings.resource-management.store.repair": {
-    "message": "Перевірити й виправити"
-  },
-  "app.settings.resource-management.store.repair.running-description": {
-    "message": "Це закриє всі запущені примірники."
-  },
-  "app.settings.resource-management.store.repair.verify-description": {
-    "message": "Перевірити наявність відсутніх або пошкоджених файлів та відновити їх."
-  },
-  "app.settings.resource-management.store.repairing": {
-    "message": "Перевірка та виправлення…"
-  },
   "app.settings.resource-management.store.shared.label": {
-    "message": "Спільні"
+    "message": "Спільне"
   },
   "app.settings.resource-management.store.title": {
     "message": "Сховище вмісту"
@@ -2874,31 +3075,112 @@
     "message": "Використано {size}"
   },
   "app.settings.resource-management.store.unique.label": {
-    "message": "Унікальний"
+    "message": "Унікальне"
   },
   "app.settings.resource-management.store.unused.label": {
-    "message": "Залишений"
+    "message": "Невикористане"
   },
-  "app.settings.resource-management.store.verification-result": {
-    "message": "Перевірено {checked, plural, one {# файл} few {# файли} many {# файлів} other {# файлу}} та виконано {repaired, plural, one {# виправлення} few {# виправленя} many {# виправлень} other {# виправлення}}."
+  "app.settings.sandbox.description": {
+    "message": "Запускайте примірники в пісочниці, щоб обмежити доступ для модів."
   },
-  "app.settings.resource-management.store.verified": {
-    "message": "Перевірку завершено"
+  "app.settings.sandbox.disable.confirm": {
+    "message": "Вимкнути пісочницю"
+  },
+  "app.settings.sandbox.disable.description": {
+    "message": "Якщо хтось в інтернеті або мод просить вас вимкнути пісочницю, він, імовірно, намагається отримати ваші особисті дані. Перш ніж вимкнути пісочницю, підтвердьте, що розумієте всі ризики нижче."
+  },
+  "app.settings.sandbox.disable.header": {
+    "message": "Вимкнути пісочницю?"
+  },
+  "app.settings.sandbox.disable.help": {
+    "message": "Якщо маєте питання, <support>зверніться до підтримки</support> або прочитайте <article>довідкову статтю</article>, перш ніж продовжити."
+  },
+  "app.settings.sandbox.disable.risk.account.description": {
+    "message": "Хтось може отримати доступ до вашого облікового запису, уособлювати або заблокувати вас."
+  },
+  "app.settings.sandbox.disable.risk.account.title": {
+    "message": "Зламати ваш обліковий запис Minecraft"
+  },
+  "app.settings.sandbox.disable.risk.files.description": {
+    "message": "Ваші документи, фотографії та інші файли можуть викрасти або стерти."
+  },
+  "app.settings.sandbox.disable.risk.files.title": {
+    "message": "Читати, змінювати та видаляти особисті файли"
+  },
+  "app.settings.sandbox.disable.risk.passwords.description": {
+    "message": "Дані Discord, паролі переглядача та банківські дані можуть викрасти."
+  },
+  "app.settings.sandbox.disable.risk.passwords.title": {
+    "message": "Викрасти паролі та дані входу"
+  },
+  "app.settings.sandbox.disable.risks-title": {
+    "message": "Зловмисний мод може:"
+  },
+  "app.settings.sandbox.documents": {
+    "message": "Доступ для читання до теки документів"
+  },
+  "app.settings.sandbox.documents.description": {
+    "message": "Дозволяє модам читати файли в теці документів."
+  },
+  "app.settings.sandbox.downloads": {
+    "message": "Доступ для читання до теки завантажень"
+  },
+  "app.settings.sandbox.downloads.description": {
+    "message": "Дозволяє модам читати файли в теці завантажень."
+  },
+  "app.settings.sandbox.folders": {
+    "message": "Доступ до інших тек"
+  },
+  "app.settings.sandbox.folders.add": {
+    "message": "Додати"
+  },
+  "app.settings.sandbox.folders.browse": {
+    "message": "Пошук теки"
+  },
+  "app.settings.sandbox.folders.description": {
+    "message": "Дозволяє модам читати та змінювати вибрані вами файли. Додавайте лише ті теки, з якими ви не проти ділитися доступом."
+  },
+  "app.settings.sandbox.folders.placeholder": {
+    "message": "Шлях до теки…"
+  },
+  "app.settings.sandbox.info": {
+    "message": "Пісочниця ізолює Minecraft, завдяки чому моди мають обмежений доступ до системних файлів, .minecraft та всього, що ми або ви дозволите нижче. Деякі моди можуть працювати неправильно, якщо пісочниця блокує потрібні їм дозволи. <link>Дізнатися більше</link>"
+  },
+  "app.settings.sandbox.instance.description": {
+    "message": "Запускати цей примірник у пісочниці, щоб обмежити доступ для модів."
+  },
+  "app.settings.sandbox.instance.title": {
+    "message": "Запускати примірник у пісочниці"
+  },
+  "app.settings.sandbox.network": {
+    "message": "Доступ до мережі"
+  },
+  "app.settings.sandbox.network.description": {
+    "message": "Дозволяє зʼєднання з Інтернетом, мережевими серверами та сервісами."
+  },
+  "app.settings.sandbox.settings-title": {
+    "message": "Налаштування пісочниці"
+  },
+  "app.settings.sandbox.title": {
+    "message": "Запускати примірники в пісочниці"
+  },
+  "app.settings.sandbox.unavailable": {
+    "message": "Пісочниця недоступна на цій системі, тому примірники, які її потребують, не запустяться: {reason}"
   },
   "app.settings.sidebar.label.instance-defaults": {
-    "message": "Налаштування інстансу за замовчуванням"
+    "message": "Типова інсталяція"
   },
   "app.settings.sidebar.label.system": {
     "message": "Система"
   },
   "app.settings.synced-options.choose-sync-source.command-history-description": {
-    "message": "Виберіть із якого примірника копіювати вашу історію команд. Її буде використано лише для первинної синхронізації, опісля ви можете редагувати її з будь-якого примірника."
+    "message": "Виберіть примірник, з якого потрібно скопіювати історію команд. Вона буде використана лише під час першої синхронізації, опісля її можна редагувати з будь-якого примірника."
   },
   "app.settings.synced-options.choose-sync-source.command-history-title": {
     "message": "Виберіть джерело історії команд"
   },
   "app.settings.synced-options.choose-sync-source.creative-hotbars-description": {
-    "message": "Виберіть із якого примірника копіювати ваші збережені ПШД режиму творчости. Їх буде використано лише для первинної синхронізації, опісля ви можете редагувати її з будь-якого примірника."
+    "message": "Виберіть примірник, з якого потрібно скопіювати панелі швидкого доступу режиму творчости. Вони будуть використані лише під час першої синхронізації, опісля їх можна редагувати з будь-якого примірника."
   },
   "app.settings.synced-options.choose-sync-source.creative-hotbars-title": {
     "message": "Виберіть джерело ПШД режиму творчости"
@@ -2907,19 +3189,19 @@
     "message": "Виберіть джерело пакетів даних"
   },
   "app.settings.synced-options.choose-sync-source.game-settings-description": {
-    "message": "Виберіть із якого примірника копіювати ваші налаштування. Їх буде використано лише для первинної синхронізації, опісля ви можете редагувати її з будь-якого примірника."
+    "message": "Виберіть примірник, з якого потрібно скопіювати налаштування гри. Вони будуть використані лише під час першої синхронізації, опісля їх можна редагувати з будь-якого примірника."
   },
   "app.settings.synced-options.choose-sync-source.game-settings-title": {
     "message": "Виберіть джерело налаштувань гри"
   },
   "app.settings.synced-options.choose-sync-source.ineligible": {
-    "message": "Ви не можете вибрати цей екземпляр як джерело синхронізації"
+    "message": "Цей примірник не може бути джерелом синхронізації"
   },
   "app.settings.synced-options.choose-sync-source.load-error": {
-    "message": "Не вдалося завантажити джерела синхронізації. Будь ласка, спробуйте ще раз."
+    "message": "Не вдалося завантажити джерела синхронізації. Спробуйте ще раз."
   },
   "app.settings.synced-options.choose-sync-source.multiplayer-servers-description": {
-    "message": "Виберіть із якого примірника копіювати ваші сервери мережевої гри. Їх буде використано лише для первинної синхронізації, опісля ви можете редагувати її з будь-якого примірника."
+    "message": "Виберіть примірник, з якого потрібно скопіювати сервери. Вони будуть використані лише під час першої синхронізації, опісля їх можна редагувати з будь-якого примірника."
   },
   "app.settings.synced-options.choose-sync-source.multiplayer-servers-title": {
     "message": "Виберіть джерело серверів мережевої гри"
@@ -2976,13 +3258,13 @@
     "message": "Змінити налаштування гри"
   },
   "app.settings.synced-options.game-settings.conflict-text": {
-    "message": "Завантажено останні налаштування. Перевірте свої зміни та збережіть знову."
+    "message": "Завантажено останні налаштування. Перевірте свої зміни та спробуйте знову."
   },
   "app.settings.synced-options.game-settings.conflict-title": {
     "message": "Ці налаштування змінилися десь ще"
   },
   "app.settings.synced-options.game-settings.custom-empty": {
-    "message": "Додані модами налаштування з'являться тут після того, як Modrinth знайде їх в одному з ваших примірників."
+    "message": "Додані модами налаштування будуть тут, коли Modrinth знайде їх в одному з ваших примірників."
   },
   "app.settings.synced-options.game-settings.description": {
     "message": "Використовувати однакові налаштування гри у всіх примірниках."
@@ -2994,7 +3276,7 @@
     "message": "Увімкніть синхронізацію налаштувань гри, перш ніж вибрати окремі налаштування."
   },
   "app.settings.synced-options.game-settings.empty": {
-    "message": "Жодні налаштування не відповідають вашому пошуку чи фільтру."
+    "message": "Жодні налаштування не відповідають запиту чи фільтру."
   },
   "app.settings.synced-options.game-settings.enable-all": {
     "message": "Синхронізувати все"
@@ -3006,16 +3288,13 @@
     "message": "Завантаження налаштувань..."
   },
   "app.settings.synced-options.game-settings.no-options-to-edit": {
-    "message": "Наразі немає параметрів для зміни"
+    "message": "Поки що немає параметрів для зміни"
   },
   "app.settings.synced-options.game-settings.not-being-synced": {
     "message": "Не синхронізується"
   },
   "app.settings.synced-options.game-settings.retry": {
-    "message": "Повторіть спробу ще раз"
-  },
-  "app.settings.synced-options.game-settings.save": {
-    "message": "Зберегти налаштування"
+    "message": "Повторити"
   },
   "app.settings.synced-options.game-settings.search": {
     "message": "Пошук налаштувань..."
@@ -3034,9 +3313,6 @@
   },
   "app.settings.synced-options.game-settings.title": {
     "message": "Ігрові налаштування"
-  },
-  "app.settings.synced-options.game-settings.unsaved-changes": {
-    "message": "Ви маєте незбереженні зміни."
   },
   "app.settings.synced-options.game-settings.unsync-setting": {
     "message": "Припинити синхронізацію {setting} між примірниками"
@@ -3087,7 +3363,7 @@
     "message": "Назва сервера"
   },
   "app.settings.synced-options.multiplayer-servers.no-results": {
-    "message": "Жоден синхронізований сервер не відповідає вашому пошуку чи фільтру."
+    "message": "Жоден синхронізований сервер не відповідає запиту чи фільтрам."
   },
   "app.settings.synced-options.multiplayer-servers.none-synced-yet": {
     "message": "Ви ще не синхронізували жодних серверів"
@@ -3132,7 +3408,7 @@
     "message": "Мова"
   },
   "app.settings.tabs.launch-hooks": {
-    "message": "Параметри запуску"
+    "message": "Парам. запуску"
   },
   "app.settings.tabs.privacy": {
     "message": "Конфіденційність"
@@ -3144,7 +3420,7 @@
     "message": "Синхронізація"
   },
   "app.settings.tabs.troubleshooting": {
-    "message": "Усунення проблем"
+    "message": "Діагностика"
   },
   "app.settings.tabs.window": {
     "message": "Вікно"
@@ -3165,7 +3441,7 @@
     "message": "Побачили неприйнятну чи образливу рекламу? Скопіюйте її деталі під час її показу та надішліть їх <support>підтримці Modrinth</support>. Ми переглянемо й видалимо її."
   },
   "app.settings.troubleshooting.report-ad.no-ad.text": {
-    "message": "Дочекайтеся завантаження реклами, і спробуйте знову."
+    "message": "Дочекайтеся завантаження реклами, тоді спробуйте ще раз."
   },
   "app.settings.troubleshooting.report-ad.no-ad.title": {
     "message": "Не знайдено жодної реклами"
@@ -3175,6 +3451,24 @@
   },
   "app.shared-instance-publish.preparing": {
     "message": "Підготовка оновлення…"
+  },
+  "app.shared-instance-publish.pushed": {
+    "message": "Оновлення опубліковано"
+  },
+  "app.shared-instance-publish.uploading": {
+    "message": "Публікуємо оновлення…"
+  },
+  "app.shared-instance.lock-notice.delete-instance": {
+    "message": "Видалити примірник"
+  },
+  "app.shared-instance.lock-notice.more-actions": {
+    "message": "Додаткові дії для примірника"
+  },
+  "app.shared-instance.lock-notice.reason": {
+    "message": "Причина"
+  },
+  "app.shared-instance.lock-notice.title": {
+    "message": "Спільний примірник заблоковано"
   },
   "app.sidebar.playing-as": {
     "message": "Ігровий профіль"
@@ -3222,7 +3516,7 @@
     "message": "Додати скін"
   },
   "app.skins.modal.add-title": {
-    "message": "Додавання скіну"
+    "message": "Додавання скіна"
   },
   "app.skins.modal.arm-style-section": {
     "message": "Стиль рук"
@@ -3243,7 +3537,7 @@
     "message": "Увійдіть, щоб зберігати скіни."
   },
   "app.skins.modal.edit-title": {
-    "message": "Редагування скіну"
+    "message": "Редагування скіна"
   },
   "app.skins.modal.make-edit-first-tooltip": {
     "message": "Спершу відредагуйте скін!"
@@ -3350,6 +3644,9 @@
   "app.skins.toggle-ears-features-on": {
     "message": "Увімкнути"
   },
+  "app.splash.moving-app-directory": {
+    "message": "Переносимо каталог застосунку…"
+  },
   "app.survey.body": {
     "message": "Не бажаєте відповісти на кілька запитань про ваш досвід користування Modrinth App?"
   },
@@ -3365,56 +3662,11 @@
   "app.survey.title": {
     "message": "Привіт, користувачу Modrinth!"
   },
-  "app.sync-instances-update.badge": {
-    "message": "У цьому оновленні"
-  },
-  "app.sync-instances-update.choose-source.all": {
-    "message": "Виберіть із якого примірника копіювати ваші налаштування, пакети ресурсів, історію команд, ПШД режиму творчости та сервери мережевої гри. Їх буде використано лише для первинної синхронізації, опісля ви можете редагувати її з будь-якого примірника."
-  },
-  "app.sync-instances-update.choose-source.all-title": {
-    "message": "Виберіть джерело синхронізації"
-  },
   "app.sync-instances-update.choose-source.data-packs": {
-    "message": "Виберіть із якого примірника копіювати ваші пакети даних. Їх буде використано лише для первинної синхронізації, опісля ви можете редагувати її з будь-якого примірника."
+    "message": "Виберіть примірник, з якого потрібно скопіювати пакети даних. Вони будуть використані лише під час першої синхронізації, опісля їх можна редагувати з будь-якого примірника."
   },
   "app.sync-instances-update.choose-source.resource-packs": {
-    "message": "Виберіть із якого примірника копіювати ваші пакети ресурсів. Їх буде використано лише для первинної синхронізації, опісля ви можете редагувати її з будь-якого примірника."
-  },
-  "app.sync-instances-update.creative-hotbars": {
-    "message": "Синхронізувати ПШД творчости"
-  },
-  "app.sync-instances-update.description": {
-    "message": "Тепер ви можете синхронізувати налаштування гри, сервери, пакети ресурсів і багато іншого між вашими примірниками, щоб усе залишалося однаковим щоразу, коли ви граєте!"
-  },
-  "app.sync-instances-update.load-error": {
-    "message": "Не вдалося завантажити ваші налаштування синхронізації. Будь ласка, спробуйте ще раз."
-  },
-  "app.sync-instances-update.manage-later": {
-    "message": "Ви можете увімкнути синхронізацію зараз, або ж пізніше в налаштуваннях застосунку."
-  },
-  "app.sync-instances-update.notification.description": {
-    "message": "Зберігайте налаштування гри, сервери, пакети ресурсів й інше між примірниками."
-  },
-  "app.sync-instances-update.notification.dismiss": {
-    "message": "Відхилити"
-  },
-  "app.sync-instances-update.notification.title": {
-    "message": "Синхронізуйте ваші примірники"
-  },
-  "app.sync-instances-update.notification.view-update": {
-    "message": "Переглянути оновлення"
-  },
-  "app.sync-instances-update.retry": {
-    "message": "Спробувати ще раз"
-  },
-  "app.sync-instances-update.skip": {
-    "message": "Пропустити"
-  },
-  "app.sync-instances-update.sync-all": {
-    "message": "Синхронізувати все"
-  },
-  "app.sync-instances-update.title": {
-    "message": "Синхронізуйте ваші примірники"
+    "message": "Виберіть примірник, з якого потрібно скопіювати пакети ресурсів. Вони будуть використані лише під час першої синхронізації, опісля їх можна редагувати з будь-якого примірника."
   },
   "app.synced-content.change.disable-description": {
     "message": "Вимкне його між усіма синхронізованими примірниками, або ж тільки в цьому. Якщо вимкнути лише тут, для цього примірника увімкнуться перевизначення."
@@ -3468,7 +3720,7 @@
     "message": "{count, plural, one {Цей пакет ресурсів синхронізований} other {Ці пакети ресурсів синхронізовані}}"
   },
   "app.synced-content.desync.description": {
-    "message": "Цей примірник зберігатиме свою копію. Ви хочете залишити цей уміст синхронізованим в інших примірниках чи хочете видалити його з них?"
+    "message": "Цей примірник збереже власну копію. Синхронізувати цей уміст в інших примірниках, чи видалити його в них?"
   },
   "app.synced-content.desync.keep": {
     "message": "Залишити"
@@ -3489,13 +3741,13 @@
     "message": "Додайте пакети зі сторінки вмісту примірника, щоб розпочати синхронізацію."
   },
   "app.synced-packs.load-failed": {
-    "message": "Не вдалося завантажити пакети. Спробуйте оновити."
+    "message": "Не вдалося завантажити пакети. Спробуйте оновити сторінку."
   },
   "app.synced-packs.resource-packs.title": {
     "message": "Синхронізовані пакети ресурсів"
   },
   "app.update-popup.body.download-complete": {
-    "message": "Modrinth App v{version} завантажено. Перезапустіть, щоб оновити зараз, або це відбудеться автоматично після закриття застосунку."
+    "message": "Завантажено Modrinth App версії {version}. Перезапустіть, щоб оновити, або ж застосунок зробить це самостійно, щойно ви його згорнете."
   },
   "app.update-popup.body.linux": {
     "message": "Modrinth App v{version} вже доступно. Скористайтеся менеджером пакетів, щоб отримати найновіші функції та виправлення!"
@@ -3551,9 +3803,6 @@
   "app.world.server-modal.placeholder-address": {
     "message": "example.modrinth.gg"
   },
-  "app.world.server-modal.select-an-option": {
-    "message": "Виберіть опцію"
-  },
   "app.world.world-item.incompatible-version": {
     "message": "Несумісна версія {version}"
   },
@@ -3594,7 +3843,7 @@
     "message": "Вимкнення вплине лише на вашу локальну копію. Майбутні оновлення спільного примірника можуть знову ввімкнути, відновити або змінити його."
   },
   "content.shared-instance.unlink-body": {
-    "message": "Відв'язування вплине лише на вашу локальну копію. Майбутні оновлення спільного примірника можуть відновити або знову змінити його."
+    "message": "Відвʼязування вплине лише на вашу локальну копію. Майбутні оновлення спільного примірника можуть відновити або знову змінити його."
   },
   "content.shared-instance.warning-header": {
     "message": "Це частина спільного примірника"
@@ -3659,53 +3908,104 @@
   "friends.search-friends-placeholder": {
     "message": "Пошук друзів…"
   },
-  "friends.section.heading": {
-    "message": "{title} — {count}"
-  },
   "friends.sign-in-to-add-friends": {
     "message": "<link>Увійдіть в обліковий запис Modrinth</link>, щоб додати друзів і бачити, у що вони грають!"
+  },
+  "hosting.play.account-changed": {
+    "message": "Ваш обліковий запис Modrinth змінився. Натисніть «Грати на сервері» знову, щоб продовжити."
+  },
+  "hosting.play.no-address": {
+    "message": "Сервер ще не має адреси підʼєднання."
+  },
+  "hosting.play.not-ready": {
+    "message": "Цей примірник недоступний для запуску. Перевірте його статус установки у вашій бібліотеці."
+  },
+  "hosting.play.update-description": {
+    "message": "Оновіть цей примірник до останньої версії спільного вмісту сервера, щоб грати."
+  },
+  "hosting.play.update-to-play": {
+    "message": "Оновіть, щоб грати"
+  },
+  "hosting.play.world-changed": {
+    "message": "Цей світ уже не активний або не є спільним. Відкрийте панель сервера та натисніть «Грати на сервері» знову."
+  },
+  "installation-settings.relink-shared-instance.button": {
+    "message": "Знову приєднати спільний примірник"
+  },
+  "installation-settings.relink-shared-instance.description": {
+    "message": "Знову приєднує цей примірник до спільного примірника за допомогою запрошення або ідентифікатора."
+  },
+  "installation-settings.relink-shared-instance.modal.already-linked": {
+    "message": "Ваш примірник «{name}» уже приєднаний до цього спільного примірника."
+  },
+  "installation-settings.relink-shared-instance.modal.blocked-header": {
+    "message": "Цей примірник неможливо відʼєднати"
+  },
+  "installation-settings.relink-shared-instance.modal.confirm-body": {
+    "message": "Цей примірник знову стане вихідним для спільного примірника. Учасники отримуватимуть оновлення, коли ви їх публікуватимете."
+  },
+  "installation-settings.relink-shared-instance.modal.description": {
+    "message": "Приєднує цей примірник до вашого спільного примірника."
+  },
+  "installation-settings.relink-shared-instance.modal.find-button": {
+    "message": "Знайти спільний примірник"
+  },
+  "installation-settings.relink-shared-instance.modal.header": {
+    "message": "Знову приєднати спільний примірник"
+  },
+  "installation-settings.relink-shared-instance.modal.input-label": {
+    "message": "Запрошення або ідентифікатор спільного примірника"
+  },
+  "installation-settings.relink-shared-instance.modal.input-placeholder": {
+    "message": "https://modrinth.com/share/…"
+  },
+  "installation-settings.relink-shared-instance.modal.mismatch-body": {
+    "message": "Цей примірник використовує {localLoader} {localGameVersion}, але спільний примірник використовує {loader} {gameVersion}. Наступне оновлення змінить версію спільного примірника на версію цього."
+  },
+  "installation-settings.relink-shared-instance.modal.mismatch-header": {
+    "message": "Інша версія гри чи завантажувача"
+  },
+  "installation-settings.relink-shared-instance.modal.not-owner": {
+    "message": "Лише власник може знову приєднати спільний примірник. Щоб отримувати оновлення, перевстановіть його у вашій бібліотеці."
+  },
+  "installation-settings.relink-shared-instance.modal.relink-button": {
+    "message": "Знову приєднати"
+  },
+  "installation-settings.relink-shared-instance.modal.server-managed": {
+    "message": "Цей спільний примірник керується сервером, тому його не можна відʼєднати."
+  },
+  "installation-settings.relink-shared-instance.modal.version-summary": {
+    "message": "{loader} {gameVersion} · Версія {version}"
+  },
+  "installation-settings.relink-shared-instance.title": {
+    "message": "Перевʼязування спільного примірника"
   },
   "installation-settings.shared-instance.linked-title": {
     "message": "Пов'язаний спільний примірник"
   },
-  "installation-settings.shared-instance.title": {
-    "message": "Скасувати публікацію примірника"
-  },
   "installation-settings.shared-instance.unlink-button": {
-    "message": "Відв'язати спільний примірник"
+    "message": "Відвʼязати спільний примірник"
   },
   "installation-settings.shared-instance.unlink-description": {
-    "message": "Від'єднати цей локальний примірник від майбутніх спільних оновлень."
+    "message": "Відʼєднує цей локальний примірник від майбутніх оновлень."
   },
   "installation-settings.shared-instance.unlinking-button": {
-    "message": "Відв'язування..."
-  },
-  "installation-settings.shared-instance.unpublish-button": {
-    "message": "Скасувати публікацію спільного примірника"
+    "message": "Відвʼязування..."
   },
   "installation-settings.shared-instance.unpublish-description": {
     "message": "Видалити цей спільний примірник із Modrinth і припинити надсилати оновлення всім, хто ним користується. Це не вплине на ваш локальний примірник."
-  },
-  "installation-settings.shared-instance.unpublishing-button": {
-    "message": "Скасування публікації..."
   },
   "installation-settings.unlink-shared-instance.modal.admonition-body": {
     "message": "Це вплине лише на ваш локальний примірник. Установлений уміст залишиться на цьому пристрої, а спільний примірник й інші користувачі не зазнають змін."
   },
   "installation-settings.unlink-shared-instance.modal.admonition-header": {
-    "message": "Відв'язування спільного примірника"
+    "message": "Відвʼязування спільного примірника"
   },
   "installation-settings.unlink-shared-instance.modal.header": {
-    "message": "Відв'язати спільний примірник"
+    "message": "Відвʼязування спільного примірника"
   },
   "installation-settings.unpublish-shared-instance.modal.admonition-body": {
     "message": "Це видалить спільний примірник із серверів Modrinth. Користувачі Modrinth App припинять отримувати оновлення, але ваш локальний примірник і його вміст залишаться на цьому пристрої."
-  },
-  "installation-settings.unpublish-shared-instance.modal.admonition-header": {
-    "message": "Скасування публікації спільного примірника"
-  },
-  "installation-settings.unpublish-shared-instance.modal.header": {
-    "message": "Скасувати публікацію спільного примірника"
   },
   "instance.action.create-shortcut": {
     "message": "Створити ярлик"
@@ -3774,7 +4074,7 @@
     "message": "Додавання файлів ({completed}/{total})"
   },
   "instance.files.managed-content-read-only": {
-    "message": "Керуйте встановленим вмістом через сторінку вмісту"
+    "message": "Керуйте встановленим умістом через сторінку вмісту"
   },
   "instance.files.save-as": {
     "message": "Зберегти як..."
@@ -3851,47 +4151,38 @@
   "instance.settings.sidebar.label.instance": {
     "message": "Примірник"
   },
-  "instance.settings.synced-options.data-override": {
-    "message": "Вимкніть це перевизначення для зміни синхронізованих даних."
+  "instance.settings.source.app-settings": {
+    "message": "Загальні налаштування"
   },
-  "instance.settings.synced-options.data-packs": {
-    "message": "Розсинхронізувати пакети даних"
+  "instance.settings.source.customize": {
+    "message": "Змінити"
   },
-  "instance.settings.synced-options.data-packs.description": {
-    "message": "Залишити пакети даних цього примірника окремо."
+  "instance.settings.source.reset-to-defaults": {
+    "message": "Використовувати загальні налаштування"
+  },
+  "instance.settings.source.using-app-defaults": {
+    "message": "Використовуються загальні налаштування."
+  },
+  "instance.settings.source.using-custom": {
+    "message": "Використовуються власні налаштування."
   },
   "instance.settings.synced-options.data-packs.disabled": {
     "message": "Синхронізацію пакетів даних вимкнено в налаштуваннях застосунку."
-  },
-  "instance.settings.synced-options.edit-packs": {
-    "message": "Змінити синхронізовані пакети"
-  },
-  "instance.settings.synced-options.packs-override": {
-    "message": "Вимкніть це перевизначення для зміни синхронізованих пакетів. Окремими пакетами можна керувати на вкладці вмісту."
-  },
-  "instance.settings.synced-options.resource-packs": {
-    "message": "Розсинхронізувати пакети ресурсів"
-  },
-  "instance.settings.synced-options.resource-packs.description": {
-    "message": "Залишити пакети ресурсів цього примірника окремо."
   },
   "instance.settings.synced-options.resource-packs.disabled": {
     "message": "Синхронізацію пакетів ресурсів вимкнено в налаштуваннях застосунку."
   },
   "instance.settings.tabs.behavior.description": {
-    "message": "Виберіть які вкладки з'являтимуться для цього примірника."
+    "message": "Виберіть, які вкладки показуватимуться для цього примірника."
   },
   "instance.settings.tabs.behavior.files": {
     "message": "Показати вкладку Файлів"
   },
   "instance.settings.tabs.behavior.screenshots": {
-    "message": "Показати вкладку Знімків"
+    "message": "Показати вкладку «Знімки екрана»"
   },
   "instance.settings.tabs.behavior.screenshots.required": {
-    "message": "Вкладку Знімків не можна приховати поки вимкнена загальна сторінка Знімків."
-  },
-  "instance.settings.tabs.behavior.worlds": {
-    "message": "Показати вкладку Світів"
+    "message": "Вкладку знімків неможливо приховати, поки загальна сторінка вимкнена."
   },
   "instance.settings.tabs.general": {
     "message": "Загальні"
@@ -3914,8 +4205,11 @@
   "instance.settings.tabs.general.duplicate-button.tooltip.installing": {
     "message": "Неможливо клонувати під час установлення."
   },
+  "instance.settings.tabs.general.duplicate-button.tooltip.locked": {
+    "message": "Заблоковані примірники не можна дублювати."
+  },
   "instance.settings.tabs.general.duplicate-instance": {
-    "message": "Клонувати примірник"
+    "message": "Клонувати"
   },
   "instance.settings.tabs.general.duplicate-instance.description": {
     "message": "Створює копію примірника, включно зі світами, налаштуваннями, модами тощо."
@@ -3937,9 +4231,6 @@
   },
   "instance.settings.tabs.general.edit-icon.select": {
     "message": "Вибрати значок"
-  },
-  "instance.settings.tabs.general.icon": {
-    "message": "Значок"
   },
   "instance.settings.tabs.general.name": {
     "message": "Назва"
@@ -3968,9 +4259,6 @@
   "instance.settings.tabs.general.update-channel.select": {
     "message": "Оберіть випуск оновлення"
   },
-  "instance.settings.tabs.hooks.default-settings-description": {
-    "message": "Ваш екземпляр використовує стандартні хуки запуску, якщо ви не перевизначите їх тут."
-  },
   "instance.settings.tabs.hooks.label": {
     "message": "Параметри запуску"
   },
@@ -3992,8 +4280,8 @@
   "instance.settings.tabs.hooks.pre-launch.enter": {
     "message": "Уведіть команду, що виконуватиметься перед запуском…"
   },
-  "instance.settings.tabs.hooks.title": {
-    "message": "Власні параметри запуску"
+  "instance.settings.tabs.hooks.settings-heading": {
+    "message": "Налаштування параметрів запуску"
   },
   "instance.settings.tabs.hooks.variables.description": {
     "message": "Параметри працюють в каталозі примірника з наступними змінними:"
@@ -4041,19 +4329,19 @@
     "message": "Уведіть аргументи Java..."
   },
   "instance.settings.tabs.java.environment-variables": {
-    "message": "Власні змінні середовища"
+    "message": "Змінні середовища"
   },
   "instance.settings.tabs.java.hooks": {
     "message": "Параметри"
   },
   "instance.settings.tabs.java.java-arguments": {
-    "message": "Власні аргументи Java"
+    "message": "Аргументи Java"
   },
   "instance.settings.tabs.java.java-installation": {
-    "message": "Власна інсталяція Java"
+    "message": "Інсталяція Java"
   },
   "instance.settings.tabs.java.java-memory": {
-    "message": "Власний розподіл пам'яті"
+    "message": "Виділення памʼяті"
   },
   "instance.settings.tabs.java.java-path-placeholder": {
     "message": "/шлях/до/java"
@@ -4061,32 +4349,17 @@
   "instance.settings.tabs.java.label": {
     "message": "Java й памʼять"
   },
+  "instance.settings.tabs.sandbox.settings-heading": {
+    "message": "Налаштування пісочниці"
+  },
   "instance.settings.tabs.sharing": {
     "message": "Спільний доступ"
-  },
-  "instance.settings.tabs.synced-options.command-history": {
-    "message": "Розсинхронізувати історію команд"
   },
   "instance.settings.tabs.synced-options.command-history.disabled-in-app": {
     "message": "Синхронізацію історії команд вимкнено в налаштуваннях застосунку."
   },
-  "instance.settings.tabs.synced-options.command-history.override-description": {
-    "message": "Залишити історію команд цього примірника окремо."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars": {
-    "message": "Розсинхронізувати ПШД режиму творчости"
-  },
   "instance.settings.tabs.synced-options.creative-hotbars.disabled-in-app": {
     "message": "Синхронізацію ПШД режиму творчости вимкнено в налаштуваннях застосунку."
-  },
-  "instance.settings.tabs.synced-options.creative-hotbars.override-description": {
-    "message": "Залишити ПШД режиму творчости цього примірника окремо."
-  },
-  "instance.settings.tabs.synced-options.game-settings": {
-    "message": "Розсинхронізувати налаштування гри"
-  },
-  "instance.settings.tabs.synced-options.game-settings.description": {
-    "message": "Залишити options.txt цього примірника окремо."
   },
   "instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
     "message": "Синхронізацію налаштувань гри вимкнено в налаштуваннях застосунку."
@@ -4095,7 +4368,7 @@
     "message": "Замінена версія буде поміщена до резервної копії перед застосуванням змін."
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.description": {
-    "message": "ПШД режиму творчости вашої синхронізованої версії та {instance} відрізняються. Оберіть яку використовувати у ваших примірниках."
+    "message": "Панелі швидкого доступу режиму творчости вашої синхронізованої версії та «{instance}» відрізняються. Виберіть, яку використовувати у ваших примірниках."
   },
   "instance.settings.tabs.synced-options.hotbars-conflict.title": {
     "message": "Виберіть ПШД режиму творчости"
@@ -4106,26 +4379,11 @@
   "instance.settings.tabs.synced-options.hotbars-conflict.use-synced": {
     "message": "Використати синхронізоване"
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers": {
-    "message": "Розсинхронізувати сервери мережевої гри"
-  },
   "instance.settings.tabs.synced-options.multiplayer-servers.disabled-in-app": {
     "message": "Синхронізацію серверів мережевої гри вимкнено в налаштуваннях застосунку."
   },
-  "instance.settings.tabs.synced-options.multiplayer-servers.override-description": {
-    "message": "Залишити сервери мережевої гри цього примірника окремо."
-  },
-  "instance.settings.tabs.synced-options.open-app-settings": {
-    "message": "Керування синхронізованими налаштуваннями"
-  },
-  "instance.settings.tabs.synced-options.shared-settings.description": {
-    "message": "Увімкніть перевизначення, щоб зберігати синхронізовані налаштування окремо для цього примірника."
-  },
   "instance.settings.tabs.syncing": {
     "message": "Синхронізація"
-  },
-  "instance.settings.tabs.window": {
-    "message": "Власні налаштування вікна"
   },
   "instance.settings.tabs.window.fullscreen": {
     "message": "Повний екран"
@@ -4145,6 +4403,9 @@
   "instance.settings.tabs.window.label": {
     "message": "Вікно"
   },
+  "instance.settings.tabs.window.settings-heading": {
+    "message": "Налаштування вікна"
+  },
   "instance.settings.tabs.window.width": {
     "message": "Ширина"
   },
@@ -4157,35 +4418,41 @@
   "instance.shared-instance.error.title": {
     "message": "Щось пішло не так"
   },
+  "instance.shared-instance.file-not-allowed.title": {
+    "message": "Заборонений тип файлу"
+  },
+  "instance.shared-instance.limit-reached.text": {
+    "message": "Ви більше не можете ділитися примірниками."
+  },
+  "instance.shared-instance.limit-reached.title": {
+    "message": "Досягнуто обмеження кількости спільних примірників"
+  },
   "instance.shared-instance.network-error.text": {
-    "message": "Не вдалося під'єднатися до API спільних примірників"
+    "message": "Не вдалося підʼєднатися до API спільних примірників"
   },
   "instance.shared-instance.network-error.title": {
     "message": "Помилка мережі"
   },
+  "instance.shared-instance.owner-behind.text": {
+    "message": "Опубліковано новішу версію з іншої інсталяції Modrinth App. Завантажте її, тоді спробуйте ще раз."
+  },
+  "instance.shared-instance.owner-behind.title": {
+    "message": "Не вдалося опублікувати оновлення"
+  },
   "instance.shared-instance.owner-tooltip": {
     "message": "Уміст цього примірника надається іншим користувачам."
-  },
-  "instance.shared-instance.publish-review.added-label": {
-    "message": "Додано"
-  },
-  "instance.shared-instance.publish-review.changes-tab": {
-    "message": "Зміни"
-  },
-  "instance.shared-instance.publish-review.publish-button": {
-    "message": "Опублікувати оновлення"
-  },
-  "instance.shared-instance.publish-review.removed-label": {
-    "message": "Видалено"
   },
   "instance.shared-instance.tooltip": {
     "message": "Уміст цього примірника керується іншим користувачем."
   },
   "instance.shared-instance.unavailable.access-revoked-text": {
-    "message": "Ваш доступ до цього спільного примірника відкликано. Примірник досі доступний, але вже не прив'язаний та не отримуватиме оновлення."
+    "message": "Ваш доступ до цього спільного примірника відкликано. Примірник досі доступний, але вже не привʼязаний та не отримуватиме оновлення."
   },
-  "instance.shared-instance.unavailable.deleted-text": {
-    "message": "Основний примірник видалено. Цей примірник досі доступний, але вже не прив'язаний та не отримуватиме оновлення."
+  "instance.shared-instance.unavailable.locked-owner-text": {
+    "message": "Модерація вмісту заблокувала цей спільний примірник. Ви більше не можете ділитися ним та публікувати оновлення."
+  },
+  "instance.shared-instance.unavailable.locked-owner-title": {
+    "message": "Примірником не можна ділитися"
   },
   "instance.shared-instance.unavailable.locked-text": {
     "message": "Цей спільний примірник заблокували модератори вмісту. Він більше не отримуватиме оновлень від основного примірника і не може бути запущений."
@@ -4196,8 +4463,14 @@
   "instance.shared-instance.unavailable.manager-fallback": {
     "message": "менеджер примірника"
   },
+  "instance.shared-instance.unavailable.not-found-text": {
+    "message": "Ми не змогли знайти цього спільного примірника. Ваш установлений уміст досі на цьому пристрої."
+  },
+  "instance.shared-instance.unavailable.not-found-title": {
+    "message": "Спільний примірник недоступний"
+  },
   "instance.shared-instance.unavailable.text": {
-    "message": "Ваш локальний примірник досі доступний, але вже не прив'язаний та не отримуватиме оновлення."
+    "message": "Ваш локальний примірник досі доступний, але вже не привʼязаний та не отримуватиме оновлення."
   },
   "instance.shared-instance.unavailable.title": {
     "message": "Спільний примірник уже не доступний"
@@ -4219,12 +4492,6 @@
   },
   "instance.worlds.desync-server.description": {
     "message": "Ви хочете залишити цей сервер в інших синхронізованих примірниках чи ні?"
-  },
-  "instance.worlds.desync-server.keep": {
-    "message": "Залишити"
-  },
-  "instance.worlds.desync-server.remove": {
-    "message": "Видалити"
   },
   "instance.worlds.desync-server.title": {
     "message": "Розсинхронізування сервера"
@@ -4254,7 +4521,7 @@
     "message": "Інші опції"
   },
   "instance.worlds.no_contact": {
-    "message": "Не вдалося зв’язатися зі сервером"
+    "message": "Не вдалося зв’язатися із сервером"
   },
   "instance.worlds.no_server_quick_play": {
     "message": "Запускатися у сервери напряму можливо лише починаючи з версії Minecraft Alpha 1.0.5"
@@ -4281,7 +4548,7 @@
     "message": "Переглянути примірник"
   },
   "instance.worlds.world_in_use": {
-    "message": "Світ наразі використовується"
+    "message": "У цьому світі грають"
   },
   "minecraft-account.add-account": {
     "message": "Додати обліковий запис"
@@ -4314,7 +4581,7 @@
     "message": "Отримати Minecraft"
   },
   "minecraft-required.get-support": {
-    "message": "Отримати підтримку"
+    "message": "Отримати допомогу"
   },
   "minecraft-required.header": {
     "message": "Потрібний Minecraft"
@@ -4365,7 +4632,13 @@
     "message": "Увійти в Modrinth"
   },
   "onboarding-checklist.title": {
-    "message": "Почнімо"
+    "message": "Для початку"
+  },
+  "project.server.status.offline": {
+    "message": "Поза мережею"
+  },
+  "project.server.status.online": {
+    "message": "У мережі"
   },
   "search.filter.locked.instance": {
     "message": "Надано примірником"
@@ -4386,6 +4659,6 @@
     "message": "Обліковий запис"
   },
   "settings.sidebar.label.display": {
-    "message": "Дисплей"
+    "message": "Показ"
   }
 }

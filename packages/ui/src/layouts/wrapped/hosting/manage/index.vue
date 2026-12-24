@@ -2,11 +2,7 @@
 	<div
 		data-pyro-server-list-root
 		class="relative mx-auto flex w-full flex-col p-6"
-		:class="
-			serverList.length && !showEmptyState
-				? 'min-h-screen mb-6'
-				: 'min-h-[calc(100vh-14.5rem)] h-full py-0'
-		"
+		:class="!showEmptyState ? 'min-h-screen mb-6' : 'min-h-[calc(100vh-14.5rem)] h-full py-0'"
 	>
 		<ServersGuestPlanModal
 			ref="guestPlanModal"
@@ -14,7 +10,11 @@
 			:currency="selectedCurrency"
 			:logged-in="loggedIn"
 			@continue="handleGuestPlanContinue"
-		/>
+		>
+			<template #local-server="{ close }">
+				<slot name="local-server" :close="close" />
+			</template>
+		</ServersGuestPlanModal>
 		<ModrinthServersPurchaseModal
 			v-if="customer && paymentMethods && regions"
 			ref="purchaseModal"
@@ -33,7 +33,11 @@
 			plan-stage
 			@purchase-success="handlePurchaseSuccess"
 			@hide="clearPurchaseIntent"
-		/>
+		>
+			<template #local-server="{ close }">
+				<slot name="local-server" :close="close" />
+			</template>
+		</ModrinthServersPurchaseModal>
 		<ServersUpgradeModalWrapper
 			v-if="loggedIn"
 			ref="medalUpgradeModal"
@@ -47,6 +51,38 @@
 			:regions="regions"
 			@resubscribe="handleResubscribeConfirm"
 		/>
+		<ContextMenu ref="serverContextMenu" :label="formatMessage(messages.serverActionsLabel)" />
+		<NewModal
+			ref="deleteLocalModal"
+			:header="formatMessage(messages.deleteLocalServerTitle)"
+			fade="danger"
+			width="min(28rem, calc(95vw - 10rem))"
+			:disable-close="deletingLocalServer"
+		>
+			<p class="m-0 text-primary">
+				{{
+					formatMessage(messages.deleteLocalServerConfirm, {
+						name: localServerToDelete?.name ?? '',
+					})
+				}}
+			</p>
+			<template #actions>
+				<div class="flex items-center justify-end gap-2">
+					<Button type="outlined" :disabled="deletingLocalServer" @click="deleteLocalModal?.hide()">
+						{{ formatMessage(commonMessages.cancelButton) }}
+					</Button>
+					<Button
+						type="colored"
+						color="red"
+						:loading="deletingLocalServer"
+						@click="confirmDeleteLocalServer"
+					>
+						<TrashIcon aria-hidden="true" />
+						{{ formatMessage(messages.deleteLocalServerButton) }}
+					</Button>
+				</div>
+			</template>
+		</NewModal>
 
 		<div
 			v-if="hasError"
@@ -94,6 +130,7 @@
 				<Button size="xl" class="mt-3 !w-full" @click="() => router.go(0)">{{
 					formatMessage(messages.reloadButton)
 				}}</Button>
+				<slot name="local-server-unavailable-hosting" />
 			</div>
 		</div>
 
@@ -102,7 +139,7 @@
 				v-if="!showEmptyState"
 				class="relative flex h-fit w-full flex-col mb-4 items-center justify-between md:flex-row"
 			>
-				<h1 class="w-full text-2xl m-0 font-extrabold text-contrast">
+				<h1 class="m-0 w-full text-2xl font-semibold text-contrast">
 					{{ formatMessage(messages.serversTitle) }}
 				</h1>
 				<div class="flex w-full flex-row items-center justify-end gap-2 md:mb-0">
@@ -110,15 +147,20 @@
 						id="search"
 						v-model="searchInput"
 						:icon="SearchIcon"
-						type="search"
+						type="text"
 						name="search"
 						autocomplete="off"
+						:spellcheck="false"
+						size="medium"
 						:disabled="showServersListLoading"
 						:placeholder="formatMessage(messages.searchPlaceholder, { count: filteredData.length })"
-						wrapper-class="w-full md:w-72"
+						wrapper-class="w-full md:w-72 !bg-transparent !shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
+						input-class="!text-sm"
+						clearable
+						:clear-label="formatMessage(commonMessages.clearButton)"
 					/>
-					<Button type="colored" color="brand" @click="openPurchaseModal">
-						<PlusIcon />
+					<Button type="colored" color="brand" size="lg" @click="openPurchaseModal">
+						<PlusIcon aria-hidden="true" />
 						{{ formatMessage(messages.newServerButton) }}
 					</Button>
 				</div>
@@ -129,7 +171,7 @@
 					<div
 						v-for="i in 3"
 						:key="i"
-						class="flex animate-pulse flex-row items-center gap-4 overflow-x-hidden rounded-2xl border-[1px] border-solid border-button-bg bg-bg-raised p-4"
+						class="card-surface flex animate-pulse flex-row items-center gap-4 overflow-x-hidden border-button-bg bg-bg-raised p-4"
 					>
 						<div class="size-16 rounded-xl bg-button-bg"></div>
 						<div class="flex flex-1 flex-col gap-2">
@@ -194,6 +236,7 @@
 								:is-provisioning="serverBillingMap.get(server.server_id)?.isProvisioning"
 								:on-resubscribe="serverBillingMap.get(server.server_id)?.onResubscribe"
 								:on-download-world="getWorldDownload(server.server_id, serverFullList)"
+								@contextmenu="handleServerContextMenu($event, server)"
 							/>
 						</TransitionGroup>
 						<div v-else class="text-secondary">
@@ -227,10 +270,6 @@
 							{{ formatMessage(messages.noSharedServersFound) }}
 						</div>
 					</section>
-
-					<div v-if="filteredData.length === 0 && !isPollingForNewServers">
-						{{ formatMessage(messages.noServersFound) }}
-					</div>
 				</div>
 			</Transition>
 		</template>
@@ -238,9 +277,17 @@
 </template>
 
 <script setup lang="ts">
-import type { Archon, Labrinth } from '@modrinth/api-client'
-import { HammerIcon, LoaderCircleIcon, PlusIcon, SearchIcon } from '@modrinth/assets'
+import { type Archon, getApiErrorMessage, type Labrinth } from '@modrinth/api-client'
 import {
+	FolderOpenIcon,
+	HammerIcon,
+	LoaderCircleIcon,
+	PlusIcon,
+	SearchIcon,
+	TrashIcon,
+} from '@modrinth/assets'
+import {
+	commonMessages,
 	CopyCode,
 	defineMessages,
 	hasAvailableWorldDownload,
@@ -265,17 +312,22 @@ import type Stripe from 'stripe'
 import { type ComponentPublicInstance, computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
-import { Button, ButtonLink } from '#ui/components/base/buttons'
+import { Button, ButtonLink, ContextMenu } from '#ui/components/base/buttons'
 import ServersUpgradeModalWrapper from '#ui/components/billing/ServersUpgradeModalWrapper.vue'
+import NewModal from '#ui/components/modal/NewModal.vue'
 import type { ServerListingOwner } from '#ui/components/servers/access'
 import MedalServerListing from '#ui/components/servers/marketing/MedalServerListing.vue'
 import ServerListing from '#ui/components/servers/ServerListing.vue'
+import { serverKeys, serverListQueryOptions } from '#ui/composables/server-queries'
 import { createHostingPurchaseIntentContext, provideHostingPurchaseIntent } from '#ui/providers'
 
 const props = defineProps<{
 	stripePublishableKey: string
 	siteUrl?: string
 	products: Labrinth.Billing.Internal.Product[]
+	allowOfflineServerList?: boolean
+	localPending?: boolean
+	localServers?: Archon.Servers.v0.Server[]
 }>()
 
 const router = useRouter()
@@ -283,10 +335,32 @@ const route = useRoute()
 const auth = injectAuth()
 const client = injectModrinthClient()
 const loggedIn = computed(() => !!auth.user.value)
+const canFetchServers = computed(() => loggedIn.value || Boolean(props.allowOfflineServerList))
 const { formatMessage } = useVIntl()
 
 const messages = defineMessages({
 	errorTitle: { id: 'servers.manage.error.title', defaultMessage: 'Servers could not be loaded' },
+	serverActionsLabel: {
+		id: 'servers.manage.local.actions-label',
+		defaultMessage: 'Server actions',
+	},
+	openLocalFolderButton: {
+		id: 'servers.manage.local.open-folder.button',
+		defaultMessage: 'Open folder',
+	},
+	deleteLocalServerTitle: {
+		id: 'servers.manage.local.delete.title',
+		defaultMessage: 'Delete server',
+	},
+	deleteLocalServerButton: {
+		id: 'servers.manage.local.delete.button',
+		defaultMessage: 'Delete server',
+	},
+	deleteLocalServerConfirm: {
+		id: 'servers.manage.local.delete.confirm',
+		defaultMessage:
+			'Are you sure you want to permanently delete "{name}" and all its local files and backups from your computer?',
+	},
 	errorDescription: {
 		id: 'servers.manage.error.description',
 		defaultMessage: 'We may have temporary issues with our servers.',
@@ -330,7 +404,6 @@ const messages = defineMessages({
 		id: 'servers.manage.checking-for-new-servers',
 		defaultMessage: 'Checking for new servers...',
 	},
-	noServersFound: { id: 'servers.manage.no-servers-found', defaultMessage: 'No servers found.' },
 	noOwnedServersFound: {
 		id: 'servers.manage.no-owned-servers-found',
 		defaultMessage: 'No servers you own match your search.',
@@ -419,6 +492,66 @@ const purchaseModal = ref<InstanceType<typeof ModrinthServersPurchaseModal> | nu
 type UpgradeModalRef = ComponentPublicInstance<{ open: (id?: string) => void | Promise<void> }>
 const medalUpgradeModal = ref<UpgradeModalRef | null>(null)
 const resubscribeModal = ref<InstanceType<typeof ResubscribeModal> | null>(null)
+const serverContextMenu = ref<InstanceType<typeof ContextMenu> | null>(null)
+const deleteLocalModal = ref<InstanceType<typeof NewModal> | null>(null)
+const localServerToDelete = ref<Archon.Servers.v0.Server | null>(null)
+const deletingLocalServer = ref(false)
+
+function handleServerContextMenu(event: MouseEvent, server: Archon.Servers.v0.Server) {
+	if (!server.server_id.startsWith('local-')) return
+	event.preventDefault()
+	event.stopPropagation()
+	void serverContextMenu.value?.open(event, [
+		{
+			id: 'open-local-folder',
+			label: formatMessage(messages.openLocalFolderButton),
+			icon: FolderOpenIcon,
+			action: () => {
+				const s0 = client.archon.servers_v0 as unknown as {
+					openLocalFolder?: (id: string) => Promise<void>
+				}
+				void s0.openLocalFolder?.(server.server_id)
+			},
+		},
+		{ type: 'divider' },
+		{
+			id: 'delete-local-server',
+			label: formatMessage(messages.deleteLocalServerButton),
+			icon: TrashIcon,
+			color: 'red',
+			action: () => {
+				localServerToDelete.value = server
+				deleteLocalModal.value?.show(event)
+			},
+		},
+	])
+}
+
+async function confirmDeleteLocalServer() {
+	if (deletingLocalServer.value || !localServerToDelete.value) return
+	deletingLocalServer.value = true
+	const targetId = localServerToDelete.value.server_id
+	try {
+		const s0 = client.archon.servers_v0 as unknown as {
+			deleteLocal?: (id: string) => Promise<void>
+		}
+		if (!s0.deleteLocal) throw new Error('Local server deletion is not supported')
+		await s0.deleteLocal(targetId)
+		deleteLocalModal.value?.hide()
+		localServerToDelete.value = null
+		queryClient.removeQueries({ queryKey: ['servers', 'detail', targetId] })
+		queryClient.removeQueries({ queryKey: ['servers', 'v1', 'detail', targetId] })
+		void queryClient.invalidateQueries({ queryKey: ['servers'] })
+	} catch (error) {
+		addNotification({
+			title: formatMessage(messages.deleteLocalServerTitle),
+			text: error instanceof Error ? error.message : String(error),
+			type: 'error',
+		})
+	} finally {
+		deletingLocalServer.value = false
+	}
+}
 const selectedCurrency = ref<string>('USD')
 
 const pyroProducts = computed(() => {
@@ -472,30 +605,16 @@ async function fetchStock(
 	return result.available
 }
 
+const serversQueryOptions = serverListQueryOptions(client)
+
 const {
 	data: serverResponse,
 	error: fetchError,
 	isPending: serversQueryPending,
 } = useQuery({
-	queryKey: ['servers'],
+	...serversQueryOptions,
 	queryFn: async () => {
-		const response = await client.archon.servers_v0.list({ limit: 100 })
-
-		// Fetch subscriptions for medal servers
-		const hasMedalServers = response.servers.some((s) => s.is_medal)
-		if (hasMedalServers) {
-			const subscriptions = await client.labrinth.billing_internal.getSubscriptions()
-
-			// Inject medal_expires into servers
-			for (const server of response.servers) {
-				if (server.is_medal) {
-					const sub = subscriptions.find((s) => s.metadata?.id === server.server_id)
-					if (sub) {
-						server.medal_expires = dayjs(sub.created).add(5, 'days').toISOString()
-					}
-				}
-			}
-		}
+		const response = await serversQueryOptions.queryFn()
 
 		// Check if new servers appeared (stop polling)
 		if (pollingState.value.enabled) {
@@ -520,14 +639,23 @@ const {
 	enabled: loggedIn,
 })
 
-const hasError = computed(() => loggedIn.value && !!fetchError.value)
+const hasError = computed(() => loggedIn.value && !!fetchError.value && !props.localServers?.length)
 
 /** Logged-in initial fetch: avoid treating "no data yet" as an empty server list. */
-const showServersListLoading = computed(() => loggedIn.value && serversQueryPending.value)
+const showServersListLoading = computed(
+	() =>
+		(props.localPending || (loggedIn.value && serversQueryPending.value)) &&
+		!props.localServers?.length,
+)
 
 const serverList = computed<Archon.Servers.v0.Server[]>(() => {
-	if (!loggedIn.value || !serverResponse.value) return []
-	return serverResponse.value.servers
+	if (!canFetchServers.value) return []
+	const servers = loggedIn.value ? (serverResponse.value?.servers ?? []) : []
+	if (!props.localServers) return servers
+	return [
+		...props.localServers,
+		...servers.filter((server) => !server.server_id.startsWith('local-')),
+	]
 })
 
 const showEmptyState = computed(
@@ -578,7 +706,10 @@ function shouldShowServer(server: Archon.Servers.v0.Server): boolean {
 }
 
 function isServerOwnedByCurrentUser(server: Archon.Servers.v0.Server): boolean {
-	return server.owner_id === auth.user.value?.id
+	return (
+		server.owner_id === auth.user.value?.id ||
+		(Boolean(props.allowOfflineServerList) && server.server_id.startsWith('local-'))
+	)
 }
 
 function getServerOwner(server: Archon.Servers.v0.Server): ServerListingOwner | undefined {
@@ -684,18 +815,15 @@ const canOpenPurchaseModal = computed(() => {
 })
 
 function handleError(err: unknown) {
-	const error = err as Error & { data?: { description?: string } }
 	addNotification({
 		title: formatMessage(messages.handleErrorTitle),
 		type: 'error',
-		text: error?.message ?? error?.data?.description ?? String(err),
+		text: getApiErrorMessage(err),
 	})
 }
 
 function formatFetchError(error: unknown) {
-	return error instanceof Error && error.message
-		? error.message
-		: formatMessage(messages.unknownError)
+	return getApiErrorMessage(error, formatMessage(messages.unknownError))
 }
 
 function handleSignIn() {
@@ -775,7 +903,7 @@ watch(
 )
 
 const { data: serverFullList } = useQuery({
-	queryKey: ['servers', 'v1'],
+	queryKey: serverKeys.listV1(),
 	queryFn: () => client.archon.servers_v1.list(),
 	enabled: loggedIn,
 })

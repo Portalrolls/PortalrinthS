@@ -20,9 +20,9 @@ withDefaults(
 		<slot />
 	</div>
 </template>
-<style scoped lang="scss">
+<style scoped>
 .grid-project-list {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
 }
 </style>

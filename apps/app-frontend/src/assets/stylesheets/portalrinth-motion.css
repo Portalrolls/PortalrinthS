@@ -22,13 +22,13 @@
  */
 @media (prefers-reduced-motion: no-preference) {
 	:root .accordion-content.accordion-content {
-		transition: grid-template-rows 0.4s var(--nm-sheet);
+		transition: grid-template-rows 0.22s var(--nm-sheet);
 	}
 
 	:root .accordion-content.accordion-content > div > * {
 		transition:
-			opacity 0.3s ease,
-			transform 0.4s var(--nm-sheet);
+			opacity 0.18s ease,
+			transform 0.22s var(--nm-sheet);
 	}
 
 	:root .accordion-content.accordion-content:not(.open) > div > * {
@@ -72,27 +72,24 @@
 	opacity: 0;
 }
 
-/* A label that melts into the next: rises out through a blur while the new one settles in. */
+/* A label that melts into the next: GPU-only transform + opacity for crisp 60fps. */
 .nm-morph-enter-active,
 .nm-morph-leave-active {
 	transition:
-		transform 340ms var(--nm-spring),
-		opacity 220ms ease-out,
-		filter 260ms ease-out;
+		transform 260ms var(--nm-spring),
+		opacity 180ms ease-out;
 }
 .nm-morph-leave-active {
 	position: absolute;
-	transition-duration: 200ms;
+	transition-duration: 180ms;
 }
 .nm-morph-enter-from {
-	transform: translateY(12px) scale(0.9);
+	transform: translateY(10px) scale(0.94);
 	opacity: 0;
-	filter: blur(6px);
 }
 .nm-morph-leave-to {
-	transform: translateY(-12px) scale(0.9);
+	transform: translateY(-10px) scale(0.94);
 	opacity: 0;
-	filter: blur(6px);
 }
 
 /* An icon or a badge appearing or changing. */
@@ -159,6 +156,21 @@
 	opacity: 0;
 }
 
+/* Switching top-level launcher pages: fast GPU-only slide + fade (safe with <Suspense>). */
+.nm-page-enter {
+	animation: nm-page-in 140ms var(--nm-ease-out);
+}
+@keyframes nm-page-in {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
 /* Something running: a ring that grows out of it and fades. */
 .nm-live {
 	position: relative;
@@ -219,6 +231,9 @@
 	.nm-press,
 	.nm-nudge svg {
 		transition: none;
+	}
+	.nm-page-enter {
+		animation: none;
 	}
 	.nm-live::after {
 		animation: none;

@@ -154,10 +154,7 @@ const SCENES = {
 		const r = 82
 		const stroke = 28
 		const degrees = (d) => (d * Math.PI) / 180
-		const at = (angle, radius = r) => [
-			cx + radius * Math.cos(angle),
-			cy + radius * Math.sin(angle),
-		]
+		const at = (angle, radius = r) => [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)]
 		const from = degrees(-35)
 		const to = degrees(235)
 		const [sx, sy] = at(from)

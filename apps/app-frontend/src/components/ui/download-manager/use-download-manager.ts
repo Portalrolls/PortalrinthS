@@ -9,6 +9,8 @@ import { convertFileSrc } from '@tauri-apps/api/core'
 import { computed, onMounted, onScopeDispose, ref, watch } from 'vue'
 
 import { useAppSettings } from '@/composables/use-app-settings'
+import { type DebugInfoExportTask, injectDebugInfoExports } from '@/features/debug-info/context'
+import { troubleshootingMessages } from '@/features/debug-info/messages'
 import { toError } from '@/helpers/errors'
 import {
 	install_job_cancel,
@@ -17,14 +19,20 @@ import {
 	install_job_pause,
 	install_job_resume,
 	install_job_retry,
-	install_job_support_details,
 	installJobInstanceId,
 	type InstallJobSnapshot,
 } from '@/helpers/install'
 import { get_many as getInstances } from '@/helpers/instance'
+import { highlightInFolder } from '@/helpers/utils'
+import {
+	getInstallJobSupportDetails,
+	getInstallJobSupportPasteUrl,
+	setInstallJobSupportPasteUrl,
+} from '@/platform/app-lib/install/commands'
+import { openExternalUrl } from '@/platform/external-links'
 import { injectAppEvents } from '@/providers/app-events'
+import { useCopyAsPaste, writeTextToClipboard } from '@/shared/composables/use-copy-as-paste'
 
-import { debugInfoExports, type DebugInfoExportTask } from './debug-info-export'
 import { createDownloadTransferTracker } from './download-transfer'
 import {
 	externalFileDownloads,
@@ -37,7 +45,6 @@ import {
 	sharedInstancePublishes,
 	type SharedInstancePublishTask,
 } from './shared-instance-publishes'
-import { storeVerificationTask } from './store-verification'
 import { useInstallJobDisplay } from './use-install-job-display'
 
 export interface DownloadManagerJob {
@@ -55,6 +62,7 @@ export interface DownloadManagerJob {
 	iconUrl: string | null
 	text: string
 	taskType?: string
+	revealPath?: string
 	finishedAt?: string
 	progress: number
 	overallProgress: number
@@ -67,19 +75,6 @@ export interface DownloadManagerJob {
 	busy: boolean
 }
 
-const verificationMessages = defineMessages({
-	verifying: { id: 'app.download-manager.verifying', defaultMessage: 'Verifying' },
-	title: { id: 'app.settings.resource-management.store.title', defaultMessage: 'Content storage' },
-	complete: {
-		id: 'app.settings.resource-management.store.verified',
-		defaultMessage: 'Verification complete',
-	},
-	failed: {
-		id: 'app.settings.resource-management.store.attention',
-		defaultMessage: 'Some files still need attention',
-	},
-})
-
 const fileMessages = defineMessages({
 	preparing: { id: 'app.file-download.preparing', defaultMessage: 'Preparing download…' },
 	waiting: { id: 'app.file-download.waiting', defaultMessage: 'Waiting for the server…' },
@@ -89,10 +84,6 @@ const fileMessages = defineMessages({
 
 const debugExportMessages = defineMessages({
 	canceled: { id: 'app.action-bar.install.summary.canceled', defaultMessage: 'Canceled' },
-	title: {
-		id: 'app.settings.resource-management.debug-info.export',
-		defaultMessage: 'Export debug info',
-	},
 	preparing: { id: 'app.debug-export.preparing', defaultMessage: 'Preparing files…' },
 	exporting: { id: 'app.debug-export.exporting', defaultMessage: 'Exporting…' },
 	finishing: { id: 'app.debug-export.finishing', defaultMessage: 'Finishing…' },
@@ -122,7 +113,9 @@ function getIconUrl(icon: string | null | undefined): string | null {
 export function useDownloadManager() {
 	const events = injectAppEvents()
 	const { handleError } = injectNotificationManager()
+	const { tasks: debugInfoExports } = injectDebugInfoExports()
 	const appSettings = useAppSettings()
+	const copyAsPaste = useCopyAsPaste()
 	const display = useInstallJobDisplay()
 	const { formatMessage } = useVIntl()
 	const formatBytes = useFormatBytes()
@@ -197,10 +190,6 @@ export function useDownloadManager() {
 		}),
 	)
 
-	const verificationRows = computed(() => {
-		const task = storeVerificationTask.value
-		return task ? [buildVerificationRow(task)] : []
-	})
 	const fileRows = computed(() => [...externalFileDownloads.value.values()].map(buildFileRow))
 	const debugExportRows = computed(() =>
 		[...debugInfoExports.value.values()].map(buildDebugExportRow),
@@ -210,7 +199,6 @@ export function useDownloadManager() {
 	)
 	const allRows = computed(() => [
 		...rows.value,
-		...verificationRows.value,
 		...fileRows.value,
 		...debugExportRows.value,
 		...publishRows.value,
@@ -256,26 +244,26 @@ export function useDownloadManager() {
 			id: task.id,
 			kind: 'debug-export',
 			createdAt: task.createdAt,
-			instanceId: null,
+			instanceId: task.instance?.id ?? null,
 			status: task.status,
 			paused: false,
 			canceling: task.canceling,
 			canPause: false,
 			canCancel: task.status === 'running' && task.started && task.stage !== 'finishing',
-			title: formatMessage(debugExportMessages.title),
-			iconUrl: null,
-			taskType: task.filename,
+			title: task.instance?.name ?? formatMessage(troubleshootingMessages.exportDebugInfo),
+			iconUrl: getIconUrl(task.instance?.iconPath),
+			revealPath: task.status === 'succeeded' ? task.path : undefined,
 			text:
 				task.error ??
-				formatMessage(
-					task.status === 'succeeded'
-						? commonMessages.savedLabel
-						: task.status === 'canceled'
-							? debugExportMessages.canceled
-							: task.canceling
-								? debugExportMessages.canceling
-								: debugExportMessages[task.stage],
-				),
+				(task.status === 'succeeded'
+					? (task.path.split(/[/\\]/).pop() ?? task.path)
+					: formatMessage(
+							task.status === 'canceled'
+								? debugExportMessages.canceled
+								: task.canceling
+									? debugExportMessages.canceling
+									: debugExportMessages[task.stage],
+						)),
 			finishedAt: task.finishedAt,
 			progress,
 			overallProgress: task.status === 'succeeded' ? 1 : progress,
@@ -398,44 +386,6 @@ export function useDownloadManager() {
 			canCopyDetails: !!task.error,
 			copied: copiedJobs.value.has(task.id),
 			busy: busyJobs.value.has(task.id),
-		}
-	}
-
-	function buildVerificationRow(
-		task: NonNullable<typeof storeVerificationTask.value>,
-	): DownloadManagerJob {
-		const progress = task.total ? Math.min(0.99, task.current / task.total) : 0
-		const rate = task.status === 'running' && now.value - task.lastRead < 2000 ? task.rate : 0
-
-		return {
-			id: task.id,
-			instanceId: null,
-			status: task.status,
-			paused: false,
-			canceling: false,
-			canPause: false,
-			canCancel: false,
-			canRetry: false,
-			title: formatMessage(verificationMessages.title),
-			iconUrl: null,
-			text: formatMessage(
-				task.status === 'running'
-					? verificationMessages.verifying
-					: task.status === 'succeeded'
-						? verificationMessages.complete
-						: verificationMessages.failed,
-			),
-			progress,
-			overallProgress: task.status === 'succeeded' ? 1 : progress,
-			progressLabel:
-				task.status === 'running'
-					? `${formatBytes(task.current)} / ${formatBytes(task.total)} · ${display.formatRate(rate) || '0 B/s'}`
-					: '',
-			waiting: task.total === 0 || task.current >= task.total,
-			eta: '',
-			canCopyDetails: false,
-			copied: false,
-			busy: false,
 		}
 	}
 
@@ -573,10 +523,6 @@ export function useDownloadManager() {
 			if (publish.status !== 'running') sharedInstancePublishes.value.delete(id)
 			return
 		}
-		if (storeVerificationTask.value?.id === id) {
-			if (storeVerificationTask.value.status !== 'running') storeVerificationTask.value = null
-			return
-		}
 		const job = jobs.value.get(id)
 		if (!job || job.status === 'queued' || job.status === 'running') return
 		await runAction(id, async () => {
@@ -592,18 +538,36 @@ export function useDownloadManager() {
 		await Promise.all(completedJobs.value.map((job) => dismiss(job.id)))
 	}
 
+	async function copyInstallJobDetails(id: string) {
+		const cached = await getInstallJobSupportPasteUrl(id)
+		if (cached) {
+			await writeTextToClipboard(cached)
+			return cached
+		}
+		const { details, finished_modified } = await getInstallJobSupportDetails(id)
+		const url = await copyAsPaste(details)
+		if (url && finished_modified !== null) {
+			await setInstallJobSupportPasteUrl(id, url, finished_modified)
+		}
+		return url
+	}
+
+	async function reveal(id: string) {
+		const path = debugInfoExports.value.get(id)?.path
+		if (path) await runAction(id, () => highlightInFolder(path))
+	}
+
 	async function copyDetails(id: string) {
 		await runAction(id, async () => {
 			const publish = sharedInstancePublishes.value.get(id)
 			const file = externalFileDownloads.value.get(id) ?? debugInfoExports.value.get(id)
-			const details = publish
-				? (publish.details ?? publish.error ?? '')
+			const url = publish
+				? await copyAsPaste(publish.details ?? publish.error ?? '')
 				: file
-					? (file.error ?? '')
-					: await install_job_support_details(id)
+					? await copyAsPaste(file.error ?? '')
+					: await copyInstallJobDetails(id)
 			if (disposed) return
-			await navigator.clipboard.writeText(details)
-			if (disposed) return
+			if (url) await openExternalUrl(url)
 			copiedJobs.value.add(id)
 			clearTimeout(copiedTimeouts.get(id))
 			copiedTimeouts.set(
@@ -667,5 +631,6 @@ export function useDownloadManager() {
 		dismiss,
 		clearCompleted,
 		copyDetails,
+		reveal,
 	}
 }

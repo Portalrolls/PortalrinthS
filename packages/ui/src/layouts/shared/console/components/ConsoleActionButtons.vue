@@ -1,10 +1,10 @@
 <template>
-	<div class="flex items-center gap-1">
+	<div class="flex items-center gap-2">
 		<Button
 			v-if="showClear && hasLogs"
 			v-tooltip="clearDisabled ? clearDisabledTooltip : undefined"
 			type="quiet"
-			class="!text-sm !font-medium"
+			size="lg"
 			:disabled="clearDisabled"
 			@click="emit('clear')"
 		>
@@ -15,7 +15,7 @@
 			v-if="showDelete"
 			v-tooltip="deleteDisabled ? deleteDisabledTooltip : undefined"
 			type="quiet"
-			class="!text-sm !font-medium"
+			size="lg"
 			color="red"
 			interaction="filled"
 			:disabled="deleteDisabled"
@@ -25,19 +25,19 @@
 			{{ formatMessage(commonMessages.deleteLabel) }}
 		</Button>
 		<Button
-			v-if="showCopy && hasLogs"
+			v-if="showOpenFile"
 			type="quiet"
 			class="!text-sm !font-medium"
-			@click="emit('copy')"
+			@click="emit('open-file')"
 		>
-			<CopyIcon aria-hidden="true" />
-			{{ formatMessage(messages.copy) }}
+			<FolderOpenIcon aria-hidden="true" />
+			{{ openFileLabel || formatMessage(messages.openFile) }}
 		</Button>
 		<Button
-			v-if="hasLogs"
+			v-if="hasLogs && !hideShare"
 			v-tooltip="shareDisabled ? shareDisabledTooltip : undefined"
 			type="quiet"
-			class="!text-sm !font-medium"
+			size="lg"
 			:disabled="shareDisabled"
 			:loading="sharing"
 			@click="emit('share')"
@@ -46,7 +46,7 @@
 			<ShareIcon v-else aria-hidden="true" />
 			{{ formatMessage(messages.share) }}
 		</Button>
-		<Button type="quiet" class="!text-sm !font-medium" @click="emit('toggle-fullscreen')">
+		<Button type="quiet" size="lg" @click="emit('toggle-fullscreen')">
 			<ContractIcon v-if="fullscreen" aria-hidden="true" />
 			<ExpandIcon v-else aria-hidden="true" />
 			{{ formatMessage(fullscreen ? messages.collapse : messages.expand) }}
@@ -57,8 +57,8 @@
 <script setup lang="ts">
 import {
 	ContractIcon,
-	CopyIcon,
 	ExpandIcon,
+	FolderOpenIcon,
 	ShareIcon,
 	SpinnerIcon,
 	TrashIcon,
@@ -71,13 +71,13 @@ import { commonMessages } from '#ui/utils/common-messages'
 
 const { formatMessage } = useVIntl()
 const messages = defineMessages({
+	openFile: {
+		id: 'console.actions.open-file',
+		defaultMessage: 'Open file',
+	},
 	share: {
 		id: 'console.actions.share',
 		defaultMessage: 'Share',
-	},
-	copy: {
-		id: 'console.actions.copy',
-		defaultMessage: 'Copy',
 	},
 	collapse: {
 		id: 'console.actions.collapse',
@@ -92,7 +92,9 @@ const messages = defineMessages({
 defineProps<{
 	showClear?: boolean
 	hasLogs?: boolean
-	showCopy?: boolean
+	showOpenFile?: boolean
+	openFileLabel?: string
+	hideShare?: boolean
 	shareDisabled?: boolean
 	shareDisabledTooltip?: string
 	sharing?: boolean
@@ -106,7 +108,7 @@ defineProps<{
 
 const emit = defineEmits<{
 	clear: []
-	copy: []
+	'open-file': []
 	share: []
 	'toggle-fullscreen': []
 	delete: []

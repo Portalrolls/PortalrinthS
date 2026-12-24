@@ -1,26 +1,22 @@
 <template>
 	<div
 		class="relative flex select-none flex-col gap-6"
-		:class="containedConsole ? 'h-full min-h-0 overflow-hidden' : ''"
+		:class="fillConsole ? 'flex-1' : ''"
 		data-pyro-server-manager-root
 	>
-		<div
-			class="flex flex-col gap-4"
-			:class="containedConsole ? 'min-h-0 flex-1 overflow-hidden' : ''"
-		>
+		<div class="flex flex-col gap-4" :class="fillConsole ? 'flex-1' : ''">
 			<ServerManageStats
 				class="shrink-0"
 				:data="!isWsAuthIncorrect ? stats : undefined"
 				:loading="isWsAuthIncorrect"
 			/>
 
-			<div
-				class="flex flex-col gap-2"
-				:class="containedConsole ? 'min-h-0 flex-1 overflow-hidden' : 'min-h-[700px]'"
-			>
-				<span class="shrink-0 text-2xl font-semibold text-contrast">Console</span>
+			<div class="flex flex-col gap-2" :class="fillConsole ? 'flex-1' : 'min-h-[700px]'">
+				<span class="shrink-0 text-2xl font-semibold text-contrast">{{
+					formatMessage(hostingMessages.console)
+				}}</span>
 
-				<ConsolePageLayout />
+				<ConsolePageLayout :min-log-height="fillConsole ? '28rem' : undefined" />
 			</div>
 		</div>
 
@@ -28,10 +24,9 @@
 			v-if="isWsAuthIncorrect"
 			class="absolute inset-0 flex flex-col items-center justify-center bg-bg"
 		>
-			<h2>Could not connect to the server.</h2>
+			<h2>{{ formatMessage(hostingMessages.connection) }}</h2>
 			<p>
-				An error occurred while attempting to connect to your server. Please try refreshing the
-				page. (WebSocket Authentication Failed)
+				{{ formatMessage(hostingMessages.wsAuth) }}
 			</p>
 		</div>
 
@@ -40,7 +35,7 @@
 			class="self-start rounded-lg bg-surface-3 px-3 py-1 text-sm text-contrast hover:brightness-125"
 			@click="downloadLog4jDebug"
 		>
-			Download WS debug JSON
+			{{ formatMessage(hostingMessages.debug) }}
 		</button>
 	</div>
 </template>
@@ -52,18 +47,22 @@ import { computed, ref, watch } from 'vue'
 
 import ServerManageStats from '#ui/components/servers/ServerManageStats.vue'
 import { useModrinthServersConsole } from '#ui/composables'
+import { hostingMessages } from '#ui/composables/hosting-messages'
+import { useVIntl } from '#ui/composables/i18n'
 import { useServerPermissions } from '#ui/composables/server-permissions'
 import { ConsolePageLayout, provideConsoleManager } from '#ui/layouts/shared/console'
 import { injectModrinthClient, injectModrinthServerContext } from '#ui/providers'
 
+const { formatMessage } = useVIntl()
+
 const props = withDefaults(
 	defineProps<{
 		showAdvancedDebugInfo?: boolean
-		containedConsole?: boolean
+		fillConsole?: boolean
 	}>(),
 	{
 		showAdvancedDebugInfo: false,
-		containedConsole: false,
+		fillConsole: false,
 	},
 )
 

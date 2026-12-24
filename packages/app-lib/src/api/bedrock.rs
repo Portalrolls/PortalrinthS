@@ -959,7 +959,11 @@ fn find_packs(
 ) -> crate::Result<()> {
     let mut archive =
         zip::ZipArchive::new(Cursor::new(bytes)).map_err(zip_error)?;
-    let names: Vec<String> = archive.file_names().map(str::to_string).collect();
+    let names: Vec<String> = archive
+        .file_names()
+        .filter_map(Result::ok)
+        .map(|name| name.into_owned())
+        .collect();
     let mut packs_here: Vec<FoundPack> = Vec::new();
     let mut nested: Vec<(String, Vec<u8>)> = Vec::new();
 
@@ -1105,7 +1109,7 @@ fn extract_pack(
         zip::ZipArchive::new(Cursor::new(bytes)).map_err(zip_error)?;
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index).map_err(zip_error)?;
-        let name = entry.name().replace('\\', "/");
+        let name = entry.name()?.replace('\\', "/");
         let Some(relative) = name.strip_prefix(&pack.prefix) else {
             continue;
         };

@@ -240,6 +240,7 @@ jobs:
             libayatana-appindicator3-dev \
             librsvg2-dev \
             libgtk-3-dev \
+            libseccomp-dev \
             build-essential \
             libssl-dev
 

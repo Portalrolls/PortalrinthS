@@ -41,5 +41,30 @@ export async function proxiedFetch(
 	if (proxyUrl) {
 		init = { ...init, proxy: { all: proxyUrl } }
 	}
-	return loggedFetch(input, init, () => tauriFetch(input, init))
+	const signal = init?.signal
+	if (!signal) return loggedFetch(input, init, () => tauriFetch(input, init))
+	// The Tauri HTTP plugin does not honor AbortSignal: a route gone dark
+	// hung the caller forever, and pages that awaited it sat on their
+	// spinner for good (the skins Discover page did exactly that). Race
+	// the request against the signal ourselves - when it fires, the
+	// caller gets its clean timeout error even though the underlying
+	// request may still be running.
+	let onAbort!: () => void
+	const abortPromise = new Promise<Response>((_, reject) => {
+		onAbort = () => reject(new Error('The request was aborted: timed out'))
+	})
+	// A rejected race loser must not surface as an unhandled rejection.
+	abortPromise.catch(() => {})
+	if (signal.aborted) {
+		onAbort()
+	}
+	signal.addEventListener('abort', onAbort, { once: true })
+	try {
+		return await Promise.race([
+			loggedFetch(input, init, () => tauriFetch(input, init)),
+			abortPromise,
+		])
+	} finally {
+		signal.removeEventListener('abort', onAbort)
+	}
 }

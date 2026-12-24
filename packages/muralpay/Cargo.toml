@@ -11,12 +11,7 @@ categories = ["api-bindings"]
 arc-swap = { workspace = true, optional = true }
 bytes = { workspace = true }
 chrono = { workspace = true, features = ["serde"] }
-derive_more = { workspace = true, features = [
-  "deref",
-  "display",
-  "error",
-  "from",
-] }
+derive_more = { workspace = true, features = ["deref", "display", "error", "from"] }
 reqwest = { workspace = true, features = ["default-tls", "http2", "json"], optional = true }
 rust_decimal = { workspace = true, features = ["macros", "serde-with-float"] }
 rust_iso3166 = { workspace = true }

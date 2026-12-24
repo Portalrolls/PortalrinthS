@@ -65,6 +65,261 @@
 	"app.content.sync-resource-packs-disabled": {
 		"message": "Сначала включите синхронизацию наборов ресурсов в настройках приложения."
 	},
+	"app.crash-modal.more-actions": {
+		"message": "Другие действия"
+	},
+	"app.crash-modal.no-logs": {
+		"message": "Нет файлов журналов для загрузки."
+	},
+	"app.crash-modal.upload-result": {
+		"message": "Загружено {count} из {total} файлов журналов."
+	},
+	"app.crash-modal.upload-to-mclogs": {
+		"message": "Отправить логи в mclo.gs"
+	},
+	"app.crash-modal.uploaded-copied": {
+		"message": "Ссылки на {count} логов скопированы в буфер обмена"
+	},
+	"app.crash-modal.uploading-all": {
+		"message": "Загрузка…"
+	},
+	"app.crash.add-ipv4-arg": {
+		"message": "Добавить -Djava.net.preferIPv4Stack=true"
+	},
+	"app.crash.config-deleted": {
+		"message": "Резервная копия конфига сохранена (.broken.bak), при запуске создастся новый"
+	},
+	"app.crash.delete-config": {
+		"message": "Сбросить повреждённый конфиг (с резервной копией)"
+	},
+	"app.crash.discrete-gpu-set": {
+		"message": "Для Java включена высокопроизводительная видеокарта"
+	},
+	"app.crash.duplicates-cleaned": {
+		"message": "Оставлен файл {file}, старые копии отключены"
+	},
+	"app.crash.ferritecore-fixed": {
+		"message": "Конфиг FerriteCore обновлён"
+	},
+	"app.crash.fix-ferritecore": {
+		"message": "Включить populateNeighborTable"
+	},
+	"app.crash.ipv4-arg-added": {
+		"message": "Аргумент IPv4 для JVM добавлен"
+	},
+	"app.crash.keep-latest-duplicate": {
+		"message": "Оставить новую версию и отключить дубликаты"
+	},
+	"app.crash.rule.al-lib-alc-cleanup.fix": {
+		"message": "Обычно возникает из-за слишком большого или слишком маленького объёма памяти. Проверьте лимит RAM в настройках сборки."
+	},
+	"app.crash.rule.al-lib-alc-cleanup.title": {
+		"message": "JVM аварийно завершилась до закрытия аудиодвижка"
+	},
+	"app.crash.rule.azurelib-addon-incompatible-found.fix": {
+		"message": "Анализ байткода показал, что {referencing_mods} обращается к {symbol}, которого нет в установленной версии AzureLib. Обновите или отключите этот мод."
+	},
+	"app.crash.rule.azurelib-addon-incompatible-found.title": {
+		"message": "Найден несовместимый мод для AzureLib: {referencing_mods}"
+	},
+	"app.crash.rule.azurelib-addon-incompatible.fix": {
+		"message": "Не найден класс {symbol}. Обновите мод, зависящий от AzureLib, или подберите совместимую версию AzureLib."
+	},
+	"app.crash.rule.azurelib-addon-incompatible.title": {
+		"message": "Аддон AzureLib несовместим с установленной версией AzureLib"
+	},
+	"app.crash.rule.config-corrupted.fix": {
+		"message": "Сбросьте повреждённый конфиг (сохранится резервная копия .broken.bak), чтобы мод создал новый файл."
+	},
+	"app.crash.rule.config-corrupted.title": {
+		"message": "Файл {file} повреждён и не может быть прочитан"
+	},
+	"app.crash.rule.connector-incompatible-fabric-mod.fix": {
+		"message": "Удалите {mod_name} и установите его нативный аналог для Forge ({alternative})."
+	},
+	"app.crash.rule.connector-incompatible-fabric-mod.title": {
+		"message": "{mod_name} (Fabric) не может работать на Forge через Sinytra Connector"
+	},
+	"app.crash.rule.create6-addon-incompatible-found.fix": {
+		"message": "Анализ байткода показал, что {referencing_mods} обращается к {symbol}, которого нет в установленной версии Create. Обновите или отключите аддон."
+	},
+	"app.crash.rule.create6-addon-incompatible-found.title": {
+		"message": "Найден несовместимый аддон Create: {referencing_mods}"
+	},
+	"app.crash.rule.create6-addon-incompatible.fix": {
+		"message": "Не найден класс {symbol}. Create 6 сломал совместимость со старыми аддонами для Create 0.5: обновите аддоны или откатите Create."
+	},
+	"app.crash.rule.create6-addon-incompatible.title": {
+		"message": "Аддон Create несовместим с вашей версией Create"
+	},
+	"app.crash.rule.epicfight-addon-incompatible-found.fix": {
+		"message": "Анализ байткода показал, что {referencing_mods} обращается к {symbol}, которого нет в установленной версии Epic Fight. Обновите или отключите аддон."
+	},
+	"app.crash.rule.epicfight-addon-incompatible-found.title": {
+		"message": "Найден несовместимый аддон Epic Fight: {referencing_mods}"
+	},
+	"app.crash.rule.epicfight-addon-incompatible.fix": {
+		"message": "Не найден класс {symbol}. Обновите аддоны Epic Fight под установленную версию Epic Fight."
+	},
+	"app.crash.rule.epicfight-addon-incompatible.title": {
+		"message": "Аддон Epic Fight несовместим с вашей версией Epic Fight"
+	},
+	"app.crash.rule.erroring-block-entity.fix": {
+		"message": "Координаты: {location}. Обновите или отключите мод, добавляющий этот блок, либо удалите блок из мира."
+	},
+	"app.crash.rule.erroring-block-entity.title": {
+		"message": "Краш вызвал блок-сущность в мире ({block})"
+	},
+	"app.crash.rule.erroring-entity.fix": {
+		"message": "Координаты: {location}. Обновите или отключите мод, добавляющий эту сущность, либо удалите её из мира."
+	},
+	"app.crash.rule.erroring-entity.title": {
+		"message": "Краш вызвала сущность в мире ({entity})"
+	},
+	"app.crash.rule.geckolib-oculus-compat.fix": {
+		"message": "GeckoLib и Oculus уже совместимы на Minecraft 1.20.1 и новее. Отключите {mod_name}."
+	},
+	"app.crash.rule.geckolib-oculus-compat.title": {
+		"message": "{mod_name} не нужен на 1.20.1+ и может вызывать краши"
+	},
+	"app.crash.rule.groovy-mod-loader-ipv6.fix": {
+		"message": "Добавьте -Djava.net.preferIPv4Stack=true в аргументы Java для этой сборки или проверьте подключение к сети."
+	},
+	"app.crash.rule.groovy-mod-loader-ipv6.title": {
+		"message": "Groovy Mod Loader не смог скачать маппинги по IPv6"
+	},
+	"app.crash.rule.integrated-gpu-in-use-discrete.fix": {
+		"message": "Windows запустила Java на встроенной графике, хотя доступна {discrete_gpu}. Переключите Java на высокопроизводительную видеокарту и перезапустите игру."
+	},
+	"app.crash.rule.integrated-gpu-in-use-discrete.title": {
+		"message": "Игра запустилась на {renderer} вместо {discrete_gpu}"
+	},
+	"app.crash.rule.intel-cpu-instability-microcode.fix": {
+		"message": "Процессорам Intel 13-го и 14-го поколений нужен микрокод BIOS 0x129 или новее для устранения нестабильности напряжения. Обновите BIOS материнской платы; изменение модов здесь не поможет."
+	},
+	"app.crash.rule.intel-cpu-instability-microcode.title": {
+		"message": "Процессор ({model}) работает на уязвимом микрокоде ({microcode})"
+	},
+	"app.crash.rule.irlandacore-backdoor.fix": {
+		"message": "Немедленно отключите и удалите {mod_name}."
+	},
+	"app.crash.rule.irlandacore-backdoor.title": {
+		"message": "IrlandaCore ({mod_name}) является известным вредоносным модом"
+	},
+	"app.crash.rule.java-module-error-mods.fix": {
+		"message": "Оба мода содержат пакет {package}. Обновите их или удалите один из конфликтующих модов."
+	},
+	"app.crash.rule.java-module-error-mods.title": {
+		"message": "Конфликт модов из-за общей библиотеки ({mods})"
+	},
+	"app.crash.rule.java-too-old-mod.fix": {
+		"message": "Укажите для этой сборки Java {needs} или используйте версию {owner_name}, собранную под Java {has}."
+	},
+	"app.crash.rule.java-too-old-mod.title": {
+		"message": "{owner_name} требует Java {needs}, а сборка запустилась на Java {has}"
+	},
+	"app.crash.rule.jvm-itself-failed-java17.fix": {
+		"message": "В этой сборке Java 17 есть известный баг Hotspot. Обновите Java 17 до версии 17.0.10 или новее в настройках сборки."
+	},
+	"app.crash.rule.jvm-itself-failed-java17.title": {
+		"message": "Java 17.0.7–17.0.9 упала из-за известной ошибки JVM"
+	},
+	"app.crash.rule.mcda-mcdw-vs-clumps.fix": {
+		"message": "Обновите или удалите Clumps либо мод MC Dungeons, который не смог загрузиться."
+	},
+	"app.crash.rule.mcda-mcdw-vs-clumps.title": {
+		"message": "Конфликт MC Dungeons Armors/Weapons с Clumps"
+	},
+	"app.crash.rule.medieval-origins-vs-forge-origins.fix": {
+		"message": "Используйте совместимые Forge-версии Origins и Medieval Origins или удалите один из модов."
+	},
+	"app.crash.rule.medieval-origins-vs-forge-origins.title": {
+		"message": "Конфликт Medieval Origins (Fabric) с Origins (Forge)"
+	},
+	"app.crash.rule.missing-class-referencing.fix": {
+		"message": "Анализ байткода показал, что {referencing_mods} обращается к {symbol}. Установите недостающую зависимость или отключите мод."
+	},
+	"app.crash.rule.missing-class-referencing.title": {
+		"message": "Моду {referencing_mods} не хватает библиотеки"
+	},
+	"app.crash.rule.mixin-config-corrupted.fix": {
+		"message": "JAR-файл мода с этим mixin-конфигом повреждён или не подходит к загрузчику. Перекачайте или отключите его."
+	},
+	"app.crash.rule.mixin-config-corrupted.title": {
+		"message": "Mixin-конфиг мода отсутствует или не читается ({config})"
+	},
+	"app.crash.rule.mixin-failed-conflict.fix": {
+		"message": "Оба мода меняют одну и ту же часть игры ({config}). Обновите оба мода или отключите один из них."
+	},
+	"app.crash.rule.mixin-failed-conflict.title": {
+		"message": "Конфликт {mod_name} с {conflict_name} при применении патчей"
+	},
+	"app.crash.rule.mixin-java-version.fix": {
+		"message": "Переключите эту сборку на более новую версию Java в её настройках."
+	},
+	"app.crash.rule.mixin-java-version.title": {
+		"message": "Mixin мода требует {level}, которую текущая Java не поддерживает"
+	},
+	"app.crash.rule.out-of-memory-system-pagefile.fix": {
+		"message": "Включите автоматический файл подкачки в настройках виртуальной памяти Windows или снизьте лимит памяти для сборки."
+	},
+	"app.crash.rule.out-of-memory-system-pagefile.title": {
+		"message": "В системе закончилась память, а файл подкачки Windows отключён"
+	},
+	"app.crash.rule.outdated-forge-1-20-1.fix": {
+		"message": "Многие современные моды для 1.20.1 требуют Forge 47.3.0 или новее. Обновите версию загрузчика в настройках сборки."
+	},
+	"app.crash.rule.outdated-forge-1-20-1.title": {
+		"message": "Forge/NeoForge {loader_version} для 1.20.1 устарел"
+	},
+	"app.crash.rule.simple-clouds-shaders.fix": {
+		"message": "Удалите Oculus/Iris, чтобы играть с Simple Clouds и Distant Horizons, либо удалите Simple Clouds ради шейдеров."
+	},
+	"app.crash.rule.simple-clouds-shaders.title": {
+		"message": "Simple Clouds не работает одновременно с шейдерами и Distant Horizons"
+	},
+	"app.crash.rule.version-1-21-0.fix": {
+		"message": "Большинство модов для 1.21 собраны под 1.21.1 и падают на 1.21.0. Переключите сборку на Minecraft 1.21.1."
+	},
+	"app.crash.rule.version-1-21-0.title": {
+		"message": "Сборка использует Minecraft 1.21 вместо 1.21.1"
+	},
+	"app.crash.rule.watermedia-vlc-missing.fix": {
+		"message": "Установите VLC media player под вашу ОС и архитектуру, затем перезапустите игру."
+	},
+	"app.crash.rule.watermedia-vlc-missing.title": {
+		"message": "WATERMeDIA не нашёл установленный VLC"
+	},
+	"app.crash.rule.win-event-faulting-module.fix": {
+		"message": "Если эта библиотека относится к оверлею или записи экрана (RivaTuner, MSI Afterburner, Discord, OBS, Nahimic), отключите оверлей; иначе обновите драйвер или программу."
+	},
+	"app.crash.rule.win-event-faulting-module.title": {
+		"message": "Windows зафиксировала нативный сбой в {library}"
+	},
+	"app.crash.rule.win-event-physx.fix": {
+		"message": "Обновите Physics Mod, переключите движок физики в его настройках или отключите мод."
+	},
+	"app.crash.rule.win-event-physx.title": {
+		"message": "Упала нативная библиотека PhysX из Physics Mod ({library})"
+	},
+	"app.crash.use-discrete-gpu": {
+		"message": "Использовать {gpu}"
+	},
+	"app.discord-invite.body": {
+		"message": "Там новости обновлений, помощь с ошибками и обсуждения. Если передумаете, ссылка всегда есть в Настройках в разделе «Плагины»."
+	},
+	"app.discord-invite.close": {
+		"message": "Закрыть"
+	},
+	"app.discord-invite.decline": {
+		"message": "Не надо"
+	},
+	"app.discord-invite.join": {
+		"message": "Зайти в Discord"
+	},
+	"app.discord-invite.title": {
+		"message": "У Noctrinth есть Discord"
+	},
 	"app.download-manager.active": {
 		"message": "Активные"
 	},
@@ -149,6 +404,15 @@
 	"app.download-manager.verifying": {
 		"message": "Проверка"
 	},
+	"app.error.copied-debug-info": {
+		"message": "Скопировано"
+	},
+	"app.error.generic-title": {
+		"message": "Произошла ошибка"
+	},
+	"app.error.inspect-debug-info": {
+		"message": "Просмотреть отладочные данные"
+	},
 	"app.error.state-init.open-backups-folder": {
 		"message": "Открыть папку резервных копий"
 	},
@@ -217,6 +481,228 @@
 	},
 	"app.file-download.waiting": {
 		"message": "Ожидание ответа сервера…"
+	},
+	"app.guides.account.ely.body": {
+		"message": "Бесплатный аккаунт со скинами. Подходит для пиратских и смешанных серверов, которые поддерживают Ely.by."
+	},
+	"app.guides.account.ely.title": {
+		"message": "Ely.by (бесплатный аккаунт со скинами)"
+	},
+	"app.guides.account.microsoft.body": {
+		"message": "Выберите этот вариант, если у вас куплен Minecraft. Откроется браузер для входа на Microsoft.com, после чего профиль появится в лаунчере с доступом ко всем лицензионным серверам и скинам."
+	},
+	"app.guides.account.microsoft.title": {
+		"message": "Microsoft (официальная лицензия)"
+	},
+	"app.guides.account.offline.body": {
+		"message": "Регистрация и пароль не нужны, достаточно придумать ник. Режим нужен для одиночной игры, локальной сети и пиратских серверов без проверки лицензии (offline-mode). На лицензионные серверы с ним не пустит."
+	},
+	"app.guides.account.offline.title": {
+		"message": "Офлайн-режим (пиратка, просто ник)"
+	},
+	"app.guides.cheatsheet.datapack.desc": {
+		"message": "Меняет генерацию или правила конкретного мира. Лежит в папке saves/<мир>/datapacks."
+	},
+	"app.guides.cheatsheet.datapack.name": {
+		"message": "Датапак"
+	},
+	"app.guides.cheatsheet.mod.desc": {
+		"message": "Добавляет механики или поднимает FPS. Нужен загрузчик (Fabric, NeoForge или Forge), ставится во вкладку «Контент»."
+	},
+	"app.guides.cheatsheet.mod.name": {
+		"message": "Мод"
+	},
+	"app.guides.cheatsheet.modpack.desc": {
+		"message": "Готовая сборка с версией игры, загрузчиком и модами. Появляется в библиотеке как отдельная карточка."
+	},
+	"app.guides.cheatsheet.modpack.name": {
+		"message": "Модпак"
+	},
+	"app.guides.cheatsheet.resourcepack.desc": {
+		"message": "Меняет текстуры и звуки, загрузчик не нужен. Включается в настройках самой игры."
+	},
+	"app.guides.cheatsheet.resourcepack.name": {
+		"message": "Ресурспак"
+	},
+	"app.guides.cheatsheet.shader.desc": {
+		"message": "Меняет свет, тени и воду. Нужен мод вроде Iris или Oculus, включается в настройках графики."
+	},
+	"app.guides.cheatsheet.shader.name": {
+		"message": "Шейдер"
+	},
+	"app.guides.cheatsheet.subtitle": {
+		"message": "В чём разница между модпаком, модом, ресурспаком, шейдером и датапаком."
+	},
+	"app.guides.cheatsheet.title": {
+		"message": "Что именно я устанавливаю?"
+	},
+	"app.guides.checklist.open-guides": {
+		"message": "Открыть гайды"
+	},
+	"app.guides.create.loader.body": {
+		"message": "Для обычного Minecraft без модов оставьте поле пустым (Vanilla). Для современных версий и FPS-модов выбирайте Fabric, для крупных технических и магических модов обычно нужен NeoForge или Forge."
+	},
+	"app.guides.create.loader.title": {
+		"message": "Загрузчик модов"
+	},
+	"app.guides.create.name.body": {
+		"message": "Придумайте понятное название, чтобы не путать сборки в библиотеке, например «Ванилла 1.21» или «С модами для друзей». Если оставить пустым, лаунчер подставит название сам."
+	},
+	"app.guides.create.name.title": {
+		"message": "Название сборки"
+	},
+	"app.guides.create.version.body": {
+		"message": "Выберите версию Minecraft, на которой хотите играть. Если собираетесь на сервер или под конкретные моды, берите ту же версию, которую они поддерживают."
+	},
+	"app.guides.create.version.title": {
+		"message": "Версия Minecraft"
+	},
+	"app.guides.demo.content": {
+		"message": "Здесь показано, где находятся установленные моды. В своей сборке вы можете добавлять, обновлять, отключать и удалять моды на вкладке «Содержимое»."
+	},
+	"app.guides.demo.folder": {
+		"message": "В своей сборке откройте меню с тремя точками и выберите «Открыть папку». Перед обновлением модпака сделайте копию папки saves."
+	},
+	"app.guides.demo.label": {
+		"message": "Пример сборки"
+	},
+	"app.guides.hub.discord": {
+		"message": "Noctrinth в Discord"
+	},
+	"app.guides.hub.header": {
+		"message": "Гайды"
+	},
+	"app.guides.hub.instance-explainer.body": {
+		"message": "Сборка в библиотеке работает как отдельная установка Minecraft со своей версией, модами и мирами. Даже обычный Minecraft без модов запускается через сборку."
+	},
+	"app.guides.hub.routes-heading": {
+		"message": "Отдельные темы"
+	},
+	"app.guides.nav.tooltip": {
+		"message": "Гайды"
+	},
+	"app.guides.overlay.all-guides": {
+		"message": "Все гайды"
+	},
+	"app.guides.overlay.back": {
+		"message": "Назад"
+	},
+	"app.guides.overlay.close": {
+		"message": "Закрыть гайд"
+	},
+	"app.guides.overlay.finish": {
+		"message": "Готово"
+	},
+	"app.guides.overlay.next": {
+		"message": "Далее"
+	},
+	"app.guides.overlay.step-counter": {
+		"message": "{current, number} / {total, number}"
+	},
+	"app.guides.tour.after-launch.desc": {
+		"message": "Шейдеры, память (RAM), резервная копия миров и журнал ошибок."
+	},
+	"app.guides.tour.after-launch.s1.body": {
+		"message": "В каталоге можно переключиться на ресурспаки, шейдеры, датапаки и серверы. Для шейдеров нужен мод вроде Iris (на Fabric) или Oculus (на Forge), а включаются они в настройках графики внутри игры."
+	},
+	"app.guides.tour.after-launch.s1.title": {
+		"message": "Ресурспаки, шейдеры и серверы"
+	},
+	"app.guides.tour.after-launch.s2.body": {
+		"message": "Общий лимит памяти задаётся в разделе «Java и память» в настройках, а для конкретной сборки его можно изменить отдельно. Обычно хватает 2–4 ГБ для обычной игры, 4–6 ГБ для средних сборок и 6–8 ГБ для крупных. Оставляйте часть памяти системе."
+	},
+	"app.guides.tour.after-launch.s2.title": {
+		"message": "Оперативная память (RAM)"
+	},
+	"app.guides.tour.after-launch.s3.body": {
+		"message": "Откройте меню «⋮» в шапке сборки и выберите «Открыть папку» (или перейдите во вкладку «Файлы»). Миры лежат в saves, скриншоты в screenshots. Перед обновлением модпака скопируйте папку saves."
+	},
+	"app.guides.tour.after-launch.s3.title": {
+		"message": "Папка с мирами и резервные копии"
+	},
+	"app.guides.tour.after-launch.s4.body": {
+		"message": "В каждой сборке есть вкладка «Журнал». Если игра закроется с ошибкой, Noctrinth разберёт лог, подскажет вероятную причину и даст скопировать или отправить его."
+	},
+	"app.guides.tour.after-launch.s4.title": {
+		"message": "Журнал и разбор ошибок"
+	},
+	"app.guides.tour.after-launch.title": {
+		"message": "Что пригодится после первого запуска?"
+	},
+	"app.guides.tour.first-mod.desc": {
+		"message": "Поиск совместимых модов, вкладка «Контент» и свои .jar-файлы."
+	},
+	"app.guides.tour.first-mod.s2.body": {
+		"message": "Моды можно искать здесь или открыть свою сборку и нажать «Добавить контент» во вкладке «Контент». Во втором случае каталог сразу покажет только подходящие версии."
+	},
+	"app.guides.tour.first-mod.s2.title": {
+		"message": "Найдите нужные моды"
+	},
+	"app.guides.tour.first-mod.s3.body": {
+		"message": "Мод для Fabric не заработает на Forge, а мод для 1.20.1 не подойдёт к 1.21.4. Noctrinth проверяет совместимость и сам докачивает нужные библиотеки."
+	},
+	"app.guides.tour.first-mod.s3.title": {
+		"message": "Версия игры и загрузчик должны совпадать"
+	},
+	"app.guides.tour.first-mod.s4.body": {
+		"message": "Во вкладке «Контент» внутри сборки любой мод можно отключить, обновить, удалить или просто закинуть свой .jar-файл в папку mods."
+	},
+	"app.guides.tour.first-mod.s4.title": {
+		"message": "Управление модами и свои .jar-файлы"
+	},
+	"app.guides.tour.first-mod.title": {
+		"message": "Поставить свои моды"
+	},
+	"app.guides.tour.first-screen.desc": {
+		"message": "Вход в аккаунт (Microsoft, Ely.by, Yggdrasil, офлайн) и поля создания сборки."
+	},
+	"app.guides.tour.first-screen.s1.body": {
+		"message": "Через эту кнопку добавляется и переключается аккаунт Minecraft. На следующих шагах откроем меню входа и разберём каждый вариант."
+	},
+	"app.guides.tour.first-screen.s1.title": {
+		"message": "Начните с аккаунта Minecraft"
+	},
+	"app.guides.tour.first-screen.s2.body": {
+		"message": "Это аккаунт сервиса Modrinth, а не Minecraft. Для запуска игры он не нужен: его можно пропустить, если вам не требуются друзья, коллекции, синхронизация настроек и совместные сборки."
+	},
+	"app.guides.tour.first-screen.s2.title": {
+		"message": "Аккаунт Modrinth (по желанию)"
+	},
+	"app.guides.tour.first-screen.title": {
+		"message": "Я открыл лаунчер. Что дальше?"
+	},
+	"app.guides.tour.modpack.desc": {
+		"message": "Найти модпак на Modrinth, CurseForge или FTB и установить его."
+	},
+	"app.guides.tour.modpack.s1.body": {
+		"message": "В готовом модпаке уже подобраны версия игры, загрузчик, моды и настройки. Ничего не придётся собирать вручную."
+	},
+	"app.guides.tour.modpack.s1.title": {
+		"message": "Каталог сборок"
+	},
+	"app.guides.tour.modpack.s2.body": {
+		"message": "Здесь переключается источник каталога: Modrinth, CurseForge или FTB."
+	},
+	"app.guides.tour.modpack.s2.title": {
+		"message": "Выбор площадки"
+	},
+	"app.guides.tour.modpack.s3.body": {
+		"message": "Фильтры справа помогают отобрать сборки по версии Minecraft и жанру. Версия Minecraft (например, 1.21.1) и версия самого модпака (например, 2.4) указываются отдельно."
+	},
+	"app.guides.tour.modpack.s3.title": {
+		"message": "Фильтры по версии игры"
+	},
+	"app.guides.tour.modpack.s4.body": {
+		"message": "Нажмите «Установить» на выбранной сборке. Когда загрузка закончится, вернитесь на Главную и нажмите «Играть»."
+	},
+	"app.guides.tour.modpack.s4.title": {
+		"message": "Установка и запуск"
+	},
+	"app.guides.tour.modpack.title": {
+		"message": "Поиграть в готовую сборку"
+	},
+	"app.guides.welcome.open-guides": {
+		"message": "Как здесь всё устроено?"
 	},
 	"app.home.jump-back-in.actions.label": {
 		"message": "Действия со сборкой"
@@ -293,6 +779,12 @@
 	"app.instance.add-server.title": {
 		"message": "Добавить сервер в сборку"
 	},
+	"app.instance.admonitions.shared-instance.owner-update-body": {
+		"message": "Вы опубликовали обновление этой общей сборки из другой установки Modrinth App. Скачайте последние изменения, чтобы продолжить управлять ею здесь."
+	},
+	"app.instance.admonitions.shared-instance.restored-body": {
+		"message": "Сборка восстановлена из последней опубликованной вами версии. Неопубликованные изменения, например настройки или контент из другой установки, в неё не вошли."
+	},
 	"app.instance.card.icon-alt": {
 		"message": "Иконка сборки"
 	},
@@ -335,6 +827,24 @@
 	"app.instance.content.managed-content.shared-header": {
 		"message": "Совместный контент"
 	},
+	"app.instance.duplicate-modal.duplicate": {
+		"message": "Дублировать"
+	},
+	"app.instance.duplicate-modal.header": {
+		"message": "Дублировать"
+	},
+	"app.instance.duplicate-modal.icon.customize": {
+		"message": "Настроить"
+	},
+	"app.instance.duplicate-modal.icon.randomize": {
+		"message": "Случайная"
+	},
+	"app.instance.duplicate-modal.icon.upload": {
+		"message": "Загрузить"
+	},
+	"app.instance.duplicate-modal.name.label": {
+		"message": "Название"
+	},
 	"app.instance.mods.freeze-content": {
 		"message": "Закрепить версию"
 	},
@@ -349,6 +859,9 @@
 	},
 	"app.instance.share.invite-modal.user-limit-reached": {
 		"message": "Эта сборка достигла предела в {limit} участников."
+	},
+	"app.instance.share.limit-reached.description": {
+		"message": "Вы уже опубликовали максимально допустимое число сборок: {limit}."
 	},
 	"app.instance.shortcut.created": {
 		"message": "Ярлык создан"
@@ -388,6 +901,36 @@
 	},
 	"app.instance.worlds.search-worlds-placeholder": {
 		"message": "Поиск среди {count} миров..."
+	},
+	"app.java-selector.copy-failed-title": {
+		"message": "Не удалось скопировать путь"
+	},
+	"app.java-selector.copy-path": {
+		"message": "Скопировать путь"
+	},
+	"app.java-selector.edit-path": {
+		"message": "Изменить путь"
+	},
+	"app.java-selector.install-java": {
+		"message": "Установить Java {version}"
+	},
+	"app.java-selector.invalid": {
+		"message": "Не работает"
+	},
+	"app.java-selector.more-options": {
+		"message": "Другие действия с Java"
+	},
+	"app.java-selector.not-set": {
+		"message": "Java не выбрана"
+	},
+	"app.java-selector.path-copied-text": {
+		"message": "Путь к Java скопирован в буфер обмена."
+	},
+	"app.java-selector.path-copied-title": {
+		"message": "Путь скопирован"
+	},
+	"app.java-selector.valid": {
+		"message": "Работает"
 	},
 	"app.library.actions.label": {
 		"message": "Действия с библиотекой"
@@ -533,6 +1076,9 @@
 	"app.library.group.unknown": {
 		"message": "Неизвестная группа"
 	},
+	"app.library.instance-hidden.text": {
+		"message": "Вернуть её можно в разделе Настройки → Поведение."
+	},
 	"app.library.instance.action.add-content": {
 		"message": "Добавить контент"
 	},
@@ -559,6 +1105,9 @@
 	},
 	"app.library.instance.action.remove-from-group": {
 		"message": "Убрать из группы"
+	},
+	"app.library.instance.action.settings": {
+		"message": "Настройки"
 	},
 	"app.library.instance.action.stop": {
 		"message": "Остановить"
@@ -599,8 +1148,23 @@
 	"app.library.instance.select-with-name": {
 		"message": "Выбрать {name}"
 	},
+	"app.library.instance.shared-by": {
+		"message": "Поделился: {name}"
+	},
+	"app.library.instance.shared-by-owner": {
+		"message": "Поделился: <owner>{name}</owner>"
+	},
 	"app.library.instance.stop": {
 		"message": "Остановить"
+	},
+	"app.library.leave-shared-instance.modal.admonition-body": {
+		"message": "{count, plural, one {Вы потеряете доступ к этой общей сборке, и она исчезнет из библиотеки. Чтобы присоединиться снова, потребуется новое приглашение.} other {Вы потеряете доступ к этим общим сборкам, и они исчезнут из библиотеки. Чтобы присоединиться снова, потребуются новые приглашения.}}"
+	},
+	"app.library.leave-shared-instance.modal.admonition-header": {
+		"message": "{count, plural, one {Выход из общей сборки} few {Выход из # общих сборок} many {Выход из # общих сборок} other {Выход из # общей сборки}}"
+	},
+	"app.library.leave-shared-instance.modal.header": {
+		"message": "{count, plural, one {Выйти из общей сборки} few {Выйти из # общих сборок} many {Выйти из # общих сборок} other {Выйти из # общей сборки}}"
 	},
 	"app.library.search.no-results.title": {
 		"message": "Под запрос ничего не подошло."
@@ -647,14 +1211,44 @@
 	"app.library.title": {
 		"message": "Библиотека"
 	},
+	"app.library.unpublish-and-leave-shared-instances.modal.admonition-body": {
+		"message": "{unpublishCount, plural, one {Ваша # общая сборка будет удалена с серверов Modrinth, а её пользователи} few {Ваши # общие сборки будут удалены с серверов Modrinth, а их пользователи} many {Ваши # общих сборок будут удалены с серверов Modrinth, а их пользователи} other {Ваши общие сборки (#) будут удалены с серверов Modrinth, а их пользователи}} перестанут получать обновления. {leaveCount, plural, one {Вы потеряете доступ к другой общей сборке. Чтобы присоединиться снова, потребуется новое приглашение.} other {Вы потеряете доступ к остальным общим сборкам. Чтобы присоединиться снова, потребуются новые приглашения.}} Все эти сборки исчезнут из библиотеки."
+	},
+	"app.library.unpublish-and-leave-shared-instances.modal.header": {
+		"message": "Отменить публикацию и выйти из общих сборок: {count}"
+	},
+	"app.library.unpublish-shared-instance.modal.admonition-body": {
+		"message": "{count, plural, one {Общая сборка будет удалена с серверов Modrinth. Её пользователи перестанут получать обновления в Modrinth App, а сама сборка исчезнет из вашей библиотеки.} other {Общие сборки будут удалены с серверов Modrinth. Их пользователи перестанут получать обновления в Modrinth App, а сами сборки исчезнут из вашей библиотеки.}}"
+	},
+	"app.library.unpublish-shared-instance.modal.admonition-header": {
+		"message": "{count, plural, one {Отмена публикации общей сборки} few {Отмена публикации # общих сборок} many {Отмена публикации # общих сборок} other {Отмена публикации # общей сборки}}"
+	},
+	"app.library.unpublish-shared-instance.modal.header": {
+		"message": "{count, plural, one {Отменить публикацию общей сборки} few {Отменить публикацию # общих сборок} many {Отменить публикацию # общих сборок} other {Отменить публикацию # общей сборки}}"
+	},
 	"app.modal.install-to-play.managed-content.modpack-header": {
 		"message": "Контент сборки модов"
+	},
+	"app.modal.install-to-play.owner-install-note": {
+		"message": "Будет скачана последняя опубликованная вами версия. Неопубликованные изменения из других установок в неё не войдут."
+	},
+	"app.modal.install-to-play.sandbox-and-install": {
+		"message": "Установить и включить песочницу"
 	},
 	"app.modal.install-to-play.unavailable-description": {
 		"message": "Версию сборки, которую использует этот сервер, сейчас нельзя скачать: её могли снять с публикации или она на проверке. Попробуйте позже или напишите владельцу сервера."
 	},
 	"app.modal.install-to-play.unavailable-header": {
 		"message": "Сборка этого сервера недоступна"
+	},
+	"app.modal.update-to-play.owner-admonition-header": {
+		"message": "Опубликовано из другой установки"
+	},
+	"app.modal.update-to-play.owner-description": {
+		"message": "Эти изменения опубликованы из другой установки Modrinth App. Неопубликованные изменения общего контента в этой установке будут заменены."
+	},
+	"app.modal.update-to-play.update-required-description": {
+		"message": "Чтобы запустить <name>{name}</name>, установите последнюю версию сборки."
 	},
 	"app.nav.add-account": {
 		"message": "Добавить аккаунт"
@@ -871,6 +1465,9 @@
 	},
 	"app.screenshots.sort.oldest": {
 		"message": "Сначала старые"
+	},
+	"app.server-sharing-update.notification.purchase-description": {
+		"message": "Арендуйте сервер и приглашайте друзей играть со сборкой, управляемой сервером."
 	},
 	"app.settings.default-instance-options.java-and-memory.title": {
 		"message": "Java и память"
@@ -1892,6 +2489,81 @@
 	"app.settings.privacy.discord-rich-presence.title": {
 		"message": "Статус в Discord"
 	},
+	"app.settings.resource-management.app-directory.cancel-move": {
+		"message": "Отменить перенос"
+	},
+	"app.settings.resource-management.app-directory.change": {
+		"message": "Изменить папку"
+	},
+	"app.settings.resource-management.app-directory.change-to-default": {
+		"message": "Вернуть папку по умолчанию"
+	},
+	"app.settings.resource-management.app-directory.modal.admonition-body": {
+		"message": "Во время переноса данных пользоваться Noctrinth будет нельзя. Это может занять некоторое время."
+	},
+	"app.settings.resource-management.app-directory.modal.admonition-header": {
+		"message": "Все ваши файлы будут перенесены"
+	},
+	"app.settings.resource-management.app-directory.modal.choose": {
+		"message": "Выбрать папку"
+	},
+	"app.settings.resource-management.app-directory.modal.current": {
+		"message": "Текущая"
+	},
+	"app.settings.resource-management.app-directory.modal.drive-root": {
+		"message": "Выберите папку, а не корень диска, чтобы файлы приложения не смешивались с остальными."
+	},
+	"app.settings.resource-management.app-directory.modal.header": {
+		"message": "Изменить папку приложения"
+	},
+	"app.settings.resource-management.app-directory.modal.instances-running": {
+		"message": "Перед изменением папки приложения закройте все запущенные сборки."
+	},
+	"app.settings.resource-management.app-directory.modal.more-options": {
+		"message": "Другие варианты переноса"
+	},
+	"app.settings.resource-management.app-directory.modal.move-and-restart": {
+		"message": "Перенести и перезапустить"
+	},
+	"app.settings.resource-management.app-directory.modal.move-later": {
+		"message": "Перенести при следующем запуске"
+	},
+	"app.settings.resource-management.app-directory.modal.nested": {
+		"message": "Новая папка не может находиться внутри текущей папки приложения или содержать её."
+	},
+	"app.settings.resource-management.app-directory.modal.new": {
+		"message": "Новая"
+	},
+	"app.settings.resource-management.app-directory.modal.picker-title": {
+		"message": "Выберите новую папку приложения"
+	},
+	"app.settings.resource-management.app-directory.more-change-options": {
+		"message": "Другие действия с папкой"
+	},
+	"app.settings.resource-management.app-directory.move-now": {
+		"message": "Перенести и перезапустить сейчас"
+	},
+	"app.settings.resource-management.app-directory.open-folder": {
+		"message": "Открыть папку"
+	},
+	"app.settings.resource-management.app-directory.open-in-explorer": {
+		"message": "Открыть в Проводнике"
+	},
+	"app.settings.resource-management.app-directory.open-in-finder": {
+		"message": "Открыть в Finder"
+	},
+	"app.settings.resource-management.app-directory.path-copied-text": {
+		"message": "Путь к папке приложения скопирован в буфер обмена."
+	},
+	"app.settings.resource-management.app-directory.path-copied-title": {
+		"message": "Путь скопирован"
+	},
+	"app.settings.resource-management.app-directory.path-copy-failed-title": {
+		"message": "Не удалось скопировать путь"
+	},
+	"app.settings.resource-management.app-directory.pending": {
+		"message": "При следующем запуске Noctrinth папка приложения будет перенесена в {path}."
+	},
 	"app.settings.resource-management.store.attention": {
 		"message": "Некоторые файлы всё ещё требуют внимания"
 	},
@@ -1963,6 +2635,90 @@
 	},
 	"app.settings.resource-management.store.verified": {
 		"message": "Проверка завершена"
+	},
+	"app.settings.sandbox.description": {
+		"message": "Запускайте сборки в изолированной среде, чтобы ограничить доступ модов."
+	},
+	"app.settings.sandbox.disable.confirm": {
+		"message": "Отключить песочницу"
+	},
+	"app.settings.sandbox.disable.description": {
+		"message": "Если мод или кто-то в интернете просит отключить песочницу, это может быть попыткой получить доступ к вашим данным. Перед отключением подтвердите, что понимаете риски."
+	},
+	"app.settings.sandbox.disable.header": {
+		"message": "Отключить песочницу?"
+	},
+	"app.settings.sandbox.disable.help": {
+		"message": "Если остались вопросы, <support>обратитесь в поддержку</support> или прочитайте <article>статью в справке</article>."
+	},
+	"app.settings.sandbox.disable.risk.account.description": {
+		"message": "Кто-то может получить доступ к аккаунту, действовать от вашего имени или закрыть вам доступ."
+	},
+	"app.settings.sandbox.disable.risk.account.title": {
+		"message": "Получить контроль над аккаунтом Minecraft"
+	},
+	"app.settings.sandbox.disable.risk.files.description": {
+		"message": "Ваши документы, фотографии и другие файлы могут быть украдены или удалены."
+	},
+	"app.settings.sandbox.disable.risk.files.title": {
+		"message": "Читать, изменять или удалять файлы"
+	},
+	"app.settings.sandbox.disable.risk.passwords.description": {
+		"message": "Могут быть украдены данные для входа в Discord, пароли из браузера и банковские данные."
+	},
+	"app.settings.sandbox.disable.risk.passwords.title": {
+		"message": "Украсть логины и пароли"
+	},
+	"app.settings.sandbox.disable.risks-title": {
+		"message": "Вредоносный мод может:"
+	},
+	"app.settings.sandbox.documents": {
+		"message": "Чтение папки «Документы»"
+	},
+	"app.settings.sandbox.documents.description": {
+		"message": "Разрешает модам читать файлы в папке «Документы»."
+	},
+	"app.settings.sandbox.downloads": {
+		"message": "Чтение папки «Загрузки»"
+	},
+	"app.settings.sandbox.downloads.description": {
+		"message": "Разрешает модам читать файлы в папке «Загрузки»."
+	},
+	"app.settings.sandbox.folders": {
+		"message": "Доступ к другим папкам"
+	},
+	"app.settings.sandbox.folders.add": {
+		"message": "Добавить"
+	},
+	"app.settings.sandbox.folders.browse": {
+		"message": "Выбрать папку"
+	},
+	"app.settings.sandbox.folders.description": {
+		"message": "Разрешает модам читать и изменять файлы в выбранных папках. Добавляйте только те папки, к которым готовы дать доступ."
+	},
+	"app.settings.sandbox.folders.placeholder": {
+		"message": "Путь к папке…"
+	},
+	"app.settings.sandbox.info": {
+		"message": "Песочница изолирует Minecraft. Моды могут обращаться к системным файлам, папке игры и папкам, к которым разрешён доступ. Некоторые моды могут работать с ограничениями. <link>Подробнее</link>"
+	},
+	"app.settings.sandbox.instance.description": {
+		"message": "Запускать эту сборку в изолированной среде, чтобы ограничить доступ модов."
+	},
+	"app.settings.sandbox.instance.title": {
+		"message": "Запуск в песочнице"
+	},
+	"app.settings.sandbox.network": {
+		"message": "Доступ к сети"
+	},
+	"app.settings.sandbox.network.description": {
+		"message": "Разрешает подключаться к интернету, игровым серверам и онлайн-сервисам."
+	},
+	"app.settings.sandbox.settings-title": {
+		"message": "Настройки песочницы"
+	},
+	"app.settings.sandbox.title": {
+		"message": "Запускать сборки в песочнице"
 	},
 	"app.settings.sidebar.label.instance-defaults": {
 		"message": "Сборки по умолчанию"
@@ -2234,6 +2990,9 @@
 	"app.skins.modal.demo-save-tooltip": {
 		"message": "Войдите, чтобы сохранять скины."
 	},
+	"app.splash.moving-app-directory": {
+		"message": "Перенос папки приложения…"
+	},
 	"app.sync-instances-update.badge": {
 		"message": "Новое в этом обновлении"
 	},
@@ -2405,11 +3164,17 @@
 	"button.i-understand": {
 		"message": "Понятно"
 	},
+	"button.switch-version": {
+		"message": "Сменить версию"
+	},
 	"changelog.product.app": {
 		"message": "Приложение"
 	},
 	"changelog.product.hosting": {
 		"message": "Хостинг"
+	},
+	"console.actions.open-file": {
+		"message": "Открыть файл"
 	},
 	"content.card.frozen": {
 		"message": "Этот проект закреплён на текущей версии, пока его не открепят."
@@ -2419,6 +3184,21 @@
 	},
 	"content.confirm-deletion.delete-button": {
 		"message": "Удалить {count, number} {itemType}"
+	},
+	"content.confirm-environment.disable-player-body": {
+		"message": "Мод {project} обязателен на стороне игроков. Его отключение может нарушить работу контента."
+	},
+	"content.confirm-environment.disable-server-body": {
+		"message": "Мод {project} обязателен на сервере. Его отключение может нарушить работу сервера."
+	},
+	"content.confirm-environment.player-body": {
+		"message": "Мод {project} не предназначен для клиентов игроков. Его включение может вызвать ошибки или помешать запуску игры."
+	},
+	"content.confirm-environment.server-body": {
+		"message": "Мод {project} не предназначен для сервера. Его включение может вызвать ошибки или помешать запуску сервера."
+	},
+	"content.confirm-environment.singleplayer-body": {
+		"message": "Мод {project} предназначен для одиночной игры. Его включение на сервере может вызвать ошибки или помешать запуску сервера."
 	},
 	"content.dependency-warning.bulk-admonition-body": {
 		"message": "Часть выбранных проектов установлена как зависимости. Их удаление может сломать {context} или помешать зависимому контенту загрузиться."
@@ -2438,8 +3218,20 @@
 	"content.diff-modal.removed-disabled-count": {
 		"message": "удалено (отключено): {count}"
 	},
+	"content.diff-modal.sandbox-and-install": {
+		"message": "Установить и включить песочницу"
+	},
 	"content.diff-modal.updated-count": {
 		"message": "обновлено: {count}"
+	},
+	"content.enabled-for.description": {
+		"message": "Выберите, где включён этот контент. Переключатель в столбце «Действия» включает или отключает его целиком."
+	},
+	"content.enabled-for.not-supported-here": {
+		"message": "Этот контент не предназначен для включения на этой стороне."
+	},
+	"content.enabled-for.player-tooltip": {
+		"message": "Включить этот контент в общую сборку или .mrpack, скачиваемый игроками."
 	},
 	"content.inline-backup.warning-body": {
 		"message": "Советуем сделать резервную копию, прежде чем продолжать, — тогда {type} можно будет восстановить, если что-то сломается."
@@ -2519,11 +3311,20 @@
 	"content.metadata-filter.warning.client-only": {
 		"message": "Только для клиента"
 	},
+	"content.metadata-filter.warning.client-only-dependency-on-server": {
+		"message": "Клиентский мод на сервере"
+	},
 	"content.metadata-filter.warning.client-retained": {
 		"message": "Клиентский файл сохранён"
 	},
 	"content.metadata-filter.warning.none": {
 		"message": "Предупреждений нет"
+	},
+	"content.metadata-filter.warning.requires-client-only-dependency": {
+		"message": "Нужен клиентский мод"
+	},
+	"content.metadata-filter.warning.server-only": {
+		"message": "Только для сервера"
 	},
 	"content.metadata-filter.warnings": {
 		"message": "Предупреждения"
@@ -2542,6 +3343,9 @@
 	},
 	"content.page-layout.search-placeholder": {
 		"message": "Поиск: {count, number} {contentType}..."
+	},
+	"content.page-layout.share.label": {
+		"message": "Поделиться"
 	},
 	"content.page-layout.sort.alphabetical-ascending": {
 		"message": "Названию (А-Я)"
@@ -2584,6 +3388,30 @@
 	},
 	"content.selection-bar.selected-count": {
 		"message": "Выбрано: {count, number} {contentType}"
+	},
+	"creation-flow.curseforge.file-description": {
+		"message": "Потребуется обычный файл сборки. Если серверный пакет не найдётся, его можно будет добавить отдельно."
+	},
+	"creation-flow.curseforge.ftb-installer": {
+		"message": "Эта версия содержит установщик сервера FTB, который будет использован для настройки сервера."
+	},
+	"creation-flow.curseforge.invalid-link": {
+		"message": "Введите ссылку на сборку Minecraft или её версию на CurseForge."
+	},
+	"creation-flow.curseforge.server-pack-available": {
+		"message": "Для этой версии доступен серверный пакет. На сервер будет установлен {filename}."
+	},
+	"creation-flow.curseforge.server-pack-closest": {
+		"message": "Для этой версии нет серверного пакета. Ближайшая версия с серверным пакетом — <link>{version}</link>."
+	},
+	"creation-flow.curseforge.server-pack-description": {
+		"message": "Можно добавить серверный пакет, чтобы было проще определить, что следует установить на сервер."
+	},
+	"creation-flow.curseforge.server-pack-label": {
+		"message": "Серверный пакет <optional>(необязательно)</optional>"
+	},
+	"creation-flow.curseforge.server-pack-none": {
+		"message": "Не удалось найти серверный пакет ни для одной версии проекта. Рекомендуем выбрать другую сборку или загрузить серверный пакет вручную."
 	},
 	"creation-flow.modal.custom-setup.icon.customize": {
 		"message": "Настроить"
@@ -2657,6 +3485,9 @@
 	"files.upload.drag-and-drop.drop-to-upload": {
 		"message": "Перетащите сюда {type}, чтобы загрузить"
 	},
+	"files.zip-url-modal.backup-name": {
+		"message": "Перед загрузкой .zip по ссылке"
+	},
 	"filter-bar.add": {
 		"message": "Добавить"
 	},
@@ -2684,8 +3515,41 @@
 	"friends.friend.actions.label": {
 		"message": "Действия с другом"
 	},
+	"hosting.content.enabled-for.client-only-on-server-warning": {
+		"message": "Этот клиентский контент включён на сервере и может помешать его запуску."
+	},
+	"hosting.content.enabled-for.compatibility-unknown-warning": {
+		"message": "Не удалось определить, подходит ли этот контент для сервера, игроков или обеих сторон."
+	},
+	"hosting.content.enabled-for.resource-pack-lock": {
+		"message": "Наборы ресурсов можно включать только для игроков."
+	},
+	"hosting.content.enabled-for.server-only-for-players-warning": {
+		"message": "Этот серверный контент включён для игроков и может вызвать проблемы при запуске игры."
+	},
+	"hosting.content.enabled-for.shader-lock": {
+		"message": "Шейдеры можно включать только для игроков."
+	},
+	"hosting.content.enabled-for.singleplayer-only-on-server-warning": {
+		"message": "Этот контент для одиночной игры включён на сервере и может помешать его запуску."
+	},
+	"hosting.content.failed-to-set-enabled-for": {
+		"message": "Не удалось изменить стороны включения для {name}"
+	},
 	"hosting.content.managed-content.modpack-header": {
 		"message": "Контент сборки модов"
+	},
+	"hosting.loader.reset-server-description": {
+		"message": "Удаляет все данные сервера, включая миры, моды и настройки. Резервные копии сохранятся, и их можно будет восстановить. Приглашённые игроки сохранят доступ."
+	},
+	"hosting.play.update-description": {
+		"message": "Перед подключением обновите эту сборку до последней версии общего контента сервера."
+	},
+	"hosting.settings.warn-environment-changes.description": {
+		"message": "Запрашивать подтверждение перед включением контента на неподдерживаемой стороне или отключением на обязательной стороне."
+	},
+	"hosting.settings.warn-environment-changes.title": {
+		"message": "Предупреждать о несовместимом и обязательном контенте"
 	},
 	"hosting.specs.shared-cpus": {
 		"message": "{cpus} общих ядер"
@@ -2791,6 +3655,39 @@
 	},
 	"image-viewer.previous": {
 		"message": "Предыдущее изображение"
+	},
+	"installation-settings.reinstall-modpack.description": {
+		"message": "Переустановка сборки вернёт контент типа «{type}» в исходное состояние и удалит добавленные вами моды и другой контент."
+	},
+	"installation-settings.relink-shared-instance.description": {
+		"message": "Заново свяжите сборку с общей сборкой, от которой она была отвязана, с помощью ссылки-приглашения или ID."
+	},
+	"installation-settings.relink-shared-instance.modal.confirm-body": {
+		"message": "Эта сборка снова станет источником общей сборки. Участники получат ваши изменения после публикации обновления."
+	},
+	"installation-settings.relink-shared-instance.modal.description": {
+		"message": "Заново свяжите эту сборку с принадлежащей вам общей сборкой."
+	},
+	"installation-settings.relink-shared-instance.modal.input-label": {
+		"message": "Ссылка-приглашение или ID общей сборки"
+	},
+	"installation-settings.relink-shared-instance.modal.mismatch-body": {
+		"message": "Эта сборка использует {localLoader} {localGameVersion}, а общая сборка — {loader} {gameVersion}. При следующей публикации общая сборка будет приведена к версии этой сборки."
+	},
+	"installation-settings.relink-shared-instance.modal.mismatch-header": {
+		"message": "Другая версия игры или загрузчика"
+	},
+	"installation-settings.relink-shared-instance.modal.not-owner": {
+		"message": "Восстановить связь может только владелец общей сборки. Чтобы получать обновления как участник, установите её заново из библиотеки."
+	},
+	"installation-settings.relink-shared-instance.modal.server-managed": {
+		"message": "Эта общая сборка управляется сервером, поэтому восстановить связь нельзя."
+	},
+	"installation-settings.relink-shared-instance.modal.version-summary": {
+		"message": "{loader} {gameVersion} · Версия {version}"
+	},
+	"installation-settings.relink-shared-instance.title": {
+		"message": "Восстановить связь с общей сборкой"
 	},
 	"instance.files.adding-files": {
 		"message": "Добавление файлов ({completed}/{total})"
@@ -3017,11 +3914,35 @@
 	"instance.settings.defaults.open-app-settings": {
 		"message": "Настройки по умолчанию"
 	},
+	"instance.settings.reset-setting-to-default": {
+		"message": "Сбросить «{setting}» по умолчанию"
+	},
+	"instance.settings.reset-to-default": {
+		"message": "Сбросить по умолчанию"
+	},
+	"instance.settings.sharing.revoke-invite.admonition-body": {
+		"message": "Приглашение <monospace>{code}</monospace> сразу перестанет работать. Уже присоединившиеся участники сохранят доступ."
+	},
 	"instance.settings.sidebar.label.game": {
 		"message": "Игра"
 	},
 	"instance.settings.sidebar.label.instance": {
 		"message": "Сборка"
+	},
+	"instance.settings.source.app-settings": {
+		"message": "Настройки приложения"
+	},
+	"instance.settings.source.customize": {
+		"message": "Настроить"
+	},
+	"instance.settings.source.reset-to-defaults": {
+		"message": "Вернуть настройки приложения"
+	},
+	"instance.settings.source.using-app-defaults": {
+		"message": "Применяются настройки приложения."
+	},
+	"instance.settings.source.using-custom": {
+		"message": "Применяются отдельные настройки этой сборки."
 	},
 	"instance.settings.synced-options.data-override": {
 		"message": "Отключите это исключение, чтобы править общие данные."
@@ -3050,6 +3971,9 @@
 	"instance.settings.synced-options.resource-packs.disabled": {
 		"message": "Синхронизация наборов ресурсов выключена в настройках приложения."
 	},
+	"instance.settings.tabs.general.duplicate-button.tooltip.locked": {
+		"message": "Заблокированные сборки нельзя дублировать."
+	},
 	"instance.settings.tabs.general.edit-icon.create": {
 		"message": "Создать иконку"
 	},
@@ -3065,14 +3989,29 @@
 	"instance.settings.tabs.hooks.label": {
 		"message": "Хуки запуска"
 	},
+	"instance.settings.tabs.hooks.settings-heading": {
+		"message": "Настройки команд запуска"
+	},
 	"instance.settings.tabs.java.default-settings-description": {
 		"message": "Сборка использует Java и память по умолчанию, пока вы не переопределите их здесь."
 	},
 	"instance.settings.tabs.java.label": {
 		"message": "Java и память"
 	},
+	"instance.settings.tabs.java.recommended-java-version": {
+		"message": "Для версии Minecraft в этой сборке рекомендуется Java {version}."
+	},
+	"instance.settings.tabs.java.settings-heading": {
+		"message": "Настройки Java и памяти"
+	},
+	"instance.settings.tabs.sandbox.settings-heading": {
+		"message": "Настройки песочницы"
+	},
 	"instance.settings.tabs.settings-overrides": {
 		"message": "Исключения синхронизации"
+	},
+	"instance.settings.tabs.synced-options.app-settings": {
+		"message": "Настройки приложения"
 	},
 	"instance.settings.tabs.synced-options.command-history": {
 		"message": "История команд"
@@ -3094,6 +4033,9 @@
 	},
 	"instance.settings.tabs.synced-options.game-settings.disabled-in-app": {
 		"message": "Синхронизация настроек игры выключена в настройках приложения."
+	},
+	"instance.settings.tabs.synced-options.heading": {
+		"message": "Синхронизация настроек"
 	},
 	"instance.settings.tabs.synced-options.hotbars-conflict.backup-description": {
 		"message": "Заменяемая версия будет сохранена в резервную копию до внесения изменений."
@@ -3131,8 +4073,35 @@
 	"instance.settings.tabs.window.label": {
 		"message": "Окно"
 	},
+	"instance.settings.tabs.window.settings-heading": {
+		"message": "Настройки окна"
+	},
+	"instance.settings.using-defaults": {
+		"message": "Используются значения по умолчанию"
+	},
+	"instance.shared-instance.owner-behind.text": {
+		"message": "Из другой установки Modrinth App опубликована новая версия. Скачайте её и попробуйте снова."
+	},
+	"instance.shared-instance.publish-review.changes-description": {
+		"message": "Проверьте изменения, обнаруженные с момента последнего обновления. Они будут автоматически включены в публикацию."
+	},
+	"instance.shared-instance.publish-review.files-description": {
+		"message": "Помимо обнаруженных изменений можно включить отдельные файлы. Выберите дополнительные файлы для публикации."
+	},
+	"instance.shared-instance.publish-review.files-error": {
+		"message": "Не удалось загрузить список файлов для публикации."
+	},
+	"instance.shared-instance.unavailable.locked-owner-text": {
+		"message": "Команда модерации заблокировала общую сборку. Вы больше не можете публиковать её обновления или делиться ею."
+	},
+	"instance.shared-instance.unavailable.locked-owner-title": {
+		"message": "Сборкой больше нельзя делиться"
+	},
 	"instance.worlds.actions.label": {
 		"message": "Действия с миром"
+	},
+	"instance.worlds.desync_server": {
+		"message": "Отключить синхронизацию"
 	},
 	"instance.worlds.desync-server.description": {
 		"message": "Оставить этот сервер в других синхронизированных сборках или убрать и оттуда?"
@@ -3145,9 +4114,6 @@
 	},
 	"instance.worlds.desync-server.title": {
 		"message": "Отключить синхронизацию сервера"
-	},
-	"instance.worlds.desync_server": {
-		"message": "Отключить синхронизацию"
 	},
 	"instance.worlds.instance-locked": {
 		"message": "Эта сборка заблокирована"
@@ -3200,14 +4166,35 @@
 	"instances.managed-content-modal.search-placeholder": {
 		"message": "Поиск: {count, number} {count, plural, one {проект} few {проекта} many {проектов} other {проекта}}"
 	},
+	"label.client-only-dependency-on-server-warning": {
+		"message": "Этот клиентский мод установлен на сервере как зависимость и может помешать его запуску."
+	},
+	"label.client-only-mod-on-server-warning": {
+		"message": "Этот клиентский мод установлен на сервере и может помешать его запуску."
+	},
 	"label.explanation": {
 		"message": "Пояснение"
+	},
+	"label.requires-client-only-dependency-warning": {
+		"message": "Этому моду нужна клиентская зависимость, которая может помешать запуску сервера."
 	},
 	"layout.account-switcher.switching": {
 		"message": "Смена аккаунта..."
 	},
 	"markdown-editor.max-length.value": {
 		"message": "{currentLength}/{maxLength}"
+	},
+	"noctrinth.instance.logs.analyse-with-mclogs": {
+		"message": "Разобрать лог через mclo.gs"
+	},
+	"noctrinth.instance.logs.no-remote-findings": {
+		"message": "mclo.gs не нашёл известных проблем в этом логе."
+	},
+	"noctrinth.instance.logs.remote-analysis-failed": {
+		"message": "Не удалось разобрать лог через mclo.gs."
+	},
+	"noctrinth.instance.logs.unexplained-exit": {
+		"message": "Minecraft завершился с кодом {status}. Причину определить не удалось."
 	},
 	"notifications.actor.unknown": {
 		"message": "Кто-то"
@@ -3257,6 +4244,18 @@
 	"profile.button.shared-instances": {
 		"message": "Открыть общие сборки"
 	},
+	"profile.restrict-user.deselect-all-button": {
+		"message": "Снять выделение"
+	},
+	"profile.restrict-user.reset-button": {
+		"message": "Сбросить"
+	},
+	"profile.restrict-user.restrictions-label": {
+		"message": "Ограничения"
+	},
+	"profile.restrict-user.select-all-button": {
+		"message": "Выбрать всё"
+	},
 	"project.about.links.donate.bmac": {
 		"message": "Buy Me a Coffee"
 	},
@@ -3301,6 +4300,9 @@
 	},
 	"project.disclosure.telemetry.title": {
 		"message": "Содержит {consent, select, opt_in {телеметрию с явного согласия} opt_out {телеметрию с возможностью отказа} always_active {всегда включённую телеметрию} other {телеметрию}}"
+	},
+	"project.game-awards.days-left": {
+		"message": "{days, plural, one {Остался # день} few {Осталось # дня} many {Осталось # дней} other {Осталось # дня}}"
 	},
 	"project.settings.disclosures.ai.types-assets": {
 		"message": "Ресурсы"
@@ -3371,6 +4373,39 @@
 	"report.type.spam": {
 		"message": "Спам"
 	},
+	"search.filter_type.advanced.disclosure.advertisements": {
+		"message": "Реклама"
+	},
+	"search.filter_type.advanced.disclosure.ai_content": {
+		"message": "Контент, созданный ИИ"
+	},
+	"search.filter_type.advanced.disclosure.ai_content.usage": {
+		"message": "ИИ: {usage}"
+	},
+	"search.filter_type.advanced.disclosure.archived": {
+		"message": "В архиве"
+	},
+	"search.filter_type.advanced.disclosure.derivative_work": {
+		"message": "Производный контент"
+	},
+	"search.filter_type.advanced.disclosure.epilepsy_triggers": {
+		"message": "Риск для светочувствительных"
+	},
+	"search.filter_type.advanced.disclosure.paid_features": {
+		"message": "Платные функции"
+	},
+	"search.filter_type.advanced.disclosure.system_interactions": {
+		"message": "Взаимодействие с внешними системами"
+	},
+	"search.filter_type.advanced.disclosure.telemetry": {
+		"message": "Телеметрия"
+	},
+	"search.filter_type.compatible_dependency_project_ids": {
+		"message": "Зависит от"
+	},
+	"search.filter_type.included_content": {
+		"message": "Включённый контент"
+	},
 	"search.filter.dependency_type.any": {
 		"message": "Любой тип зависимости"
 	},
@@ -3428,39 +4463,6 @@
 	"search.filter.option.sub_options.expand.tooltip": {
 		"message": "Показать дополнительные варианты"
 	},
-	"search.filter_type.advanced.disclosure.advertisements": {
-		"message": "Реклама"
-	},
-	"search.filter_type.advanced.disclosure.ai_content": {
-		"message": "Контент, созданный ИИ"
-	},
-	"search.filter_type.advanced.disclosure.ai_content.usage": {
-		"message": "ИИ: {usage}"
-	},
-	"search.filter_type.advanced.disclosure.archived": {
-		"message": "В архиве"
-	},
-	"search.filter_type.advanced.disclosure.derivative_work": {
-		"message": "Производный контент"
-	},
-	"search.filter_type.advanced.disclosure.epilepsy_triggers": {
-		"message": "Риск для светочувствительных"
-	},
-	"search.filter_type.advanced.disclosure.paid_features": {
-		"message": "Платные функции"
-	},
-	"search.filter_type.advanced.disclosure.system_interactions": {
-		"message": "Взаимодействие с внешними системами"
-	},
-	"search.filter_type.advanced.disclosure.telemetry": {
-		"message": "Телеметрия"
-	},
-	"search.filter_type.compatible_dependency_project_ids": {
-		"message": "Зависит от"
-	},
-	"search.filter_type.included_content": {
-		"message": "Включённый контент"
-	},
 	"search.photosensitivity-warning-modal.body.1": {
 		"message": "Мы не можем гарантировать, что весь контент на Modrinth помечен правильно."
 	},
@@ -3475,6 +4477,108 @@
 	},
 	"search.photosensitivity-warning-modal.title": {
 		"message": "Безопасность результатов не гарантируется"
+	},
+	"server.settings.sharing.invites-error": {
+		"message": "Не удалось загрузить активные приглашения"
+	},
+	"server.settings.sharing.not-shared": {
+		"message": "Этот мир ещё не опубликован. Нажмите «Играть на сервере» или «Пригласить игроков» на странице «Играть», чтобы опубликовать его контент."
+	},
+	"server.settings.sharing.unpublish-confirmation": {
+		"message": "Общая сборка будет удалена, а ссылки-приглашения перестанут работать. Игроки больше не будут получать обновления общего контента. Сервер и его контент останутся доступны."
+	},
+	"server.settings.sharing.unpublish-description": {
+		"message": "Удалить общую сборку сервера из Modrinth и прекратить отправку обновлений игрокам. Это не затронет сервер и его контент."
+	},
+	"servers.access-page.activity-log-filter.action.addon-player-enabled": {
+		"message": "Изменение включения контента для игроков"
+	},
+	"servers.access-page.activity-log-filter.action.addon-server-enabled": {
+		"message": "Изменение включения контента на сервере"
+	},
+	"servers.access-page.activity-log-filter.action.addon-side-toggle-locked": {
+		"message": "Изменение блокировки переключателей сторон"
+	},
+	"servers.admonitions.curseforge-files.body": {
+		"message": "Не удалось определить, где следует установить {count, plural, one {# файл} few {# файла} many {# файлов} other {# файла}} из сборки, поэтому они включены и на сервере, и для игроков. Проверьте их: неподходящие файлы могут помешать запуску сервера."
+	},
+	"servers.admonitions.curseforge-files.title": {
+		"message": "Проверьте, где должны быть установлены эти файлы"
+	},
+	"servers.audit-log.event.addon-player-disabled": {
+		"message": "Контент <files></files> отключён для игроков"
+	},
+	"servers.audit-log.event.addon-player-enabled": {
+		"message": "Контент <files></files> включён для игроков"
+	},
+	"servers.audit-log.event.addon-server-disabled": {
+		"message": "Контент <files></files> отключён на сервере"
+	},
+	"servers.audit-log.event.addon-server-enabled": {
+		"message": "Контент <files></files> включён на сервере"
+	},
+	"servers.audit-log.event.addon-side-locked": {
+		"message": "Переключатели сторон для <files></files> заблокированы"
+	},
+	"servers.audit-log.event.addon-side-unlocked": {
+		"message": "Переключатели сторон для <files></files> разблокированы"
+	},
+	"servers.backups.admonition.migration-backing-up.description": {
+		"message": "Создаётся резервная копия сервера для сохранности ваших данных."
+	},
+	"servers.backups.admonition.migration-backing-up.title": {
+		"message": "Резервное копирование сервера"
+	},
+	"servers.backups.admonition.migration-backup-failed.description": {
+		"message": "Не удалось создать копию {backupName}. Ваш контент не изменён. Попробуйте снова на вкладке «Играть»."
+	},
+	"servers.backups.admonition.migration-cancelled.description": {
+		"message": "Контент сервера не изменён."
+	},
+	"servers.backups.admonition.migration-completed.description": {
+		"message": "Ваш сервер готов к совместной игре с друзьями."
+	},
+	"servers.backups.admonition.migration-failed.description": {
+		"message": "Не удалось обновить контент. Восстановите {backupName} из резервных копий или обратитесь в поддержку."
+	},
+	"servers.backups.admonition.migration-queued.description": {
+		"message": "Скоро будет создана резервная копия сервера и обновлён его контент."
+	},
+	"servers.backups.admonition.migration-updating.description": {
+		"message": "Переустанавливается контент и настраиваются стороны его включения: сервер, игроки или обе стороны. Это может занять несколько минут."
+	},
+	"servers.backups.slots.auto.next-in": {
+		"message": "Следующая через {time}"
+	},
+	"servers.backups.slots.auto.replaces-oldest": {
+		"message": "Заменит самую старую через {time}"
+	},
+	"servers.backups.slots.auto.replaces-oldest-soon": {
+		"message": "Скоро заменит самую старую копию"
+	},
+	"servers.backups.slots.manual.kept-until-deleted": {
+		"message": "Хранится до удаления вручную"
+	},
+	"servers.busy.migrating": {
+		"message": "Обновление контента сервера"
+	},
+	"servers.curseforge-files-review.body": {
+		"message": "В этой сборке {count, plural, one {# файл} few {# файла} many {# файлов} other {# файла}}, для которых не удалось найти публикацию на Modrinth или определить сторону установки: сервер, игроки или обе стороны. {count, plural, one {Проверьте его} other {Проверьте их}} и заполните столбец <bold>Включено для</bold>."
+	},
+	"servers.curseforge-files-review.header": {
+		"message": "Проверьте файлы сборки"
+	},
+	"servers.files.config-push.admonition-body": {
+		"message": "Вы изменили {path}. Опубликуйте обновление, чтобы игроки получили изменения при следующей игре."
+	},
+	"servers.files.config-push.admonition-header": {
+		"message": "Поделиться настройками с игроками"
+	},
+	"servers.files.config-push.other-changes-body": {
+		"message": "Другие неопубликованные изменения контента тоже будут включены."
+	},
+	"servers.files.config-push.restart-body": {
+		"message": "Публикация обновления перезапустит сервер и отключит игроков, находящихся в сети."
 	},
 	"servers.installing-banner.description.applying": {
 		"message": "Применяем изменения установки..."
@@ -3529,6 +4633,180 @@
 	},
 	"servers.manage.error.unknown": {
 		"message": "Неизвестная ошибка"
+	},
+	"servers.play-migration.acknowledge": {
+		"message": "Я понимаю, что сервер будет переустановлен и перезапущен."
+	},
+	"servers.play-migration.backup.description": {
+		"message": "Будет создана резервная копия «{name}», которую можно восстановить, если что-то пойдёт не так."
+	},
+	"servers.play-migration.backup.name": {
+		"message": "Перед переустановкой контента сервера"
+	},
+	"servers.play-migration.backup.title": {
+		"message": "Создание резервной копии сервера"
+	},
+	"servers.play-migration.confirm": {
+		"message": "Создать копию и переустановить"
+	},
+	"servers.play-migration.content-locked": {
+		"message": "Опубликуйте сервер на вкладке «Играть», чтобы выбрать, где включён контент."
+	},
+	"servers.play-migration.curseforge.warning": {
+		"message": "Похоже, сервер создан из сборки CurseForge. Чтобы не повредить мир, загрузите <exact>точно ту же</exact> сборку ещё раз."
+	},
+	"servers.play-migration.description": {
+		"message": "Нужно немного изменить контент сервера, чтобы вы могли поделиться им с друзьями!"
+	},
+	"servers.play-migration.mrpack.file-description": {
+		"message": "Сборка может содержать клиентский контент, например моды и наборы ресурсов, который будет доступен вашим игрокам."
+	},
+	"servers.play-migration.mrpack.warning": {
+		"message": "Похоже, сервер создан из внешнего .mrpack. Чтобы не повредить мир, загрузите <exact>точно ту же</exact> сборку."
+	},
+	"servers.play-migration.reinstall.custom-description": {
+		"message": "Контент сервера будет переустановлен. Для каждого проекта будут выбраны подходящие стороны включения: сервер, игроки или обе стороны."
+	},
+	"servers.play-migration.reinstall.modpack-description": {
+		"message": "Сборка {modpack} и дополнительный контент будут переустановлены. Для каждого проекта будут выбраны подходящие стороны включения: сервер, игроки или обе стороны."
+	},
+	"servers.play-migration.restart.description": {
+		"message": "Сервер будет перезапущен. Это может занять несколько минут."
+	},
+	"servers.play.busy": {
+		"message": "Дождитесь завершения текущей операции на сервере."
+	},
+	"servers.play.card.app.description": {
+		"message": "Проще всего играть через Modrinth App: приложение автоматически установит весь нужный контент вам и игрокам вашего сервера."
+	},
+	"servers.play.card.app.title": {
+		"message": "Играть через Modrinth App"
+	},
+	"servers.play.card.launcher.description": {
+		"message": "Установите нужный контент в выбранном лаунчере, а затем добавьте адрес сервера в игре для подключения."
+	},
+	"servers.play.invite-header": {
+		"message": "Пригласить игроков на {name}"
+	},
+	"servers.play.invites-unavailable": {
+		"message": "Приглашения недоступны, пока выполняется операция или достигнут лимит игроков."
+	},
+	"servers.play.not-ready": {
+		"message": "Общий контент ещё не готов. Попробуйте немного позже."
+	},
+	"servers.play.not-shared": {
+		"message": "Сначала владелец или редактор должен опубликовать этот мир."
+	},
+	"servers.play.permission": {
+		"message": "У вас нет разрешения на публикацию этого мира."
+	},
+	"servers.play.players-error": {
+		"message": "Не удалось загрузить приглашённых игроков"
+	},
+	"servers.play.players.joined": {
+		"message": "Присоединился"
+	},
+	"servers.play.players.last-played": {
+		"message": "Последняя игра"
+	},
+	"servers.play.players.search-users": {
+		"message": "Поиск среди пользователей ({count})…"
+	},
+	"servers.play.preview-error": {
+		"message": "Не удалось обновить список изменений. Повторите попытку перед публикацией."
+	},
+	"servers.play.push-and-play": {
+		"message": "Опубликовать обновление и играть"
+	},
+	"servers.play.push-restart-and-play": {
+		"message": "Опубликовать, перезапустить и играть"
+	},
+	"servers.play.remove-description": {
+		"message": "Удалить {username} из общей сборки? Это не заблокирует игрока на сервере Minecraft."
+	},
+	"servers.play.remove-player": {
+		"message": "Удалить игрока"
+	},
+	"servers.play.share-changes-play-body": {
+		"message": "При запуске сервера эти изменения будут опубликованы для всех приглашённых игроков. При следующей игре им будет предложено обновить сборку."
+	},
+	"servers.play.start-failed": {
+		"message": "Сервер остановился до завершения запуска. Проверьте консоль перед следующей попыткой."
+	},
+	"servers.play.start-timeout": {
+		"message": "Сервер запускается слишком долго. Проверьте консоль перед следующей попыткой."
+	},
+	"servers.play.unpublished-body": {
+		"message": "Опубликуйте обновление, чтобы поделиться изменениями контента сервера с игроками."
+	},
+	"servers.power.push-and-restart": {
+		"message": "Опубликовать и перезапустить"
+	},
+	"servers.power.push-and-start": {
+		"message": "Опубликовать и запустить"
+	},
+	"servers.power.share-changes-restart-body": {
+		"message": "При перезапуске сервера эти изменения будут опубликованы для всех приглашённых игроков. При следующей игре им будет предложено обновить сборку."
+	},
+	"servers.power.share-changes-start-body": {
+		"message": "При запуске сервера эти изменения будут опубликованы для всех приглашённых игроков. При следующей игре им будет предложено обновить сборку."
+	},
+	"servers.settings.support.hide-support-features.description": {
+		"message": "Показать панель сервера как обычному пользователю: скрыть служебные функции, включая удалённые копии и управление оплатой. Вкладка «Поддержка» останется видимой. Применяется ко всем серверам на этом устройстве."
+	},
+	"servers.settings.support.hide-support-features.title": {
+		"message": "Скрыть служебные функции"
+	},
+	"servers.settings.support.suspend-server": {
+		"message": "Приостановить сервер"
+	},
+	"servers.setup.onboarding.invite.description": {
+		"message": "Поделитесь ссылкой, чтобы друзья могли создать общую сборку со всем необходимым для игры, управляемую вашим сервером!"
+	},
+	"servers.setup.onboarding.invite.invite-later": {
+		"message": "Пригласить других игроков можно в любой момент на странице «Играть» вашего сервера."
+	},
+	"servers.setup.onboarding.invite.title": {
+		"message": "Пригласите друзей"
+	},
+	"servers.setup.onboarding.invite.unavailable": {
+		"message": "Приглашение недоступно"
+	},
+	"servers.setup.onboarding.step.invite-friends.description": {
+		"message": "Пригласите друзей на сервер по ссылке: они смогут присоединиться одним нажатием в Modrinth App."
+	},
+	"servers.sharing-update.blog": {
+		"message": "Подробнее об обновлении — в статье <link>о совместном доступе к серверам</link>."
+	},
+	"servers.sharing-update.description": {
+		"message": "Теперь сервером можно поделиться с друзьями прямо в приложении. После принятия приглашения для них будет создана сборка, управляемая сервером."
+	},
+	"servers.sharing-update.get-server": {
+		"message": "Арендовать сервер"
+	},
+	"servers.sharing-update.purchase-description": {
+		"message": "Арендуйте сервер и делитесь им с друзьями. После принятия приглашения в Modrinth App для них будет создана сборка, управляемая сервером."
+	},
+	"servers.sharing-update.title": {
+		"message": "Делитесь серверами с друзьями"
+	},
+	"servers.sharing-update.unmute": {
+		"message": "Включить звук"
+	},
+	"servers.suspend.modal.error-title": {
+		"message": "Не удалось приостановить сервер"
+	},
+	"servers.suspend.modal.header": {
+		"message": "Приостановить {name}"
+	},
+	"servers.suspend.modal.suspend-button": {
+		"message": "Приостановить сервер"
+	},
+	"servers.suspend.modal.warning-body": {
+		"message": "Сервер {name} будет остановлен, а его поддомен освобождён. Резервные копии будут удалены через 60 дней, если сервер не возобновит работу."
+	},
+	"servers.suspend.modal.warning-header": {
+		"message": "Сервер прекратит работу"
 	},
 	"settings.display.project-list-layouts.datapack": {
 		"message": "Страница датапаков"
@@ -3668,6 +4946,18 @@
 	"ui.pagination.previous-page": {
 		"message": "Предыдущая страница"
 	},
+	"unknown-file-sandbox-notice.description": {
+		"message": "Песочница изолирует Minecraft. Моды могут обращаться к системным файлам, папке игры и папкам, к которым разрешён доступ. Некоторые моды могут работать с ограничениями."
+	},
+	"unknown-file-sandbox-notice.learn-more": {
+		"message": "Подробнее"
+	},
+	"unknown-file-sandbox-notice.title": {
+		"message": "Ограничьте доступ модов песочницей"
+	},
+	"unknown-file-warning-modal.sandbox-and-install": {
+		"message": "Установить и включить песочницу"
+	},
 	"update-all-modal.changelog-for": {
 		"message": "Список изменений {project}"
 	},
@@ -3748,5 +5038,662 @@
 	},
 	"version.uploaded-by": {
 		"message": "Загрузил"
+	},
+	"app.browse.breadcrumb.hosting": {
+		"message": "Хостинг"
+	},
+	"app.download-manager.open-in-folder-label": {
+		"message": "Открыть в папке: {title}"
+	},
+	"app.download-manager.open-instance-label": {
+		"message": "Открыть сборку: {title}"
+	},
+	"app.features-settings.show-quickplay-tab.title": {
+		"message": "Показывать вкладку быстрого запуска в сборках"
+	},
+	"app.instance.tab.quickplay": {
+		"message": "Быстрый запуск"
+	},
+	"app.instance.worlds.no-servers-description": {
+		"message": "Добавьте сервер по адресу или найдите серверы, чтобы начать."
+	},
+	"app.instance.worlds.no-servers-heading": {
+		"message": "Серверы не добавлены"
+	},
+	"app.instance.worlds.search-servers-label": {
+		"message": "Поиск серверов"
+	},
+	"app.instance.worlds.search-servers-placeholder": {
+		"message": "Поиск среди {count, number} серверов..."
+	},
+	"app.instance.worlds.search-worlds-label": {
+		"message": "Поиск миров"
+	},
+	"app.instance.worlds.tab.worlds": {
+		"message": "Миры"
+	},
+	"app.instance.worlds.tabs-label": {
+		"message": "Разделы быстрого запуска"
+	},
+	"app.library.drag.already-in-group": {
+		"message": "Уже в этой группе"
+	},
+	"app.library.drag.duplicate-into-group": {
+		"message": "{count, plural, one {Дублировать в группу} few {Дублировать # сборки в группу} many {Дублировать # сборок в группу} other {Дублировать # сборок в группу}}"
+	},
+	"app.library.drag.duplicate-to-group": {
+		"message": "Дублировать в группу"
+	},
+	"app.library.empty.available.description": {
+		"message": "Здесь появятся совместные сборки, не установленные на этом устройстве."
+	},
+	"app.library.empty.available.heading": {
+		"message": "Нет доступных совместных сборок"
+	},
+	"app.library.empty.description": {
+		"message": "Создайте сборку, чтобы начать играть."
+	},
+	"app.library.empty.heading": {
+		"message": "Сборок пока нет"
+	},
+	"app.library.group.instance.add-with-name": {
+		"message": "Добавить {name}"
+	},
+	"app.library.group.instances-modal.title-ungrouped": {
+		"message": "Добавить сборки в «Без группы»"
+	},
+	"app.library.instance.pending-install": {
+		"message": "Ожидает установки"
+	},
+	"app.library.search.instances-placeholder": {
+		"message": "Поиск среди {count, plural, one {# сборки} few {# сборок} many {# сборок} other {# сборок}}..."
+	},
+	"app.library.search.label": {
+		"message": "Поиск сборок"
+	},
+	"app.library.tabs.cloud": {
+		"message": "Облако"
+	},
+	"app.library.tabs.label": {
+		"message": "Разделы библиотеки"
+	},
+	"app.modal.install-to-play.install-and-review-next": {
+		"message": "Установить и перейти к следующему"
+	},
+	"app.modal.install-to-play.queue-header": {
+		"message": "Установка для запуска ({current} из {total})"
+	},
+	"app.modal.install-to-play.skip-button": {
+		"message": "Пропустить"
+	},
+	"app.screenshots.search.label": {
+		"message": "Поиск скриншотов"
+	},
+	"app.screenshots.search.placeholder": {
+		"message": "Поиск среди {count, plural, one {# скриншота} few {# скриншотов} many {# скриншотов} other {# скриншотов}}..."
+	},
+	"app.screenshots.sort.date": {
+		"message": "Дата съёмки"
+	},
+	"app.skins.drop-to-add": {
+		"message": "Перетащите файл скина, чтобы добавить его"
+	},
+	"app.skins.search-placeholder": {
+		"message": "Поиск скинов"
+	},
+	"browse.change-display-mode": {
+		"message": "Изменить вид отображения"
+	},
+	"browse.filters.advanced": {
+		"message": "Расширенные"
+	},
+	"browse.filters.exclude": {
+		"message": "Исключить {option}"
+	},
+	"browse.filters.hide-options": {
+		"message": "Скрыть параметры «{option}»"
+	},
+	"browse.filters.locked-by": {
+		"message": "Зафиксировано под {name}"
+	},
+	"browse.filters.may-not-run": {
+		"message": "Результаты могут не запуститься в {name}"
+	},
+	"browse.filters.more": {
+		"message": "Ещё"
+	},
+	"browse.filters.remove": {
+		"message": "Убрать {option}"
+	},
+	"browse.filters.show-options": {
+		"message": "Показать параметры «{option}»"
+	},
+	"browse.filters.unlock": {
+		"message": "Разблокировать"
+	},
+	"browse.install.back-to-server": {
+		"message": "Вернуться к серверу"
+	},
+	"browse.install.back-to-setup": {
+		"message": "Вернуться к настройке"
+	},
+	"browse.install.cancel-reset": {
+		"message": "Отменить сброс"
+	},
+	"browse.install.choose-version": {
+		"message": "Выбрать версию"
+	},
+	"browse.install.error.no-server-world": {
+		"message": "Нет доступного мира сервера для установки."
+	},
+	"browse.install.error.setup-modal-unavailable": {
+		"message": "Настройка сервера недоступна."
+	},
+	"browse.install.heading.reset-modpack": {
+		"message": "Выбор контента для установки после сброса"
+	},
+	"browse.project-types": {
+		"message": "Типы проектов"
+	},
+	"browse.results-per-page": {
+		"message": "Результатов на странице"
+	},
+	"browse.results-per-page.current": {
+		"message": "Результатов на странице: {count}"
+	},
+	"browse.sort.current": {
+		"message": "Сортировка: {mode}"
+	},
+	"browse.view-prefix": {
+		"message": "Вид:"
+	},
+	"button.add": {
+		"message": "Добавить"
+	},
+	"button.add-filter": {
+		"message": "Добавить фильтр"
+	},
+	"button.clear-all": {
+		"message": "Очистить всё"
+	},
+	"button.new-instance": {
+		"message": "Новая сборка"
+	},
+	"button.show-less": {
+		"message": "Свернуть"
+	},
+	"button.show-more-count": {
+		"message": "Ещё {count}"
+	},
+	"button.switch-account": {
+		"message": "Сменить аккаунт"
+	},
+	"button.upload-files": {
+		"message": "Загрузить файлы"
+	},
+	"content.card.installing-progress": {
+		"message": "Установка... ({progress, number}%)"
+	},
+	"content.confirm-disable.header-by-type": {
+		"message": "Отключить {itemType, select, mod {{count, plural, one {мод} few {моды} many {моды} other {моды}}} plugin {{count, plural, one {плагин} few {плагины} many {плагины} other {плагины}}} resourcepack {{count, plural, one {набор ресурсов} few {наборы ресурсов} many {наборы ресурсов} other {наборы ресурсов}}} datapack {{count, plural, one {датапак} few {датапаки} many {датапаки} other {датапаки}}} shader {{count, plural, one {шейдер} few {шейдеры} many {шейдеры} other {шейдеры}}} other {{count, plural, one {проект} few {проекты} many {проекты} other {проекты}}}}"
+	},
+	"content.groups.delete-description": {
+		"message": "Контент из группы «{name}» останется без группы. Из вашей сборки ничего не будет удалено."
+	},
+	"content.groups.rename": {
+		"message": "Переименовать группу"
+	},
+	"content.metadata-filter.category": {
+		"message": "Категория"
+	},
+	"content.metadata-filter.quick.updates": {
+		"message": "Обновления"
+	},
+	"content.page-layout.add-content": {
+		"message": "Добавить контент"
+	},
+	"content.page-layout.empty.browse-content": {
+		"message": "Найти контент"
+	},
+	"content.page-layout.empty.browse-type": {
+		"message": "Найти {contentType, select, mod {моды} plugin {плагины} resourcepack {наборы ресурсов} datapack {датапаки} shader {шейдеры} other {контент}}"
+	},
+	"content.page-layout.empty.no-type-installed": {
+		"message": "{contentType, select, mod {Моды не установлены} plugin {Плагины не установлены} resourcepack {Наборы ресурсов не установлены} datapack {Датапаки не установлены} shader {Шейдеры не установлены} other {Контент не установлен}}"
+	},
+	"content.page-layout.empty.projects-hint": {
+		"message": "Загрузите или найдите контент, чтобы начать."
+	},
+	"content.page-layout.empty.type-hint": {
+		"message": "Загрузите или найдите {contentType, select, mod {моды} plugin {плагины} resourcepack {наборы ресурсов} datapack {датапаки} shader {шейдеры} other {контент}}, чтобы начать."
+	},
+	"content.page-layout.group-by.custom": {
+		"message": "Свои группы"
+	},
+	"content.page-layout.group-by.environment": {
+		"message": "Среда"
+	},
+	"content.page-layout.groups.empty": {
+		"message": "Перетащите контент сюда, чтобы добавить его в эту группу"
+	},
+	"content.page-layout.more-add-options": {
+		"message": "Другие способы добавить контент"
+	},
+	"content.page-layout.sort.direction.alphabetical-ascending": {
+		"message": "А–Я"
+	},
+	"content.page-layout.sort.direction.alphabetical-descending": {
+		"message": "Я–А"
+	},
+	"content.page-layout.sort.direction.date-ascending": {
+		"message": "Сначала старые"
+	},
+	"content.page-layout.sort.direction.date-descending": {
+		"message": "Сначала новые"
+	},
+	"content.page-layout.sort.direction.label": {
+		"message": "Направление сортировки"
+	},
+	"content.page-layout.sort.field.added": {
+		"message": "Дата добавления"
+	},
+	"content.page-layout.sort.field.author": {
+		"message": "Автор"
+	},
+	"content.page-layout.sort.field.updated": {
+		"message": "Последнее обновление"
+	},
+	"content.page-layout.type-tabs.label": {
+		"message": "Типы контента"
+	},
+	"creation-flow.modal.custom-setup.content-loader.locked": {
+		"message": "Этот {projectType} доступен только для {loader}"
+	},
+	"duration.days": {
+		"message": "{count, plural, one {# день} few {# дня} many {# дней} other {# дней}}"
+	},
+	"duration.hours": {
+		"message": "{count, plural, one {# час} few {# часа} many {# часов} other {# часов}}"
+	},
+	"duration.minutes": {
+		"message": "{count, plural, one {# минута} few {# минуты} many {# минут} other {# минут}}"
+	},
+	"duration.seconds": {
+		"message": "{count, plural, one {# секунда} few {# секунды} many {# секунд} other {# секунд}}"
+	},
+	"files.navbar.more-create-options": {
+		"message": "Другие способы добавить файлы"
+	},
+	"friends.add-friend.description": {
+		"message": "Смотрите, когда ваши друзья в сети и во что они играют."
+	},
+	"friends.add-friend.heading": {
+		"message": "Оставайтесь на связи с друзьями"
+	},
+	"friends.add-friend.helper": {
+		"message": "Ищите по имени пользователя Modrinth — оно может отличаться от имени в Minecraft."
+	},
+	"friends.add-friend.inline.no-results": {
+		"message": "Пользователи не найдены"
+	},
+	"friends.add-friend.inline.placeholder": {
+		"message": "Имя пользователя Modrinth"
+	},
+	"friends.add-friend.inline.remove-user": {
+		"message": "Убрать {username}"
+	},
+	"friends.add-friend.inline.send": {
+		"message": "Отправить {count, plural, one {запрос} few {запроса} many {запросов} other {запросов}} в друзья"
+	},
+	"friends.add-friend.inline.send-short": {
+		"message": "Отправить"
+	},
+	"friends.friend.ignore-request": {
+		"message": "Отклонить"
+	},
+	"friends.friend.request-received": {
+		"message": "Хочет добавить вас в друзья"
+	},
+	"friends.friend.status.last-online": {
+		"message": "Был в сети {time}"
+	},
+	"friends.friend.status.offline": {
+		"message": "Не в сети"
+	},
+	"friends.friend.status.online": {
+		"message": "В сети"
+	},
+	"friends.friend.status.playing": {
+		"message": "Играет в {instance}"
+	},
+	"friends.heading.requests": {
+		"message": "Запросы"
+	},
+	"friends.profile-card.friends-since": {
+		"message": "В друзьях с {date}"
+	},
+	"friends.profile-card.joined": {
+		"message": "На Modrinth с {date}"
+	},
+	"friends.profile-card.label": {
+		"message": "Профиль {username}"
+	},
+	"group-menu.label": {
+		"message": "Группировать по"
+	},
+	"grouping.collapse": {
+		"message": "Свернуть группу"
+	},
+	"grouping.default-name": {
+		"message": "Группа {number}"
+	},
+	"grouping.delete": {
+		"message": "Удалить группу"
+	},
+	"grouping.expand": {
+		"message": "Развернуть группу"
+	},
+	"grouping.group": {
+		"message": "Группа"
+	},
+	"grouping.move-down": {
+		"message": "Переместить группу ниже"
+	},
+	"grouping.move-up": {
+		"message": "Переместить группу выше"
+	},
+	"grouping.new-group": {
+		"message": "Новая группа"
+	},
+	"grouping.none": {
+		"message": "Без группировки"
+	},
+	"grouping.ungroup": {
+		"message": "Убрать из группы"
+	},
+	"grouping.ungrouped": {
+		"message": "Без группы"
+	},
+	"input.search-game-version.placeholder": {
+		"message": "Поиск версии игры..."
+	},
+	"instance-icon-picker.customize": {
+		"message": "Настроить"
+	},
+	"instance-icon-picker.randomize": {
+		"message": "Случайная"
+	},
+	"instance-icon-picker.upload": {
+		"message": "Загрузить"
+	},
+	"instance.header-badge.locked": {
+		"message": "Заблокирована"
+	},
+	"instance.header-badge.locked-label": {
+		"message": "Информация о заблокированной сборке"
+	},
+	"instance.header-badge.shared": {
+		"message": "Совместная"
+	},
+	"instance.header-badge.shared-label": {
+		"message": "Информация о совместной сборке"
+	},
+	"instance.metadata.playtime-tooltip": {
+		"message": "Общее время в игре"
+	},
+	"instance.settings.tabs.behavior.quickplay": {
+		"message": "Показывать вкладку быстрого запуска"
+	},
+	"instance.settings.tabs.synced-options.list.command-history": {
+		"message": "историю команд"
+	},
+	"instance.settings.tabs.synced-options.list.creative-hotbars": {
+		"message": "сохранённые панели инструментов"
+	},
+	"instance.settings.tabs.synced-options.list.data-packs": {
+		"message": "датапаки"
+	},
+	"instance.settings.tabs.synced-options.list.game-settings": {
+		"message": "настройки игры"
+	},
+	"instance.settings.tabs.synced-options.list.multiplayer-servers": {
+		"message": "сетевые серверы"
+	},
+	"instance.settings.tabs.synced-options.list.resource-packs": {
+		"message": "наборы ресурсов"
+	},
+	"instance.settings.tabs.synced-options.resync.button": {
+		"message": "Синхронизировать заново"
+	},
+	"instance.settings.tabs.synced-options.resync.title": {
+		"message": "Синхронизировать эту сборку заново?"
+	},
+	"instance.settings.tabs.synced-options.resync.warning-body": {
+		"message": "Сборка снова начнёт использовать ваши синхронизированные {list}, а все изменения, сделанные в ней после отключения синхронизации, будут перезаписаны."
+	},
+	"instance.settings.tabs.synced-options.resync.warning-header": {
+		"message": "Синхронизированные данные этой сборки будут заменены"
+	},
+	"instance.settings.tabs.synced-options.sync-command-history": {
+		"message": "Синхронизировать историю команд"
+	},
+	"instance.settings.tabs.synced-options.sync-command-history.description": {
+		"message": "Использовать синхронизированную историю команд в этой сборке."
+	},
+	"instance.settings.tabs.synced-options.sync-creative-hotbars": {
+		"message": "Синхронизировать сохранённые панели инструментов"
+	},
+	"instance.settings.tabs.synced-options.sync-creative-hotbars.description": {
+		"message": "Использовать синхронизированные панели инструментов творческого режима в этой сборке."
+	},
+	"instance.settings.tabs.synced-options.sync-data-packs": {
+		"message": "Синхронизировать датапаки"
+	},
+	"instance.settings.tabs.synced-options.sync-data-packs.description": {
+		"message": "Использовать синхронизированные датапаки в этой сборке."
+	},
+	"instance.settings.tabs.synced-options.sync-game-settings": {
+		"message": "Синхронизировать настройки игры"
+	},
+	"instance.settings.tabs.synced-options.sync-game-settings.description": {
+		"message": "Использовать синхронизированный файл options.txt в этой сборке."
+	},
+	"instance.settings.tabs.synced-options.sync-multiplayer-servers": {
+		"message": "Синхронизировать сетевые серверы"
+	},
+	"instance.settings.tabs.synced-options.sync-multiplayer-servers.description": {
+		"message": "Использовать синхронизированный список серверов в этой сборке."
+	},
+	"instance.settings.tabs.synced-options.sync-resource-packs": {
+		"message": "Синхронизировать наборы ресурсов"
+	},
+	"instance.settings.tabs.synced-options.sync-resource-packs.description": {
+		"message": "Использовать синхронизированные наборы ресурсов в этой сборке."
+	},
+	"instance.settings.tabs.synced-options.syncing-off-in-app": {
+		"message": "Синхронизация отключена в настройках приложения."
+	},
+	"instance.settings.tabs.troubleshooting.content-list.copy": {
+		"message": "Скопировать список контента"
+	},
+	"instance.settings.tabs.troubleshooting.content-list.description": {
+		"message": "Скопируйте ссылку со списком всего установленного в этой сборке — удобно при обращении за помощью."
+	},
+	"instance.settings.tabs.troubleshooting.content-list.file-names": {
+		"message": "Имена файлов"
+	},
+	"instance.settings.tabs.troubleshooting.content-list.link-copied.title": {
+		"message": "Ссылка на список контента скопирована"
+	},
+	"instance.settings.tabs.troubleshooting.content-list.markdown-links": {
+		"message": "Ссылки Markdown"
+	},
+	"instance.settings.tabs.troubleshooting.content-list.more-options": {
+		"message": "Другие форматы списка"
+	},
+	"instance.settings.tabs.troubleshooting.content-list.project-links": {
+		"message": "Ссылки на проекты"
+	},
+	"instance.settings.tabs.troubleshooting.content-list.project-names": {
+		"message": "Названия проектов"
+	},
+	"instance.settings.tabs.troubleshooting.content-list.text-copied.text": {
+		"message": "Не удалось создать ссылку, поэтому список скопирован как текст."
+	},
+	"instance.settings.tabs.troubleshooting.content-list.text-copied.title": {
+		"message": "Список контента скопирован"
+	},
+	"instance.settings.tabs.troubleshooting.content-list.title": {
+		"message": "Список контента"
+	},
+	"instance.settings.tabs.troubleshooting.debug-info.description": {
+		"message": "Экспортируйте журналы и диагностические данные этой сборки в ZIP-архив для отправки."
+	},
+	"instance.worlds.desync-server.keep-elsewhere": {
+		"message": "Оставить в других сборках"
+	},
+	"instance.worlds.desync-server.remove-elsewhere": {
+		"message": "Удалить из других сборок"
+	},
+	"instances.content-install.unsupported-loader-tooltip": {
+		"message": "Этот проект не поддерживает данный загрузчик."
+	},
+	"instances.updater-modal.install-version": {
+		"message": "Установить {version}"
+	},
+	"label.failed-to-load-changelog": {
+		"message": "Не удалось загрузить список изменений"
+	},
+	"label.failed-to-load-versions": {
+		"message": "Не удалось загрузить версии"
+	},
+	"label.item-count": {
+		"message": "{count, plural, one {# элемент} few {# элемента} many {# элементов} other {# элементов}}"
+	},
+	"label.name": {
+		"message": "Название"
+	},
+	"label.no-results-found": {
+		"message": "Ничего не найдено"
+	},
+	"label.no-versions-available": {
+		"message": "Нет доступных версий"
+	},
+	"label.no-versions-found": {
+		"message": "Версии не найдены"
+	},
+	"label.refreshing": {
+		"message": "Обновление..."
+	},
+	"label.searching": {
+		"message": "Поиск..."
+	},
+	"label.version-number": {
+		"message": "Номер версии"
+	},
+	"project.about.compatibility.environments-title": {
+		"message": "Среды"
+	},
+	"project.about.compatibility.game-versions": {
+		"message": "Версии игры"
+	},
+	"project.about.compatibility.loaders": {
+		"message": "Загрузчики"
+	},
+	"project.about.compatibility.no-mod-loader": {
+		"message": "Без загрузчика модов"
+	},
+	"project.creators.card.organization": {
+		"message": "Организация"
+	},
+	"project.creators.card.organization-label": {
+		"message": "Организация {name}"
+	},
+	"project.creators.card.view-organization": {
+		"message": "Открыть организацию"
+	},
+	"project.versions.search-placeholder": {
+		"message": "Поиск среди {count, number} версий..."
+	},
+	"project.versions.sort.downloads": {
+		"message": "Загрузки"
+	},
+	"project.versions.sort.published": {
+		"message": "Дата публикации"
+	},
+	"search.filter.dependency_type.count": {
+		"message": "{count, plural, one {# тип} few {# типа} many {# типов} other {# типов}}"
+	},
+	"search.filter.excluded_category": {
+		"message": "{name} (исключено)"
+	},
+	"search.filter.locked.server": {
+		"message": "Задаётся сервером"
+	},
+	"search.filter.locked.server-game-version.title": {
+		"message": "Версия игры задаётся сервером"
+	},
+	"search.filter.locked.server-loader.title": {
+		"message": "Загрузчик задаётся сервером"
+	},
+	"search.filter.locked.server.sync": {
+		"message": "Синхронизировать с сервером"
+	},
+	"search.filter_type.disclosures": {
+		"message": "Раскрытие сведений"
+	},
+	"search.filter_type.file_types": {
+		"message": "Дополнительные файлы"
+	},
+	"search.filter_type.license.osi_approved": {
+		"message": "Лицензия, одобренная OSI"
+	},
+	"search.filter_type.project_details": {
+		"message": "Сведения о проекте"
+	},
+	"servers.header.address-copied.text": {
+		"message": "Адрес вашего сервера скопирован в буфер обмена."
+	},
+	"servers.header.linked-to": {
+		"message": "Привязан к {project}"
+	},
+	"servers.manage.connection.error": {
+		"message": "Что-то пошло не так..."
+	},
+	"servers.manage.connection.reconnecting": {
+		"message": "Подождите, переподключаемся к вашему серверу."
+	},
+	"servers.manage.header.configuring": {
+		"message": "Настройка сервера..."
+	},
+	"servers.manage.header.more-options": {
+		"message": "Другие параметры сервера"
+	},
+	"servers.manage.header.server-settings": {
+		"message": "Настройки сервера"
+	},
+	"servers.manage.shared-servers-title": {
+		"message": "Совместные серверы"
+	},
+	"servers.manage.your-servers-title": {
+		"message": "Ваши серверы"
+	},
+	"settings.social.activity-status.description": {
+		"message": "Управляйте тем, кто видит, когда вы в сети и во что играете."
+	},
+	"settings.social.activity-status.title": {
+		"message": "Статус активности"
+	},
+	"sort-menu.current-mode": {
+		"message": "Сортировка: {field}, {direction}"
+	},
+	"sort-menu.direction.numeric-ascending": {
+		"message": "По возрастанию"
+	},
+	"sort-menu.direction.numeric-descending": {
+		"message": "По убыванию"
+	},
+	"servers.listing.notice.files-preserved-after-cancellation-8-weeks": {
+		"message": "Ваши файлы будут храниться в течение 8 недель после отмены."
 	}
 }

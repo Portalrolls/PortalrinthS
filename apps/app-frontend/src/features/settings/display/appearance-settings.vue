@@ -51,9 +51,9 @@ import {
 	useInterfaceFont,
 } from '@/composables/use-font.ts'
 import { loopAnimation, setLoopAnimation } from '@/composables/use-loop-animation'
-import LiquidGlassSettings from '@/features/settings/display/LiquidGlassSettings.vue'
 import { type ColorTheme, isDarkTheme, useTheme } from '@/composables/use-theme.ts'
 import { injectAppSettingsModal } from '@/features/settings/app-settings-modal/context'
+import LiquidGlassSettings from '@/features/settings/display/LiquidGlassSettings.vue'
 import PortalrinthBackgroundSettings from '@/features/settings/display/PortalrinthBackgroundSettings.vue'
 import PortalrinthComponentLayouts from '@/features/settings/display/PortalrinthComponentLayouts.vue'
 import type { ThemeAccent } from '@/helpers/portalrinth-themes'
@@ -332,6 +332,7 @@ type AppearanceSettingsState = {
 	syncAcrossDevices: boolean
 	advancedRendering: boolean
 	nativeDecorations: boolean
+	zoom: number
 	accentPreset: string
 	accentTintBackground: boolean
 	accentColor: string
@@ -343,6 +344,7 @@ function getAppearanceSettingsState(): AppearanceSettingsState {
 		syncAcrossDevices: theme.syncAcrossDevices,
 		advancedRendering: theme.advancedRendering,
 		nativeDecorations: appSettings.nativeDecorations,
+		zoom: appSettings.appZoom,
 		accentPreset: savedAccent.value.preset,
 		accentTintBackground: savedAccent.value.tint,
 		accentColor: savedAccent.value.color,
@@ -370,6 +372,7 @@ const { saved, current, changes, saving, hasChanges, reset, save } = useSavable(
 			sync_theme_across_devices: value.syncAcrossDevices,
 			advanced_rendering: value.advancedRendering,
 			native_decorations: value.nativeDecorations,
+			app_zoom: value.zoom,
 			accent_preset: value.accentPreset,
 			accent_tint_background: value.accentTintBackground,
 			accent_custom_color: value.accentColor,
@@ -384,6 +387,8 @@ const { saved, current, changes, saving, hasChanges, reset, save } = useSavable(
 		theme.syncAcrossDevices = value.syncAcrossDevices
 		theme.advancedRendering = value.advancedRendering
 		appSettings.nativeDecorations = value.nativeDecorations
+
+		appSettings.appZoom = value.zoom
 		savedAccent.value = {
 			preset: value.accentPreset,
 			tint: value.accentTintBackground,
@@ -544,6 +549,13 @@ provideAppearanceSettings({
 		},
 		syncDisabled: computed(() => !auth.user.value),
 	},
+	zoom: {
+		value: computed(() => current.value.zoom),
+		set: (value) => {
+			current.value.zoom = value
+		},
+		enabled: computed(() => appSettings.getFeatureFlag('app_zoom')),
+	},
 	advancedRendering: {
 		value: computed(() => current.value.advancedRendering),
 		set: setAdvancedRendering,
@@ -563,7 +575,7 @@ provideAppearanceSettings({
 	<AppearanceSettingsLayout />
 
 	<!-- Portalrinth's own: the shared layout has no notion of an accent that can
-	     be chosen, so the picker is added here rather than to it. -->
+             be chosen, so the picker is added here rather than to it. -->
 	<div class="mt-6 flex flex-col gap-3">
 		<div>
 			<h2 class="m-0 text-lg font-semibold text-contrast">
@@ -574,11 +586,11 @@ provideAppearanceSettings({
 			</p>
 		</div>
 		<!--
-			The colours as themselves: a circle of the colour, named by nothing.
-			Someone who wants the interface to be a particular colour should be
-			able to see that colour rather than read its name, and a row of names
-			cannot show twelve of them at once without becoming a list.
-		-->
+                        The colours as themselves: a circle of the colour, named by nothing.
+                        Someone who wants the interface to be a particular colour should be
+                        able to see that colour rather than read its name, and a row of names
+                        cannot show twelve of them at once without becoming a list.
+                -->
 		<div class="flex flex-wrap items-center gap-2">
 			<button
 				v-for="preset in ACCENT_PRESETS"
@@ -597,12 +609,12 @@ provideAppearanceSettings({
 		</div>
 
 		<!--
-			And a way to put a colour nothing else offers. The empty circle is
-			what opens the wheel: the wheel is a picture of every colour at
-			once, and a row of letters asking for one is not the same thing.
-			Whatever is picked is kept underneath, so it is there next time
-			without being looked for again.
-		-->
+                        And a way to put a colour nothing else offers. The empty circle is
+                        what opens the wheel: the wheel is a picture of every colour at
+                        once, and a row of letters asking for one is not the same thing.
+                        Whatever is picked is kept underneath, so it is there next time
+                        without being looked for again.
+                -->
 		<div class="mt-3 flex flex-wrap items-center gap-2">
 			<ColorPicker
 				v-model="pickedColor"
@@ -676,10 +688,10 @@ provideAppearanceSettings({
 			/>
 		</div>
 		<!--
-			And whether the run of colours moves once it is on. It takes effect as
-			soon as it is switched, like the background's own settings do; the run
-			itself is still the picker's to choose.
-		-->
+                        And whether the run of colours moves once it is on. It takes effect as
+                        soon as it is switched, like the background's own settings do; the run
+                        itself is still the picker's to choose.
+                -->
 		<div class="mt-3 flex items-center justify-between gap-4">
 			<div class="min-w-0">
 				<h3 id="accent-gradient-shimmer-label" class="m-0 text-lg font-semibold text-contrast">
@@ -776,7 +788,7 @@ provideAppearanceSettings({
 	</div>
 
 	<!-- Portalrinth's own: the shared layout has no notion of a font that can
-	     be chosen, so the picker is added here rather than to it. -->
+             be chosen, so the picker is added here rather than to it. -->
 	<div class="mt-6 flex flex-col gap-3">
 		<div>
 			<h2 class="m-0 text-lg font-semibold text-contrast">

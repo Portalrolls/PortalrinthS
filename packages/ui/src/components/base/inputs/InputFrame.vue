@@ -7,12 +7,20 @@
 			appearanceClass,
 			disabled ? 'cursor-not-allowed opacity-50' : '',
 		]"
-		 :data-glass-host="liquidGlassActive ? '' : undefined"
+		:data-glass-host="liquidGlassActive ? '' : undefined"
 		:data-glass-kind="liquidGlassActive ? 'input' : undefined"
 		:data-disabled="disabled || undefined"
 		:data-invalid="invalid || undefined"
 	>
-		<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.12" :blur="1" :optics="{ dispersion: 0.18, frostMix: 0.76, saturation: 1.35 }" :swell="false" :pull="false" />
+		<GlassLayer
+			v-if="liquidGlassActive"
+			material="clear"
+			:tint="0.12"
+			:blur="1"
+			:optics="{ dispersion: 0.18, frostMix: 0.76, saturation: 1.35 }"
+			:swell="false"
+			:pull="false"
+		/>
 		<slot name="leading" />
 		<slot />
 		<slot name="trailing" />
@@ -21,9 +29,9 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+
 import { GlassLayer } from '../../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
-
 import type { InputAppearance, InputSize } from './types'
 
 defineOptions({ inheritAttrs: false })
@@ -56,10 +64,11 @@ const sizeClass = computed(
 )
 
 const appearanceClass = computed(() => {
-	if (props.invalid) return 'border-red bg-highlight-red'
-	if (props.appearance === 'transparent') return 'border-transparent bg-transparent'
-	if (props.appearance === 'button') return 'border-transparent bg-button-bg'
-	return 'border-surface-5 bg-surface-4'
+	if (props.invalid) return 'border-red bg-highlight-red shadow-none'
+	if (props.appearance === 'transparent') return 'border-transparent bg-transparent shadow-none'
+	if (props.appearance === 'button')
+		return 'border-transparent bg-button-bg shadow-[0_1px_1px_rgba(0,0,0,0.12)]'
+	return 'border-surface-5 bg-surface-4 shadow-[0_1px_1px_rgba(0,0,0,0.12)]'
 })
 </script>
 <style scoped>

@@ -22,6 +22,7 @@ pub(crate) async fn connect(
     crate::util::io::create_dir_all(&settings_dir).await?;
 
     let db_path = settings_dir.join("app.db");
+    tracing::debug!(path = %db_path.display(), "Opening app database");
 
     connect_app_db(&db_path).await
 }
@@ -108,6 +109,8 @@ fn tolerant_migrator() -> Migrator {
         ignore_missing: true,
         locking: MIGRATOR.locking,
         no_tx: MIGRATOR.no_tx,
+        create_schemas: MIGRATOR.create_schemas.clone(),
+        table_name: MIGRATOR.table_name.clone(),
     }
 }
 

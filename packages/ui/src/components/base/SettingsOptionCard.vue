@@ -10,7 +10,7 @@ defineProps<{
 
 <template>
 	<div
-		class="grid w-full grid-cols-[1fr_auto] items-center gap-6 p-4 rounded-2xl border border-solid border-surface-4 bg-surface-3"
+		class="card-surface grid w-full grid-cols-[1fr_auto] items-center gap-6 p-4"
 		data-glass-kind="card"
 	>
 		<div>

@@ -1,13 +1,13 @@
 - [Add an API module](#add-an-api-module)
-	- [Procedure](#procedure)
-		- [1. Define types in `types.ts`](#1-define-types-in-typests)
-		- [2. Create the module class](#2-create-the-module-class)
-			- [Request options](#request-options)
-			- [File uploads](#file-uploads)
-		- [3. Register the module](#3-register-the-module)
-		- [4. Export types](#4-export-types)
-	- [Naming conventions](#naming-conventions)
-	- [Key files](#key-files)
+  - [Procedure](#procedure)
+    - [1. Define types in `types.ts`](#1-define-types-in-typests)
+    - [2. Create the module class](#2-create-the-module-class)
+      - [Request options](#request-options)
+      - [File uploads](#file-uploads)
+    - [3. Register the module](#3-register-the-module)
+    - [4. Export types](#4-export-types)
+  - [Naming conventions](#naming-conventions)
+  - [Key files](#key-files)
 
 # Add an API Module
 
@@ -86,17 +86,17 @@ export class LabrinthThingsV3Module extends AbstractModule {
 
 #### Request Options
 
-| Field         | Values                                            | Purpose                                |
-| ------------- | ------------------------------------------------- | -------------------------------------- |
-| `api`         | `'labrinth'`, `'archon'`, or a full URL           | Select the base URL.                   |
-| `version`     | `2`, `3`, `'internal'`, `'modrinth/v0'`, and more | Set the URL version segment.           |
-| `method`      | `'GET'`, `'POST'`, `'PUT'`, `'PATCH'`, `'DELETE'` | Set the HTTP method.                   |
-| `body`        | object                                            | Set the JSON request body.             |
-| `params`      | `Record<string, string>`                          | Set the query parameters.              |
-| `skipAuth`    | `boolean`                                         | Bypass the authentication feature.     |
-| `useNodeAuth` | `boolean`                                         | Use node-level Kyros authentication.   |
+| Field         | Values                                            | Purpose                                  |
+| ------------- | ------------------------------------------------- | ---------------------------------------- |
+| `api`         | `'labrinth'`, `'archon'`, or a full URL           | Select the base URL.                     |
+| `version`     | `2`, `3`, `'internal'`, `'modrinth/v0'`, and more | Set the URL version segment.             |
+| `method`      | `'GET'`, `'POST'`, `'PUT'`, `'PATCH'`, `'DELETE'` | Set the HTTP method.                     |
+| `body`        | object                                            | Set the JSON request body.               |
+| `params`      | `Record<string, string>`                          | Set the query parameters.                |
+| `skipAuth`    | `boolean`                                         | Bypass the authentication feature.       |
+| `useNodeAuth` | `boolean`                                         | Use node-level Kyros authentication.     |
 | `timeout`     | `number`                                          | Set the request timeout in milliseconds. |
-| `retry`       | `boolean \| number`                               | Override the retry behavior.           |
+| `retry`       | `boolean \| number`                               | Override the retry behavior.             |
 
 #### File Uploads
 
@@ -151,12 +151,12 @@ export * from './<service>/types'
 
 ## Naming Conventions
 
-| Item           | Example                         | Pattern                     |
-| -------------- | ------------------------------- | --------------------------- |
-| Module class   | `LabrinthThingsV3Module`        | `{Api}{Domain}V{N}Module`   |
-| Module ID      | `labrinth_things_v3`            | `{api}_{domain}_v{n}`       |
-| Type namespace | `Labrinth.MyDomain.v3.Thing`    | `Api.Domain.version.Type`   |
-| File path      | `modules/labrinth/things/v3.ts` | `modules/api/domain/vN.ts`  |
+| Item           | Example                         | Pattern                    |
+| -------------- | ------------------------------- | -------------------------- |
+| Module class   | `LabrinthThingsV3Module`        | `{Api}{Domain}V{N}Module`  |
+| Module ID      | `labrinth_things_v3`            | `{api}_{domain}_v{n}`      |
+| Type namespace | `Labrinth.MyDomain.v3.Thing`    | `Api.Domain.version.Type`  |
+| File path      | `modules/labrinth/things/v3.ts` | `modules/api/domain/vN.ts` |
 
 ## Key Files
 

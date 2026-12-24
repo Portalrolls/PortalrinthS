@@ -162,11 +162,15 @@ pub(super) fn validate_pack(
         ProjectType::DataPack => ("data/", "assets/"),
         _ => bail!(ErrorKind::InvalidPack(InvalidPack::UnsupportedType)),
     };
+    let mut has_prefix = false;
+    let mut has_other_prefix = false;
+    for name in archive.file_names() {
+        let name = name?;
+        has_prefix |= name.starts_with(prefix);
+        has_other_prefix |= name.starts_with(other_prefix);
+    }
     if !value.get("pack").is_some_and(serde_json::Value::is_object)
-        || (!archive.file_names().any(|name| name.starts_with(prefix))
-            && archive
-                .file_names()
-                .any(|name| name.starts_with(other_prefix)))
+        || (!has_prefix && has_other_prefix)
     {
         bail!(ErrorKind::InvalidPack(InvalidPack::WrongType));
     }
@@ -580,7 +584,7 @@ pub async fn upload_synced_pack(
         SyncedPack {
             blob_sha512: Some(sha512),
             migration_error: None,
-            sha1,
+            sha1: sha1.clone(),
             game_versions,
             selected: (project_type == ProjectType::ResourcePack)
                 .then_some(false),
@@ -589,6 +593,7 @@ pub async fn upload_synced_pack(
                 file_name,
                 file_path: String::new(),
                 size,
+                hash: Some(sha1),
                 enabled: true,
                 locked: false,
                 project_type,

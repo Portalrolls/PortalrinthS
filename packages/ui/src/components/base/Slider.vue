@@ -15,7 +15,14 @@
 			:data-glass-host="liquidGlassActive ? '' : undefined"
 			:data-glass-kind="liquidGlassActive ? 'control' : undefined"
 		>
-			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.12" :blur="1.5" :optics="{ dispersion: 0.1, frostMix: 0.7, saturation: 1.3, mirror: 0, reflection: 0 }" :pull="false" />
+			<GlassLayer
+				v-if="liquidGlassActive"
+				material="clear"
+				:tint="0.12"
+				:blur="1.5"
+				:optics="{ dispersion: 0.1, frostMix: 0.7, saturation: 1.3, mirror: 0, reflection: 0 }"
+				:pull="false"
+			/>
 			<input
 				:value="currentValue"
 				type="range"
@@ -103,9 +110,9 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 
-import Input from './inputs/Input.vue'
 import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
+import Input from './inputs/Input.vue'
 import type { InputSize } from './inputs/types'
 
 const emit = defineEmits<{ 'update:modelValue': [number] }>()
@@ -227,7 +234,7 @@ function onInput(event: Event) {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .slider {
 	left: -0.625rem;
 	width: calc(100% + 1.25rem);

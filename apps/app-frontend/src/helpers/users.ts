@@ -1,20 +1,28 @@
 import type { Labrinth } from '@modrinth/api-client'
 import { invoke } from '@tauri-apps/api/core'
 
-// Converts user profile links from rendered Markdown/any dynamic content into app routes.
-export function parse_modrinth_user_link(href: string): string | null {
+// Converts profile and collection links from rendered Markdown/any dynamic content into app routes.
+export function parseModrinthProfileLink(href: string): string | null {
 	try {
 		const url = new URL(href)
 		if (url.hostname !== 'modrinth.com' && url.hostname !== 'www.modrinth.com') return null
 
 		const segments = url.pathname.split('/').filter(Boolean)
-		if (segments[0]?.toLowerCase() !== 'user' || !segments[1] || segments.length > 3) return null
+		const kind = segments[0]?.toLowerCase()
+		if ((kind !== 'user' && kind !== 'collection') || !segments[1] || segments.length > 3)
+			return null
 
-		const path = `/user/${encodeURIComponent(decodeURIComponent(segments[1]))}`
+		const path = `/${kind}/${encodeURIComponent(decodeURIComponent(segments[1]))}`
 		return segments[2] ? `${path}/${encodeURIComponent(decodeURIComponent(segments[2]))}` : path
 	} catch {
 		return null
 	}
+}
+
+// Our web-link alias: renders Markdown user links into app routes the same way
+// profiles and collections are handled upstream.
+export function parse_modrinth_user_link(href: string): string | null {
+	return parseModrinthProfileLink(href)
 }
 
 export async function search_user(query: string): Promise<Labrinth.Users.v3.SearchUser[]> {

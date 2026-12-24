@@ -1,17 +1,27 @@
 <script setup lang="ts">
 /** Noctrinth's own: what the launcher does with CurseForge, and whether at all. */
-import { CheckIcon, SpinnerIcon, TrashIcon, UndoIcon, XIcon } from '@modrinth/assets'
+import {
+	CheckIcon,
+	CurseForgeIcon,
+	SpinnerIcon,
+	TrashIcon,
+	UndoIcon,
+	XIcon,
+} from '@modrinth/assets'
 import {
 	Button,
 	Combobox,
 	type ComboboxOption,
 	defineMessages,
+	injectNotificationManager,
 	Input,
 	Toggle,
 	useVIntl,
 } from '@modrinth/ui'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
+import ModrinthPlatformIcon from '@/assets/icons/modrinth-platform.svg'
+import { curseforgeLinkHandler, setCurseforgeLinkHandler } from '@/helpers/curseforge'
 import {
 	checkCurseforgeKey,
 	clearCurseforgeCache,
@@ -23,8 +33,18 @@ import {
 } from '@/helpers/curseforge-settings'
 
 const { formatMessage } = useVIntl()
+const { handleError } = injectNotificationManager()
 
 const messages = defineMessages({
+	installLinksTitle: {
+		id: 'noctrinth.settings.curseforge.install-links.title',
+		defaultMessage: 'Open Install links from the CurseForge site',
+	},
+	installLinks: {
+		id: 'noctrinth.settings.curseforge.install-links.description',
+		defaultMessage:
+			"The Install button on curseforge.com opens the project here instead of in CurseForge's app. If that app is installed, it takes its links back the next time it starts.",
+	},
 	title: { id: 'noctrinth.settings.curseforge.title', defaultMessage: 'CurseForge' },
 	description: {
 		id: 'noctrinth.settings.curseforge.description',
@@ -153,8 +173,8 @@ const messages = defineMessages({
 })
 
 const sourceOptions = computed<ComboboxOption<'modrinth' | 'curseforge'>[]>(() => [
-	{ value: 'modrinth', label: formatMessage(messages.modrinth) },
-	{ value: 'curseforge', label: formatMessage(messages.curseforge) },
+	{ value: 'modrinth', label: formatMessage(messages.modrinth), icon: ModrinthPlatformIcon },
+	{ value: 'curseforge', label: formatMessage(messages.curseforge), icon: CurseForgeIcon },
 ])
 const releaseTypeOptions = computed<ComboboxOption<CurseforgeReleaseType>[]>(() =>
 	(['release', 'beta', 'alpha'] as const).map((type) => ({
@@ -197,6 +217,23 @@ async function forgetKey() {
 	keyResult.value = null
 }
 
+// The link scheme is the system's to remember, so it is read from there rather
+// than kept as a setting; null where it cannot be changed (macOS).
+const installLinks = ref<boolean | null>(null)
+onMounted(async () => {
+	installLinks.value = await curseforgeLinkHandler().catch(() => null)
+})
+
+async function setInstallLinks(enabled: boolean) {
+	installLinks.value = enabled
+	try {
+		await setCurseforgeLinkHandler(enabled)
+	} catch (error) {
+		handleError(error as Error)
+	}
+	installLinks.value = await curseforgeLinkHandler().catch(() => null)
+}
+
 const cleared = ref(false)
 async function clearCache() {
 	await clearCurseforgeCache()
@@ -205,7 +242,7 @@ async function clearCache() {
 </script>
 
 <template>
-	<section class="border-0 border-b border-solid border-divider pb-6">
+	<section class="border-0 border-b border-solid border-surface-5 pb-6">
 		<div class="flex items-center justify-between gap-4">
 			<div>
 				<h2 id="curseforge-enabled-label" class="m-0 text-lg font-semibold text-contrast">
@@ -239,13 +276,28 @@ async function clearCache() {
 				<Combobox
 					v-model="curseforgeSettings.defaultSource"
 					:options="sourceOptions"
-					aria-labelledby="curseforge-source-label"
+					:aria-labelledby="'curseforge-source-label'"
+					show-icon-in-selected
 					class="w-56"
+				/>
+			</div>
+			<div v-if="installLinks !== null" class="mt-6 flex items-center justify-between gap-4">
+				<div>
+					<h3 id="curseforge-install-links-label" class="m-0 text-lg font-semibold text-contrast">
+						{{ formatMessage(messages.installLinksTitle) }}
+					</h3>
+					<p class="m-0 mt-1">{{ formatMessage(messages.installLinks) }}</p>
+				</div>
+				<Toggle
+					id="curseforge-install-links"
+					:model-value="installLinks"
+					aria-labelledby="curseforge-install-links-label"
+					@update:model-value="(value?: boolean) => setInstallLinks(!!value)"
 				/>
 			</div>
 		</section>
 
-		<section class="mt-6">
+		<section class="mt-6 border-0 border-t border-solid border-surface-5 pt-6">
 			<h2 class="m-0 text-xl font-semibold text-contrast">
 				{{ formatMessage(messages.filesSection) }}
 			</h2>
@@ -290,7 +342,7 @@ async function clearCache() {
 			</div>
 		</section>
 
-		<section class="mt-6">
+		<section class="mt-6 border-0 border-t border-solid border-surface-5 pt-6">
 			<h2 class="m-0 text-xl font-semibold text-contrast">
 				{{ formatMessage(messages.restrictedSection) }}
 			</h2>
@@ -306,7 +358,7 @@ async function clearCache() {
 		</section>
 	</div>
 
-	<section class="mt-6">
+	<section class="mt-6 border-0 border-t border-solid border-surface-5 pt-6">
 		<h2 class="m-0 text-xl font-semibold text-contrast">
 			<label for="noctrinth-curseforge-key">{{ formatMessage(messages.ownKey) }}</label>
 		</h2>
@@ -356,7 +408,12 @@ async function clearCache() {
 		</div>
 	</section>
 
-	<section :class="['mt-6', active ? '' : 'pointer-events-none opacity-50']">
+	<section
+		:class="[
+			'mt-6 border-0 border-t border-solid border-surface-5 pt-6',
+			active ? '' : 'pointer-events-none opacity-50',
+		]"
+	>
 		<h2 class="m-0 text-xl font-semibold text-contrast">
 			{{ formatMessage(messages.cacheTitle) }}
 		</h2>

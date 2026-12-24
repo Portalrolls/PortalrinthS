@@ -1,5 +1,11 @@
 <script setup lang="ts" generic="T extends string">
-import { MoonIcon, RadioButtonCheckedIcon, RadioButtonIcon, SunIcon } from '@modrinth/assets'
+import {
+	MoonIcon,
+	RadioButtonCheckedIcon,
+	RadioButtonIcon,
+	SparklesIcon,
+	SunIcon,
+} from '@modrinth/assets'
 
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 
@@ -38,6 +44,8 @@ const themeLabels = defineMessages({
 		id: 'settings.display.theme.retro',
 		defaultMessage: 'Retro',
 	},
+	winter: { id: 'noctrinth.settings.appearance.winter.theme', defaultMessage: 'Frost' },
+	holiday: { id: 'noctrinth.settings.appearance.holiday.theme', defaultMessage: 'Holiday' },
 })
 
 const themeTooltips = defineMessages({
@@ -68,13 +76,13 @@ function getPreviewClass(option: T): string {
 			v-for="option in themeOptions"
 			:key="option"
 			type="button"
-			class="preview-radio button-base"
+			class="preview-radio cursor-pointer transition-[filter,transform] hover:brightness-[--hover-brightness] focus-visible:brightness-[--hover-brightness] active:scale-95"
 			:class="{ selected: modelValue === option }"
 			:aria-pressed="modelValue === option"
 			@click="emit('update:modelValue', option)"
 		>
 			<div class="preview" :class="getPreviewClass(option)" aria-hidden="true">
-				<div class="example-card rounded-lg border border-solid border-surface-4 bg-surface-3">
+				<div class="example-card rounded-lg border border-surface-4 bg-surface-3">
 					<div class="example-icon"></div>
 					<div class="example-text-1"></div>
 					<div class="example-text-2"></div>
@@ -94,6 +102,11 @@ function getPreviewClass(option: T): string {
 					class="theme-icon shrink-0"
 					aria-hidden="true"
 				/>
+				<SparklesIcon
+					v-else-if="option === 'winter' || option === 'holiday'"
+					class="theme-icon shrink-0"
+					aria-hidden="true"
+				/>
 				<MoonIcon
 					v-else-if="option === preferredDarkTheme"
 					v-tooltip="formatMessage(themeTooltips.preferredDark)"
@@ -105,65 +118,133 @@ function getPreviewClass(option: T): string {
 	</div>
 </template>
 
-<style scoped lang="scss">
+<style scoped>
 .theme-options {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
 	gap: var(--gap-lg);
+}
 
-	.preview {
-		&.light-mode {
-			@extend .light-mode;
+.preview-radio {
+	width: 100% !important;
+	border-radius: var(--radius-md);
+	padding: 0;
+	overflow: hidden;
+	border: 1px solid var(--color-divider);
+	background-color: var(--color-button-bg);
+	color: var(--color-base);
+	display: flex;
+	flex-direction: column;
+	outline: 2px solid transparent;
+
+	&.selected {
+		color: var(--color-contrast);
+
+		.label .radio {
+			color: var(--color-brand);
 		}
 
-		&.dark-mode {
-			@extend .dark-mode;
+		.label .theme-icon {
+			color: var(--color-text);
 		}
 
-		&.oled-mode {
-			@extend .oled-mode;
+		&.winter-mode {
+			@extend .winter-mode;
+			background:
+				radial-gradient(circle at 17% 32%, #ddf7ff 1px, transparent 2px),
+				radial-gradient(circle at 84% 29%, #f5d6a0 1px, transparent 2px),
+				radial-gradient(circle at 74% 77%, #ddf7ff 0.5px, transparent 1.5px),
+				radial-gradient(circle at 29% 82%, #93c9d6 0.75px, transparent 1.75px),
+				linear-gradient(150deg, #16363b, var(--surface-1) 72%);
+
+			.example-card {
+				border-color: #42636f;
+			}
+
+			.example-icon {
+				background-color: var(--color-brand-highlight);
+				background-image: radial-gradient(circle, #f5d6a0 1px, transparent 3px);
+			}
 		}
 
-		&.retro-mode {
-			@extend .retro-mode;
+		&.holiday-mode {
+			@extend .holiday-mode;
+			background:
+				radial-gradient(circle at 16% 29%, #ffb6b4 1px, transparent 2px),
+				radial-gradient(circle at 84% 29%, #f8d093 1px, transparent 2px),
+				radial-gradient(circle at 77% 79%, #c4f5d2 0.75px, transparent 1.75px),
+				linear-gradient(145deg, #294c37, var(--surface-1) 66%, #4b262a);
+
+			.example-card {
+				border-color: var(--surface-5);
+			}
+
+			.example-icon {
+				background-image: radial-gradient(circle, #ffaeaa 2px, #593337 7px, transparent 8px);
+			}
 		}
 	}
 
-	.preview .example-card {
-		margin: 0;
-		padding: 1rem;
-		display: grid;
-		grid-template: 'icon text1' 'icon text2';
-		grid-template-columns: auto 1fr;
-		gap: 0.5rem;
+	.preview {
+		background-color: var(--color-bg);
+		padding: 1.5rem;
 		outline: 2px solid transparent;
+		width: 100%;
 
-		.example-icon {
-			grid-area: icon;
-			width: 2rem;
-			height: 2rem;
-			background-color: var(--color-button-bg);
-			border-radius: var(--radius-sm);
+		.example-card {
+			margin: 0;
+			padding: 1rem;
+			display: grid;
+			grid-template: 'icon text1' 'icon text2';
+			grid-template-columns: auto 1fr;
+			gap: 0.5rem;
 			outline: 2px solid transparent;
+			min-height: 0;
+
+			.example-icon {
+				grid-area: icon;
+				width: 2rem;
+				height: 2rem;
+				background-color: var(--color-button-bg);
+				border-radius: var(--radius-sm);
+				outline: 2px solid transparent;
+			}
+
+			.example-text-1,
+			.example-text-2 {
+				height: 0.5rem;
+				border-radius: var(--radius-sm);
+				outline: 2px solid transparent;
+			}
+
+			.example-text-1 {
+				grid-area: text1;
+				width: 100%;
+				background-color: var(--color-base);
+			}
+
+			.example-text-2 {
+				grid-area: text2;
+				width: 60%;
+				background-color: var(--color-secondary);
+			}
+		}
+	}
+
+	.label {
+		display: flex;
+		align-items: center;
+		text-align: left;
+		flex-grow: 1;
+		padding: var(--gap-md) var(--gap-lg);
+
+		.radio {
+			margin-right: 0.5rem;
 		}
 
-		.example-text-1,
-		.example-text-2 {
-			height: 0.5rem;
-			border-radius: var(--radius-sm);
-			outline: 2px solid transparent;
-		}
-
-		.example-text-1 {
-			grid-area: text1;
-			width: 100%;
-			background-color: var(--color-base);
-		}
-
-		.example-text-2 {
-			grid-area: text2;
-			width: 60%;
-			background-color: var(--color-secondary);
+		.theme-icon {
+			color: var(--color-secondary);
+			margin-left: 0.25rem;
 		}
 	}
 }

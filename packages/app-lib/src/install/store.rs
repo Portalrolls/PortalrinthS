@@ -81,9 +81,9 @@ impl InstallJobRecord {
             instance_id: self.instance_id.clone(),
             kind: self.kind,
             status: self.status,
+            rate_limit_wait_seconds: None,
             paused: false,
             canceling: false,
-            rate_limit_wait_seconds: None,
             can_pause: false,
             can_cancel: false,
             target: self.state.target.clone(),
@@ -136,9 +136,10 @@ fn is_active(status: InstallJobStatus) -> bool {
 fn set_controls(snapshot: &mut InstallJobSnapshot, id: Uuid, active: bool) {
     let (paused, canceling, controllable, rate_limit_wait_seconds) =
         super::control::snapshot(id);
+    snapshot.rate_limit_wait_seconds =
+        rate_limit_wait_seconds.filter(|_| active);
     snapshot.paused = active && paused;
     snapshot.canceling = active && canceling;
-    snapshot.rate_limit_wait_seconds = rate_limit_wait_seconds.filter(|_| active);
     snapshot.can_pause = active && controllable;
     snapshot.can_cancel = active && controllable;
 }
@@ -455,7 +456,8 @@ pub async fn update_state(
 		SET
 			instance_id = (SELECT id FROM instances WHERE id = ?),
 			state = ?,
-			modified = ?
+			modified = ?,
+			support_paste_url = NULL
 		WHERE id = ? AND status IN ('queued', 'running')
 		",
     )
@@ -492,7 +494,13 @@ pub async fn update_status(
     sqlx::query!(
         "
 		UPDATE install_jobs
-		SET instance_id = ?, status = ?, state = ?, modified = ?, finished = ?
+		SET
+			instance_id = ?,
+			status = ?,
+			state = ?,
+			modified = ?,
+			finished = ?,
+			support_paste_url = NULL
 		WHERE id = ?
 		",
         instance_id,
@@ -532,7 +540,13 @@ pub async fn update_status_if(
     let result = sqlx::query(
         "
 		UPDATE install_jobs
-		SET instance_id = ?, status = ?, state = ?, modified = ?, finished = ?
+		SET
+			instance_id = ?,
+			status = ?,
+			state = ?,
+			modified = ?,
+			finished = ?,
+			support_paste_url = NULL
 		WHERE id = ? AND status = ?
 		",
     )
@@ -580,7 +594,8 @@ pub async fn finish_active(
 			status = ?,
 			state = ?,
 			modified = ?,
-			finished = ?
+			finished = ?,
+			support_paste_url = NULL
 		WHERE id = ? AND status IN ('queued', 'running')
 		",
     )
@@ -628,7 +643,8 @@ pub async fn complete_success(
 			status = 'succeeded',
 			state = ?,
 			modified = ?,
-			finished = ?
+			finished = ?,
+			support_paste_url = NULL
 		WHERE id = ? AND status = 'running'
 		",
     )
@@ -689,6 +705,48 @@ pub async fn dismiss(id: Uuid, pool: &SqlitePool) -> crate::Result<()> {
 		",
         modified,
         id,
+    )
+    .execute(pool)
+    .await?;
+
+    Ok(())
+}
+
+pub async fn get_support_paste_url(
+    id: Uuid,
+    pool: &SqlitePool,
+) -> crate::Result<Option<String>> {
+    let id = id.to_string();
+    let url = sqlx::query_scalar!(
+        "
+		SELECT support_paste_url
+		FROM install_jobs
+		WHERE id = ? AND status NOT IN ('queued', 'running')
+		",
+        id,
+    )
+    .fetch_optional(pool)
+    .await?;
+
+    Ok(url.flatten())
+}
+
+pub async fn set_support_paste_url(
+    id: Uuid,
+    url: &str,
+    finished_modified: i64,
+    pool: &SqlitePool,
+) -> crate::Result<()> {
+    let id = id.to_string();
+    sqlx::query!(
+        "
+		UPDATE install_jobs
+		SET support_paste_url = ?
+		WHERE id = ? AND modified = ? AND status NOT IN ('queued', 'running')
+		",
+        url,
+        id,
+        finished_modified,
     )
     .execute(pool)
     .await?;

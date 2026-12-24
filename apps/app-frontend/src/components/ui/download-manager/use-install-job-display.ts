@@ -1,4 +1,4 @@
-import { defineMessages, useFormatNumber, useVIntl } from '@modrinth/ui'
+import { commonMessages, defineMessages, useFormatNumber, useVIntl } from '@modrinth/ui'
 import { computed } from 'vue'
 
 import type { InstallJobSnapshot, InstallProgress } from '@/helpers/install'
@@ -9,7 +9,7 @@ const messages = defineMessages({
 	rateLimited: {
 		id: 'app.download-manager.rate-limited',
 		defaultMessage:
-			'Modrinth asked to slow down, resuming in {seconds, plural, one {# second} other {# seconds}}',
+			'The server asked to slow down, resuming in {seconds, plural, one {# second} other {# seconds}}',
 	},
 	unknownInstance: {
 		id: 'app.action-bar.install.unknown-instance',
@@ -26,7 +26,6 @@ const kindMessages = defineMessages({
 		id: 'app.download-manager.bulk-update-content',
 		defaultMessage: 'Updating {count, plural, one {# item} other {# items}}',
 	},
-	create_instance: { id: 'app.download-manager.new-instance', defaultMessage: 'New instance' },
 	create_modpack_instance: { id: 'app.download-manager.modpack', defaultMessage: 'Modpack' },
 	create_shared_instance: {
 		id: 'app.download-manager.shared-instance',
@@ -296,7 +295,9 @@ export function useInstallJobDisplay() {
 	}
 
 	function getTaskType(job: InstallJobSnapshot): string {
-		return formatMessage(kindMessages[job.kind], { count: job.content_count ?? 0 })
+		const message =
+			job.kind === 'create_instance' ? commonMessages.newInstanceButton : kindMessages[job.kind]
+		return formatMessage(message, { count: job.content_count ?? 0 })
 	}
 
 	function getText(job: InstallJobSnapshot): string {
@@ -392,10 +393,24 @@ export function useInstallJobDisplay() {
 		return job.progress
 	}
 
+	// Bytes land in bursts and the byte counter behind the bar is rebuilt as
+	// files complete: on a fast connection the bar used to jump backwards in
+	// flurries. A running job never paints itself going back within a phase.
+	const lastFractions = new Map<string, number>()
+
 	function getProgress(job: InstallJobSnapshot): number {
 		const progress = getEffectiveProgress(job)
 		if (!progress || progress.total <= 0) return 0
-		return Math.max(0, Math.min(1, progress.current / progress.total))
+		const fraction = Math.max(0, Math.min(1, progress.current / progress.total))
+		const key = `${job.job_id}:${job.phase}`
+		if (job.status === 'running') {
+			const last = lastFractions.get(key)
+			if (last !== undefined && fraction < last) return last
+			lastFractions.set(key, fraction)
+			return fraction
+		}
+		lastFractions.delete(key)
+		return fraction
 	}
 
 	function getUnitIndex(bytes: number): number {

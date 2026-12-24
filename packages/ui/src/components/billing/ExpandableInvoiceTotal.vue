@@ -2,8 +2,13 @@
 import { SpinnerIcon } from '@modrinth/assets'
 import { computed } from 'vue'
 
+import { hostingMessages } from '#ui/composables/hosting-messages'
+import { useVIntl } from '#ui/composables/i18n'
+
 import { useFormatPrice } from '../../composables'
 import Accordion from '../base/Accordion.vue'
+
+const { formatMessage } = useVIntl()
 
 const formatPrice = useFormatPrice()
 
@@ -26,12 +31,14 @@ const periodSuffix = computed(() => {
 </script>
 <template>
 	<Accordion
-		class="rounded-2xl overflow-hidden bg-bg"
+		class="card-surface border-0 overflow-hidden bg-bg"
 		button-class="bg-transparent p-0 w-full p-4 active:scale-[0.98] transition-transform duration-100"
 	>
 		<template #title>
 			<div class="w-full flex items-center justify-between">
-				<div class="flex items-center gap-2 text-contrast font-bold">Total</div>
+				<div class="flex items-center gap-2 text-contrast font-bold">
+					{{ formatMessage(hostingMessages.total) }}
+				</div>
 				<div class="text-right mr-1">
 					<span class="text-primary font-bold">
 						<template v-if="loading">

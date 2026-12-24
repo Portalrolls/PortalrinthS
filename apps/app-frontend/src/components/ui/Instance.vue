@@ -21,7 +21,6 @@ import { useRouter } from 'vue-router'
 
 import { useAppEvent } from '@/composables/use-app-event'
 import { handleSevereError } from '@/composables/use-error.js'
-import { trackEvent } from '@/helpers/analytics'
 import { install_existing_instance, install_pack_to_existing_instance } from '@/helpers/install'
 import { getInstanceIconUrl, kill, run } from '@/helpers/instance'
 import { get_by_instance_id } from '@/helpers/process'
@@ -127,38 +126,26 @@ const checkProcess = async () => {
 	playing.value = runningProcesses.length > 0
 }
 
-const play = async (e, context) => {
+const play = async (e) => {
 	e?.stopPropagation()
-	if (props.instance.quarantined || installing.value || modLoading.value) return
+	if (props.instance.launch_blocked || installing.value || modLoading.value) return
 	loading.value = true
-	await run(props.instance.id)
-		.catch((err) => handleSevereError(err, { instanceId: props.instance.id }))
-		.finally(() => {
-			trackEvent('InstanceStart', {
-				loader: props.instance.loader,
-				game_version: props.instance.game_version,
-				source: context,
-			})
-		})
+	await run(props.instance.id).catch((err) =>
+		handleSevereError(err, { instanceId: props.instance.id }),
+	)
 	loading.value = false
 }
 
-const stop = async (e, context) => {
+const stop = async (e) => {
 	e?.stopPropagation()
 	playing.value = false
 
 	await kill(props.instance.id).catch(handleError)
-
-	trackEvent('InstanceStop', {
-		loader: props.instance.loader,
-		game_version: props.instance.game_version,
-		source: context,
-	})
 }
 
 const repair = async (e) => {
 	e?.stopPropagation()
-	if (props.instance.quarantined || installing.value || modLoading.value) return
+	if (props.instance.content_locked || installing.value || modLoading.value) return
 
 	if (
 		props.instance.install_stage !== 'pack_installed' &&
@@ -180,20 +167,11 @@ const openFolder = async () => {
 	await showInstanceInFolder(props.instance.id)
 }
 
-const addContent = async () => {
-	if (props.instance.quarantined || installing.value || modLoading.value) return
-	await router.push({
-		path: `/browse/${props.instance.loader === 'vanilla' ? 'datapack' : 'mod'}`,
-		query: { i: props.instance.id },
-	})
-}
-
 defineExpose({
 	play,
 	stop,
 	seeInstance,
 	openFolder,
-	addContent,
 	instance: props.instance,
 })
 
@@ -216,7 +194,7 @@ onMounted(() => {
 <template>
 	<template v-if="compact">
 		<div
-			class="card-shadow grid grid-cols-[auto_1fr_auto] bg-bg-raised rounded-xl p-3 pl-4 gap-2 cursor-pointer hover:brightness-90 transition-all"
+			class="card-surface border-0 grid grid-cols-[auto_1fr_auto] bg-bg-raised rounded-xl p-3 pl-4 gap-2 cursor-pointer hover:bg-surface-4 transition-[transform,opacity,background-color,border-color]"
 			@click="seeInstance"
 			@mouseenter="checkProcess"
 		>
@@ -239,7 +217,7 @@ onMounted(() => {
 					class="portalrinth-accent-stop"
 					:label="formatMessage(messages.stop)"
 					@mouseenter="checkProcess"
-					@click="(e) => stop(e, 'InstanceCard')"
+					@click="(e) => stop(e)"
 				>
 					<StopCircleIcon />
 				</IconButton>
@@ -252,12 +230,12 @@ onMounted(() => {
 					<SpinnerIcon class="animate-spin" />
 				</IconButton>
 				<IconButton
-					v-else-if="!instance.quarantined"
+					v-else-if="!instance.launch_blocked"
 					v-tooltip="formatMessage(messages.play)"
 					:type="first ? 'colored' : 'base'"
 					:color="first ? 'brand' : undefined"
 					:label="formatMessage(messages.play)"
-					@click="(e) => play(e, 'InstanceCard')"
+					@click="(e) => play(e)"
 					@mouseenter="checkProcess"
 				>
 					<!-- Translate for optical centering -->
@@ -281,7 +259,7 @@ onMounted(() => {
 	</template>
 	<div v-else>
 		<div
-			class="button-base bg-bg-raised p-4 rounded-xl flex gap-3 group"
+			class="card-surface group flex cursor-pointer gap-3 rounded-xl border-0 bg-bg-raised p-4 transition-[transform,background-color,border-color] hover:bg-surface-4 focus-visible:bg-surface-4 active:scale-95"
 			@click="seeInstance"
 			@mouseenter="checkProcess"
 		>
@@ -291,7 +269,7 @@ onMounted(() => {
 					:src="getInstanceIconUrl(instance.icon_path)"
 					:tint-by="instance.id"
 					:alt="formatMessage(messages.instanceIcon)"
-					:class="`transition-all ${modLoading || installing ? `brightness-[0.25] scale-[0.85]` : `group-hover:brightness-75`}`"
+					:class="`transition-[transform,opacity,filter] ${modLoading || installing ? `brightness-[0.25] scale-[0.85]` : `group-hover:brightness-75`}`"
 					pad-transparent-corners
 				/>
 				<div class="absolute inset-0 flex items-center justify-center">
@@ -303,8 +281,8 @@ onMounted(() => {
 						size="xl"
 						:label="formatMessage(messages.stop)"
 						:class="{ 'scale-100 opacity-100': playing }"
-						class="transition-all scale-75 origin-bottom opacity-0 card-shadow"
-						@click="(e) => stop(e, 'InstanceCard')"
+						class="transition-[transform,opacity] scale-75 origin-bottom opacity-0 shadow-card"
+						@click="(e) => stop(e)"
 						@mouseenter="checkProcess"
 					>
 						<StopCircleIcon />
@@ -316,26 +294,26 @@ onMounted(() => {
 						tabindex="-1"
 					/>
 					<IconButton
-						v-else-if="!installed && !instance.quarantined"
+						v-else-if="!installed && !instance.content_locked"
 						v-tooltip="formatMessage(messages.repair)"
 						type="colored"
 						color="brand"
 						size="xl"
 						:label="formatMessage(messages.repair)"
-						class="transition-all scale-75 group-hover:scale-100 group-focus-within:scale-100 origin-bottom opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 card-shadow"
+						class="transition-[transform,opacity] scale-75 group-hover:scale-100 group-focus-within:scale-100 origin-bottom opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 shadow-card"
 						@click="(e) => repair(e)"
 					>
 						<DownloadIcon />
 					</IconButton>
 					<IconButton
-						v-else-if="!instance.quarantined"
+						v-else-if="!instance.launch_blocked"
 						v-tooltip="formatMessage(messages.play)"
 						type="colored"
 						color="brand"
 						size="xl"
 						:label="formatMessage(messages.play)"
-						class="transition-all scale-75 group-hover:scale-100 group-focus-within:scale-100 origin-bottom opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 card-shadow"
-						@click="(e) => play(e, 'InstanceCard')"
+						class="transition-[transform,opacity] scale-75 group-hover:scale-100 group-focus-within:scale-100 origin-bottom opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 shadow-card"
+						@click="(e) => play(e)"
 						@mouseenter="checkProcess"
 					>
 						<PlayIcon class="translate-x-[2px]" />

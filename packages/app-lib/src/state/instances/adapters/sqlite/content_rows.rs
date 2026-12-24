@@ -76,6 +76,7 @@ pub(crate) struct ContentSetSyncStateRow {
     pub latest_available_update_id: Option<String>,
     pub checked_at: Option<i64>,
     pub status: String,
+    pub applied_backtrack_version: Option<String>,
 }
 
 impl TryFrom<ContentSetSyncStateRow> for ContentSetSyncState {
@@ -86,6 +87,7 @@ impl TryFrom<ContentSetSyncStateRow> for ContentSetSyncState {
             content_set_id: row.content_set_id,
             provider: ContentSetSyncProvider::from_str(&row.provider)?,
             applied_update_id: row.applied_update_id,
+            applied_backtrack_version: row.applied_backtrack_version,
             latest_available_update_id: row.latest_available_update_id,
             checked_at: row.checked_at.and_then(optional_timestamp),
             status: ContentSetSyncStatus::from_str(&row.status)?,
@@ -456,6 +458,8 @@ pub(crate) async fn upsert_content_set_sync_state(
     let content_set_id = sync_state.content_set_id.as_str();
     let provider = sync_state.provider.as_str();
     let applied_update_id = sync_state.applied_update_id.as_deref();
+    let applied_backtrack_version =
+        sync_state.applied_backtrack_version.as_deref();
     let latest_available_update_id =
         sync_state.latest_available_update_id.as_deref();
     let checked_at = sync_state.checked_at.map(|value| value.timestamp());
@@ -469,15 +473,17 @@ pub(crate) async fn upsert_content_set_sync_state(
 			applied_update_id,
 			latest_available_update_id,
 			checked_at,
-			status
+			status,
+			applied_backtrack_version
 		)
-		VALUES (?, ?, ?, ?, ?, ?)
+		VALUES (?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT (content_set_id) DO UPDATE SET
 			provider = excluded.provider,
 			applied_update_id = excluded.applied_update_id,
 			latest_available_update_id = excluded.latest_available_update_id,
 			checked_at = excluded.checked_at,
-			status = excluded.status
+			status = excluded.status,
+			applied_backtrack_version = excluded.applied_backtrack_version
 		",
         content_set_id,
         provider,
@@ -485,6 +491,7 @@ pub(crate) async fn upsert_content_set_sync_state(
         latest_available_update_id,
         checked_at,
         status,
+        applied_backtrack_version,
     )
     .execute(&mut **tx)
     .await?;
@@ -532,10 +539,13 @@ where
     rows.into_iter().map(TryInto::try_into).collect()
 }
 
-pub(crate) async fn get_locked_instance_file_ids(
+pub(crate) async fn get_locked_instance_file_ids<'e, E>(
     instance_id: &str,
-    pool: &SqlitePool,
-) -> crate::Result<HashSet<String>> {
+    exec: E,
+) -> crate::Result<HashSet<String>>
+where
+    E: Executor<'e, Database = Sqlite>,
+{
     let file_ids = sqlx::query_scalar::<_, String>(
         "
 		SELECT content_lock.file_id
@@ -545,7 +555,7 @@ pub(crate) async fn get_locked_instance_file_ids(
 		",
     )
     .bind(instance_id)
-    .fetch_all(pool)
+    .fetch_all(exec)
     .await?;
 
     Ok(file_ids.into_iter().collect())
@@ -1356,7 +1366,7 @@ pub(crate) async fn upsert_content_update_check(
     content_entry_id: &str,
     update_channel: ReleaseChannel,
     update_version_id: Option<&str>,
-    pool: &SqlitePool,
+    tx: &mut Transaction<'_, Sqlite>,
 ) -> crate::Result<()> {
     let update_channel = update_channel.key();
     let checked_at = Utc::now().timestamp();
@@ -1380,7 +1390,7 @@ pub(crate) async fn upsert_content_update_check(
         update_version_id,
         checked_at,
     )
-    .execute(pool)
+    .execute(&mut **tx)
     .await?;
 
     Ok(())
@@ -1411,4 +1421,51 @@ fn unsigned(value: i64, column: &str) -> crate::Result<u64> {
     }
 
     Ok(value as u64)
+}
+
+#[cfg(test)]
+mod update_check_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn update_results_commit_and_rollback_as_one_batch() {
+        let pool = sqlx::sqlite::SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect("sqlite::memory:")
+            .await
+            .unwrap();
+        sqlx::query("CREATE TABLE instance_content_update_checks (content_entry_id TEXT PRIMARY KEY, update_channel TEXT NOT NULL, update_version_id TEXT, checked_at INTEGER NOT NULL)").execute(&pool).await.unwrap();
+        let channel = ReleaseChannel::Release;
+        let mut tx = pool.begin().await.unwrap();
+        for (id, version) in [("first", Some("v2")), ("second", None)] {
+            upsert_content_update_check(id, channel, version, &mut tx)
+                .await
+                .unwrap();
+        }
+        tx.rollback().await.unwrap();
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>(
+                "SELECT COUNT(*) FROM instance_content_update_checks"
+            )
+            .fetch_one(&pool)
+            .await
+            .unwrap(),
+            0
+        );
+        let mut tx = pool.begin().await.unwrap();
+        for (id, version) in [("first", Some("v3")), ("second", None)] {
+            upsert_content_update_check(id, channel, version, &mut tx)
+                .await
+                .unwrap();
+        }
+        tx.commit().await.unwrap();
+        let rows = sqlx::query_as::<_, (String, Option<String>)>("SELECT content_entry_id, update_version_id FROM instance_content_update_checks ORDER BY content_entry_id").fetch_all(&pool).await.unwrap();
+        assert_eq!(
+            rows,
+            vec![
+                ("first".to_owned(), Some("v3".to_owned())),
+                ("second".to_owned(), None)
+            ]
+        );
+    }
 }

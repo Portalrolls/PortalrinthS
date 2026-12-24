@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import type { Kyros } from '@modrinth/api-client'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { computed, ref, watch } from 'vue'
 
 import ReadyTransition from '#ui/components/base/ReadyTransition.vue'
+import ConfigPushPromptModal from '#ui/components/servers/ConfigPushPromptModal.vue'
 import { useReadyState } from '#ui/composables'
 import { useUploadSessionUpload } from '#ui/composables/hosting/kyros-session-upload'
+import { hostingMessages } from '#ui/composables/hosting-messages'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
 import { useServerPermissions } from '#ui/composables/server-permissions'
+import { useHideSupportFeatures } from '#ui/composables/server-preferences'
+import { toShareableConfigPath } from '#ui/composables/server-sharing/config-files'
+import { useSharedInstanceInstalledOnce } from '#ui/composables/server-sharing/shared-instance'
+import { useServerShareReview } from '#ui/composables/server-sharing/use-server-share-review'
 import {
 	injectAuth,
 	injectFileDownload,
@@ -18,9 +23,10 @@ import {
 } from '#ui/providers'
 import { commonMessages } from '#ui/utils/common-messages'
 
+import { useFileRouteState } from '../../../shared/files-tab/composables/file-route-state'
 import FilePageLayout from '../../../shared/files-tab/layout.vue'
 import { provideFileManager } from '../../../shared/files-tab/providers/file-manager'
-import type { EditingFile, FileItem } from '../../../shared/files-tab/types'
+import type { FileItem } from '../../../shared/files-tab/types'
 
 const props = defineProps<{
 	showDebugInfo?: boolean
@@ -28,8 +34,8 @@ const props = defineProps<{
 }>()
 
 const client = injectModrinthClient()
-const fileDownload = injectFileDownload(null)
 const auth = injectAuth()
+const fileDownload = injectFileDownload(null)
 const serverContext = injectModrinthServerContext()
 const {
 	serverId,
@@ -39,6 +45,10 @@ const {
 	uploadState,
 	cancelUpload: cancelUploadRef,
 } = serverContext
+const isLocalServer = computed(() => serverId.startsWith('local-'))
+const localFilesHelper = client.archon.servers_v0 as unknown as {
+	openLocalPath?: (id: string, relativePath?: string, reveal?: boolean) => Promise<void>
+}
 const fileUploadSession = useUploadSessionUpload({
 	client,
 	scope: 'files',
@@ -48,10 +58,10 @@ const fileUploadSession = useUploadSessionUpload({
 })
 const { addNotification } = injectNotificationManager()
 const { formatMessage } = useVIntl()
-const { canWriteFiles, canUsePowerActions, permissionDeniedMessage } = useServerPermissions()
+const { canWriteFiles, canUsePowerActions, canSetup, permissionDeniedMessage } =
+	useServerPermissions()
+const { pending: sharePending, runAction: runShareAction } = useServerShareReview()
 
-const route = useRoute()
-const router = useRouter()
 const queryClient = useQueryClient()
 
 const messages = defineMessages({
@@ -71,8 +81,11 @@ const messages = defineMessages({
 
 const zippingFolder = ref(false)
 
+const hideSupportFeatures = useHideSupportFeatures()
 const serverLockedForViewer = computed(
-	() => !!serverContext.server.value?.locked_since && auth.user.value?.role !== 'admin',
+	() =>
+		!!serverContext.server.value?.locked_since &&
+		(auth.user.value?.role !== 'admin' || hideSupportFeatures.value),
 )
 const serverBusy = computed(() => busyReasons.value.length > 0)
 const busyTooltip = computed(() =>
@@ -100,54 +113,31 @@ const busyWarning = computed(() =>
 		: null,
 )
 
-// Path & navigation
-const currentPath = computed(() => (typeof route.query.path === 'string' ? route.query.path : '/'))
-
-function navigateTo(path: string) {
-	const { editing: _, ...query } = route.query
-	router.push({ query: { ...query, path } })
-}
-
-// Editing state (synced with URL)
-const editingFile = ref<EditingFile | null>(null)
-
-function startEditing(file: EditingFile) {
-	editingFile.value = file
-	router.push({ query: { ...route.query, path: currentPath.value, editing: file.path } })
-}
-
-function stopEditing() {
-	editingFile.value = null
-	const newQuery = { ...route.query }
-	delete newQuery.editing
-	router.replace({ query: newQuery })
-}
-
-// Sync editing state from URL
-watch(
-	() => route.query,
-	(newQuery, oldQuery) => {
-		if (newQuery.editing && editingFile.value?.path !== newQuery.editing) {
-			editingFile.value = {
-				name: (newQuery.editing as string).split('/').pop() || '',
-				path: newQuery.editing as string,
-			}
-		} else if (oldQuery?.editing && !newQuery.editing) {
-			editingFile.value = null
-		}
-	},
-	{ deep: true },
+const shareWorld = computed(() =>
+	serverContext.serverFull.value?.worlds.find((world) => world.id === worldId.value),
 )
+const sharedInstanceId = computed(() => shareWorld.value?.content?.shared_instance_id ?? null)
+const sharedInstanceInstalledOnce = useSharedInstanceInstalledOnce(sharedInstanceId)
+const configPushModal = ref<InstanceType<typeof ConfigPushPromptModal>>()
+const configPushDeferredPaths = new Set<string>()
 
-// Initialize editing from URL on mount
-function initializeFileEdit() {
-	if (!route.query.editing) return
-	const filePath = route.query.editing as string
-	editingFile.value = {
-		name: filePath.split('/').pop() || '',
-		path: filePath,
-	}
+async function promptConfigPush(path: string) {
+	const configPath = toShareableConfigPath(path)
+	if (
+		!configPath ||
+		configPushDeferredPaths.has(configPath) ||
+		!canSetup.value ||
+		sharePending.value ||
+		!sharedInstanceId.value ||
+		!sharedInstanceInstalledOnce.value
+	)
+		return
+	const choice = await configPushModal.value?.show(configPath)
+	if (choice === 'push') await runShareAction('push', false, [configPath])
+	else if (choice === 'later') configPushDeferredPaths.add(configPath)
 }
+
+const { currentPath, editingFile, navigateTo, startEditing, stopEditing } = useFileRouteState()
 
 // Directory listing query
 const {
@@ -163,7 +153,10 @@ const {
 })
 
 function isVisibleFileItem(item: Kyros.Files.v0.DirectoryItem) {
-	return !item.path.split('/').includes('.modrinth-staged')
+	return (
+		!item.path.split('/').includes('.modrinth-staged') &&
+		item.path.replace(/^\/+/, '') !== 'server-icon-config.json'
+	)
 }
 
 const items = computed<FileItem[]>(() =>
@@ -234,8 +227,8 @@ const deleteMutation = useMutation({
 	},
 	onSuccess: () => {
 		addNotification({
-			title: 'File deleted',
-			text: 'Your file has been deleted.',
+			title: formatMessage(hostingMessages.deleted),
+			text: formatMessage(hostingMessages.fileDeleted),
 			type: 'success',
 		})
 	},
@@ -277,7 +270,11 @@ const renameMutation = useMutation({
 		})
 	},
 	onSuccess: (_, { newName }) => {
-		addNotification({ title: 'Renamed', text: `Renamed to ${newName}`, type: 'success' })
+		addNotification({
+			title: formatMessage(hostingMessages.renamed),
+			text: formatMessage(hostingMessages.renamedTo, { name: newName }),
+			type: 'success',
+		})
 	},
 	onSettled: () => {
 		queryClient.invalidateQueries({ queryKey: ['files', serverId] })
@@ -306,7 +303,11 @@ const moveMutation = useMutation({
 		})
 	},
 	onSuccess: (_, { destination }) => {
-		addNotification({ title: 'Moved', text: `Moved to ${destination}`, type: 'success' })
+		addNotification({
+			title: formatMessage(hostingMessages.moved),
+			text: formatMessage(hostingMessages.movedTo, { path: destination }),
+			type: 'success',
+		})
 	},
 	onSettled: () => {
 		queryClient.invalidateQueries({ queryKey: ['files', serverId] })
@@ -385,6 +386,7 @@ async function writeFile(path: string, content: string): Promise<void> {
 	if (fileWriteDisabled.value) return
 	await client.kyros.files_v0.updateFile(path, content)
 	queryClient.invalidateQueries({ queryKey: ['servers', 'detail', serverId] })
+	void promptConfigPush(path)
 }
 
 async function downloadFile(path: string, fileName: string): Promise<void> {
@@ -484,15 +486,18 @@ async function zipPaths(parent: string, include: string[], target: string): Prom
 }
 
 watch(
+	() => editingFile.value?.path,
+	() => configPushDeferredPaths.clear(),
+)
+
+watch(worldId, () => configPushModal.value?.hide())
+
+watch(
 	() => fsOps.value,
 	() => {
 		refreshList()
 	},
 )
-
-onMounted(async () => {
-	initializeFileEdit()
-})
 
 // Restart
 async function restartServer() {
@@ -573,7 +578,14 @@ provideFileManager({
 	extractFile,
 	prefetchDirectory,
 	prefetchFile,
-	showInstallFromUrl: true,
+	openInFolder: isLocalServer.value
+		? (path: string) => {
+				const isCurrentDir = path === currentPath.value || path === '/' || path === ''
+				void localFilesHelper.openLocalPath?.(serverId, path, !isCurrentDir)
+			}
+		: undefined,
+	hideDownload: isLocalServer.value,
+	showInstallFromUrl: !isLocalServer.value,
 	canRestart: canUsePowerActions.value,
 	restartServer,
 	canShareToMclogs: true,
@@ -587,4 +599,10 @@ provideFileManager({
 			:show-refresh-button="props.showRefreshButton"
 		/>
 	</ReadyTransition>
+	<ConfigPushPromptModal
+		ref="configPushModal"
+		:action-disabled="!canSetup || sharePending"
+		:includes-other-changes="shareWorld?.content?.shared_instance_needs_update ?? false"
+		:server-running="serverContext.isServerRunning.value"
+	/>
 </template>

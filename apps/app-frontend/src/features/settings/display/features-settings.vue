@@ -19,6 +19,7 @@ import {
 	QUICK_INSTANCE_LIMIT_MAX,
 	useQuickInstanceLimit,
 } from '@/composables/use-quick-instance-limit.ts'
+import { screenshotKeys } from '@/features/instances/queries.ts'
 import { injectAppSettingsModal } from '@/features/settings/app-settings-modal/context'
 import { type GlobalSyncedOptions, set_global_synced_option } from '@/helpers/instance.ts'
 import {
@@ -38,7 +39,6 @@ import {
 	set,
 } from '@/helpers/settings.ts'
 import { globalSyncedOptionsQueryOptions, syncedOptionsKeys } from '@/helpers/synced-options'
-import { screenshotKeys } from '@/pages/instance/query-options.ts'
 
 const appSettings = useAppSettings()
 const { formatMessage } = useVIntl()
@@ -107,8 +107,8 @@ const messages = defineMessages({
 		defaultMessage: 'Instances',
 	},
 	showWorldsTabTitle: {
-		id: 'app.features-settings.show-worlds-tab.title',
-		defaultMessage: 'Show Worlds tab in instances',
+		id: 'app.features-settings.show-quickplay-tab.title',
+		defaultMessage: 'Show Quickplay tab in instances',
 	},
 	showFilesTabTitle: {
 		id: 'app.features-settings.show-files-tab.title',
@@ -138,6 +138,26 @@ const messages = defineMessages({
 	showSkinSelectorDescription: {
 		id: 'app.features-settings.show-skin-selector.description',
 		defaultMessage: 'Show a button in the left sidebar to open the skin selector.',
+	},
+	gettingStarted: {
+		id: 'onboarding-checklist.title',
+		defaultMessage: 'Getting started',
+	},
+	showSidebarNews: {
+		id: 'noctrinth.settings.appearance.show-sidebar-news',
+		defaultMessage: 'Show news in the sidebar',
+	},
+	showSidebarNewsDescription: {
+		id: 'noctrinth.settings.appearance.show-sidebar-news.description',
+		defaultMessage: 'Show the latest Noctrinth and Modrinth news in the right sidebar.',
+	},
+	showHosting: {
+		id: 'noctrinth.settings.appearance.show-hosting',
+		defaultMessage: 'Show Modrinth Hosting in the sidebar',
+	},
+	showHostingDescription: {
+		id: 'noctrinth.settings.appearance.show-hosting.description',
+		defaultMessage: 'Show a button in the left sidebar to open Modrinth Hosting.',
 	},
 	quickInstancesTitle: {
 		id: 'app.features-settings.quick-instances.title',
@@ -210,6 +230,8 @@ type FeaturesSettingsState = {
 	showScreenshotsTab: boolean
 	showAllScreenshots: boolean
 	showSkinSelector: boolean
+	showModrinthHosting: boolean
+	showSidebarNews: boolean
 	quickInstanceCount: number
 	showJumpIn: boolean
 }
@@ -229,6 +251,8 @@ function getFeaturesSettingsState(
 		showScreenshotsTab: settings.show_screenshots_tab_in_instances,
 		showAllScreenshots: globalSyncedOptions.screenshots,
 		showSkinSelector: settings.show_skin_selector_in_sidebar,
+		showModrinthHosting: appSettings.showModrinthHosting,
+		showSidebarNews: appSettings.showSidebarNews,
 		quickInstanceCount: quickInstances.limit.value ?? QUICK_INSTANCE_LIMIT_MAX,
 		showJumpIn: settings.show_jump_in,
 	}
@@ -308,11 +332,17 @@ const settingsMutation = useMutation({
 
 const { saved, current, changes, saving, hasChanges, reset, save } = useSavable(
 	() => getFeaturesSettingsState(settingsQuery.data.value!, globalOptionsQuery.data.value!),
-	(changedValues) =>
-		settingsMutation.mutateAsync({
-			value: { ...current.value },
-			updateQuickInstanceCount: changedValues.quickInstanceCount !== undefined,
-		}),
+	async ({ showModrinthHosting, showSidebarNews, ...otherChanges }) => {
+		if (Object.keys(otherChanges).length > 0) {
+			await settingsMutation.mutateAsync({
+				value: { ...current.value },
+				updateQuickInstanceCount: otherChanges.quickInstanceCount !== undefined,
+			})
+		}
+
+		if (showModrinthHosting !== undefined) appSettings.showModrinthHosting = showModrinthHosting
+		if (showSidebarNews !== undefined) appSettings.showSidebarNews = showSidebarNews
+	},
 )
 
 async function saveFeaturesSettings(): Promise<void> {
@@ -354,7 +384,7 @@ watch(
 </script>
 
 <template>
-	<section class="border-0 border-b border-solid border-surface-4 pb-6">
+	<section class="border-0 border-b border-surface-5 pb-6">
 		<div class="flex items-center justify-between gap-4">
 			<div>
 				<h2 id="sync-features-across-devices-label" class="m-0 text-lg font-semibold text-contrast">
@@ -427,7 +457,7 @@ watch(
 		</div>
 	</section>
 
-	<section class="mt-8 border-0 border-t border-solid border-surface-4 pt-6">
+	<section class="mt-8 border-0 border-t border-surface-5 pt-6">
 		<h2 class="m-0 text-xl font-semibold text-contrast">
 			{{ formatMessage(messages.sidebarTitle) }}
 		</h2>
@@ -462,6 +492,48 @@ watch(
 				/>
 			</div>
 
+			<div class="flex items-center justify-between gap-4">
+				<div>
+					<h3
+						data-settings-search="sidebar-hosting"
+						class="m-0 text-lg font-semibold text-contrast"
+					>
+						{{ formatMessage(messages.showHosting) }}
+					</h3>
+					<p class="m-0 mt-1">{{ formatMessage(messages.showHostingDescription) }}</p>
+				</div>
+				<Toggle
+					id="show-modrinth-hosting"
+					v-model="current.showModrinthHosting"
+					:aria-label="formatMessage(messages.showHosting)"
+				/>
+			</div>
+
+			<div class="flex items-center justify-between gap-4">
+				<div>
+					<h3 data-settings-search="sidebar-news" class="m-0 text-lg font-semibold text-contrast">
+						{{ formatMessage(messages.showSidebarNews) }}
+					</h3>
+					<p class="m-0 mt-1">{{ formatMessage(messages.showSidebarNewsDescription) }}</p>
+				</div>
+				<Toggle
+					id="show-sidebar-news"
+					v-model="current.showSidebarNews"
+					:aria-label="formatMessage(messages.showSidebarNews)"
+				/>
+			</div>
+
+			<div class="flex items-center justify-between gap-4">
+				<label for="show-getting-started" class="text-lg font-semibold text-contrast">
+					{{ formatMessage(messages.gettingStarted) }}
+				</label>
+				<Toggle
+					id="show-getting-started"
+					v-model="appSettings.showGettingStarted"
+					:aria-label="formatMessage(messages.gettingStarted)"
+				/>
+			</div>
+
 			<div class="flex flex-col gap-2.5">
 				<h3 class="m-0 text-lg font-semibold text-contrast">
 					{{ formatMessage(messages.quickInstancesTitle) }}
@@ -481,7 +553,7 @@ watch(
 		</div>
 	</section>
 
-	<section class="mt-8 border-0 border-t border-solid border-surface-4 pt-6">
+	<section class="mt-8 border-0 border-t border-surface-5 pt-6">
 		<h2 class="m-0 text-xl font-semibold text-contrast">
 			{{ formatMessage(messages.playPageTitle) }}
 		</h2>

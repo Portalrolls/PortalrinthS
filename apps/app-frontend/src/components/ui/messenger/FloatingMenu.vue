@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, ref, watch } from 'vue'
 
-import type { Anchor } from './ui-bus'
 import { GlassLayer } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../../../../../packages/ui/src/vendor/liquid-glass/glass-mode'
+import type { Anchor } from './ui-bus'
 
 const props = withDefaults(
 	defineProps<{
@@ -177,7 +177,22 @@ defineExpose({ place })
 				}"
 				@contextmenu.prevent
 			>
-				<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.2" :blur="2" :optics="{ dispersion: 0.08, saturation: 1.25, mirror: 0, reflection: 0, rim: 0.35, cursorLight: false }" :swell="false" :pull="false" />
+				<GlassLayer
+					v-if="liquidGlassActive"
+					material="clear"
+					:tint="0.2"
+					:blur="2"
+					:optics="{
+						dispersion: 0.08,
+						saturation: 1.25,
+						mirror: 0,
+						reflection: 0,
+						rim: 0.35,
+						cursorLight: false,
+					}"
+					:swell="false"
+					:pull="false"
+				/>
 				<slot />
 			</div>
 		</Transition>

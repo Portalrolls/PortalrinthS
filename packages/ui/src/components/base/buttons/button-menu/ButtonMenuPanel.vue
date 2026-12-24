@@ -3,9 +3,9 @@ import type { CSSProperties } from 'vue'
 import { computed, ref } from 'vue'
 
 import type { AnchoredTeleportSide } from '../../../../utils/use-anchored-teleport'
-import { buttonMenuPanelClasses } from './button-menu'
 import { GlassLayer } from '../../../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../../../vendor/liquid-glass/glass-mode'
+import { buttonMenuPanelClasses } from './button-menu'
 
 defineOptions({ inheritAttrs: false })
 
@@ -55,7 +55,22 @@ defineExpose({ element })
 			role="menu"
 			:aria-label="props.label"
 		>
-			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.22" :blur="2" :optics="{ dispersion: 0.08, saturation: 1.25, mirror: 0, reflection: 0, rim: 0.35, cursorLight: false }" :swell="false" :pull="false" />
+			<GlassLayer
+				v-if="liquidGlassActive"
+				material="clear"
+				:tint="0.22"
+				:blur="2"
+				:optics="{
+					dispersion: 0.08,
+					saturation: 1.25,
+					mirror: 0,
+					reflection: 0,
+					rim: 0.35,
+					cursorLight: false,
+				}"
+				:swell="false"
+				:pull="false"
+			/>
 			<span
 				v-if="props.side && props.anchorStyle"
 				aria-hidden="true"
@@ -72,7 +87,7 @@ defineExpose({ element })
 			/>
 			<div
 				data-anchored-scroll-region
-				class="flex flex-col p-2 overflow-y-auto"
+				class="flex flex-col overflow-y-auto overflow-x-hidden p-2"
 				:style="{ maxHeight: props.panelStyle.maxHeight }"
 			>
 				<slot />

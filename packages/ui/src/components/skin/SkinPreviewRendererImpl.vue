@@ -662,7 +662,7 @@ defineExpose({
 })
 </script>
 
-<style scoped lang="scss">
+<style scoped>
 /* A narrow preview, like the one in the edit dialog, stacks the two hints
    rather than breaking each of them over three lines. */
 .skin-hints {
@@ -682,8 +682,12 @@ defineExpose({
 
 .nametag-bg {
 	background:
-		linear-gradient(308.68deg, rgba(50, 50, 50, 0.2) -52.46%, rgba(100, 100, 100, 0.2) 94.75%),
-		rgba(0, 0, 0, 0.2);
+		linear-gradient(
+			308.68deg,
+			rgba(50, 50, 50, var(--skin-nametag-background-opacity)) -52.46%,
+			rgba(100, 100, 100, var(--skin-nametag-background-opacity)) 94.75%
+		),
+		rgba(0, 0, 0, var(--skin-nametag-background-opacity));
 	box-shadow:
 		inset -0.5px -0.5px 0px rgba(0, 0, 0, 0.25),
 		inset 0.5px 0.5px 0px rgba(255, 255, 255, 0.05);

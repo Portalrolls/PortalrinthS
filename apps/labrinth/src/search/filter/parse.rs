@@ -1,12 +1,42 @@
-use std::ops::Range;
-
-use chumsky::{Parser, prelude::*};
+use chumsky::{
+    Parser,
+    input::{Checkpoint, Cursor},
+    inspector::Inspector,
+    prelude::*,
+};
 use thiserror::Error;
 
 use super::{
     FilterComparison, FilterCondition, FilterExpr, FilterField, FilterLiteral,
     FilterPredicate,
 };
+
+type Extra<'src> = extra::Full<Rich<'src, char>, ParenthesisDepth, ()>;
+
+/// Open parenthesis count, rewound on backtracking so it always matches the
+/// recursion depth of the parser itself.
+#[derive(Default)]
+struct ParenthesisDepth(usize);
+
+impl<'src> Inspector<'src, &'src str> for ParenthesisDepth {
+    type Checkpoint = usize;
+
+    fn on_token(&mut self, _: &char) {}
+
+    fn on_save<'parse>(
+        &self,
+        _: &Cursor<'src, 'parse, &'src str>,
+    ) -> Self::Checkpoint {
+        self.0
+    }
+
+    fn on_rewind<'parse>(
+        &mut self,
+        checkpoint: &Checkpoint<'src, 'parse, &'src str, Self::Checkpoint>,
+    ) {
+        self.0 = *checkpoint.inspector();
+    }
+}
 
 #[derive(Debug, Error)]
 #[error("invalid filter at byte {position}: {message}")]
@@ -15,9 +45,9 @@ pub struct FilterParseError {
     message: String,
 }
 
-fn keyword(
+fn keyword<'src>(
     keyword: &'static str,
-) -> BoxedParser<'static, char, (), Simple<char>> {
+) -> Boxed<'src, 'src, &'src str, (), Extra<'src>> {
     let keyword =
         keyword
             .chars()
@@ -29,23 +59,23 @@ fn keyword(
                     ]))
                     .boxed()
             });
-    let boundary = filter(|character: &char| {
-        !character.is_ascii_alphanumeric() && !"_.".contains(*character)
-    })
-    .rewind()
-    .ignored()
-    .or(end());
+    let boundary = any()
+        .filter(|character: &char| {
+            !character.is_ascii_alphanumeric() && !"_.".contains(*character)
+        })
+        .rewind()
+        .ignored()
+        .or(end());
 
     keyword.then_ignore(boundary).boxed()
 }
 
-fn quoted_literal(
+fn quoted_literal<'src>(
     quote: char,
-) -> BoxedParser<'static, char, FilterLiteral, Simple<char>> {
+) -> Boxed<'src, 'src, &'src str, FilterLiteral, Extra<'src>> {
     let escaped = just('\\').ignore_then(any());
-    let character = escaped.or(filter(move |character| {
-        *character != quote && *character != '\\'
-    }));
+    let character = escaped.or(any()
+        .filter(move |character| *character != quote && *character != '\\'));
 
     character
         .repeated()
@@ -55,38 +85,47 @@ fn quoted_literal(
         .boxed()
 }
 
-fn literal_parser() -> BoxedParser<'static, char, FilterLiteral, Simple<char>> {
+fn literal_parser<'src>()
+-> Boxed<'src, 'src, &'src str, FilterLiteral, Extra<'src>> {
     let quoted = choice((
         quoted_literal('\''),
         quoted_literal('"'),
         quoted_literal('`'),
     ));
-    let bare = filter(|character: &char| {
-        !character.is_whitespace() && !",[]()".contains(*character)
-    })
-    .repeated()
-    .at_least(1)
-    .collect::<String>()
-    .map(FilterLiteral::from_bare);
+    let bare = any()
+        .filter(|character: &char| {
+            !character.is_whitespace() && !",[]()".contains(*character)
+        })
+        .repeated()
+        .at_least(1)
+        .collect::<String>()
+        .map(FilterLiteral::from_bare);
 
     quoted.or(bare).padded().boxed()
 }
 
-fn field_name_parser() -> BoxedParser<'static, char, String, Simple<char>> {
-    filter(|character: &char| {
-        character.is_ascii_alphabetic() || "_.".contains(*character)
-    })
-    .then(
-        filter(|character: &char| {
-            character.is_ascii_alphanumeric() || "_.".contains(*character)
+fn field_name_parser<'src>() -> Boxed<'src, 'src, &'src str, String, Extra<'src>>
+{
+    any()
+        .filter(|character: &char| {
+            character.is_ascii_alphabetic() || "_.".contains(*character)
         })
-        .repeated(),
-    )
-    .map(|(first, rest)| std::iter::once(first).chain(rest).collect::<String>())
-    .boxed()
+        .then(
+            any()
+                .filter(|character: &char| {
+                    character.is_ascii_alphanumeric()
+                        || "_.".contains(*character)
+                })
+                .repeated()
+                .collect::<Vec<_>>(),
+        )
+        .map(|(first, rest)| {
+            std::iter::once(first).chain(rest).collect::<String>()
+        })
+        .boxed()
 }
 
-fn parser() -> impl Parser<char, FilterExpr, Error = Simple<char>> {
+fn parser<'src>() -> impl Parser<'src, &'src str, FilterExpr, Extra<'src>> {
     let field_name = field_name_parser();
     let field = choice((
         field_name.clone(),
@@ -103,6 +142,7 @@ fn parser() -> impl Parser<char, FilterExpr, Error = Simple<char>> {
         .separated_by(just(',').padded())
         .at_least(1)
         .allow_trailing()
+        .collect::<Vec<_>>()
         .delimited_by(just('[').padded(), just(']').padded());
 
     let comparison = choice((
@@ -145,28 +185,67 @@ fn parser() -> impl Parser<char, FilterExpr, Error = Simple<char>> {
             FilterExpr::Predicate(FilterPredicate { field, condition })
         });
 
+    let open_parenthesis = just('(').padded().try_map_with(|_, extra| {
+        let depth: &mut ParenthesisDepth = extra.state();
+        depth.0 += 1;
+        if depth.0 > MAX_EXPRESSION_DEPTH {
+            return Err(Rich::custom(
+                extra.span(),
+                "filter is nested too deeply",
+            ));
+        }
+        Ok(())
+    });
+    // try_map_with, unlike map_with, also runs when the output is ignored
+    let close_parenthesis = just(')').padded().try_map_with(|_, extra| {
+        let depth: &mut ParenthesisDepth = extra.state();
+        depth.0 -= 1;
+        Ok(())
+    });
+
     recursive(|expression| {
         let atom = predicate
             .clone()
-            .or(expression.delimited_by(just('(').padded(), just(')').padded()))
+            .or(expression.delimited_by(open_parenthesis, close_parenthesis))
             .padded();
-        let unary = keyword("NOT").padded().repeated().then(atom).map(
-            |(operators, expression)| {
-                operators.into_iter().fold(expression, |expression, ()| {
+        let unary = keyword("NOT")
+            .padded()
+            .repeated()
+            .collect::<Vec<_>>()
+            .then(atom)
+            .try_map(|(operators, expression), span| {
+                if operators.len() + depth(&expression) > MAX_EXPRESSION_DEPTH {
+                    return Err(Rich::custom(
+                        span,
+                        "filter is nested too deeply",
+                    ));
+                }
+                Ok(operators.into_iter().fold(expression, |expression, ()| {
                     FilterExpr::Not(Box::new(expression))
-                })
-            },
-        );
+                }))
+            });
         let and = unary
             .clone()
-            .then(keyword("AND").padded().ignore_then(unary).repeated())
+            .then(
+                keyword("AND")
+                    .padded()
+                    .ignore_then(unary)
+                    .repeated()
+                    .collect::<Vec<_>>(),
+            )
             .map(|(first, rest)| {
                 FilterExpr::and(std::iter::once(first).chain(rest))
                     .expect("an expression always contains one operand")
             });
 
         and.clone()
-            .then(keyword("OR").padded().ignore_then(and).repeated())
+            .then(
+                keyword("OR")
+                    .padded()
+                    .ignore_then(and)
+                    .repeated()
+                    .collect::<Vec<_>>(),
+            )
             .map(|(first, rest)| {
                 FilterExpr::or(std::iter::once(first).chain(rest))
                     .expect("an expression always contains one operand")
@@ -176,18 +255,37 @@ fn parser() -> impl Parser<char, FilterExpr, Error = Simple<char>> {
     .then_ignore(end())
 }
 
-pub fn parse_expression(input: &str) -> Result<FilterExpr, FilterParseError> {
-    parser().parse(input).map_err(|errors| {
-        let error = errors
-            .into_iter()
-            .next()
-            .unwrap_or_else(|| Simple::custom(0..0, "invalid filter"));
-        let Range { start, .. } = error.span();
-        FilterParseError {
-            position: start,
-            message: error.to_string(),
+/// Parentheses are counted as the parser descends, so its own recursion stays
+/// bounded. Every subexpression also passes through the unary check before it
+/// can be nested further, so the walk in `depth` is bounded and later recursive
+/// passes (normalize, drop) cannot overflow the stack.
+const MAX_EXPRESSION_DEPTH: usize = 128;
+
+fn depth(expression: &FilterExpr) -> usize {
+    match expression {
+        FilterExpr::Predicate(_) => 1,
+        FilterExpr::Not(expression) => depth(expression) + 1,
+        FilterExpr::And(expressions) | FilterExpr::Or(expressions) => {
+            expressions.iter().map(depth).max().unwrap_or(0) + 1
         }
-    })
+    }
+}
+
+pub fn parse_expression(input: &str) -> Result<FilterExpr, FilterParseError> {
+    let mut depth = ParenthesisDepth::default();
+    parser()
+        .parse_with_state(input, &mut depth)
+        .into_result()
+        .map_err(|errors| {
+            let error = errors.into_iter().next().unwrap_or_else(|| {
+                Rich::custom((0..0).into(), "invalid filter")
+            });
+            let start = error.span().start;
+            FilterParseError {
+                position: start,
+                message: error.to_string(),
+            }
+        })
 }
 
 #[cfg(test)]
@@ -262,5 +360,65 @@ mod tests {
             panic!("expected a predicate");
         };
         assert_eq!(predicate.field.as_str(), "notification");
+    }
+
+    #[test]
+    fn preserves_list_values_and_trailing_comma() {
+        #[rustfmt::skip]
+        let FilterExpr::Predicate(predicate) = parse_expression("categories nOt iN [fabric, forge,]").unwrap() // typos:ignore
+
+        else {
+            panic!("expected a predicate");
+        };
+        assert_eq!(
+            predicate.condition,
+            FilterCondition::In {
+                values: vec![
+                    FilterLiteral::String("fabric".into()),
+                    FilterLiteral::String("forge".into()),
+                ],
+                negated: true,
+            }
+        );
+        assert!(parse_expression("categories IN []").is_err());
+    }
+
+    #[test]
+    fn preserves_repeated_unary_not() {
+        let FilterExpr::Not(expression) =
+            parse_expression("NOT NOT open_source = true").unwrap()
+        else {
+            panic!("expected an outer NOT expression");
+        };
+        assert!(matches!(*expression, FilterExpr::Not(_)));
+    }
+
+    #[test]
+    fn rejects_deeply_nested_expressions() {
+        let not_chain = format!("{}x = 1", "NOT ".repeat(200_000));
+        assert!(parse_expression(&not_chain).is_err());
+
+        let nested_not =
+            format!("{}x = 1{}", "NOT (".repeat(100_000), ")".repeat(100_000));
+        assert!(parse_expression(&nested_not).is_err());
+
+        let nested_or = format!(
+            "{}x = 1{}",
+            "x = 1 OR (".repeat(100_000),
+            ")".repeat(100_000)
+        );
+        assert!(parse_expression(&nested_or).is_err());
+
+        let shallow = format!("{}x = 1", "NOT ".repeat(100));
+        assert!(parse_expression(&shallow).is_ok());
+
+        let parenthesized = |levels| {
+            format!("{}x = 1{}", "(".repeat(levels), ")".repeat(levels))
+        };
+        assert!(parse_expression(&parenthesized(127)).is_ok());
+        assert!(parse_expression(&parenthesized(129)).is_err());
+
+        let sibling_groups = vec!["(x = 1 AND y = 2)"; 500].join(" OR ");
+        assert!(parse_expression(&sibling_groups).is_ok());
     }
 }

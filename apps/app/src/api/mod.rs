@@ -60,6 +60,8 @@ pub mod logs;
 pub mod metadata;
 pub mod minecraft_skins;
 pub mod mr_auth;
+pub mod noctrinth_local_server;
+pub mod noctrinth_plugins;
 pub mod portalrinth_background;
 pub mod portalrinth_clipboard;
 pub mod portalrinth_crash;
@@ -85,6 +87,7 @@ mod thumbnails;
 pub mod users;
 pub mod utils;
 pub mod window_icon;
+pub mod yggdrasil_auth;
 
 pub mod ads;
 #[cfg(target_os = "macos")]

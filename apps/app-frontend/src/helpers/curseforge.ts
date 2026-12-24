@@ -74,7 +74,9 @@ export function curseforgeFilesIn(rows: ContentRow[]): [string, string | null][]
 
 /** An installed content entry's CurseForge id, as the browse page writes it. */
 export function curseforgeIdOf(numericId: string): string {
-	return `${CURSEFORGE_ID_PREFIX}${numericId}`
+	return numericId.startsWith(CURSEFORGE_ID_PREFIX)
+		? numericId
+		: `${CURSEFORGE_ID_PREFIX}${numericId}`
 }
 
 export interface CurseforgeSearchQuery {
@@ -344,6 +346,19 @@ export async function curseforgeGetFiles(
 	})
 }
 
+export interface CurseforgeRequiredFileDependencies {
+	project_id: string
+	file_id: string
+	required_project_ids: string[]
+}
+
+export function curseforgeGetRequiredFileDependencies(files: [string, string][]) {
+	return invoke<CurseforgeRequiredFileDependencies[]>(
+		plugin('curseforge_get_required_file_dependencies'),
+		{ files },
+	)
+}
+
 export async function curseforgeGetVersion(id: string, fileId: string) {
 	return await invoke<CurseforgeVersion>(plugin('curseforge_get_version'), { id, fileId })
 }
@@ -380,9 +395,13 @@ export async function curseforgePendingFiles(instanceId: string) {
 }
 
 /** Installs whatever of the pending files has arrived in Downloads. */
-export async function curseforgeCheckPendingDownloads(instanceId: string) {
+export async function curseforgeCheckPendingDownloads(
+	instanceId: string,
+	deleteFromDownloads = false,
+) {
 	return await invoke<CurseforgePendingFile[]>(plugin('curseforge_check_pending_downloads'), {
 		instanceId,
+		deleteFromDownloads,
 	})
 }
 
@@ -420,4 +439,25 @@ export function useCurseforgeFavorites() {
 			}
 		},
 	}
+}
+
+/**
+ * Downloads the modpack behind a CurseForge profile code — what the CurseForge
+ * app makes when someone shares a profile — and returns the zip's path, to be
+ * imported like a modpack file picked from disk.
+ */
+export function downloadCurseforgeProfile(code: string): Promise<string> {
+	return invoke<string>('plugin:noctrinth-curseforge|curseforge_download_shared_profile', { code })
+}
+
+/**
+ * Whether the Install button on CurseForge's site opens Noctrinth, or null
+ * where that cannot be changed from the app (macOS).
+ */
+export function curseforgeLinkHandler(): Promise<boolean | null> {
+	return invoke<boolean | null>('plugin:noctrinth-curseforge|curseforge_link_handler_get')
+}
+
+export function setCurseforgeLinkHandler(enabled: boolean): Promise<void> {
+	return invoke('plugin:noctrinth-curseforge|curseforge_link_handler_set', { enabled })
 }

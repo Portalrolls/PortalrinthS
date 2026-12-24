@@ -23,7 +23,7 @@
 				:disabled="cancelling"
 				@click="$emit('cancel')"
 			>
-				Cancel
+				{{ formatMessage(hostingMessages.cancel) }}
 			</Button>
 		</template>
 	</Admonition>
@@ -36,7 +36,11 @@ import { computed } from 'vue'
 import Admonition from '#ui/components/base/Admonition.vue'
 import { Button } from '#ui/components/base/buttons'
 import { useFormatBytes } from '#ui/composables'
+import { hostingMessages } from '#ui/composables/hosting-messages'
+import { useVIntl } from '#ui/composables/i18n'
 import { injectModrinthServerContext } from '#ui/providers'
+
+const { formatMessage } = useVIntl()
 
 withDefaults(
 	defineProps<{

@@ -30,8 +30,8 @@
 			</div>
 		</template>
 
-		<template v-if="showStatusBadge" #badges>
-			<ProjectStatusBadge :status="projectV3.status" />
+		<template v-if="statusBadge" #badges>
+			<ProjectStatusBadge :status="statusBadge" />
 		</template>
 
 		<template #metadata>
@@ -130,7 +130,7 @@ const props = withDefaults(
 	defineProps<{
 		project: HeaderProject
 		projectV3?: HeaderProjectV3 | null
-		showStatusBadge?: boolean
+		statusBadge?: Labrinth.Projects.v2.ProjectStatus
 		/** Category name to a picture of its own: CurseForge's categories
                     bring real icons from their API, Modrinth's names fall back to
                     the tag-icon catalogue. */
@@ -138,7 +138,6 @@ const props = withDefaults(
 	}>(),
 	{
 		projectV3: null,
-		showStatusBadge: false,
 		categoryIcons: undefined,
 	},
 )

@@ -91,11 +91,19 @@ export function openForward(msg: Msg): void {
 export function openResourceShare(url: string, title: string): void {
 	if (!/^https:\/\/(?:www\.)?(?:modrinth\.com|curseforge\.com)\//i.test(url)) return
 	const msg: Msg = {
-		id: `portal-share-${crypto.randomUUID()}`, conversationId: '', channelId: '',
-		senderId: 'portalrinth', senderName: 'Portalrinth',
+		id: `portal-share-${crypto.randomUUID()}`,
+		conversationId: '',
+		channelId: '',
+		senderId: 'portalrinth',
+		senderName: 'Portalrinth',
 		body: `Установи проект «${title}»: ::*${url}`,
-		createdAt: Date.now(), editedAt: 0, attachment: null, replyTo: null,
-		reactions: [], pinned: false, kind: 'text',
+		createdAt: Date.now(),
+		editedAt: 0,
+		attachment: null,
+		replyTo: null,
+		reactions: [],
+		pinned: false,
+		kind: 'text',
 	}
 	if (handlers.resource) handlers.resource(msg)
 	else pendingResource = msg

@@ -71,6 +71,14 @@ export async function ely_open_skin_window(login = false): Promise<void> {
  * nothing about the website session: Ely.by decides that on its own
  * cookies, and every skin write the launcher makes goes through them.
  */
-export async function ely_site_session_user(): Promise<string | null> {
+export type ElySiteSessionReport = {
+	/** `user` — the window's site session is `user`'s; `guest` — nobody is
+	 * signed in; `unknown` — the site would not say (page shape changed, the
+	 * fetch failed): the interface keeps its banner out of the way. */
+	state: 'user' | 'guest' | 'unknown'
+	user: string | null
+}
+
+export async function ely_site_session_user(): Promise<ElySiteSessionReport> {
 	return await invoke('plugin:ely-auth|ely_site_session_user')
 }

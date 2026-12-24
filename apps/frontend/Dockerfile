@@ -2,7 +2,7 @@
 
 FROM docker.io/tailscale/tailscale:latest AS tailscale
 
-FROM platformatic/node-caged:26-slim
+FROM node:26-trixie-slim
 
 LABEL org.opencontainers.image.source=https://github.com/modrinth/code
 LABEL org.opencontainers.image.title=frontend
@@ -67,6 +67,7 @@ start_tailscale() {
 if [ -n "${TAILSCALE_AUTH_KEY:-}" ]; then
 	start_tailscale || echo "entrypoint: tailscale setup failed, serving without SSH" >&2
 fi
+unset TAILSCALE_AUTH_KEY
 
 # Only drop if we actually started as root; some runtimes pin their own uid.
 if [ "$(id -u)" = "0" ]; then

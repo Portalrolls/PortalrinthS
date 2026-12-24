@@ -4,6 +4,11 @@ Put pages for both Modrinth Website and Modrinth App in `packages/ui/src/layouts
 
 Use one of two layout types. Select the type from the differences between the platform logic.
 
+- **`layouts/shared/`** holds reusable layout modules. Each module is self-contained, with its own `layout.vue`, `components/`, `composables/`, `providers/`, and `types.ts`.
+- **`layouts/wrapped/`** holds page-level components that mirror route structures. Both frontends render them as complete pages.
+
+Files inside `layouts/` import other `packages/ui` modules through the `#ui/*` alias, for example `#ui/components/base/buttons` or `#ui/composables/i18n`. The alias resolves through the `imports` field in the package's `package.json`.
+
 ## Shared Layouts (`layouts/shared/`)
 
 Use a shared layout when the website and app use different logic.
@@ -50,8 +55,7 @@ export interface ContentManagerContext {
 	mapToTableItem: (item: ContentItem) => ContentCardTableItem
 }
 
-export const [injectContentManager, provideContentManager] =
-	createContext<ContentManagerContext>('ContentPageLayout', 'contentManagerContext')
+export const [injectContentManager, provideContentManager] = createContext<ContentManagerContext>('ContentPageLayout', 'contentManagerContext')
 ```
 
 ### Platform Implementations
@@ -120,10 +124,10 @@ v-if="ctx.bulkUpdateItems && hasOutdatedProjects"
 
 ### Props and DI
 
-| Use   | Condition                                                                  |
-| ----- | -------------------------------------------------------------------------- |
-| DI    | Use when API calls, file operations, or navigation differ by platform.     |
-| Props | Use when configuration and display data are the same on all platforms.      |
+| Use   | Condition                                                              |
+| ----- | ---------------------------------------------------------------------- |
+| DI    | Use when API calls, file operations, or navigation differ by platform. |
+| Props | Use when configuration and display data are the same on all platforms. |
 
 ## Wrapped Pages (`layouts/wrapped/`)
 
@@ -175,7 +179,9 @@ This behavior prevents empty content from appearing before the data exists.
 ```
 
 ```ts
-const primaryQuery = useQuery({ /* Query options. */ })
+const primaryQuery = useQuery({
+	/* Query options. */
+})
 const readyPending = useReadyState(primaryQuery)
 
 // Use this form when the complete query object is not available.

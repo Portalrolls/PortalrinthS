@@ -18,8 +18,15 @@ import { computed, ref } from 'vue'
 import PackManifestModal from '@/components/ui/modpack/PackManifestModal.vue'
 import { useManagedContentPolicy } from '@/composables/instances/use-managed-content-policy'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { trackEvent } from '@/helpers/analytics'
+import { instanceKeys } from '@/features/instances/queries'
 import { get_project_versions, get_version } from '@/helpers/cache'
+import {
+	curseforgeForInstallFlow,
+	curseforgeGetFiles,
+	type CurseforgeProject,
+	curseforgeVersionQueryOptions,
+	isCurseforgeId,
+} from '@/helpers/curseforge'
 import {
 	install_existing_instance,
 	install_pack_to_existing_instance,
@@ -37,11 +44,11 @@ import { get_loader_versions } from '@/helpers/metadata'
 import type { PackManifestEntry } from '@/helpers/pack-manifest'
 import { get_game_versions, get_loaders } from '@/helpers/tags'
 import type { Manifest } from '@/helpers/types'
-import { instanceKeys } from '@/pages/instance/query-options'
 import { injectAppEvents } from '@/providers/app-events'
 import { provideInstanceBackup } from '@/providers/instance-backup'
 
 import { injectInstanceSettings } from './instance-settings-context.ts'
+import RelinkSharedInstanceSettings from './relink-shared-instance-settings.vue'
 import SharedInstanceInstallationSettingsControls from './shared-instance-installation-settings-controls.vue'
 
 const { handleError } = injectNotificationManager()
@@ -79,26 +86,32 @@ function getSupportedModpackLoaders() {
 }
 
 const fabricVersionsQuery = useQuery({
+	networkMode: 'always' as const,
 	queryKey: ['instance-settings', 'loader-versions', 'fabric'],
 	queryFn: () => get_loader_versions('fabric') as Promise<Manifest>,
 })
 const forgeVersionsQuery = useQuery({
+	networkMode: 'always' as const,
 	queryKey: ['instance-settings', 'loader-versions', 'forge'],
 	queryFn: () => get_loader_versions('forge') as Promise<Manifest>,
 })
 const quiltVersionsQuery = useQuery({
+	networkMode: 'always' as const,
 	queryKey: ['instance-settings', 'loader-versions', 'quilt'],
 	queryFn: () => get_loader_versions('quilt') as Promise<Manifest>,
 })
 const neoforgeVersionsQuery = useQuery({
+	networkMode: 'always' as const,
 	queryKey: ['instance-settings', 'loader-versions', 'neo'],
 	queryFn: () => get_loader_versions('neo') as Promise<Manifest>,
 })
 const gameVersionsQuery = useQuery({
+	networkMode: 'always' as const,
 	queryKey: ['instance-settings', 'game-versions'],
 	queryFn: () => get_game_versions() as Promise<GameVersionTag[]>,
 })
 const loadersQuery = useQuery({
+	networkMode: 'always' as const,
 	queryKey: ['instance-settings', 'loaders', 'modpack'],
 	queryFn: getSupportedModpackLoaders,
 })
@@ -124,15 +137,22 @@ const isModrinthLinkedModpack = computed(
 	() =>
 		instance.value.link?.type === 'modrinth_modpack' ||
 		instance.value.link?.type === 'server_project_modpack' ||
+		(instance.value.link?.type === 'imported_modpack' &&
+			isCurseforgeId(instance.value.link.project_id)) ||
 		(instance.value.link?.type === 'shared_instance' &&
 			!!instance.value.link.modpack_project_id &&
 			!!instance.value.link.modpack_version_id),
 )
-const isImportedModpack = computed(() => instance.value.link?.type === 'imported_modpack')
+const isImportedModpack = computed(
+	() =>
+		instance.value.link?.type === 'imported_modpack' &&
+		!isCurseforgeId(instance.value.link.project_id),
+)
 const isSharedInstanceManagedModpack = managedContentPolicy.isManagedModpack
 const canUnlinkSharedInstance = managedContentPolicy.canUnlink
 
 const modpackInfoQuery = useQuery({
+	networkMode: 'always' as const,
 	queryKey: computed(() => ['linkedModpackInfo', instance.value.id]),
 	queryFn: () => get_linked_modpack_info(instance.value.id, 'must_revalidate'),
 	enabled: computed(() => isModrinthLinkedModpack.value && !offline),
@@ -144,7 +164,7 @@ const reinstalling = ref(false)
 const unlinkingSharedInstance = ref(false)
 const installationSettingsBusy = computed(
 	() =>
-		instance.value.quarantined ||
+		instance.value.content_locked ||
 		instance.value.install_stage !== 'installed' ||
 		repairing.value ||
 		reinstalling.value ||
@@ -152,7 +172,7 @@ const installationSettingsBusy = computed(
 		!!offline,
 )
 const installationSettingsBusyMessage = computed(() =>
-	instance.value.quarantined ? formatMessage(messages.locked) : null,
+	instance.value.content_locked ? formatMessage(messages.locked) : null,
 )
 
 async function unlinkSharedInstance() {
@@ -200,7 +220,7 @@ function getManifest(loader: string) {
 
 async function installLocalModpackFromPicker() {
 	const picked = await filePicker.pickModpackFile({ readFile: false })
-	if (!picked?.path) return false
+	if (!picked?.path) return
 
 	// What is in the pack is shown before it is installed, not after: the list
 	// is long and half of it may be resource packs somebody does not want, and
@@ -218,8 +238,7 @@ async function installLocalModpackFromPicker() {
 	).catch(handleError)
 	if (!job) return false
 
-	const completed = await wait_for_install_job(appEvents, job.job_id).catch(handleError)
-	return !!completed
+	await wait_for_install_job(appEvents, job.job_id).catch(handleError)
 }
 
 const manifestModal = ref()
@@ -389,10 +408,6 @@ provideInstallationSettings({
 	afterSave: async () => {
 		debug('afterSave: installing', { instanceId: instance.value.id })
 		await install_existing_instance(instance.value.id, false).catch(handleError)
-		trackEvent('InstanceRepair', {
-			loader: instance.value.loader,
-			game_version: instance.value.game_version,
-		})
 		debug('afterSave: done')
 	},
 
@@ -401,32 +416,20 @@ provideInstallationSettings({
 		repairing.value = true
 		await install_existing_instance(instance.value.id, true).catch(handleError)
 		repairing.value = false
-		trackEvent('InstanceRepair', {
-			loader: instance.value.loader,
-			game_version: instance.value.game_version,
-		})
 		debug('repair: done')
 	},
 
 	async reinstallModpack() {
 		debug('reinstallModpack: called', { instanceId: instance.value.id })
 		reinstalling.value = true
-		let shouldTrack = false
 		try {
 			if (isImportedModpack.value) {
-				shouldTrack = await installLocalModpackFromPicker()
+				await installLocalModpackFromPicker()
 			} else {
 				await update_repair_modrinth(instance.value.id).catch(handleError)
-				shouldTrack = true
 			}
 		} finally {
 			reinstalling.value = false
-		}
-		if (shouldTrack) {
-			trackEvent('InstanceRepair', {
-				loader: instance.value.loader,
-				game_version: instance.value.game_version,
-			})
 		}
 		debug('reinstallModpack: done')
 	},
@@ -435,13 +438,7 @@ provideInstallationSettings({
 		debug('swapModpack: called', { instanceId: instance.value.id })
 		reinstalling.value = true
 		try {
-			const installed = await installLocalModpackFromPicker()
-			if (installed) {
-				trackEvent('InstanceRepair', {
-					loader: instance.value.loader,
-					game_version: instance.value.game_version,
-				})
-			}
+			await installLocalModpackFromPicker()
 		} finally {
 			reinstalling.value = false
 		}
@@ -462,16 +459,42 @@ provideInstallationSettings({
 
 	getCachedModpackVersions: () => null,
 	async fetchModpackVersions() {
-		debug('fetchModpackVersions: called', {
-			projectId: instance.value.link?.project_id,
-		})
-		const versions = await get_project_versions(instance.value.link!.project_id!).catch(handleError)
+		const projectId = instance.value.link?.project_id
+		debug('fetchModpackVersions: called', { projectId })
+		if (projectId && isCurseforgeId(projectId)) {
+			const files = await curseforgeGetFiles(projectId).catch((err) => {
+				handleError(err)
+				return []
+			})
+			const versions = curseforgeForInstallFlow(
+				{ id: projectId, project_type: 'modpack' } as CurseforgeProject,
+				files,
+			).versions.map((version) => ({
+				...version,
+				changelog: null as unknown as string,
+			}))
+			debug('fetchModpackVersions: done (curseforge)', { count: versions.length })
+			return versions
+		}
+		const versions = await get_project_versions(projectId!).catch(handleError)
 		debug('fetchModpackVersions: done', { count: versions?.length ?? 0 })
 		return (versions ?? []) as Labrinth.Versions.v2.Version[]
 	},
 
 	async getVersionChangelog(versionId: string) {
 		debug('getVersionChangelog: called', { versionId })
+		const projectId = instance.value.link?.project_id
+		if (projectId && isCurseforgeId(projectId)) {
+			const file = await queryClient
+				.fetchQuery(curseforgeVersionQueryOptions(projectId, versionId))
+				.catch(() => null)
+			if (!file) return null
+			const [converted] = curseforgeForInstallFlow(
+				{ id: projectId, project_type: 'modpack' } as CurseforgeProject,
+				[file],
+			).versions
+			return converted ? { ...converted, changelog: file.changelog } : null
+		}
 		return (await get_version(versionId, 'must_revalidate').catch(
 			() => null,
 		)) as Labrinth.Versions.v2.Version | null
@@ -523,6 +546,7 @@ provideInstallationSettings({
 				:unlinking="unlinkingSharedInstance"
 				:unlink="unlinkSharedInstance"
 			/>
+			<RelinkSharedInstanceSettings />
 		</template>
 	</InstallationSettingsLayout>
 	<PackManifestModal

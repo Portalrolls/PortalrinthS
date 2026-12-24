@@ -16,7 +16,7 @@
 		>
 			<slot name="platform">
 				<FilterIcon class="h-5 w-5 text-secondary" />
-				Platform
+				{{ formatMessage(hostingMessages.platform) }}
 			</slot>
 			<template #option="{ option }">
 				{{ formatLoader(formatMessage, String(option)) }}
@@ -47,7 +47,7 @@
 		>
 			<slot name="game-versions">
 				<FilterIcon class="h-5 w-5 text-secondary" />
-				Game versions
+				{{ formatMessage(hostingMessages.versions) }}
 			</slot>
 			<template v-if="hasAnySnapshots" #footer>
 				<Checkbox v-model="showSnapshots" class="mx-1" :label="`Show all versions`" />
@@ -63,6 +63,8 @@ import { formatLoader, useVIntl } from '@modrinth/ui'
 import Checkbox from '@modrinth/ui/src/components/base/Checkbox.vue'
 import ManySelect from '@modrinth/ui/src/components/base/ManySelect.vue'
 import { computed, ref } from 'vue'
+
+import { hostingMessages } from '#ui/composables/hosting-messages'
 
 const { formatMessage } = useVIntl()
 

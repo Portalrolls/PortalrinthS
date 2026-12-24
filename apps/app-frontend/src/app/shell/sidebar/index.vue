@@ -22,7 +22,7 @@ const props = defineProps<{
 	hasPlus: boolean
 	showAd: boolean
 	visible: boolean
-	requestSignIn: () => void
+	requestSignIn: (inApp?: boolean) => void
 	/** Whether the panel is folded to its rail. Decided by the window. */
 	collapsed: boolean
 }>()

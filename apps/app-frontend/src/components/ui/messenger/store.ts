@@ -1680,8 +1680,11 @@ function onLiveMessage(data: LooseRecord): void {
 	conv.lastPreview = previewOf(data.message)
 	conv.updatedAt = msg.createdAt
 	// Открытый чат в свёрнутом или неактивном окне тоже уведомляет; в
-	// открытом и сфокусированном — нет (фокус по событиям Tauri, см. выше).
-	if (!mine && !(active && isWindowOnScreen()) && !isHiddenForMe(msg.id)) {
+	// открытом на видимом экране — нет. Фокус ОС-окна больше не требование:
+	// WebView2 document.hasFocus() врёт (кастомный тайтл-бар, фокус вне DOM),
+	// и уведомления выскакивали прямо в чате, который игрок читает. Если чат
+	// открыт и страница видима — сообщение и так перед глазами.
+	if (!mine && !active && !isHiddenForMe(msg.id)) {
 		for (const listener of incomingListeners) listener(msg, conv)
 	}
 	if (state.typing[key]) Reflect.deleteProperty(state.typing[key], msg.senderId)

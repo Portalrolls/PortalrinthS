@@ -1,17 +1,26 @@
 <template>
 	<NewModal ref="modal" header="Restore backup" fade="danger" width="500px">
 		<div class="flex flex-col gap-6">
-			<Admonition v-if="ctx.isServerRunning.value" type="critical" header="Server is running">
-				Stop the server before restoring a backup.
+			<Admonition
+				v-if="ctx.isServerRunning.value"
+				class="shadow-none"
+				type="critical"
+				header="Server is running"
+			>
+				{{ formatMessage(hostingMessages.stopFirst) }}
 			</Admonition>
-			<Admonition v-else type="critical" header="Your server files will be replaced">
-				Restoring your server will replace the current world and server files. Any changes made
-				since that backup will be permanently lost.
+			<Admonition
+				v-else
+				class="shadow-none"
+				type="critical"
+				header="Your server files will be replaced"
+			>
+				{{ formatMessage(hostingMessages.restoreWarning) }}
 			</Admonition>
 
 			<div v-if="currentBackup" class="flex flex-col gap-2">
-				<span class="font-semibold text-contrast">Backup</span>
-				<BackupItem :backup="currentBackup" />
+				<span class="font-semibold text-contrast">{{ formatMessage(hostingMessages.backup) }}</span>
+				<BackupItem class="shadow-none" :backup="currentBackup" />
 			</div>
 		</div>
 
@@ -19,7 +28,7 @@
 			<div class="flex gap-2 justify-end">
 				<Button type="outlined" @click="modal?.hide()">
 					<XIcon />
-					Cancel
+					{{ formatMessage(hostingMessages.cancel) }}
 				</Button>
 				<Button
 					v-tooltip="restoreDisabledTooltip"
@@ -44,6 +53,7 @@ import { useMutation, useQueryClient } from '@tanstack/vue-query'
 import { computed, ref } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
+import { hostingMessages } from '#ui/composables/hosting-messages'
 
 import { useVIntl } from '../../../composables/i18n'
 import {
@@ -108,8 +118,8 @@ const restoreBackup = () => {
 		if (!currentBackup.value) {
 			addNotification({
 				type: 'error',
-				title: 'Failed to restore backup',
-				text: 'Current backup is null',
+				title: formatMessage(hostingMessages.restoreError),
+				text: formatMessage(hostingMessages.noBackup),
 			})
 		}
 		return
@@ -127,7 +137,11 @@ const restoreBackup = () => {
 			},
 			onError: (error) => {
 				const message = error instanceof Error ? error.message : String(error)
-				addNotification({ type: 'error', title: 'Failed to restore backup', text: message })
+				addNotification({
+					type: 'error',
+					title: formatMessage(hostingMessages.restoreError),
+					text: message,
+				})
 			},
 			onSettled: () => {
 				isRestoring.value = false

@@ -131,7 +131,12 @@ import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import { handleSevereError } from '@/composables/use-error.js'
 import { useInstanceConsole } from '@/composables/useInstanceConsole'
+import { provideInstancePage } from '@/features/instances/instance-context'
 import InstanceSettingsModal from '@/features/instances/settings-modal/index.vue'
+import {
+	createSharedInstanceContext,
+	provideSharedInstance,
+} from '@/features/instances/shared-instance-context'
 import { trackEvent } from '@/helpers/analytics'
 import { toError } from '@/helpers/errors'
 import {
@@ -170,7 +175,6 @@ import { useRootBreadcrumb } from '@/shared/breadcrumbs'
 
 import InstanceAdmonitions from './components/admonitions/index.vue'
 import InstancePageHeader from './components/page-header/index.vue'
-import { provideInstancePage } from './instance-context'
 import {
 	instanceContentQueryOptions,
 	instanceDetailQueryOptions,
@@ -178,7 +182,6 @@ import {
 	instanceLinkedProjectQueryOptions,
 	instanceProcessesQueryOptions,
 } from './query-options'
-import { createSharedInstanceContext, provideSharedInstance } from './shared-instance-context'
 
 dayjs.extend(relativeTime)
 
@@ -409,6 +412,8 @@ const statusOnline = computed(() => liveServerStatusOnline.value || !!javaServer
 const playersOnline = ref<number | undefined>(undefined)
 const ping = ref<number | undefined>(undefined)
 const loadingServerPing = ref(false)
+// Full last-pinged status, exposed through InstancePageContext for the worlds tab.
+const serverStatus = ref<ServerStatus | undefined>(undefined)
 const sharedInstanceState = createSharedInstanceContext(
 	instance,
 	offline,
@@ -440,6 +445,7 @@ const sharedInstanceUpdateAvailable = computed(
 function applyServerStatus(status: ServerStatus) {
 	playersOnline.value = status.players?.online
 	ping.value = status.ping
+	serverStatus.value = status
 	liveServerStatusOnline.value = true
 	loadingServerPing.value = true
 }
@@ -447,11 +453,27 @@ function applyServerStatus(status: ServerStatus) {
 function resetServerStatus() {
 	ping.value = undefined
 	playersOnline.value = undefined
+	serverStatus.value = undefined
 	liveServerStatusOnline.value = false
 	loadingServerPing.value = false
 }
 
+async function refreshServerStatus() {
+	const address = serverAddress.value
+	if (!address || offline.value) return
+	try {
+		const status = await fetchCachedServerStatus(queryClient, address)
+		if (serverAddress.value !== address) return
+		applyServerStatus(status)
+	} catch (error) {
+		console.error(`Failed to fetch server status for ${address}:`, error)
+	}
+}
+
 const serverAddress = computed(() => linkedProjectV3.value?.minecraft_java_server?.address)
+const serverStatusLoading = computed(
+	() => isServerInstance.value && !!serverAddress.value && !offline.value && !serverStatus.value,
+)
 watch(
 	[instanceId, serverAddress, isServerInstance],
 	([requestedInstanceId, address, serverInstance]) => {
@@ -1022,8 +1044,11 @@ provideInstancePage({
 	stopping,
 	refreshInstance,
 	refreshPlayState,
-	play: startInstance,
-	stop: stopInstance,
+	refreshServerStatus,
+	serverStatus,
+	serverStatusLoading,
+	play: () => startInstance('InstancePage'),
+	stop: () => stopInstance('InstancePage'),
 	playServer: handlePlayServer,
 	openSettings,
 	browseContent,

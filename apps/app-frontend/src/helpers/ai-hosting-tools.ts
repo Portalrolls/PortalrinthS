@@ -170,7 +170,12 @@ function validateBuildCommand(command: string): string | null {
 	const tokens = command.trim().split(/\s+/)
 	const verb = tokens[0]?.toLowerCase()
 	if (verb === 'setblock') {
-		if (tokens.length < 5 || !/^-?\d+$/.test(tokens[1]) || !/^-?\d+$/.test(tokens[2]) || !/^-?\d+$/.test(tokens[3]))
+		if (
+			tokens.length < 5 ||
+			!/^-?\d+$/.test(tokens[1]) ||
+			!/^-?\d+$/.test(tokens[2]) ||
+			!/^-?\d+$/.test(tokens[3])
+		)
 			return `Некорректный setblock: ожидается «setblock x y z namespace:block [states] [режим]», получено: ${command.slice(0, 180)}`
 		if (!/^(?:[a-z0-9_.-]+:)?[a-z0-9_./-]+(?:\[[a-z0-9_.,=!_-]+\])?$/.test(tokens[4]))
 			return `Некорректный id блока или block state в setblock: «${tokens[4]}». Команда не отправлена.`
@@ -696,11 +701,10 @@ registerAiToolHandler(async (tool, args) => {
 				return 'Нет команд. Формат: <<hosting_build|сервер::setblock x y z блок;;setblock …>>.'
 			if (server.status !== 'running') return notRunning(server)
 			const invalid = commands.map(validateBuildCommand).find(Boolean)
-			if (invalid) return `Стройка остановлена до отправки: ${invalid} Разделяй команды через ;; или пиши каждую с новой строки. Одна команда — один setblock/fill.`
+			if (invalid)
+				return `Стройка остановлена до отправки: ${invalid} Разделяй команды через ;; или пиши каждую с новой строки. Одна команда — один setblock/fill.`
 			noteAgentThought(`Строю на «${server.name}»: ${commands.length} команд (пачка до 20)`)
-			const answer = (await runCommands(server, commands, 120)).map(
-				stripHead,
-			)
+			const answer = (await runCommands(server, commands, 120)).map(stripHead)
 			const errors = answer.filter((line) => COMMAND_ERROR_RE.test(line))
 			const confirmed = answer.filter((line) => GEO_OK_RE.test(line)).length
 			return [

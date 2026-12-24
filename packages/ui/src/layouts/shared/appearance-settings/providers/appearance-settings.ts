@@ -14,6 +14,7 @@ import type {
 	SidebarPreferences,
 	WritableAppearanceSetting,
 } from '../types'
+import { isSeasonalAppearanceTheme } from '../types'
 
 interface AppearanceSetting<T> {
 	value: AppearanceRef<T>
@@ -43,24 +44,28 @@ interface SidebarSettings {
 export interface AppearanceSettingsContext {
 	theme: ThemeSettings
 	advancedRendering: AppearanceSetting<boolean>
+	zoom?: AppearanceSetting<number> & { enabled: AppearanceRef<boolean> }
 	nativeDecorations?: AppearanceSetting<boolean>
 	projectLayouts?: ProjectLayoutSettings
 	externalLinksNewTab?: AppearanceSetting<boolean>
 	sidebarPreferences?: SidebarSettings
 }
 
-export interface AppearanceSettingsProviderOptions {
+export interface AppearanceSettingsProviderOptions<
+	T extends AppearanceThemeSelection = AppearanceThemeSelection,
+> {
 	deferPersistence?: boolean
 	theme: {
-		current: AppearanceRef<AppearanceThemeSelection>
-		options: AppearanceRef<readonly AppearanceThemeSelection[]>
+		current: AppearanceRef<T>
+		options: AppearanceRef<readonly T[]>
 		system: AppearanceRef<AppearanceTheme>
 		preferredDark: AppearanceRef<AppearanceTheme>
-		set: AppearanceSetter<AppearanceThemeSelection>
+		set: AppearanceSetter<T>
 		syncAcrossDevices: WritableAppearanceSetting<boolean>
 		syncDisabled: AppearanceRef<boolean>
 	}
 	advancedRendering: WritableAppearanceSetting<boolean>
+	zoom?: WritableAppearanceSetting<number> & { enabled: AppearanceRef<boolean> }
 	nativeDecorations?: WritableAppearanceSetting<boolean>
 	projectLayouts?: {
 		value: AppearanceRef<readonly ProjectLayoutSetting[]>
@@ -102,13 +107,14 @@ function createSetting<T>(setting: WritableAppearanceSetting<T>): AppearanceSett
 	}
 }
 
-export function provideAppearanceSettings(
-	options: AppearanceSettingsProviderOptions,
+export function provideAppearanceSettings<T extends AppearanceThemeSelection>(
+	options: AppearanceSettingsProviderOptions<T>,
 ): AppearanceSettingsContext {
 	const projectLayouts = options.projectLayouts
 	const sidebarPreferences = options.sidebarPreferences
 
 	async function syncThemePreference(theme: AppearanceThemeSelection): Promise<void> {
+		if (isSeasonalAppearanceTheme(theme)) return
 		await options.updatePreferences({
 			appearance:
 				theme === 'system'
@@ -129,7 +135,9 @@ export function provideAppearanceSettings(
 	}
 
 	async function updateTheme(theme: AppearanceThemeSelection): Promise<void> {
-		await options.theme.set(theme)
+		const supported = toValue(options.theme.options).find((option) => option === theme)
+		if (supported === undefined) return
+		await options.theme.set(supported)
 		if (options.deferPersistence) return
 		if (!toValue(options.theme.syncAcrossDevices.value) || toValue(options.theme.syncDisabled)) {
 			return
@@ -208,6 +216,12 @@ export function provideAppearanceSettings(
 			},
 		},
 		advancedRendering: createSetting(options.advancedRendering),
+		zoom: options.zoom
+			? {
+					...createSetting(options.zoom),
+					enabled: options.zoom.enabled,
+				}
+			: undefined,
 		nativeDecorations: options.nativeDecorations
 			? createSetting(options.nativeDecorations)
 			: undefined,

@@ -8,7 +8,7 @@ import { invoke } from '@tauri-apps/api/core'
 
 import type { FeatureFlag } from '@/composables/use-app-settings.ts'
 import type { ColorTheme } from '@/composables/use-theme.ts'
-import type { Hooks, MemorySettings, WindowSize } from '@/helpers/types'
+import type { Hooks, MemorySettings, SandboxSettings, WindowSize } from '@/helpers/types'
 
 // Settings object
 /*
@@ -33,6 +33,28 @@ Memorysettings {
 
 */
 
+export type DiscordRpcConfig = {
+	show_when_idle: boolean
+	idle_details: string
+	idle_state: string
+	playing_details: string
+	playing_state: string
+	large_image_text: string
+	button_label: string
+	button_url: string
+}
+
+export const DEFAULT_DISCORD_RPC_CONFIG: DiscordRpcConfig = {
+	show_when_idle: true,
+	idle_details: '',
+	idle_state: 'Idling...',
+	playing_details: 'Playing {instance}',
+	playing_state: '{loader} {version}',
+	large_image_text: 'Noctrinth',
+	button_label: '',
+	button_url: '',
+}
+
 export type AppSettings = {
 	max_concurrent_downloads: number
 	max_concurrent_writes: number
@@ -43,6 +65,7 @@ export type AppSettings = {
 	collapsed_navigation: boolean
 	hide_nametag_skins_page: boolean
 	advanced_rendering: boolean
+	app_zoom: number
 	native_decorations: boolean
 	toggle_sidebar: boolean
 	sync_theme_across_devices: boolean
@@ -55,6 +78,7 @@ export type AppSettings = {
 
 	telemetry: boolean
 	discord_rpc: boolean
+	discord_rpc_config: DiscordRpcConfig
 	personalized_ads: boolean
 
 	extra_launch_args: string[]
@@ -72,12 +96,14 @@ export type AppSettings = {
 	friends_online_collapsed: boolean
 	friends_offline_collapsed: boolean
 	friends_pending_collapsed: boolean
+	friends_requests_collapsed: boolean
 	refocus_on_game_close: boolean
 	compact_instance_cards: boolean
 	show_play_time: boolean
 	warn_on_unknown_modpacks: boolean
 	skip_non_essential_warnings: boolean
 	hooks: Hooks
+	sandbox: SandboxSettings
 
 	custom_dir?: string | null
 	prev_custom_dir?: string | null
@@ -156,6 +182,7 @@ export const appSettingsKeys = {
 export function appSettingsQueryOptions() {
 	return queryOptions({
 		queryKey: appSettingsKeys.all,
+		networkMode: 'always',
 		queryFn: get,
 		staleTime: 0,
 	})

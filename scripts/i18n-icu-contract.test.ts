@@ -27,7 +27,10 @@ test('variable rename changes contract', () => {
 
 test('variable removal changes contract', () => {
 	assert.equal(
-		contractsEqual(contractFromMessage('Created by {user}', 'a'), contractFromMessage('Created', 'b')),
+		contractsEqual(
+			contractFromMessage('Created by {user}', 'a'),
+			contractFromMessage('Created', 'b'),
+		),
 		false,
 	)
 })

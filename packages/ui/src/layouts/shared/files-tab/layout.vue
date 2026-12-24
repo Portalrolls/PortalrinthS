@@ -47,6 +47,7 @@
 					:base-id="baseId"
 					:disabled="isBusy"
 					:disabled-tooltip="busyTooltip"
+					:browse-only="ctx.browseOnly"
 					@navigate="navigateToSegment"
 					@navigate-home="() => navigateToSegment(-1)"
 					@prefetch-home="handlePrefetchHome"
@@ -87,17 +88,36 @@
 						class="@container relative flex flex-col overflow-clip rounded-[20px] border border-solid border-surface-4 shadow-sm"
 						:data-glass-host="liquidGlassActive ? '' : undefined"
 						:data-glass-kind="liquidGlassActive ? 'card' : undefined"
-						:disabled="isBusy"
+						:disabled="isBusy || ctx.browseOnly"
 						@drop-error="handleDropError"
 						@files-dropped="handleDroppedFiles"
 					>
-						<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.14" :optics="{ dispersion: 0.06, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0, cursorLight: false }" :swell="false" :pull="false" />
+						<GlassLayer
+							v-if="liquidGlassActive"
+							material="tinted"
+							:tint="0.14"
+							:optics="{
+								dispersion: 0.06,
+								mirror: 0,
+								reflection: 0,
+								rim: 0,
+								fresnel: 0,
+								inner: 0,
+								caustic: 0,
+								borderAlpha: 0,
+								outlineAlpha: 0,
+								cursorLight: false,
+							}"
+							:swell="false"
+							:pull="false"
+						/>
 						<FileTableHeader
 							:sort-field="sortField"
 							:sort-desc="sortDescValue"
 							:all-selected="allSelected"
 							:some-selected="someSelected"
 							:is-stuck="isLabelBarStuck"
+							:hide-timestamps="ctx.hideTimestamps"
 							@sort="handleSort"
 							@toggle-all="toggleSelectAll"
 						/>
@@ -107,7 +127,7 @@
 							class="relative w-full"
 							:style="{ minHeight: `${totalHeight}px`, overflowAnchor: 'none' }"
 						>
-							<div class="absolute w-full" :style="{ top: `${visibleTop}px` }">
+							<div ref="visibleRowsEl" class="absolute w-full" :style="{ top: `${visibleTop}px` }">
 								<FileTableRow
 									v-for="(item, idx) in visibleItems"
 									:key="item.path"
@@ -200,7 +220,11 @@
 				</Button>
 			</div>
 		</FloatingActionBar>
-		<FloatingActionBar :shown="selectedItems.size > 0">
+		<FloatingActionBar
+			:shown="selectedItems.size > 0"
+			:inline="inlineActionBar"
+			:class="{ 'sticky bottom-0 mt-4': inlineActionBar }"
+		>
 			<div class="flex items-center gap-0.5">
 				<span class="px-4 py-2.5 text-base font-semibold text-contrast tabular-nums">
 					{{ formatMessage(messages.selectedCount, { count: selectedItems.size }) }}
@@ -257,11 +281,10 @@ import {
 	SaveIcon,
 	TrashIcon,
 } from '@modrinth/assets'
-import { GlassLayer } from '../../../vendor/liquid-glass/glass-layer'
-import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
-
+import { useElementSize } from '@vueuse/core'
 import type { Component } from 'vue'
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
+import { onBeforeRouteUpdate } from 'vue-router'
 
 import { Button, ContextMenu } from '#ui/components/base/buttons'
 import FloatingActionBar from '#ui/components/base/FloatingActionBar.vue'
@@ -273,6 +296,8 @@ import { injectNotificationManager } from '#ui/providers/web-notifications'
 import { commonMessages } from '#ui/utils/common-messages'
 import { canOpenInFileEditor } from '#ui/utils/file-extensions'
 
+import { GlassLayer } from '../../../vendor/liquid-glass/glass-layer'
+import { liquidGlassActive } from '../../../vendor/liquid-glass/glass-mode'
 import FileEditor from './components/editor/FileEditor.vue'
 import FileManagerError from './components/FileManagerError.vue'
 import FileNavbar from './components/FileNavbar.vue'
@@ -372,6 +397,7 @@ const messages = defineMessages({
 defineProps<{
 	showDebugInfo?: boolean
 	showRefreshButton?: boolean
+	inlineActionBar?: boolean
 }>()
 
 const { addNotification } = injectNotificationManager()
@@ -383,8 +409,6 @@ import('vue3-ace-editor').then(async (mod) => {
 	await Promise.all([import('#ui/utils/ace-theme'), import('#ui/utils/ace-mode-log.ts')])
 	editorComponent.value = mod.VAceEditor
 })
-
-const baseId = `files-${Math.random().toString(36).slice(2, 9)}`
 
 const items = computed(() => ctx.items.value)
 const isEditing = computed(() => ctx.editingFile.value !== null)
@@ -402,6 +426,8 @@ const breadcrumbSegments = computed(() => {
 	}
 	return []
 })
+
+const _rootLabel = computed(() => ctx.basePath?.value.split(/[\\/]/).filter(Boolean).pop())
 
 // Composables
 const { searchQuery, searchedItems } = useFileSearch(items)
@@ -434,6 +460,7 @@ const { recordOperation, onKeydown } = useFileUndoRedo(
 )
 
 // Virtual scroll
+const rowHeight = ref(61)
 const {
 	listContainer: virtualListContainer,
 	totalHeight,
@@ -441,8 +468,15 @@ const {
 	visibleTop,
 	visibleItems,
 } = useVirtualScroll(filteredItems, {
-	itemHeight: 61,
+	itemHeight: rowHeight,
 	bufferSize: 5,
+})
+
+const visibleRowsEl = ref<HTMLElement | null>(null)
+const { height: visibleRowsHeight } = useElementSize(visibleRowsEl)
+watch(visibleRowsHeight, (height) => {
+	const count = visibleItems.value.length
+	if (height > 0 && count > 0) rowHeight.value = height / count
 })
 
 // Sticky observer for the table header
@@ -589,6 +623,8 @@ const unsavedChangesModal = ref<InstanceType<typeof FileUnsavedChangesModal>>()
 
 const hasUnsavedChanges = computed(() => fileEditorRef.value?.hasUnsavedChanges ?? false)
 
+let _discardConfirmed = false
+
 async function confirmDiscardChanges(): Promise<boolean> {
 	if (!hasUnsavedChanges.value) return true
 	const result = await unsavedChangesModal.value?.prompt()
@@ -599,6 +635,18 @@ async function confirmDiscardChanges(): Promise<boolean> {
 	}
 	return result === 'discard'
 }
+
+watch(
+	() => ctx.editingFile.value?.path,
+	() => {
+		_discardConfirmed = false
+	},
+)
+
+onBeforeRouteUpdate(async (to, from) => {
+	if (!from.query.editing || to.query.editing === from.query.editing) return
+	if (!(await confirmDiscardChanges())) return false
+})
 
 // Navigation
 async function navigateToSegment(index: number) {
@@ -798,9 +846,9 @@ function showCreateModal(type: 'file' | 'directory') {
 	createItemModal.value?.show()
 }
 
-function showUnzipFromUrlModal(cf: boolean) {
+function showUnzipFromUrlModal() {
 	if (isBusy.value) return
-	uploadZipUrlModal.value?.show(cf)
+	uploadZipUrlModal.value?.show()
 }
 
 function showRenameModal(item: FileItem) {
@@ -815,9 +863,15 @@ function showDeleteModal(item: FileItem) {
 	deleteItemModal.value?.show()
 }
 
-function showBulkDeleteModal() {
+async function showBulkDeleteModal() {
 	if (isBusy.value || selectionReadOnly.value) return
 	if (selectedItems.value.size === 0) return
+
+	if (ctx.deleteItems) {
+		const selected = items.value.filter((item) => selectedItems.value.has(item.path))
+		if (await ctx.deleteItems(selected)) deselectAll()
+		return
+	}
 
 	const itemsToDelete = Array.from(selectedItems.value)
 	for (const path of itemsToDelete) {

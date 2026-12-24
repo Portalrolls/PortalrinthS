@@ -1,13 +1,13 @@
 - [Internationalization](#internationalization)
-	- [Translatable strings](#translatable-strings)
-	- [Message definitions](#message-definitions)
-	- [Render messages](#render-messages)
-	- [ICU message format](#icu-message-format)
-	- [Write strings for translation](#write-strings-for-translation)
-	- [Rich-text messages](#rich-text-messages)
-	- [Vue and ICU delimiter conflicts](#vue-and-icu-delimiter-conflicts)
-	- [Imports](#imports)
-	- [Reference examples](#reference-examples)
+  - [Translatable strings](#translatable-strings)
+  - [Message definitions](#message-definitions)
+  - [Render messages](#render-messages)
+  - [ICU message format](#icu-message-format)
+  - [Write strings for translation](#write-strings-for-translation)
+  - [Rich-text messages](#rich-text-messages)
+  - [Vue and ICU delimiter conflicts](#vue-and-icu-delimiter-conflicts)
+  - [Imports](#imports)
+  - [Reference examples](#reference-examples)
 
 # Internationalization
 

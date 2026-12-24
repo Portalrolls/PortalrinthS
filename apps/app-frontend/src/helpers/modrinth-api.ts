@@ -107,19 +107,6 @@ export interface Collection {
 	projects: string[]
 }
 
-export async function getUserCollections(userId: string): Promise<Collection[]> {
-	const auth = await authHeader()
-	const res = await tauriFetch(`${API_BASE}/v3/user/${userId}/collections`, {
-		method: 'GET',
-		headers: { Authorization: auth },
-	})
-	if (!res.ok) {
-		const body = await readBody(res)
-		throw new Error(friendlyError(res.status, 'load collections', body))
-	}
-	return await res.json()
-}
-
 export async function getCollection(id: string): Promise<Collection> {
 	// Public collections of other people open without signing in.
 	const creds = await getCreds()
@@ -130,6 +117,19 @@ export async function getCollection(id: string): Promise<Collection> {
 	if (!res.ok) {
 		const body = await readBody(res)
 		throw new Error(friendlyError(res.status, 'load collection', body))
+	}
+	return await res.json()
+}
+
+export async function getUserCollections(userId: string): Promise<Collection[]> {
+	const auth = await authHeader()
+	const res = await tauriFetch(`${API_BASE}/v3/user/${userId}/collections`, {
+		method: 'GET',
+		headers: { Authorization: auth },
+	})
+	if (!res.ok) {
+		const body = await readBody(res)
+		throw new Error(friendlyError(res.status, 'load collections', body))
 	}
 	return await res.json()
 }

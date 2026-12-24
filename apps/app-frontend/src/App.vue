@@ -69,8 +69,8 @@ import {
 	UserRoleIcon,
 	useVIntl,
 } from '@modrinth/ui'
-import { initLiquidGlass } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
 import { dismissTooltip } from '@modrinth/ui/src/providers/tooltip'
+import { initLiquidGlass } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
 import { renderString } from '@modrinth/utils/parse'
 import { useQueries, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { getVersion } from '@tauri-apps/api/app'
@@ -121,7 +121,6 @@ import { useCheckDisableMouseover } from '@/composables/macCssFix.js'
 import { showAccent } from '@/composables/use-accent.ts'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
-import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
 import { useError } from '@/composables/use-error.js'
 import { setInterfaceFont } from '@/composables/use-font.ts'
 import { useInstanceMetadataRefresh } from '@/composables/use-instance-metadata-refresh'
@@ -174,6 +173,7 @@ import {
 	removeUser,
 	setActive,
 } from '@/helpers/mr_auth.ts'
+import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
 import { loadBackground } from '@/helpers/portalrinth-background'
 import { startDesignWatcher } from '@/helpers/portalrinth-design'
 import { handleHotkeyKeyEvent, registerHotkeyHandler } from '@/helpers/portalrinth-hotkeys'
@@ -269,7 +269,12 @@ const quickInstances = useQuickInstanceLimit()
 const router = useRouter()
 router.beforeEach((to) => {
 	if (to.path.startsWith('/ai') && !aiSettings.value.enabled) return '/'
-	const adminOnly = to.path === '/news' || to.path.startsWith('/messenger') || to.path === '/lan' || to.path.startsWith('/hosting') || to.path.startsWith('/server-hosting')
+	const adminOnly =
+		to.path === '/news' ||
+		to.path.startsWith('/messenger') ||
+		to.path === '/lan' ||
+		to.path.startsWith('/hosting') ||
+		to.path.startsWith('/server-hosting')
 	if (adminOnly && !adminSectionsEnabled.value) return '/'
 	return true
 })
@@ -1512,9 +1517,9 @@ async function fetchCredentials() {
 	await traceStartupStep('Load stored account profiles', fetchStoredModrinthAccounts)
 }
 
-async function signIn(flow = 'sign-in', addAccount = false) {
+async function signIn(flow = 'sign-in', addAccount = false, inApp = false) {
 	try {
-		await login(flow, addAccount)
+		await login(flow, addAccount, inApp)
 		await fetchCredentials()
 	} catch (error) {
 		if (error?.code === 'login_canceled') {
@@ -1525,12 +1530,17 @@ async function signIn(flow = 'sign-in', addAccount = false) {
 	}
 }
 
-async function requestSignIn(flow = 'sign-in', addAccount = false) {
-	await modrinthLoginModal.value?.showSigningIn(flow, addAccount)
+async function requestSignIn(flow = 'sign-in', addAccount = false, inApp = false) {
+	await modrinthLoginModal.value?.showSigningIn(flow, addAccount, inApp)
 }
 
-async function requestModrinthAuth(flow = 'sign-in', addAccount = false) {
-	await signIn(flow, addAccount)
+/** Правый клик по «Войти» в списке друзей: тот же вход, но с выбором способа. */
+function requestSignInWithChoice(inApp) {
+	void requestSignIn('sign-in', false, inApp)
+}
+
+async function requestModrinthAuth(flow = 'sign-in', addAccount = false, inApp = false) {
+	await signIn(flow, addAccount, inApp)
 	return !!credentials.value?.session
 }
 
@@ -2936,8 +2946,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 				<SparklesIcon />
 			</NavButton>
 			<NavButton
-				v-tooltip.right="formatMessage(messages.news)"
 				v-if="adminSectionsEnabled"
+				v-tooltip.right="formatMessage(messages.news)"
 				to="/news"
 				:is-primary="(r) => r.path === '/news'"
 				:is-subpage="(r) => r.path.startsWith('/news')"
@@ -2945,8 +2955,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 				<NewspaperIcon />
 			</NavButton>
 			<NavButton
-				v-tooltip.right="formatMessage(messages.messenger)"
 				v-if="adminSectionsEnabled"
+				v-tooltip.right="formatMessage(messages.messenger)"
 				to="/messenger"
 				:is-primary="(r) => r.path === '/messenger'"
 				:is-subpage="(r) => r.path.startsWith('/messenger')"
@@ -2954,6 +2964,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 				<MessagesSquareIcon />
 			</NavButton>
 			<NavButton
+				v-if="adminSectionsEnabled"
 				v-tooltip.right="
 					formatMessage(
 						netMode === 'hosting'
@@ -2963,7 +2974,6 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 								: messages.lan,
 					)
 				"
-				v-if="adminSectionsEnabled"
 				:to="netTarget"
 				:is-primary="(r) => r.path === netTarget"
 				:is-subpage="(r) => !!netPrefix && r.path.startsWith(netPrefix)"
@@ -3160,7 +3170,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			:show-ad="showAd"
 			:visible="sidebarVisible"
 			:collapsed="sidebarCollapsed"
-			:request-sign-in="() => requestSignIn()"
+			:request-sign-in="requestSignInWithChoice"
 			@create-instance="installationModal?.show()"
 			@login-modrinth="signIn"
 			@add-minecraft-account="accountProviderModal?.show()"

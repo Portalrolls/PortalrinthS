@@ -1,20 +1,12 @@
 /**
  * The launcher's own reading of a crash.
  *
- * Upstream sends the live console to mclo.gs and shows what it makes of it,
- * which is the better answer for anything unusual — and no answer at all
- * without a connection, or for the crash report and the JVM's own error file,
- * which is where the cause is usually written in plain sight.
- *
- * This is the local half: rules that run against those files as well, on this
- * machine, and fixes that are pages of this launcher rather than advice. See
- * `packages/app-lib/src/api/crash_analysis.rs` for why the words a player reads
- * are not in the Rust.
+ * The native analyzer reads the crash report, JVM error file, and local logs.
  */
 import { invoke } from '@tauri-apps/api/core'
 
 export type CrashSeverity = 'note' | 'warning' | 'critical'
-export type CrashSourceKind = 'crash_report' | 'log' | 'jvm_error' | 'launcher_log'
+export type CrashSourceKind = 'crash_report' | 'log' | 'jvm_error' | 'launcher_log' | 'win_event'
 
 export interface CrashFinding {
 	rule: string
@@ -37,19 +29,30 @@ export interface CrashExit {
 	success: boolean
 	/** The player stopped it from the launcher. */
 	stopped: boolean
+	graceful_shutdown?: boolean
 }
 
 export interface CrashDiagnosis {
 	findings: CrashFinding[]
 	sources: CrashSourceFile[]
 	exit: CrashExit | null
+	confirmed_crash: boolean
 }
 
-const EMPTY: CrashDiagnosis = { findings: [], sources: [], exit: null }
+const EMPTY: CrashDiagnosis = { findings: [], sources: [], exit: null, confirmed_crash: false }
 
-/** A run that ended on its own, and not well. */
 export function crashed(diagnosis: CrashDiagnosis): boolean {
-	return !!diagnosis.exit && !diagnosis.exit.success && !diagnosis.exit.stopped
+	return diagnosis.confirmed_crash
+}
+
+export function hasUnexplainedExit(diagnosis: CrashDiagnosis): boolean {
+	return (
+		!diagnosis.confirmed_crash &&
+		!!diagnosis.exit &&
+		!diagnosis.exit.success &&
+		!diagnosis.exit.stopped &&
+		!diagnosis.exit.graceful_shutdown
+	)
 }
 
 /** Reads the files the last run left behind and reports what it recognised. */
@@ -105,4 +108,39 @@ const SEVERITY_ORDER: Record<CrashSeverity, number> = {
 
 export function sortFindings(findings: CrashFinding[]): CrashFinding[] {
 	return [...findings].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity])
+}
+
+export async function deleteBrokenConfig(instanceId: string, relativePath: string): Promise<void> {
+	await invoke('plugin:noctrinth-crash|crash_delete_config', { instanceId, relativePath })
+}
+
+export async function addCrashJvmArg(instanceId: string, arg: string): Promise<void> {
+	await invoke('plugin:noctrinth-crash|crash_add_jvm_arg', { instanceId, arg })
+}
+
+export async function fixFerriteCoreConfig(instanceId: string): Promise<void> {
+	await invoke('plugin:noctrinth-crash|crash_fix_ferritecore', { instanceId })
+}
+
+export async function keepLatestDuplicate(instanceId: string, files: string[]): Promise<string> {
+	return await invoke<string>('plugin:noctrinth-crash|crash_keep_latest_duplicate', {
+		instanceId,
+		files,
+	})
+}
+
+export interface ModClassReference {
+	file: string
+	name: string
+	referencing_class: string
+}
+
+export async function findClassDependents(
+	instanceId: string,
+	symbol: string,
+): Promise<ModClassReference[]> {
+	return await invoke<ModClassReference[]>('plugin:noctrinth-crash|crash_find_class_dependents', {
+		instanceId,
+		symbol,
+	})
 }

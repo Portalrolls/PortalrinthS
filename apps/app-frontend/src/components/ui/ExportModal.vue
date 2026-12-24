@@ -31,10 +31,6 @@ const messages = defineMessages({
 		id: 'app.export-modal.modpack-name-placeholder',
 		defaultMessage: 'Modpack name',
 	},
-	versionNumberLabel: {
-		id: 'app.export-modal.version-number-label',
-		defaultMessage: 'Version number',
-	},
 	versionNumberPlaceholder: {
 		id: 'app.export-modal.version-number-placeholder',
 		defaultMessage: '1.0.0',
@@ -106,9 +102,15 @@ async function initFiles() {
 		.map((file) => file.path)
 }
 
+const INVALID_FILE_NAME_CHARACTERS = /[<>:"/\\|?*]/g
+
 const exportPack = async () => {
+	const fileName = `${nameInput.value} ${versionInput.value}`.replace(
+		INVALID_FILE_NAME_CHARACTERS,
+		'_',
+	)
 	const outputPath = await save({
-		defaultPath: `${nameInput.value} ${versionInput.value}.mrpack`,
+		defaultPath: `${fileName}.mrpack`,
 		filters: [
 			{
 				name: 'Modpack',
@@ -203,7 +205,7 @@ function normalizeExportPath(path) {
 		:header="formatMessage(messages.header)"
 		scrollable
 		width="46rem"
-		max-width="calc(100vw - 2rem)"
+		max-width="46rem"
 	>
 		<div class="flex flex-col gap-4">
 			<div class="grid grid-cols-2 gap-4">
@@ -219,7 +221,7 @@ function normalizeExportPath(path) {
 				</div>
 				<div class="labeled_input w-full">
 					<p class="text-contrast font-semibold">
-						{{ formatMessage(messages.versionNumberLabel) }}
+						{{ formatMessage(commonMessages.versionNumberLabel) }}
 					</p>
 					<Input
 						v-model="versionInput"
@@ -258,6 +260,7 @@ function normalizeExportPath(path) {
 				class="min-w-0"
 				:items="files"
 				lazy
+				no-shadow
 				@navigate="loadExportDirectory"
 			/>
 		</div>

@@ -14,16 +14,34 @@
 		@click="toggle"
 	>
 		<span
-			class="relative w-5 h-5 aspect-square rounded-md flex shrink-0 items-center justify-center border-[1px] border-solid"
+			class="aspect-square flex shrink-0 items-center justify-center border-[1px] border-solid"
 			:data-glass-host="liquidGlassActive ? '' : undefined"
 			:data-glass-kind="liquidGlassActive ? 'checkbox' : undefined"
-			:class="{
-				'bg-brand border-button-border text-brand-inverted': modelValue,
-				'bg-surface-2 border-surface-5 text-primary': !modelValue,
-				'checkbox-shadow group-active:scale-95': !disabled,
-			}"
+			:class="[
+				color === 'white'
+					? {
+							'w-6 h-6 rounded-lg': true,
+							'bg-contrast border-contrast text-surface-4': modelValue,
+							'bg-transparent border-primary text-primary': !modelValue,
+							'group-active:scale-95': !disabled,
+						}
+					: {
+							'w-5 h-5 rounded-md': true,
+							'bg-brand border-button-border text-brand-inverted': modelValue,
+							'bg-checkbox-bg border-surface-5 text-primary': !modelValue,
+							'checkbox-shadow group-active:scale-95': !disabled,
+						},
+			]"
 		>
-			<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.1" :blur="0.7" :optics="{ dispersion: 0.18, frostMix: 0.72, saturation: 1.35 }" :swell="false" :pull="false" />
+			<GlassLayer
+				v-if="liquidGlassActive"
+				material="clear"
+				:tint="0.1"
+				:blur="0.7"
+				:optics="{ dispersion: 0.18, frostMix: 0.72, saturation: 1.35 }"
+				:swell="false"
+				:pull="false"
+			/>
 			<MinusIcon v-if="indeterminate" aria-hidden="true" stroke-width="3" />
 			<CheckIcon v-else-if="modelValue" aria-hidden="true" stroke-width="3" />
 		</span>
@@ -37,6 +55,7 @@
 <script setup lang="ts">
 import { CheckIcon, MinusIcon } from '@modrinth/assets'
 import type { HTMLAttributes } from 'vue'
+
 import { GlassLayer } from '../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../vendor/liquid-glass/glass-mode'
 
@@ -53,6 +72,7 @@ const props = withDefaults(
 		modelValue: boolean
 		clickEvent?: () => void
 		indeterminate?: boolean
+		color?: 'brand' | 'white'
 	}>(),
 	{
 		label: '',
@@ -62,6 +82,7 @@ const props = withDefaults(
 		modelValue: false,
 		clickEvent: () => {},
 		indeterminate: false,
+		color: 'brand',
 	},
 )
 
@@ -72,7 +93,7 @@ function toggle(event: MouseEvent) {
 }
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .checkbox-shadow {
 	box-shadow: 1px 1px 2px 0 rgba(0, 0, 0, 0.08);
 }

@@ -15,18 +15,26 @@
 		]"
 		@click="toggle"
 	>
-		<GlassLayer v-if="liquidGlassActive" material="clear" :tint="0.12" :blur="0.8" :optics="{ dispersion: 0.2, frostMix: 0.72, saturation: 1.35 }" :swell="false" :pull="false" />
+		<GlassLayer
+			v-if="liquidGlassActive"
+			material="clear"
+			:tint="0.12"
+			:blur="0.8"
+			:optics="{ dispersion: 0.2, frostMix: 0.72, saturation: 1.35 }"
+			:swell="false"
+			:pull="false"
+		/>
 		<span
 			class="rounded-full transition-[transform,background-color,width,height,margin] duration-200"
 			:class="[
 				indeterminate
 					? small
-						? 'h-0.5 w-2.5 translate-x-[11px] '
-						: 'h-0.5 w-3 translate-x-[14px] '
+						? 'h-0.5 w-2.5 translate-x-[11px] bg-brand-inverted'
+						: 'h-0.5 w-3 translate-x-[14px] bg-brand-inverted'
 					: modelValue
 						? small
-							? 'h-3 w-3 translate-x-[20px] '
-							: 'h-4 w-4 translate-x-[24px] '
+							? 'h-3 w-3 translate-x-[20px] bg-brand-inverted'
+							: 'h-4 w-4 translate-x-[24px] bg-brand-inverted'
 						: small
 							? 'h-3 w-3 '
 							: 'h-4 w-4 ',
@@ -38,7 +46,12 @@
 							? 'group-hover:w-[14px] group-hover:h-[14px] group-hover:m-[-1px] group-active:w-[10px] group-active:h-[10px] group-active:m-[1px]'
 							: 'group-hover:w-[18px] group-hover:h-[18px] group-hover:m-[-1px] group-active:w-[14px] group-active:h-[14px] group-active:m-[1px]',
 			]"
-			:style="{ backgroundColor: indeterminate || modelValue ? 'var(--color-accent-contrast, #fff)' : 'var(--color-contrast, #202124)' }"
+			:style="{
+				backgroundColor:
+					indeterminate || modelValue
+						? 'var(--color-accent-contrast, #fff)'
+						: 'var(--color-contrast, #202124)',
+			}"
 		/>
 	</button>
 </template>

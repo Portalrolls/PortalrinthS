@@ -3,6 +3,7 @@ import { CheckIcon, HistoryIcon, PlusIcon, TrashIcon, XIcon } from '@modrinth/as
 import { Button, Checkbox, defineMessages, Toggle, useVIntl } from '@modrinth/ui'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 
+import { injectInstancePage } from '@/features/instances/instance-context'
 import {
 	type InstanceNoteTask,
 	read_instance_note,
@@ -17,8 +18,6 @@ import {
 	read_playtime_days,
 	read_playtime_sessions,
 } from '@/helpers/portalrinth-playtime'
-
-import { injectInstancePage } from '../instance-context'
 
 const instancePage = injectInstancePage()
 const { formatMessage } = useVIntl()

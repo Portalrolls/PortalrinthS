@@ -68,7 +68,6 @@ import {
 	type ScreenshotKey,
 	set_screenshot_group_memberships,
 } from '@/helpers/instance'
-import { MAX_INSTANCE_GROUP_NAME_LENGTH } from '@/helpers/instance-groups'
 import { setBackgroundFromPath } from '@/helpers/portalrinth-background'
 import { copyFilesToClipboard } from '@/helpers/portalrinth-clipboard'
 import {
@@ -78,6 +77,7 @@ import {
 	screenshotKeys,
 	syncedScreenshotsQueryOptions,
 } from '@/pages/instance/query-options'
+import { MAX_INSTANCE_GROUP_NAME_LENGTH } from '@/platform/app-lib/instance-groups/types'
 
 import ScreenshotDragGather from './drag-gather.vue'
 import ScreenshotDragPreview from './drag-preview.vue'

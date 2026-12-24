@@ -118,6 +118,9 @@ export interface ProjectSearchResult {
 }
 
 export interface ProjectInstallSelection {
+	versionId?: string
+	versionNumber?: string
+	contentType?: 'mod' | 'plugin' | 'datapack'
 	projectId: string
 	title: string
 	iconUrl?: string | null
@@ -153,6 +156,7 @@ export interface CreationFlowContextValue {
 
 	// Configuration
 	availableLoaders: string[]
+	customInstanceActions?: () => { id: string; label: string; activate: () => void }[]
 	showSnapshotToggle: boolean
 	disableClose: boolean
 	isInitialSetup: boolean
@@ -260,6 +264,7 @@ let worldCounter = 0
 
 export interface CreationFlowOptions {
 	availableLoaders?: string[]
+	customInstanceActions?: CreationFlowContextValue['customInstanceActions']
 	showSnapshotToggle?: boolean
 	disableClose?: boolean
 	isInitialSetup?: boolean
@@ -672,6 +677,7 @@ export function createCreationFlowContext(
 		flowType,
 		formatMessage,
 		availableLoaders,
+		customInstanceActions: options.customInstanceActions,
 		showSnapshotToggle,
 		disableClose,
 		isInitialSetup,

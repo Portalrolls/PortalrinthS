@@ -20,15 +20,54 @@ const inFlight = new Map<string, Promise<void>>()
 const version = ref(0)
 const loadingCount = ref(0)
 
+function compactContentItem(item: ContentItem): ContentItem {
+	return {
+		id: item.id,
+		file_name: item.file_name,
+		file_path: item.file_path,
+		hash: item.hash,
+		size: item.size,
+		enabled: item.enabled,
+		locked: item.locked,
+		project_type: item.project_type,
+		source_kind: item.source_kind,
+		has_update: item.has_update,
+		update_version_id: item.update_version_id,
+		project: item.project
+			? {
+					id: item.project.id,
+					slug: item.project.slug,
+					title: item.project.title,
+					icon_url: item.project.icon_url,
+					external_url: item.project.external_url,
+				}
+			: null,
+		version: item.version
+			? {
+					id: item.version.id,
+					version_number: item.version.version_number,
+					file_name: item.version.file_name,
+				}
+			: null,
+		embedded_metadata: item.embedded_metadata
+			? {
+					name: item.embedded_metadata.name,
+					version: item.embedded_metadata.version,
+					icon_url: item.embedded_metadata.icon_url,
+				}
+			: undefined,
+	} as ContentItem
+}
+
 async function loadOne(instanceId: string): Promise<void> {
 	try {
-		cache.set(instanceId, await get_content_items(instanceId))
+		const items = await get_content_items(instanceId)
+		cache.set(instanceId, items.map(compactContentItem))
 	} catch {
 		// A single unreadable instance shouldn't sink the whole search — treat it
 		// as having no content and let the other instances still match.
 		cache.set(instanceId, [])
 	}
-	version.value += 1
 }
 
 function ensureOne(instanceId: string): Promise<void> {
@@ -61,6 +100,7 @@ export function useInstanceContentIndex() {
 		try {
 			for (let index = 0; index < missing.length; index += CONCURRENCY) {
 				await Promise.all(missing.slice(index, index + CONCURRENCY).map(ensureOne))
+				version.value += 1
 			}
 		} finally {
 			loadingCount.value -= 1

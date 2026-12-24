@@ -39,9 +39,26 @@ const { handleError } = injectNotificationManager()
 const formatRelativeTime = useRelativeTime()
 const appSettings = useAppSettings()
 
+// Правый клик по «Войти»: два способа — браузер или окно поверх лаунчера.
+const loginChoice = ref<{ x: number; y: number } | null>(null)
+
+function openLoginChoice(event: MouseEvent) {
+	loginChoice.value = { x: event.clientX, y: event.clientY }
+	window.setTimeout(() => document.addEventListener('click', closeLoginChoice, { once: true }), 0)
+}
+
+function closeLoginChoice() {
+	loginChoice.value = null
+}
+
+function pickLogin(inApp: boolean) {
+	loginChoice.value = null
+	props.signIn(inApp)
+}
+
 const props = defineProps<{
 	credentials: ModrinthCredentials | null
-	signIn: () => void
+	signIn: (inApp?: boolean) => void
 }>()
 
 type FriendsSectionCollapsedSetting =
@@ -300,6 +317,14 @@ const messages = defineMessages({
 		id: 'friends.no-friends-match',
 		defaultMessage: `No friends matching ''{query}''`,
 	},
+	loginChoiceBrowser: {
+		id: 'friends.login-choice-browser',
+		defaultMessage: 'Открыть страницу входа в браузере',
+	},
+	loginChoiceWindow: {
+		id: 'friends.login-choice-window',
+		defaultMessage: 'Открыть окно входа поверх лаунчера',
+	},
 	signInToAddFriends: {
 		id: 'friends.sign-in-to-add-friends',
 		defaultMessage:
@@ -485,11 +510,29 @@ const messages = defineMessages({
 				<div v-if="!userCredentials">
 					<IntlFormatted :message-id="messages.signInToAddFriends">
 						<template #link="{ children }">
-							<span class="font-semibold text-brand cursor-pointer" @click="signIn">
+							<span
+								class="font-semibold text-brand cursor-pointer"
+								@click="signIn"
+								@contextmenu.prevent="openLoginChoice($event)"
+							>
 								<component :is="() => children" />
 							</span>
 						</template>
 					</IntlFormatted>
+					<Teleport to="body">
+						<div
+							v-if="loginChoice"
+							class="friends-login-choice"
+							:style="{ top: `${loginChoice.y}px`, left: `${loginChoice.x}px` }"
+						>
+							<button type="button" class="friends-login-choice__item" @click="pickLogin(false)">
+								{{ formatMessage(messages.loginChoiceBrowser) }}
+							</button>
+							<button type="button" class="friends-login-choice__item" @click="pickLogin(true)">
+								{{ formatMessage(messages.loginChoiceWindow) }}
+							</button>
+						</div>
+					</Teleport>
 				</div>
 				<div v-else>
 					<IntlFormatted :message-id="messages.addFriendsToShare">

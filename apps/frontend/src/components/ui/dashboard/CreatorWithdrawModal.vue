@@ -104,7 +104,7 @@
 </template>
 
 <script setup lang="ts">
-import type { Labrinth } from '@modrinth/api-client'
+import { getApiErrorMessage, type Labrinth } from '@modrinth/api-client'
 import {
 	ArrowLeftRightIcon,
 	ChevronRightIcon,
@@ -133,6 +133,7 @@ import {
 	type WithdrawStage,
 } from '@/providers/creator-withdraw.ts'
 import { useGeneratedState } from '~/composables/generated'
+import { isReauthCancelled } from '~/composables/reauth.ts'
 
 import CreatorTaxFormModal from './CreatorTaxFormModal.vue'
 import CompletionStage from './withdraw-stages/CompletionStage.vue'
@@ -384,8 +385,18 @@ function getWithdrawalError(
 	error: any,
 	provider: PaymentProvider | null,
 ): { title: string; text: string; supportData: Record<string, unknown> } {
-	const description = error?.data?.description?.toLowerCase() || ''
+	const message = getApiErrorMessage(error, '')
+	const description = message.toLowerCase()
 	const supportData = buildSupportData(error)
+	const response = error?.data ?? error?.v1Error ?? error?.responseData
+
+	if (response?.error === 'request_error' && message.length > 0) {
+		return {
+			title: formatMessage(messages.errorGenericTitle),
+			text: message,
+			supportData,
+		}
+	}
 
 	if (
 		error?.data?.error === 'request_error' &&
@@ -442,7 +453,7 @@ function getWithdrawalError(
 
 	// === MuralPay-only patterns ===
 	if (provider === 'muralpay') {
-		const muralError = error?.data?.details
+		const muralError = response?.details
 		if (
 			muralError?.name === 'PayoutMethodError' &&
 			muralError?.params?.payoutMethodErrorReason === 'DISABLED_BY_PROVIDER'
@@ -524,7 +535,7 @@ function getWithdrawalError(
 	}
 
 	// Generic fallback
-	const errorDescription = error?.data?.description || ''
+	const errorDescription = message
 	return {
 		title: formatMessage(messages.errorGenericTitle),
 		text: formatBilingualText(messages.errorGenericText, { error: errorDescription }),
@@ -540,6 +551,9 @@ async function handleWithdraw() {
 		await submitWithdrawal()
 		setStage('completion')
 	} catch (error) {
+		if (isReauthCancelled(error)) {
+			return
+		}
 		console.error('Withdrawal failed:', error)
 
 		const { title, text, supportData } = getWithdrawalError(

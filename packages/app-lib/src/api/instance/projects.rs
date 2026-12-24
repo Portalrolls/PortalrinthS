@@ -1,7 +1,6 @@
 use crate::ErrorKind;
 use crate::event::InstancePayloadType;
 use crate::event::emit::emit_instance;
-use crate::state::instances::adapters::sqlite::instance_rows;
 use crate::state::{
     CacheBehaviour, CachedEntry, ContentSourceKind, ProjectType, State,
 };
@@ -380,6 +379,25 @@ pub async fn update_managed_modrinth_version(
     .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
     ensure_metadata_content_unlocked(&metadata)?;
 
+    if let crate::state::InstanceLink::ImportedModpack {
+        project_id: Some(project_id),
+        ..
+    } = &metadata.link
+        && project_id.starts_with("cf-")
+    {
+        return crate::install::install_pack_to_existing_instance(
+            metadata.instance.id,
+            crate::api::pack::install_from::CreatePackLocation::FromCurseforge {
+                project_id: project_id.clone(),
+                file_id: Some(version_id.to_string()),
+                title: metadata.instance.name.clone(),
+                icon_url: None,
+            },
+            None,
+        )
+        .await;
+    }
+
     let post_install_edit = match &metadata.link {
         crate::state::InstanceLink::ServerProjectModpack {
             server_project_id,
@@ -434,6 +452,26 @@ pub async fn repair_managed_modrinth(
     .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
     ensure_metadata_content_unlocked(&metadata)?;
 
+    if let crate::state::InstanceLink::ImportedModpack {
+        project_id: Some(project_id),
+        version_id: Some(version_id),
+        ..
+    } = &metadata.link
+        && project_id.starts_with("cf-")
+    {
+        return crate::install::install_pack_to_existing_instance(
+            metadata.instance.id,
+            crate::api::pack::install_from::CreatePackLocation::FromCurseforge {
+                project_id: project_id.clone(),
+                file_id: Some(version_id.clone()),
+                title: metadata.instance.name.clone(),
+                icon_url: None,
+            },
+            None,
+        )
+        .await;
+    }
+
     let post_install_edit = match &metadata.link {
         crate::state::InstanceLink::ServerProjectModpack { .. } => {
             Some(crate::install::InstallPostInstallEdit {
@@ -481,20 +519,19 @@ async fn ensure_instance_content_unlocked(
     instance_id: &str,
     state: &State,
 ) -> crate::Result<()> {
-    if instance_rows::is_instance_quarantined(instance_id, &state.pool).await? {
-        bail!(quarantined_content_error());
-    }
-
-    let instance = instance_rows::get_instance_by_id(instance_id, &state.pool)
-        .await?
-        .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
-    ensure_installation_content_unlocked(instance.install_stage)
+    let metadata = crate::state::instances::commands::get_instance_metadata(
+        instance_id,
+        &state.pool,
+    )
+    .await?
+    .ok_or(ErrorKind::InputError("unknown instance".to_string()))?;
+    ensure_metadata_content_unlocked(&metadata)
 }
 
 pub(super) fn ensure_metadata_content_unlocked(
     metadata: &crate::state::InstanceMetadata,
 ) -> crate::Result<()> {
-    if metadata.quarantined {
+    if metadata.content_locked {
         bail!(quarantined_content_error());
     }
 

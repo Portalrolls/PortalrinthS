@@ -445,6 +445,9 @@ async fn restore_instance_metadata(
                 applied_update_id: attachment
                     .applied_version
                     .map(|value| value.to_string()),
+                applied_backtrack_version: attachment
+                    .applied_backtrack_version
+                    .clone(),
                 latest_available_update_id: attachment
                     .latest_version
                     .map(|value| value.to_string()),
@@ -806,7 +809,7 @@ fn display_from_request(
             crate::api::pack::install_from::CreatePackLocation::FromFile {
                 ..
             } => None,
-            crate::api::pack::install_from::CreatePackLocation::FromCurseforge {
+            crate::api::pack::install_from::CreatePackLocation::FromFtb { title, icon_url, .. } | crate::api::pack::install_from::CreatePackLocation::FromCurseforge {
                 title,
                 icon_url,
                 ..

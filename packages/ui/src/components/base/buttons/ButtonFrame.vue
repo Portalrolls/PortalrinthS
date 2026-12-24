@@ -2,8 +2,14 @@
 import type { Component, CSSProperties } from 'vue'
 import { computed, ref } from 'vue'
 
+import { useAnimatedWidth } from '#ui/composables/animated-width'
+
 import { GlassLayer, type GlassMaterial } from '../../../vendor/liquid-glass/glass-layer'
-import { liquidGlassActive, liquidGlassShape, liquidGlassFilledIcons } from '../../../vendor/liquid-glass/glass-mode'
+import {
+	liquidGlassActive,
+	liquidGlassFilledIcons,
+	liquidGlassShape,
+} from '../../../vendor/liquid-glass/glass-mode'
 import type {
 	ButtonColor,
 	ButtonInteraction,
@@ -58,7 +64,7 @@ const interactionClasses: Record<ButtonInteraction, string> = {
 	surface:
 		'[&:not(:disabled):not([aria-disabled=true]):hover]:bg-surface-4 [&:not(:disabled):not([aria-disabled=true]):focus-visible]:bg-surface-4',
 	filled:
-		'[&:not(:disabled):not([aria-disabled=true]):hover]:!bg-[--button-color] [&:not(:disabled):not([aria-disabled=true]):focus-visible]:!bg-[--button-color] [&:not(:disabled):not([aria-disabled=true]):hover]:!text-[var(--color-accent-contrast)] [&:not(:disabled):not([aria-disabled=true]):focus-visible]:!text-[var(--color-accent-contrast)]',
+		'[&:not(:disabled):not([aria-disabled=true]):hover]:!bg-[--button-color] [&:not(:disabled):not([aria-disabled=true]):focus-visible]:!bg-[--button-color] [&:not(:disabled):not([aria-disabled=true]):hover]:!text-[var(--color-accent-contrast)] [&:not(:disabled):not([aria-disabled=true]):focus-visible]:!text-[var(--color-accent-contrast)] [&:not(:disabled):not([aria-disabled=true]):hover>svg]:!text-[var(--color-accent-contrast)] [&:not(:disabled):not([aria-disabled=true]):focus-visible>svg]:!text-[var(--color-accent-contrast)]',
 	none: '[&:not(:disabled):not([aria-disabled=true]):hover]:!brightness-100 [&:not(:disabled):not([aria-disabled=true]):focus-visible]:!brightness-100',
 }
 
@@ -72,6 +78,16 @@ const colorVariables: Record<ButtonColor, string> = {
 	medal_promotion: 'var(--medal-promotion-text-orange, var(--color-orange))',
 }
 
+const strokeVariables: Record<ButtonColor, string> = {
+	brand: 'var(--color-brand-stroke)',
+	red: 'var(--color-red-stroke)',
+	orange: 'var(--color-orange-stroke)',
+	green: 'var(--color-green-stroke)',
+	blue: 'var(--color-blue-stroke)',
+	purple: 'var(--color-purple-stroke)',
+	medal_promotion: 'var(--color-blue-stroke)',
+}
+
 const props = withDefaults(
 	defineProps<{
 		as: string | Component
@@ -82,14 +98,16 @@ const props = withDefaults(
 		iconOnly?: boolean
 		circular?: boolean
 		nativeType?: ButtonNativeType
+		animateWidth?: boolean
 	}>(),
 	{
 		type: 'base',
 		size: 'md',
-		interaction: 'surface',
+		interaction: undefined,
 		iconOnly: false,
 		circular: false,
 		nativeType: undefined,
+		animateWidth: false,
 	},
 )
 
@@ -97,13 +115,21 @@ const element = ref<HTMLElement | null>(null)
 // All buttons use clear glass: the engine samples the button's own fill as its tint,
 // so brand/gradient buttons keep their colour while still refracting the backdrop.
 const glassMaterial = computed<GlassMaterial>(() => 'clear')
+
+useAnimatedWidth(element, { enabled: () => props.animateWidth })
+const interactionClass = computed(() => {
+	if (props.type === 'quiet') return interactionClasses[props.interaction ?? 'surface']
+	if (props.type === 'outlined' && props.interaction) return interactionClasses[props.interaction]
+	return ''
+})
 const classes = computed(() => [
 	baseClasses,
 	typeClasses[props.type],
-	props.type === 'quiet' ? interactionClasses[props.interaction] : '',
+	interactionClass.value,
 	sizeClasses[props.size],
 	props.iconOnly ? iconOnlySizeClasses[props.size] : '',
 	props.circular ? '!rounded-full' : '',
+	props.animateWidth ? 'overflow-hidden [justify-content:safe_center]' : '',
 ])
 const style = computed((): CSSProperties | undefined => {
 	if ((props.type === 'outlined' || props.type === 'quiet') && !props.color) return undefined
@@ -117,6 +143,7 @@ const style = computed((): CSSProperties | undefined => {
 
 	return {
 		'--button-color': colorVariables[props.color ?? 'brand'],
+		'--button-stroke': strokeVariables[props.color ?? 'brand'],
 	} as CSSProperties
 })
 
@@ -131,12 +158,30 @@ defineExpose({ element })
 		:type="props.nativeType"
 		:class="classes"
 		:style="style"
-		 :data-glass-host="liquidGlassActive ? '' : undefined"
+		:data-glass-host="liquidGlassActive ? '' : undefined"
 		:data-glass-kind="liquidGlassActive ? (props.iconOnly ? 'icon' : props.type) : undefined"
 		:data-glass-shape="liquidGlassActive ? liquidGlassShape : undefined"
-		:data-glass-filled-icon="liquidGlassActive && liquidGlassFilledIcons && props.iconOnly ? '' : undefined"
+		:data-glass-filled-icon="
+			liquidGlassActive && liquidGlassFilledIcons && props.iconOnly ? '' : undefined
+		"
 	>
-		<GlassLayer v-if="liquidGlassActive" :material="glassMaterial" :tint="0.22" :blur="1.5" :optics="{ dispersion: 0.1, frostMix: 0.74, saturation: 1.42, mirror: 0, reflection: 0, rim: 0.45, caustic: 0, cursorLight: false }" :pull="false" />
+		<GlassLayer
+			v-if="liquidGlassActive"
+			:material="glassMaterial"
+			:tint="0.22"
+			:blur="1.5"
+			:optics="{
+				dispersion: 0.1,
+				frostMix: 0.74,
+				saturation: 1.42,
+				mirror: 0,
+				reflection: 0,
+				rim: 0.45,
+				caustic: 0,
+				cursorLight: false,
+			}"
+			:pull="false"
+		/>
 		<slot />
 	</component>
 </template>
@@ -151,7 +196,7 @@ defineExpose({ element })
 
 .button-frame--colored {
 	box-shadow:
-		0 0 0 1px color-mix(in srgb, var(--button-color) 30%, transparent),
+		0 0 0 1px var(--button-stroke),
 		0 2px 4px rgba(0, 0, 0, 0.04),
 		0 5px 8px rgba(0, 0, 0, 0.04),
 		0 10px 18px rgba(0, 0, 0, 0.03),

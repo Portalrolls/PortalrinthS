@@ -6,9 +6,9 @@ import AutoLink from '#ui/components/base/AutoLink.vue'
 import Avatar from '#ui/components/base/Avatar.vue'
 import { Button, IconButton } from '#ui/components/base/buttons'
 import { defineMessages, useVIntl } from '#ui/composables/i18n'
+
 import { GlassLayer } from '../../../../../vendor/liquid-glass/glass-layer'
 import { liquidGlassActive } from '../../../../../vendor/liquid-glass/glass-mode'
-
 import type { ManagedContentCardData } from '../../types'
 import ManagedContentCardFooter from './managed-content-card-footer.vue'
 import ManagedContentCardSummary from './managed-content-card-summary.vue'
@@ -35,6 +35,8 @@ const emit = defineEmits<{
 	'view-content': []
 	settings: []
 	'primary-action': [event: MouseEvent]
+	'prefetch-view-content': []
+	'prefetch-primary-action': []
 }>()
 
 const { formatMessage } = useVIntl()
@@ -58,6 +60,10 @@ const messages = defineMessages({
 	},
 })
 
+const isExternalManagerLink = computed(
+	() => typeof props.data.manager.link === 'string' && props.data.manager.link.startsWith('http'),
+)
+
 const title = computed(() =>
 	formatMessage(props.data.kind === 'modpack' ? messages.modpackContent : messages.sharedContent),
 )
@@ -65,17 +71,41 @@ const title = computed(() =>
 
 <template>
 	<section
-		class="@container relative isolate overflow-hidden rounded-[20px] border border-solid border-surface-4 shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
+		class="card-surface @container relative isolate overflow-hidden rounded-[20px] bg-transparent shadow-[0_1px_1px_rgba(0,0,0,0.12)]"
 		:data-glass-host="liquidGlassActive ? '' : undefined"
 		:data-glass-kind="liquidGlassActive ? 'card' : undefined"
 		:aria-busy="disabled || undefined"
 	>
-		<GlassLayer v-if="liquidGlassActive" material="tinted" :tint="0.14" :optics="{ dispersion: 0.06, mirror: 0, reflection: 0, rim: 0, fresnel: 0, inner: 0, caustic: 0, borderAlpha: 0, outlineAlpha: 0, cursorLight: false }" :swell="false" :pull="false" />
+		<GlassLayer
+			v-if="liquidGlassActive"
+			material="tinted"
+			:tint="0.14"
+			:optics="{
+				dispersion: 0.06,
+				mirror: 0,
+				reflection: 0,
+				rim: 0,
+				fresnel: 0,
+				inner: 0,
+				caustic: 0,
+				borderAlpha: 0,
+				outlineAlpha: 0,
+				cursorLight: false,
+			}"
+			:swell="false"
+			:pull="false"
+		/>
 		<div
-			class="flex min-h-[94px] flex-col items-stretch justify-between gap-4 bg-surface-3 px-[18px] py-4 @[700px]:flex-row @[700px]:items-center"
+			class="flex min-h-[94px] flex-wrap items-center justify-between gap-4 bg-surface-3 px-[18px] py-4"
 		>
-			<div class="flex min-w-0 flex-1 items-center gap-4 pl-0.5">
-				<AutoLink v-if="data.kind === 'modpack'" :to="data.manager.link" class="shrink-0">
+			<div class="flex min-w-[min(22rem,100%)] flex-[999_1_0%] items-center gap-4 pl-0.5">
+				<AutoLink
+					v-if="data.kind === 'modpack'"
+					:to="data.manager.link"
+					:target="isExternalManagerLink ? '_blank' : undefined"
+					:rel="isExternalManagerLink ? 'noopener noreferrer' : undefined"
+					class="shrink-0"
+				>
 					<Avatar
 						:src="data.manager.iconUrl"
 						:alt="data.manager.name"
@@ -90,22 +120,23 @@ const title = computed(() =>
 				</div>
 			</div>
 
-			<div
-				v-if="showViewContent || showSettings"
-				class="flex shrink-0 items-center gap-2 self-start"
-			>
+			<div v-if="showViewContent || showSettings" class="flex grow items-center gap-2">
 				<Button
 					v-if="showViewContent"
 					type="base"
 					size="lg"
 					:disabled="disabled"
+					class="grow"
 					@click="emit('view-content')"
+					@mouseenter="emit('prefetch-view-content')"
+					@focus="emit('prefetch-view-content')"
 				>
 					<EyeIcon aria-hidden="true" />
 					{{ formatMessage(messages.viewContent) }}
 				</Button>
 				<IconButton
 					v-if="showSettings"
+					v-tooltip="formatMessage(messages.settings)"
 					type="outlined"
 					size="lg"
 					:disabled="disabled"
@@ -125,6 +156,7 @@ const title = computed(() =>
 			:disabled-text="disabledText"
 			:show-primary-action="showPrimaryAction"
 			@primary-action="emit('primary-action', $event)"
+			@prefetch-primary-action="emit('prefetch-primary-action')"
 		/>
 	</section>
 </template>

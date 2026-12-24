@@ -4,7 +4,8 @@ import '@/assets/stylesheets/portalrinth-themes.css'
 import '@/composables/use-loop-animation'
 
 import { installTooltipDirective } from '@modrinth/ui'
-import { VueQueryPlugin } from '@tanstack/vue-query'
+import { focusManager, VueQueryPlugin } from '@tanstack/vue-query'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { createApp } from 'vue'
 
 import App from '@/App.vue'
@@ -22,6 +23,11 @@ installModrinthImageRoute()
 const app = createApp(App)
 setupErrorReporting(app, router)
 
+focusManager.setEventListener((setFocused) => {
+	const unlisten = getCurrentWindow().onFocusChanged(({ payload }) => setFocused(payload))
+	return () => void unlisten.then((stop) => stop())
+})
+
 // Every query refetching whenever the window gets focus is a website's habit.
 // Here focus comes and goes each time someone switches between the launcher
 // and the game, and a round of IPC calls and API requests on every switch is
@@ -30,9 +36,7 @@ app.use(VueQueryPlugin, {
 	queryClientConfig: { defaultOptions: { queries: { refetchOnWindowFocus: false } } },
 })
 app.use(router)
-if (import.meta.env.DEV) {
-	void traceStartupStep('Initial router readiness', () => router.isReady()).catch(() => {})
-}
+void traceStartupStep('Initial router readiness', () => router.isReady()).catch(() => {})
 app.use(i18nPlugin)
 app.use(i18nDebugPlugin)
 installTooltipDirective(app)

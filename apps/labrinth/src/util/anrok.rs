@@ -1,5 +1,5 @@
 use chrono::{DateTime, Utc};
-use rand::Rng;
+use rand::RngExt;
 use reqwest::{Method, StatusCode};
 use serde::de::DeserializeOwned;
 use serde::{Deserialize, Serialize};
@@ -9,12 +9,13 @@ use tracing::trace;
 
 use crate::env::ENV;
 use crate::routes::ApiError;
+use crate::util::http::HTTP_CLIENT;
 
-pub fn transaction_id_stripe_pi(pi: &stripe::PaymentIntentId) -> String {
+pub fn transaction_id_stripe_pi(pi: &stripe_shared::PaymentIntentId) -> String {
     format!("stripe:charge:{pi}")
 }
 
-pub fn transaction_id_stripe_pyr(charge: &stripe::RefundId) -> String {
+pub fn transaction_id_stripe_pyr(charge: &stripe_shared::RefundId) -> String {
     format!("stripe:refund:{charge}")
 }
 
@@ -44,7 +45,7 @@ pub struct Address {
 }
 
 impl Address {
-    pub fn from_stripe_address(address: &stripe::Address) -> Self {
+    pub fn from_stripe_address(address: &stripe_shared::Address) -> Self {
         Self {
             country: address.country.clone(),
             line1: address.line1.clone(),
@@ -159,10 +160,7 @@ pub struct Client {
 impl Client {
     pub fn from_env() -> Result<Self, ApiError> {
         Ok(Self {
-            client: reqwest::Client::builder()
-                .user_agent("Modrinth")
-                .build()
-                .expect("AnrokClient to build"),
+            client: HTTP_CLIENT.clone(),
             api_key: ENV.ANROK_API_KEY.clone(),
             api_url: ENV.ANROK_API_URL.trim_start_matches('/').to_owned(),
         })
@@ -285,7 +283,7 @@ impl Client {
                     n += 1;
                     // 1000 + ~500, 2000 + ~1000, 5000 + ~2500
                     let base = (n - 1).pow(2) * 1000 + 1000;
-                    let random = rand::thread_rng().gen_range(0..(base / 2));
+                    let random = rand::rng().random_range(0..(base / 2));
                     tokio::time::sleep(std::time::Duration::from_millis(
                         base + random,
                     ))

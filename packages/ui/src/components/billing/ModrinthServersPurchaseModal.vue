@@ -22,6 +22,7 @@ import {
 } from 'vue'
 
 import { Button } from '#ui/components/base/buttons'
+import { hostingMessages } from '#ui/composables/hosting-messages'
 import { injectNotificationManager } from '#ui/providers/web-notifications.ts'
 
 import { useDebugLogger } from '../../composables/debug-logger'
@@ -459,16 +460,18 @@ function goToBreadcrumbStep(id: string) {
 			</div>
 		</template>
 		<div :class="currentStep === 'plan' ? 'w-[56rem] max-w-full' : 'w-[40rem] max-w-full'">
-			<PlanSelector
-				v-if="currentStep === 'plan'"
-				v-model:plan="selectedPlan"
-				v-model:interval="selectedInterval"
-				:existing-plan="existingPlan"
-				:available-products="availableProducts"
-				:currency="currency"
-				@choose-custom="handleChooseCustom"
-				@proceed="handleProceed"
-			/>
+			<template v-if="currentStep === 'plan'">
+				<PlanSelector
+					v-model:plan="selectedPlan"
+					v-model:interval="selectedInterval"
+					:existing-plan="existingPlan"
+					:available-products="availableProducts"
+					:currency="currency"
+					@choose-custom="handleChooseCustom"
+					@proceed="handleProceed"
+				/>
+				<slot name="local-server" :close="() => modal?.hide()" />
+			</template>
 			<RegionSelector
 				v-else-if="currentStep === 'region'"
 				v-model:region="selectedRegion"
@@ -514,7 +517,7 @@ function goToBreadcrumbStep(id: string) {
 				@change-payment-method="changePaymentMethod"
 				@reload-payment-intent="reloadPaymentIntent"
 			/>
-			<div v-else>Something went wrong</div>
+			<div v-else>{{ formatMessage(hostingMessages.failure) }}</div>
 			<div
 				v-show="
 					selectedPaymentMethod === undefined &&
@@ -526,8 +529,8 @@ function goToBreadcrumbStep(id: string) {
 			>
 				<div v-show="loadingElements">
 					<ModalLoadingIndicator :error="loadingElementsFailed">
-						Loading...
-						<template #error> Error loading Stripe payment UI. </template>
+						{{ formatMessage(hostingMessages.loading) }}
+						<template #error> {{ formatMessage(hostingMessages.stripe) }} </template>
 					</ModalLoadingIndicator>
 				</div>
 				<div class="w-full">
@@ -548,7 +551,7 @@ function goToBreadcrumbStep(id: string) {
 				v-if="currentStep !== 'plan'"
 				v-tooltip="
 					currentStep === 'review' && !acceptedEula && !noPaymentRequired
-						? 'You must accept the Minecraft EULA to proceed.'
+						? formatMessage(hostingMessages.accept)
 						: undefined
 				"
 				type="colored"
@@ -570,11 +573,13 @@ function goToBreadcrumbStep(id: string) {
 				"
 			>
 				<template v-if="currentStep === 'review'">
-					<template v-if="noPaymentRequired"><CheckCircleIcon /> Confirm Change</template>
+					<template v-if="noPaymentRequired"
+						><CheckCircleIcon /> {{ formatMessage(hostingMessages.confirm) }}</template
+					>
 					<template v-else>
 						<SpinnerIcon v-if="completingPurchase" class="animate-spin" />
 						<CheckCircleIcon v-else />
-						Subscribe
+						{{ formatMessage(hostingMessages.subscribe) }}
 					</template>
 				</template>
 				<template v-else>

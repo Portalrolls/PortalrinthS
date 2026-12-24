@@ -55,6 +55,7 @@ pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
             get_opening_command,
             log_startup_event,
             super::thumbnails::get_image_thumbnail,
+            cache_remote_icon,
         ])
         .build()
 }
@@ -84,6 +85,12 @@ pub enum OS {
 #[tauri::command]
 pub fn log_startup_event(event: String, details: String) {
     tracing::info!(target: "portalrinth::startup", "Startup: {event} {details}");
+}
+
+#[tauri::command]
+pub async fn cache_remote_icon(source: String) -> Result<String> {
+    let path = theseus::instance::cache_remote_icon(&source).await?;
+    Ok(tauri_convert_file_src(&path)?.to_string())
 }
 
 #[tauri::command]

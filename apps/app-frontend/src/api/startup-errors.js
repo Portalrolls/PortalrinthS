@@ -11,15 +11,15 @@
 		}).catch(() => {})
 	}
 
-	window.addEventListener('error', (error) => {
+	window.onerror = (message, filename, line, column, error) => {
 		report('window.onerror', {
-			message: error.message,
-			filename: error.filename,
-			line: error.lineno,
-			column: error.colno,
-			stack: error.error instanceof Error ? error.error.stack : undefined,
+			message: String(message),
+			filename,
+			line,
+			column,
+			stack: error instanceof Error ? error.stack : undefined,
 		})
-	})
+	}
 
 	window.addEventListener('unhandledrejection', (event) => {
 		const reason = event.reason

@@ -128,6 +128,8 @@ import { useQuickInstanceLimit } from '@/composables/use-quick-instance-limit.ts
 import { isDarkTheme, useTheme } from '@/composables/use-theme.ts'
 import { config } from '@/config'
 import { provideMinecraftAccounts } from '@/features/minecraft-accounts/context'
+import { provideInstanceCreation } from '@/features/instances/instance-creation-context'
+import { createInstanceLaunchState, provideInstanceLaunchState } from '@/features/instances/launch-state'
 import AppSettingsModal from '@/features/settings/app-settings-modal/index.vue'
 import { provideSettingsActions } from '@/features/settings/settings-actions'
 import NewUpdateModal from '@/features/updates/new-update-modal/index.vue'
@@ -184,7 +186,7 @@ import {
 	setPluginNotifyHook,
 	setPluginSafeMode,
 } from '@/helpers/portalrinth-plugins'
-import { prefetchRouteChunks, startProjectHoverPrefetch } from '@/helpers/portalrinth-prefetch'
+import { startProjectHoverPrefetch } from '@/helpers/portalrinth-prefetch'
 import { installSoundEffects } from '@/helpers/portalrinth-sfx'
 import { markSidebarMoving } from '@/helpers/portalrinth-sidebar-motion'
 import { cacheSplashCubeChoice } from '@/helpers/portalrinth-splash-cube'
@@ -250,6 +252,10 @@ import {
 } from '@/providers/download-progress.ts'
 import { createServerInstall, provideServerInstall } from '@/providers/server-install'
 import { setupProviders } from '@/providers/setup'
+import {
+	createServerInviteHandoff,
+	provideServerInviteHandoff,
+} from '@modrinth/ui/src/components/sharing/server-sharing-update/handoff'
 import { setupAppEventsProvider } from '@/providers/setup/app-events'
 import { setupAuthProvider } from '@/providers/setup/auth'
 import { setupAppUserPreferencesProvider } from '@/providers/setup/user-preferences.ts'
@@ -550,6 +556,27 @@ const {
 	(iconPath) =>
 		creationGeneratedIcon.value?.path === iconPath ? creationGeneratedIcon.value.config : null,
 )
+
+// These contexts are consumed by lazily-loaded routes and shared UI. They must
+// be provided by the app root before RouterView can mount those routes.
+provideInstanceCreation({
+	showCreationModal: async (options) => {
+		await installationModal.value?.show()
+		if (options?.importMode) {
+			const flow = installationModal.value?.ctx
+			if (flow) {
+				flow.isImportMode.value = true
+				flow.modal.value?.setStage('import-instance')
+			}
+		}
+	},
+	showImportModal: async () => {
+		await installationModal.value?.show()
+		installationModal.value?.ctx.setImportMode()
+	},
+})
+provideInstanceLaunchState(createInstanceLaunchState())
+provideServerInviteHandoff(createServerInviteHandoff())
 
 async function randomizeCreationIcon() {
 	const generated = await creationIconEditorModal.value?.randomizeAndSave()
@@ -1814,8 +1841,7 @@ watch(
 
 onMounted(() => {
 	void revealMainWindow()
-	prefetchRouteChunks(router)
-	startProjectHoverPrefetch()
+	startProjectHoverPrefetch(queryClient)
 	startDesignWatcher()
 
 	error.setErrorModal(errorModal.value)

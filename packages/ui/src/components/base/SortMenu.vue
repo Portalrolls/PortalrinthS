@@ -43,7 +43,7 @@ function hoverField(value: T) {
 		'hover',
 		value === sortMode.value.field
 			? sortMode.value
-			: { field: field.value, direction: defaultDirection(field.kind) },
+			: { field: field.value, direction: defaultDirection(normalizeSortKind(field.kind)) },
 	)
 }
 
@@ -104,36 +104,50 @@ function defaultDirection(kind: SortKind): SortDirection {
 	return kind === 'alphabetical' ? 'asc' : 'desc'
 }
 
+function normalizeSortKind(value: unknown): SortKind {
+	return value === 'date' || value === 'numeric' || value === 'alphabetical'
+		? value
+		: 'alphabetical'
+}
+
+function normalizeSortDirection(value: unknown, kind: SortKind): SortDirection {
+	return value === 'asc' || value === 'desc' ? value : defaultDirection(kind)
+}
+
 const activeField = computed(
 	() => props.fields.find((field) => field.value === sortMode.value.field) ?? props.fields[0],
 )
 
-const activeKind = computed(() => activeField.value?.kind ?? 'alphabetical')
+const activeKind = computed(() => normalizeSortKind(activeField.value?.kind))
+const activeDirection = computed(() =>
+	normalizeSortDirection(sortMode.value.direction, activeKind.value),
+)
 
 function directionTabsFor(kind: SortKind): ToolbarTab<SortDirection>[] {
-	const first = defaultDirection(kind)
+	const safeKind = normalizeSortKind(kind)
+	const first = defaultDirection(safeKind)
 	const second: SortDirection = first === 'asc' ? 'desc' : 'asc'
 	return [first, second].map((value) => ({
 		value,
-		label: formatMessage(directionMessages[kind][value]),
+		label: formatMessage(directionMessages[safeKind][value]),
 	}))
 }
 
 const directionTabs = computed(() => directionTabsFor(activeKind.value))
 
-const sizerKinds = computed(() => [...new Set(props.fields.map((field) => field.kind))])
+const sizerKinds = computed(() => [...new Set(props.fields.map((field) => normalizeSortKind(field.kind)))])
 
 const direction = computed<SortDirection>({
-	get: () => sortMode.value.direction,
+	get: () => activeDirection.value,
 	set: (value) => (sortMode.value = { ...sortMode.value, direction: value }),
 })
 
-const triggerIcon = computed(() => directionIcons[activeKind.value][sortMode.value.direction])
+const triggerIcon = computed(() => directionIcons[activeKind.value][activeDirection.value])
 
 const label = computed(() =>
 	formatMessage(messages.currentMode, {
 		field: activeField.value?.label ?? '',
-		direction: formatMessage(directionMessages[activeKind.value][sortMode.value.direction]),
+		direction: formatMessage(directionMessages[activeKind.value][activeDirection.value]),
 	}),
 )
 

@@ -111,19 +111,19 @@ export function sortFindings(findings: CrashFinding[]): CrashFinding[] {
 }
 
 export async function deleteBrokenConfig(instanceId: string, relativePath: string): Promise<void> {
-	await invoke('plugin:noctrinth-crash|crash_delete_config', { instanceId, relativePath })
+	await invoke('plugin:portalrinth-crash|crash_delete_config', { instanceId, relativePath })
 }
 
 export async function addCrashJvmArg(instanceId: string, arg: string): Promise<void> {
-	await invoke('plugin:noctrinth-crash|crash_add_jvm_arg', { instanceId, arg })
+	await invoke('plugin:portalrinth-crash|crash_add_jvm_arg', { instanceId, arg })
 }
 
 export async function fixFerriteCoreConfig(instanceId: string): Promise<void> {
-	await invoke('plugin:noctrinth-crash|crash_fix_ferritecore', { instanceId })
+	await invoke('plugin:portalrinth-crash|crash_fix_ferritecore', { instanceId })
 }
 
 export async function keepLatestDuplicate(instanceId: string, files: string[]): Promise<string> {
-	return await invoke<string>('plugin:noctrinth-crash|crash_keep_latest_duplicate', {
+	return await invoke<string>('plugin:portalrinth-crash|crash_keep_latest_duplicate', {
 		instanceId,
 		files,
 	})
@@ -139,7 +139,7 @@ export async function findClassDependents(
 	instanceId: string,
 	symbol: string,
 ): Promise<ModClassReference[]> {
-	return await invoke<ModClassReference[]>('plugin:noctrinth-crash|crash_find_class_dependents', {
+	return await invoke<ModClassReference[]>('plugin:portalrinth-crash|crash_find_class_dependents', {
 		instanceId,
 		symbol,
 	})

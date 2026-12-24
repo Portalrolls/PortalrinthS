@@ -14,8 +14,6 @@ export type ModrinthCredentials = {
 
 export type ModrinthAuthFlow = 'sign-in' | 'sign-up'
 
-export type ModrinthSessionValidationResult = 'valid' | 'invalid' | 'unknown'
-
 export async function login(
 	flow: ModrinthAuthFlow = 'sign-in',
 	addAccount = false,
@@ -51,8 +49,3 @@ export async function cancelLogin(): Promise<void> {
 	return await invoke('plugin:mr-auth|cancel_modrinth_login')
 }
 
-export async function reportSessionValidation(
-	result: ModrinthSessionValidationResult,
-): Promise<void> {
-	return await invoke('plugin:mr-auth|report_session_validation', { result })
-}

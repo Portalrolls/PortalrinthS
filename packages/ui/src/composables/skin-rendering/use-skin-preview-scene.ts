@@ -19,7 +19,7 @@ import {
 	loadTexture as loadSkinTexture,
 } from '#ui/utils/webgl/skin-rendering.ts'
 
-import type { SkinPreviewBounds, SkinPreviewTuple } from './types'
+import type { SkinEarsData, SkinEarsLoader, SkinPreviewBounds, SkinPreviewTuple } from './types'
 import { applyEarsMod, isEarsModFeature, removeEarsMod } from './use-ears-mod-features'
 
 const TRANSPARENT_PIXEL =
@@ -151,6 +151,8 @@ export function useSkinPreviewScene({
 	selectedModelSrc,
 	textureSrc,
 	earsTextureSrc,
+	earsLoader,
+	slim,
 	capeSrc,
 	earsEnabled,
 	initializeAnimations,
@@ -159,6 +161,8 @@ export function useSkinPreviewScene({
 	selectedModelSrc: MaybeReadonlyRef<string>
 	textureSrc: MaybeReadonlyRef<string>
 	earsTextureSrc: MaybeReadonlyRef<string | undefined>
+	earsLoader: MaybeReadonlyRef<SkinEarsLoader | undefined>
+	slim: MaybeReadonlyRef<boolean>
 	capeSrc: MaybeReadonlyRef<string | undefined>
 	earsEnabled: MaybeReadonlyRef<boolean>
 	initializeAnimations: (loadedScene: THREE.Object3D, clips: THREE.AnimationClip[]) => void
@@ -168,10 +172,10 @@ export function useSkinPreviewScene({
 	const lastCapeSrc = ref<string | undefined>(undefined)
 	const loadedModelSrc = ref<string | undefined>(undefined)
 	const loadedTextureSrc = ref<string | undefined>(undefined)
-	const loadedEarsTextureSrc = ref<string | undefined>(undefined)
+	const loadedEarsDataKey = ref<string | undefined>(undefined)
 	const loadedCapeSrc = ref<string | undefined>(undefined)
 	const texture = shallowRef<THREE.Texture | null>(null)
-	const earsTexture = shallowRef<THREE.Texture | null>(null)
+	const earsData = shallowRef<SkinEarsData | null>(null)
 	const capeTexture = shallowRef<THREE.Texture | null>(null)
 	const transparentTexture = createTransparentTexture()
 	const modelCenter = ref<SkinPreviewTuple>([0, 1, 0])
@@ -186,9 +190,30 @@ export function useSkinPreviewScene({
 	const revision = ref(0)
 	let modelLoadVersion = 0
 	let textureLoadVersion = 0
-	let earsTextureLoadVersion = 0
+	let earsDataLoadVersion = 0
 	let capeLoadVersion = 0
 	let isUnmounted = false
+
+	function getEarsDataKey() {
+		const src = earsTextureSrc.value || textureSrc.value
+		return src ? src + '::' + (slim.value ? 'slim' : 'classic') : undefined
+	}
+
+	function applyEarsDataToLoadedModel() {
+		if (!scene.value || loadedModelSrc.value !== selectedModelSrc.value) return
+
+		if (
+			!earsEnabled.value ||
+			!earsData.value ||
+			loadedEarsDataKey.value !== getEarsDataKey()
+		) {
+			removeEarsMod(scene.value)
+			hasEarsFeatures.value = false
+			return
+		}
+
+		hasEarsFeatures.value = applyEarsMod(scene.value, earsData.value)
+	}
 
 	function applyTextureToLoadedModel() {
 		if (
@@ -202,18 +227,7 @@ export function useSkinPreviewScene({
 
 		applyTexture(scene.value, texture.value)
 		revision.value++
-		const featureTextureSrc = earsTextureSrc.value
-		const featureTexture = featureTextureSrc ? earsTexture.value : texture.value
-		if (
-			!featureTexture ||
-			(featureTextureSrc && loadedEarsTextureSrc.value !== featureTextureSrc)
-		) {
-			removeEarsMod(scene.value)
-			hasEarsFeatures.value = false
-			return
-		}
-
-		hasEarsFeatures.value = applyEarsMod(scene.value, featureTexture, earsEnabled.value)
+		applyEarsDataToLoadedModel()
 	}
 
 	function applyCapeTextureToLoadedModel() {
@@ -302,17 +316,34 @@ export function useSkinPreviewScene({
 		updateModelInfo()
 	}
 
-	async function loadAndApplyEarsTexture(src: string | undefined) {
-		const loadVersion = ++earsTextureLoadVersion
-		hasEarsFeatures.value = false
+	async function loadAndApplyEarsData(src: string | undefined) {
+		const loadVersion = ++earsDataLoadVersion
+		const loadKey = getEarsDataKey()
+		const loader = earsLoader.value
 
-		const loadedEarsTexture = src ? await loadAndApplyTexture(src) : null
-		if (isUnmounted || loadVersion !== earsTextureLoadVersion) return
+		if (!src || !loader) {
+			earsData.value = null
+			loadedEarsDataKey.value = loadKey
+			applyEarsDataToLoadedModel()
+			return
+		}
 
-		earsTexture.value = loadedEarsTexture
-		loadedEarsTextureSrc.value = src
-		applyTextureToLoadedModel()
-		updateModelInfo()
+		try {
+			const data = await loader(src, slim.value)
+			if (isUnmounted || loadVersion !== earsDataLoadVersion) return
+
+			earsData.value = data
+			loadedEarsDataKey.value = loadKey
+			applyEarsDataToLoadedModel()
+			updateModelInfo()
+		} catch (error) {
+			if (isUnmounted || loadVersion !== earsDataLoadVersion) return
+			console.error('Failed to load Ears mod data:', error)
+			earsData.value = null
+			loadedEarsDataKey.value = loadKey
+			applyEarsDataToLoadedModel()
+			updateModelInfo()
+		}
 	}
 
 	function updateModelInfo() {
@@ -379,15 +410,19 @@ export function useSkinPreviewScene({
 		},
 	)
 	watch(
-		() => earsTextureSrc.value,
-		async (newEarsTextureSrc) => {
-			await loadAndApplyEarsTexture(newEarsTextureSrc)
+		[
+			() => earsTextureSrc.value || textureSrc.value,
+			() => slim.value,
+			() => earsLoader.value,
+		],
+		([newEarsSource]) => {
+			void loadAndApplyEarsData(newEarsSource)
 		},
 	)
 	watch(
 		() => earsEnabled.value,
 		() => {
-			applyTextureToLoadedModel()
+			applyEarsDataToLoadedModel()
 			updateModelInfo()
 		},
 	)
@@ -405,7 +440,7 @@ export function useSkinPreviewScene({
 			loadedTextureSrc.value = textureSrc.value
 			isTextureLoaded.value = true
 
-			await loadAndApplyEarsTexture(earsTextureSrc.value)
+			await loadAndApplyEarsData(earsTextureSrc.value || textureSrc.value)
 			await loadModel(selectedModelSrc.value)
 
 			if (capeSrc.value) {
@@ -420,7 +455,7 @@ export function useSkinPreviewScene({
 		isUnmounted = true
 		modelLoadVersion++
 		textureLoadVersion++
-		earsTextureLoadVersion++
+		earsDataLoadVersion++
 		capeLoadVersion++
 
 		cleanupAnimationState(scene.value)

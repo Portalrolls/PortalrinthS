@@ -17,6 +17,8 @@ pub struct Settings {
 
     pub theme: Theme,
     pub locale: String,
+    #[serde(default = "default_app_zoom")]
+    pub app_zoom: i32,
     pub default_page: DefaultPage,
     pub collapsed_navigation: bool,
     pub hide_nametag_skins_page: bool,
@@ -54,9 +56,13 @@ pub struct Settings {
     pub friends_offline_collapsed: bool,
     #[serde(default = "default_true")]
     pub friends_pending_collapsed: bool,
+    #[serde(default)]
+    pub friends_requests_collapsed: bool,
 
     pub telemetry: bool,
     pub discord_rpc: bool,
+    #[serde(default)]
+    pub discord_rpc_config: DiscordRpcConfig,
     pub personalized_ads: bool,
 
     pub extra_launch_args: Vec<String>,
@@ -130,8 +136,8 @@ pub struct Settings {
 
     /// Whether the DNS-over-HTTPS fallback (Quad9/Cloudflare/Google address
     /// lookup after a direct request already failed) is allowed. Off by
-    /// default — the network path stays exactly as it always was until the
-    /// player turns this on in Settings → Resource management. Takes effect
+    /// default â the network path stays exactly as it always was until the
+    /// player turns this on in Settings â Resource management. Takes effect
     /// immediately: the fallback reads this at failure time, not client
     /// build time.
     #[serde(default)]
@@ -158,8 +164,63 @@ pub struct Settings {
     pub version: usize,
 }
 
+fn default_app_zoom() -> i32 {
+    100
+}
+
 fn default_true() -> bool {
     true
+}
+
+fn default_discord_idle_state() -> String {
+    "Idling...".to_string()
+}
+
+fn default_discord_playing_details() -> String {
+    "Playing {instance}".to_string()
+}
+
+fn default_discord_playing_state() -> String {
+    "{loader} {version}".to_string()
+}
+
+fn default_discord_large_image_text() -> String {
+    "Portalrinth".to_string()
+}
+
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
+pub struct DiscordRpcConfig {
+    #[serde(default = "default_true")]
+    pub show_when_idle: bool,
+    #[serde(default)]
+    pub idle_details: String,
+    #[serde(default = "default_discord_idle_state")]
+    pub idle_state: String,
+    #[serde(default = "default_discord_playing_details")]
+    pub playing_details: String,
+    #[serde(default = "default_discord_playing_state")]
+    pub playing_state: String,
+    #[serde(default = "default_discord_large_image_text")]
+    pub large_image_text: String,
+    #[serde(default)]
+    pub button_label: String,
+    #[serde(default)]
+    pub button_url: String,
+}
+
+impl Default for DiscordRpcConfig {
+    fn default() -> Self {
+        Self {
+            show_when_idle: true,
+            idle_details: String::new(),
+            idle_state: default_discord_idle_state(),
+            playing_details: default_discord_playing_details(),
+            playing_state: default_discord_playing_state(),
+            large_image_text: default_discord_large_image_text(),
+            button_label: String::new(),
+            button_url: String::new(),
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize, Debug, Clone, Copy, Eq, Hash, PartialEq)]
@@ -175,6 +236,12 @@ pub enum FeatureFlag {
     ServerProjectQa,
     I18nDebug,
     LocalhostSignIn,
+    AppZoom,
+    UseLocalYoutubeEmbeds,
+    LargeAdSlot,
+    SidebarRedesign,
+    FilterSidebarRedesign,
+    ProjectSidebarRedesign,
 }
 
 impl Settings {
@@ -220,6 +287,22 @@ impl Settings {
                 .fetch_one(exec)
                 .await?;
 
+        let background_blur: i64 =
+            sqlx::query_scalar("SELECT background_blur FROM settings")
+                .fetch_one(exec)
+                .await?;
+
+        let background_dim: i64 =
+            sqlx::query_scalar("SELECT background_dim FROM settings")
+                .fetch_one(exec)
+                .await?;
+
+        let discord_rpc_config_raw: String =
+            sqlx::query_scalar("SELECT discord_rpc_config FROM settings")
+                .fetch_one(exec)
+                .await?;
+        let discord_rpc_config: DiscordRpcConfig =
+            serde_json::from_str(&discord_rpc_config_raw).unwrap_or_default();
         // Fork-only column, so it is read at runtime rather than through the
         // sqlx offline cache, for the same reason as proxy_url above.
         let doh_fallback: i64 =
@@ -241,21 +324,11 @@ impl Settings {
                 .fetch_one(exec)
                 .await?;
 
-        let background_blur: i64 =
-            sqlx::query_scalar("SELECT background_blur FROM settings")
-                .fetch_one(exec)
-                .await?;
-
-        let background_dim: i64 =
-            sqlx::query_scalar("SELECT background_dim FROM settings")
-                .fetch_one(exec)
-                .await?;
-
         let res = sqlx::query!(
             "
             SELECT
                 max_concurrent_writes, max_concurrent_downloads,
-                theme, locale, default_page, collapsed_navigation, hide_nametag_skins_page, advanced_rendering, native_decorations,
+                theme, locale, app_zoom, default_page, collapsed_navigation, hide_nametag_skins_page, advanced_rendering, native_decorations,
                 discord_rpc, developer_mode, telemetry, personalized_ads,
                 json(extra_launch_args) extra_launch_args, json(custom_env_vars) custom_env_vars,
                 mc_memory_max, mc_force_fullscreen, mc_game_resolution_x, mc_game_resolution_y, hide_on_process_start,
@@ -275,6 +348,7 @@ impl Settings {
 				friends_online_collapsed,
 				friends_offline_collapsed,
 				friends_pending_collapsed,
+				friends_requests_collapsed,
                 version
             FROM settings
             "
@@ -287,6 +361,7 @@ impl Settings {
             max_concurrent_writes: res.max_concurrent_writes as usize,
             theme: Theme::from_string(&res.theme),
             locale: res.locale,
+            app_zoom: res.app_zoom.clamp(50, 200) as i32,
             default_page: DefaultPage::from_string(&res.default_page),
             collapsed_navigation: res.collapsed_navigation == 1,
             hide_nametag_skins_page: res.hide_nametag_skins_page == 1,
@@ -304,8 +379,10 @@ impl Settings {
             friends_online_collapsed: res.friends_online_collapsed == 1,
             friends_offline_collapsed: res.friends_offline_collapsed == 1,
             friends_pending_collapsed: res.friends_pending_collapsed == 1,
+            friends_requests_collapsed: res.friends_requests_collapsed == 1,
             telemetry: res.telemetry == 1,
             discord_rpc: res.discord_rpc == 1,
+            discord_rpc_config,
             developer_mode: res.developer_mode == 1,
             personalized_ads: res.personalized_ads == 1,
             extra_launch_args: res
@@ -394,6 +471,7 @@ impl Settings {
         let feature_flags = serde_json::to_string(&self.feature_flags)?;
         let sandbox = serde_json::to_string(&self.sandbox)?;
         let version = self.version as i64;
+        let app_zoom = self.app_zoom.clamp(50, 200);
 
         sqlx::query!(
             "
@@ -461,7 +539,9 @@ impl Settings {
 				friends_online_collapsed = $51,
 				friends_offline_collapsed = $52,
 				friends_pending_collapsed = $53,
-				sandbox = jsonb($54)
+				sandbox = jsonb($54),
+                app_zoom = $55,
+				friends_requests_collapsed = $56
             ",
             max_concurrent_writes,
             max_concurrent_downloads,
@@ -517,6 +597,8 @@ impl Settings {
             self.friends_offline_collapsed,
             self.friends_pending_collapsed,
             sandbox,
+            app_zoom,
+            self.friends_requests_collapsed,
         )
         .execute(exec)
         .await?;
@@ -564,6 +646,13 @@ impl Settings {
 
         sqlx::query("UPDATE settings SET background_dim = $1")
             .bind(i64::from(self.background_dim.min(100)))
+            .execute(exec)
+            .await?;
+
+        let discord_rpc_config =
+            serde_json::to_string(&self.discord_rpc_config)?;
+        sqlx::query("UPDATE settings SET discord_rpc_config = $1")
+            .bind(discord_rpc_config)
             .execute(exec)
             .await?;
 
@@ -804,5 +893,24 @@ impl DefaultPage {
             "library" => Self::Library,
             _ => Self::Home,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Settings;
+
+    #[tokio::test]
+    async fn missing_app_zoom_defaults_to_100() {
+        let pool = sqlx::SqlitePool::connect("sqlite::memory:").await.unwrap();
+        sqlx::migrate!().run(&pool).await.unwrap();
+        let settings = Settings::get(&pool).await.unwrap();
+        assert_eq!(settings.app_zoom, 100);
+
+        let mut legacy_settings = serde_json::to_value(settings).unwrap();
+        legacy_settings.as_object_mut().unwrap().remove("app_zoom");
+        let restored: Settings =
+            serde_json::from_value(legacy_settings).unwrap();
+        assert_eq!(restored.app_zoom, 100);
     }
 }

@@ -487,7 +487,7 @@ pub static DOWNLOAD_REQWEST_CLIENT: LazyLock<reqwest::Client> =
             .expect("client configuration should be valid")
     });
 
-fn reqwest_client_builder() -> reqwest::ClientBuilder {
+pub(crate) fn reqwest_client_builder() -> reqwest::ClientBuilder {
     let mut builder = reqwest::Client::builder()
         .connect_timeout(Duration::from_secs(15))
         .tcp_keepalive(Some(Duration::from_secs(10)))

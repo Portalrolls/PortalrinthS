@@ -1621,10 +1621,23 @@ async fn install_file(
 /// Download a modpack's zip, for the regular CurseForge pack installer to
 /// install from. Called from inside the install job, so the download is part
 /// of the task the user sees.
+pub struct DownloadedModpackFile {
+    pub file: crate::util::fetch::DownloadedFile,
+    pub project_id: i64,
+    pub file_id: i64,
+}
+
 pub async fn download_modpack_file(
     project_id: &str,
     file_id: Option<String>,
-) -> crate::Result<crate::util::fetch::DownloadedFile> {
+    reporter: &crate::install::InstallProgressReporter,
+) -> crate::Result<DownloadedModpackFile> {
+    use crate::install::{
+        InstallPhaseDetails, InstallPhaseId, InstallProgress,
+    };
+    use crate::util::fetch::FetchProgressFn;
+    use std::{future::Future, pin::Pin};
+
     let state = State::get().await?;
     let project_id = parse_project_id(project_id)?;
     let file = match file_id {
@@ -1639,28 +1652,80 @@ pub async fn download_modpack_file(
         None => pick_file(list_files(project_id, None, None, &state).await?)
             .ok_or_else(|| input("This modpack has no files"))?,
     };
-    let mut urls = file_download_candidates(&file);
-    // The website's own endpoint trails last: the one address that still
-    // serves a pack whose author turned third-party distribution off, and
-    // the one the download button in the browser already goes through. A
+    let details = InstallPhaseDetails::Modpack {
+        project_id: Some(format!("{ID_PREFIX}{project_id}")),
+        version_id: Some(file.id.to_string()),
+        title: Some(file.display_name.clone()),
+    };
+    let expected_size = file.file_length.unwrap_or_default();
+    if expected_size != 0 {
+        reporter
+            .update(
+                InstallPhaseId::DownloadingPackFile,
+                Some(InstallProgress {
+                    current: 0,
+                    total: expected_size,
+                    secondary: None,
+                }),
+                details.clone(),
+            )
+            .await?;
+    }
+    let mut last_reported = 0_u64;
+    let mut progress =
+        |current: u64,
+         total: u64|
+         -> Pin<Box<dyn Future<Output = crate::Result<()>> + Send>> {
+            let total = if total > 0 { total } else { expected_size };
+            let min_delta = (total / 200).max(256 * 1024);
+            if total == 0
+                || (current < total
+                    && current.saturating_sub(last_reported) < min_delta)
+            {
+                return Box::pin(async { Ok(()) });
+            }
+            last_reported = current;
+            let reporter = reporter.clone();
+            let details = details.clone();
+            Box::pin(async move {
+                reporter
+                    .update(
+                        InstallPhaseId::DownloadingPackFile,
+                        Some(InstallProgress {
+                            current: current.min(total),
+                            total,
+                            secondary: None,
+                        }),
+                        details,
+                    )
+                    .await
+            })
+        };
+    // Every address worth trying, in order: the public download URL the API
+    // names, then the CDN paths rebuilt from the numeric id, then â ours,
+    // trailing last â the website's own endpoint: the one address that
+    // still serves a pack whose author turned third-party distribution off,
+    // and the one the download button in the browser already goes through. A
     // pack's mods stay on the ordinary path - a restricted mod keeps its
     // place among the pending files, where it can be dropped in by hand.
+    let mut mirrors = file_download_candidates(&file);
     let site = crate::api::curseforge_search::site_download_url(
         project_id.max(0) as u64,
         file.id.max(0) as u64,
     );
-    if !urls.contains(&site) {
-        urls.push(site);
+    if !mirrors.contains(&site) {
+        mirrors.push(site);
     }
-    let mirrors = urls.iter().map(String::as_str).collect::<Vec<_>>();
+    let mirrors = mirrors.iter().map(String::as_str).collect::<Vec<_>>();
     let acquired = match state
         .content_store
-        .get_or_download_file_by_checksum(
+        .get_or_download_file_by_checksum_with_progress(
             &mirrors,
             file.integrity(),
             &[],
             None,
             &state.fetch_semaphore,
+            Some(&mut progress as &mut FetchProgressFn<'_>),
         )
         .await
     {
@@ -1684,10 +1749,14 @@ pub async fn download_modpack_file(
         }
         Err(error) => return Err(error),
     };
-    Ok(crate::util::fetch::DownloadedFile::from_stored_file(
-        acquired.stored_file,
-        acquired.reused,
-    ))
+    Ok(DownloadedModpackFile {
+        file: crate::util::fetch::DownloadedFile::from_stored_file(
+            acquired.stored_file,
+            acquired.reused,
+        ),
+        project_id,
+        file_id: file.id,
+    })
 }
 
 /// Every address worth trying for a CurseForge file, in order: the public
@@ -1781,10 +1850,11 @@ pub async fn pending_files(
 /// Install whatever of the pending files has arrived in Downloads.
 pub async fn check_pending_downloads(
     instance_id: &str,
+    delete_from_downloads: bool,
 ) -> crate::Result<Vec<PendingFile>> {
     let state = State::get().await?;
     let files =
-        curseforge_blocked::check_downloads(instance_id, &state).await?;
+        curseforge_blocked::check_downloads(instance_id, delete_from_downloads, &state).await?;
     Ok(curseforge_blocked::describe(files, &state).await)
 }
 

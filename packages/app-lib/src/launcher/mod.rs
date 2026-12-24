@@ -995,9 +995,37 @@ fn link_project_and_version(
     }
 }
 
+pub(crate) enum LaunchAuth {
+    Default,
+    ElyBy,
+    Yggdrasil(crate::util::authlib_injector::InjectorProfile),
+}
+
+async fn repair_runtime_files(
+    instance_id: &str,
+    state: &State,
+) -> crate::Result<()> {
+    let job = crate::install::install_existing_instance(
+        instance_id.to_owned(),
+        false,
+    )
+    .await
+    .context("starting repair install")?;
+    let job_id = uuid::Uuid::parse_str(&job.job_id).context(
+        ErrorKind::LauncherError(format!(
+            "parsing repair install job id {}",
+            job.job_id
+        )),
+    )?;
+    crate::install::runner::wait_for_job(job_id, &state.pool)
+        .await
+        .context("repairing missing runtime files")?;
+    Ok(())
+}
+
 #[tracing::instrument(skip_all)]
 #[allow(clippy::too_many_arguments)]
-pub async fn launch_minecraft(
+pub(crate) async fn launch_minecraft(
     java_args: &[String],
     env_args: &[(String, String)],
     mc_set_options: &[(String, String)],
@@ -1006,7 +1034,7 @@ pub async fn launch_minecraft(
     memory: &MemorySettings,
     resolution: &WindowSize,
     credentials: &Credentials,
-    elyby: bool,
+    auth: LaunchAuth,
     post_exit_hook: Option<String>,
     context: &InstanceLaunchContext,
     mut quick_play_type: QuickPlayType,
@@ -1167,30 +1195,25 @@ pub async fn launch_minecraft(
         )));
     }
 
-    if let Some(path) = download::missing_runtime_file(
+    let missing_path = download::missing_runtime_file(
         state,
         &version_info,
         &java_version.architecture,
         minecraft_updated,
-    )? {
-        tracing::info!(instance_id = %instance.id, path = %path.display(), "Restoring missing Minecraft runtime files before launch");
+    )?;
+    let stale_assets_index = missing_path.is_none()
+        && !download::assets_index_is_current(state, &version_info).await;
+    if missing_path.is_some() || stale_assets_index {
+        tracing::info!(instance_id = %instance.id, path = ?missing_path, stale_assets_index, "Restoring Minecraft runtime files before launch");
         drop(runtime_lease);
-        let job = crate::install::install_existing_instance(
-            instance.id.clone(),
-            false,
-        )
-        .await
-        .context("starting repair install")?;
-        let job_id = uuid::Uuid::parse_str(&job.job_id).context(
-            ErrorKind::LauncherError(format!(
-                "parsing repair install job id {}",
-                job.job_id
-            )),
-        )?;
-        crate::install::runner::wait_for_job(job_id, &state.pool)
-            .await
-            .context("repairing missing runtime files")?;
+        let repaired = repair_runtime_files(&instance.id, state).await;
         runtime_lease = state.content_store.runtime_cache_lock.read().await;
+        if let Err(error) = repaired {
+            if missing_path.is_some() {
+                return Err(error);
+            }
+            tracing::warn!(instance_id = %instance.id, ?error, "Could not refresh the assets index, launching with the cached copy");
+        }
     }
     let _runtime_lease = runtime_lease;
 
@@ -1306,23 +1329,6 @@ pub async fn launch_minecraft(
         minecraft_updated,
     )?);
 
-    // Ely.by accounts authenticate against Ely.by's servers rather than
-    // Mojang's. The authlib-injector Java agent patches the game so its
-    // auth/session/skin calls are routed accordingly.
-    let ely_injector = if elyby {
-        let injector = crate::util::authlib_injector::get_authlib_injector(
-            &state.directories,
-        )
-        .await?;
-        let profile = crate::util::authlib_injector::get_injector_profile(
-            &state.directories,
-            "ely.by",
-        )
-        .await;
-        Some((injector, profile))
-    } else {
-        None
-    };
     let profile = credentials.maybe_online_profile().await;
 
     if let Err(error) =
@@ -1407,14 +1413,22 @@ pub async fn launch_minecraft(
     let sandbox_env = sandbox::select_env(state, sandboxed)?;
     tracing::info!(instance_id = %instance.id, sandboxed, "Resolved sandbox for launch");
 
-    if sandboxed && elyby {
-        bail!(ErrorKind::LauncherError(
-            "Ely.by sign-in is unavailable in the Minecraft sandbox. Use a Microsoft or offline account for this instance.".to_owned()
-        ));
-    }
+    let custom_yggdrasil = matches!(&auth, LaunchAuth::Yggdrasil(_));
+    let injector_profile = match auth {
+        LaunchAuth::Default => None,
+        LaunchAuth::ElyBy => Some(
+            crate::util::authlib_injector::get_injector_profile(
+                &state.directories,
+                "ely.by",
+            )
+            .await,
+        ),
+        LaunchAuth::Yggdrasil(profile) => Some(profile),
+    };
     // Off leaves the game exactly as vanilla has it: whatever textures the
     // server sent, and Steve for everyone it sent none for.
     let skins = if !sandboxed
+        && !custom_yggdrasil
         && crate::state::Settings::get(&state.pool)
             .await?
             .universal_skins
@@ -1455,34 +1469,65 @@ pub async fn launch_minecraft(
         skins.as_ref(),
     )?;
 
-    if let Some((injector, injector_profile)) = ely_injector {
+    let sandbox_session = sandbox::prepare_session(
+        profile.id,
+        credentials.access_token.clone(),
+        sandboxed,
+        injector_profile.as_ref(),
+        sandbox_settings.allow_network,
+    )?;
+    let mut granted_paths = if sandboxed {
+        sandbox::granted_paths(sandbox_settings)
+    } else {
+        sandbox::GrantedPaths::default()
+    };
+
+    if let Some(injector_profile) = injector_profile {
+        let mut injector = crate::util::authlib_injector::get_authlib_injector(
+            &state.directories,
+        )
+        .await?;
+
+        let local_api = sandbox_session.yggdrasil_api_root();
+        if local_api.is_some() {
+            let bytes = io::read(&injector).await?;
+            let launcher_files_dir = state.directories.launcher_files_dir();
+            injector = tokio::task::spawn_blocking(move || {
+                modrinth_sandbox::minecraft::create_launcher_jar(
+                    &launcher_files_dir,
+                    "authlib-injector",
+                    &bytes,
+                )
+            })
+            .await??;
+            granted_paths.read_only.push(injector.clone());
+        }
         jvm_args.push(format!(
             "-javaagent:{}={}",
             injector.to_string_lossy(),
-            injector_profile.api_root
+            local_api.as_deref().unwrap_or(&injector_profile.api_root)
         ));
 
         // Handed what it would otherwise go and ask for: two requests the game
         // no longer waits on before it starts, and two it no longer needs a
         // network for at all.
-        if let Some(prefetched) = injector_profile.prefetched {
+        if let Some(prefetched) = injector_profile
+            .prefetched
+            .as_deref()
+            .or_else(|| local_api.as_ref().map(|_| "e30="))
+        {
             jvm_args.push(format!(
                 "-Dauthlibinjector.yggdrasil.prefetched={prefetched}"
             ));
         }
     }
 
-    let sandbox_session = sandbox::prepare_session(
-        profile.id,
-        credentials.access_token.clone(),
-        sandboxed,
-    );
-
     let game_args = args::get_minecraft_arguments(
         args.get(&d::minecraft::ArgumentType::Game)
             .map(|x| x.as_slice()),
         version_info.minecraft_arguments.as_deref(),
         &sandbox_session.access_token,
+        if custom_yggdrasil { "mojang" } else { "msa" },
         &profile.name,
         profile.id,
         &version.id,
@@ -1509,11 +1554,7 @@ pub async fn launch_minecraft(
             instance_path: instance_path.clone(),
             jvm_args,
             game_args,
-            granted_paths: if sandboxed {
-                sandbox::granted_paths(sandbox_settings)
-            } else {
-                sandbox::GrantedPaths::default()
-            },
+            granted_paths,
             allow_network: !sandboxed || sandbox_settings.allow_network,
         },
         &env_args,
@@ -1543,9 +1584,11 @@ pub async fn launch_minecraft(
     let _ = state
         .presence
         .discord_rpc
-        .set_activity(
-            &format!("Playing {}", instance.name),
-            true,
+        .set_instance_activity(
+            instance,
+            content_set,
+            &credentials.offline_profile.name,
+            chrono::Utc::now().timestamp(),
             true,
             &state.pool,
         )
@@ -1573,6 +1616,7 @@ pub async fn launch_minecraft(
             post_exit_hook,
             env_args,
             version_info.logging.is_some(),
+            custom_yggdrasil.then_some(credentials.access_token.as_str()),
             rpc_server,
             state,
             async |process: &ProcessMetadata, rpc_server| {

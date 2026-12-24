@@ -78,5 +78,5 @@ export function setInterfaceFont(name: string | null | undefined): void {
 
 /** The font families installed on this computer, read by the backend. */
 export function installedFontFamilies(): Promise<string[]> {
-	return invoke<string[]>('plugin:noctrinth-fonts|fonts_installed_families')
+	return invoke<string[]>('plugin:portalrinth-fonts|fonts_installed_families')
 }

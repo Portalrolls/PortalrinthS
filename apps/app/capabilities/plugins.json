@@ -2,18 +2,34 @@
 	"identifier": "plugins",
 	"description": "",
 	"local": true,
-	"windows": ["main"],
+	"windows": [
+		"main"
+	],
 	"permissions": [
 		"dialog:allow-open",
 		"dialog:allow-confirm",
 		"opener:default",
 		{
 			"identifier": "opener:allow-open-url",
-			"allow": [{ "url": "https://*/*" }, { "url": "http://*/*" }]
+			"allow": [
+				{
+					"url": "https://*/*"
+				},
+				{
+					"url": "http://*/*"
+				}
+			]
 		},
 		{
 			"identifier": "opener:allow-open-path",
-			"allow": [{ "path": "$APPDATA/Portalrinth-Update.exe" }, { "path": "$APPDATA/*.exe" }]
+			"allow": [
+				{
+					"path": "$APPDATA/Portalrinth-Update.exe"
+				},
+				{
+					"path": "$APPDATA/*.exe"
+				}
+			]
 		},
 		"os:allow-platform",
 		"os:allow-version",
@@ -234,6 +250,10 @@
 		"portalrinth-gradle:default",
 		"portalrinth-bridge:default",
 		"portalrinth-fonts:default",
-		"notification:default"
+		"notification:default",
+		"noctrinth-local-server:default",
+		"noctrinth-plugins:default",
+		"noctrinth-yggdrasil-auth:default",
+		"portalrinth-net:default"
 	]
 }

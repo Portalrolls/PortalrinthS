@@ -191,11 +191,11 @@ export function isEarsModFeature(object: THREE.Object3D) {
 }
 
 export function applyEarsMod(model: THREE.Object3D, ears: SkinEarsData): boolean {
+	removeEarsMod(model)
+
 	const quads = Array.isArray(ears.quads) ? ears.quads : []
 	const hasTextureData = TEXTURE_SLOTS.some((slot) => Boolean(ears[slot]))
 	if (!quads.length && !hasTextureData) return false
-
-	removeEarsMod(model)
 
 	const resources: EarsModResources = {
 		featureGroups: [],

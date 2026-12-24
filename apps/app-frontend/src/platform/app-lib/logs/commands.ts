@@ -40,13 +40,15 @@ export function getHistoricalText(instanceId: string, log: HistoricalLog): Promi
 	})
 }
 
-export function analyzeHistoricalLog(
+export async function analyzeHistoricalLog(
 	instanceId: string,
 	log: HistoricalLog,
 ): Promise<CrashDiagnosis> {
-	return invoke('plugin:logs|logs_analyze_historical', {
-		instanceId,
-		logType: log.log_type,
-		filename: log.filename,
+	const text = await getHistoricalText(instanceId, log)
+	const kind = log.log_type.toLowerCase().includes('crash') ? 'crash_report' : 'log'
+	return invoke('plugin:portalrinth-crash|crash_analyze_text', {
+		text,
+		kind,
+		sourceName: log.filename,
 	})
 }

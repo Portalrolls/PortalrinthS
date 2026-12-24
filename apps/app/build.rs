@@ -127,7 +127,8 @@ fn main() {
                         "logs_log_webview",
                     
                         "logs_get_output_tail_by_filename",
-                    ])
+                    
+                        "logs_get_historical_page",])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,
                     ),
@@ -465,7 +466,8 @@ fn main() {
                         "get_opening_command",
                         "log_startup_event",
                         "get_image_thumbnail",
-                    ])
+                    
+                        "cache_remote_icon",])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,
                     ),

@@ -5,7 +5,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::{Pool, Sqlite};
 use std::collections::HashMap;
 
-/// The preset that leaves the theme's own accent alone.
+/// Portalrinth's default accent preset.
 pub const DEFAULT_ACCENT_PRESET: &str = "crimson";
 
 // Types

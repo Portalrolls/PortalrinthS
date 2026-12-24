@@ -24,7 +24,7 @@ pub fn start_logger(_app_identifier: &str) -> Option<()> {
     let filter = tracing_subscriber::EnvFilter::try_from_default_env()
         .unwrap_or_else(|_| {
             tracing_subscriber::EnvFilter::new(
-                "theseus=info,theseus_gui=info,webview=trace",
+                "theseus=info,theseus_gui=info,webview=trace,portalrinth::startup=info",
             )
         });
     tracing_subscriber::registry()
@@ -114,7 +114,7 @@ pub fn start_logger(app_identifier: &str) -> Option<()> {
 
     let filter = tracing_subscriber::EnvFilter::try_from_default_env()
         .unwrap_or_else(|_| {
-            tracing_subscriber::EnvFilter::new("theseus=info,webview=trace")
+            tracing_subscriber::EnvFilter::new("theseus=info,theseus_gui=info,webview=trace,portalrinth::startup=info")
         });
 
     tracing_subscriber::registry()
@@ -138,14 +138,14 @@ mod startup_tests {
     #[test]
     fn startup_measurements_pass_the_production_filter() {
         let subscriber = tracing_subscriber::registry().with(
-            tracing_subscriber::EnvFilter::new("theseus=info,webview=trace"),
+            tracing_subscriber::EnvFilter::new("theseus=info,theseus_gui=info,webview=trace,portalrinth::startup=info"),
         );
         tracing::subscriber::with_default(subscriber, || {
             assert!(
                 tracing::enabled!(target: "theseus::startup", tracing::Level::INFO)
             );
             assert!(
-                !tracing::enabled!(target: "noctrinth::startup", tracing::Level::INFO)
+                tracing::enabled!(target: "portalrinth::startup", tracing::Level::INFO)
             );
         });
     }

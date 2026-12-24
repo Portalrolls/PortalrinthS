@@ -2169,6 +2169,13 @@ async function handleCommand(e) {
 	} else if (e.event === 'InstallServer') {
 		await router.push(`/project/${e.id}`)
 		await playServerProject(e.id).catch(handleError)
+	} else if (e.event === 'OpenCurseforgeProject') {
+		const projectPath = `/curseforge/${encodeURIComponent(e.project_id)}`
+		await router.push(
+			e.file_id
+				? `${projectPath}/version/${encodeURIComponent(e.file_id)}`
+				: projectPath,
+		)
 	} else if (e.event === 'InstallVersion') {
 		const version = await get_version(e.id, 'must_revalidate').catch(handleError)
 		if (version) {

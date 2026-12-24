@@ -45,8 +45,8 @@ const fieldKinds: Record<ContentSortField, SortKind> = {
 const sortFields = computed<SortField<ContentSortField>[]>(() =>
 	props.fields.map((field) => ({
 		value: field,
-		label: formatMessage(fieldLabels[field]),
-		kind: fieldKinds[field],
+		label: fieldLabels[field] ? formatMessage(fieldLabels[field]) : String(field ?? ''),
+		kind: fieldKinds[field] ?? 'alphabetical',
 	})),
 )
 </script>

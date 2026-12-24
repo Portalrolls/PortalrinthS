@@ -833,7 +833,7 @@ fn main() {
                     ])
                     .default_permission(
                         DefaultPermissionRule::AllowAllCommands,
-                    ),
+                    )
             )
             .plugin(
                 "portalrinth-net",

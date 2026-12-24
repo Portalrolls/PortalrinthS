@@ -3,6 +3,10 @@ use theseus::prelude::{UserFriend, UserStatus};
 
 pub fn init<R: tauri::Runtime>() -> TauriPlugin<R> {
     tauri::plugin::Builder::new("friends")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin friends setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             friends,
             friend_statuses,

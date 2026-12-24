@@ -16,6 +16,7 @@ use tokio_util::sync::CancellationToken;
 pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("files")
         .setup(|app, _| {
+            tracing::info!("[boot] plugin files setup enter");
             app.manage(ExternalSaveSessions::default());
             app.manage(LocalUploads::default());
             Ok(())

@@ -7,6 +7,10 @@ use uuid::Uuid;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-offline-auth")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-offline-auth setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             offline_add,
             offline_remove,

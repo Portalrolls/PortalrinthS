@@ -9,6 +9,10 @@ use uuid::Uuid;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-lan")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-lan setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             lan_list,
             lan_start,

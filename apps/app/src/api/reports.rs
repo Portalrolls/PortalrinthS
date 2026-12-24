@@ -3,6 +3,10 @@ use theseus::reports::{CreateReportRequest, CreateReportResponse};
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("reports")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin reports setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![reports_create])
         .build()
 }

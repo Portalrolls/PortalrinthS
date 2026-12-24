@@ -13,6 +13,10 @@ use theseus::worlds::{
 
 pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("worlds")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin worlds setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             get_recent_worlds,
             get_instance_worlds,

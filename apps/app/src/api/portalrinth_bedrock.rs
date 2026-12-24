@@ -13,6 +13,10 @@ use theseus::bedrock::{
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-bedrock")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-bedrock setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             bedrock_status,
             bedrock_list,

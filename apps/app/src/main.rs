@@ -531,6 +531,7 @@ fn main() {
                 .build(),
         )
         .setup(|app| {
+            tracing::info!("[boot] setup hook enter");
             // Claim the configured URL schemes on every launch. The installer
             // registers them once, which leaves two gaps: an existing install
             // never picks up a scheme added in a later version, and `modrinth://`
@@ -597,6 +598,7 @@ fn main() {
                 allow_microphone(&window);
             }
 
+            tracing::info!("[boot] setup hook done");
             Ok(())
         });
 
@@ -661,11 +663,51 @@ fn main() {
         ]);
 
     tracing::info!("Initializing app...");
+
+    // Boot trace: a single-instance handoff or a stale store.lock makes every
+    // fresh launch look broken while an invisible zombie holds the door. Log
+    // who is alive before anything can exit on us.
+    #[cfg(windows)]
+    {
+        match std::process::Command::new("tasklist")
+            .args(["/FI", "IMAGENAME eq Portalrinth.exe", "/FO", "CSV", "/NH"])
+            .output()
+        {
+            Ok(output) => {
+                let text = String::from_utf8_lossy(&output.stdout);
+                let others: Vec<&str> = text
+                    .lines()
+                    .filter(|line| line.contains("Portalrinth.exe"))
+                    .collect();
+                tracing::info!(
+                    "[boot] Portalrinth.exe processes visible at startup: {}",
+                    others.len()
+                );
+                for entry in others {
+                    tracing::info!("[boot] existing process: {entry}");
+                }
+            }
+            Err(error) => {
+                tracing::info!("[boot] tasklist probe failed: {error}");
+            }
+        }
+    }
+
     let app = builder.build(tauri_context);
+    tracing::info!("[boot] builder.build() returned");
 
     match app {
         Ok(app) => {
             app.run(|app, event| {
+                if matches!(&event, tauri::RunEvent::Ready) {
+                    tracing::info!("[boot] RunEvent::Ready");
+                }
+                if matches!(&event, tauri::RunEvent::ExitRequested { .. }) {
+                    tracing::info!("[boot] RunEvent::ExitRequested");
+                }
+                if matches!(&event, tauri::RunEvent::Exit) {
+                    tracing::info!("[boot] RunEvent::Exit");
+                }
                 #[cfg(not(any(feature = "updater", target_os = "macos")))]
                 let _ = app;
 

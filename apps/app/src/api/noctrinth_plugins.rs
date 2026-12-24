@@ -29,6 +29,10 @@ pub use host::{
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("noctrinth-plugins")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin noctrinth-plugins setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             plugins_list,
             plugins_inspect_zip,

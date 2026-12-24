@@ -3,6 +3,10 @@ use theseus::tags::{Category, DonationPlatform, GameVersion, Loader};
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("tags")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin tags setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             tags_get_categories,
             tags_get_report_types,

@@ -25,6 +25,10 @@ use theseus::{Error as TheseusError, ErrorKind as TheseusErrorKind};
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-curseforge")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-curseforge setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             curseforge_set_api_key,
             curseforge_is_available,

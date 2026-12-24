@@ -89,6 +89,10 @@ pub async fn get_blocked_users() -> Result<Vec<String>> {
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("users")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin users setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             search_user,
             get_user_profile,

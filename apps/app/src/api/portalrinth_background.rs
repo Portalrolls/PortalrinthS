@@ -11,6 +11,10 @@ use tauri::ipc::Response;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-background")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-background setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             background_set,
             background_get,

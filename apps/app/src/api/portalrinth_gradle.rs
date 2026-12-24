@@ -44,6 +44,10 @@ static INSTALL_LOCK: Mutex<()> = Mutex::const_new(());
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-gradle")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-gradle setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             gradle_status,
             gradle_build,

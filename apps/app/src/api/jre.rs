@@ -7,6 +7,10 @@ use theseus::prelude::*;
 
 pub fn init<R: tauri::Runtime>() -> TauriPlugin<R> {
     tauri::plugin::Builder::new("jre")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin jre setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             get_java_versions,
             set_java_version,

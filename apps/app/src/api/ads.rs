@@ -270,6 +270,7 @@ fn sync_webview_visibility_for_main_window<R: Runtime>(
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     tauri::plugin::Builder::<R>::new("ads")
         .setup(|app, _api| {
+            tracing::info!("[boot] plugin ads setup enter");
             app.manage(RwLock::new(AdsState {
                 shown: true,
                 visibility_holds: 0,

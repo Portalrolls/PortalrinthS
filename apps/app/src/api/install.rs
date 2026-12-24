@@ -16,6 +16,10 @@ use uuid::Uuid;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("install")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin install setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             install_get_modpack_preview,
             install_create_instance,

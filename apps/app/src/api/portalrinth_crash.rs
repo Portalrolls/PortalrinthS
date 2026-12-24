@@ -12,6 +12,10 @@ use theseus::crash_culprits::ModClassReference;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-crash")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-crash setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             crash_analyze_instance,
             crash_analyze_text,

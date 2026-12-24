@@ -4,6 +4,10 @@ use uuid::Uuid;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("process")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin process setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             process_get_all,
             process_get_by_instance_id,

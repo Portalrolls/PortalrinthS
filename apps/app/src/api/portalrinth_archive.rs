@@ -14,6 +14,10 @@ use tauri_plugin_opener::OpenerExt;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-archiver")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-archiver setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             archiver_pack,
             archiver_unpack,

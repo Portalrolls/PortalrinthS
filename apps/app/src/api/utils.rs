@@ -22,6 +22,7 @@ pub struct DebugInfoExports(DashMap<(String, String), CancellationToken>);
 pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("utils")
         .setup(|app, _| {
+            tracing::info!("[boot] plugin utils setup enter");
             app.manage(DebugInfoExports::default());
             Ok(())
         })

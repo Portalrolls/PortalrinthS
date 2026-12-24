@@ -6,6 +6,10 @@ use uuid::Uuid;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("noctrinth-yggdrasil-auth")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin noctrinth-yggdrasil-auth setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             inspect_server,
             login,

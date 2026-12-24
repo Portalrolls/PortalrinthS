@@ -85,6 +85,9 @@ async fn run_migrations(pool: &Pool<Sqlite>) -> crate::Result<()> {
     // the other edition's features are simply not here while its tables and
     // data stay put — installing that edition again picks up where it left off.
     let migrator = tolerant_migrator();
+    if let Err(err) = carry_over_renamed_interface_font(pool).await {
+        tracing::warn!("Could not carry over the renamed interface-font migration record: {err}");
+    }
     if let Err(err) = report_edition_migrations(pool, &migrator).await {
         tracing::warn!(
             "Could not inspect applied migrations before migrating: {err}"
@@ -112,6 +115,68 @@ fn tolerant_migrator() -> Migrator {
         create_schemas: MIGRATOR.create_schemas.clone(),
         table_name: MIGRATOR.table_name.clone(),
     }
+}
+
+/// The first 0.25.1 build shipped our interface-font migration renamed to
+/// upstream's earlier number (20261027120000); the fixed build ships it under
+/// our original 20261108120000 again. Installs that ran the renamed one have
+/// the `interface_font` column created and 20261027120000 recorded - applying
+/// 20261108120000 on top would add the column a second time and refuse to
+/// start. Carrying the record over (version, description, and the checksum of
+/// the migration this binary actually ships) makes that database identical to
+/// one that always knew the original number.
+async fn carry_over_renamed_interface_font(pool: &Pool<Sqlite>) -> crate::Result<()> {
+    const RENAMED_VERSION: i64 = 20261027120000;
+    const ORIGINAL_VERSION: i64 = 20261108120000;
+
+    let renamed_recorded = sqlx::query_scalar::<_, i64>(
+        "SELECT COUNT(*) FROM _sqlx_migrations WHERE version = ?",
+    )
+    .bind(RENAMED_VERSION)
+    .fetch_one(pool)
+    .await?;
+    if renamed_recorded == 0 {
+        return Ok(());
+    }
+    let original_recorded = sqlx::query_scalar::<_, i64>(
+        "SELECT COUNT(*) FROM _sqlx_migrations WHERE version = ?",
+    )
+    .bind(ORIGINAL_VERSION)
+    .fetch_one(pool)
+    .await?;
+    if original_recorded > 0 {
+        tracing::warn!(
+            "The database records both the renamed and the original interface-font \
+             migration; leaving both records in place"
+        );
+        return Ok(());
+    }
+
+    let Some(original) = MIGRATOR
+        .iter()
+        .find(|migration| migration.version == ORIGINAL_VERSION)
+    else {
+        tracing::warn!(
+            "The database carries the renamed interface-font record, but this \
+             build has no {ORIGINAL_VERSION} migration; leaving the record alone"
+        );
+        return Ok(());
+    };
+    sqlx::query(
+        "UPDATE _sqlx_migrations SET version = ?, description = ?, checksum = ? \
+         WHERE version = ?",
+    )
+    .bind(ORIGINAL_VERSION)
+    .bind(original.description.to_string())
+    .bind(original.checksum.to_vec())
+    .bind(RENAMED_VERSION)
+    .execute(pool)
+    .await?;
+    tracing::info!(
+        "Carried over the interface-font migration record {RENAMED_VERSION} -> {ORIGINAL_VERSION}"
+    );
+
+    Ok(())
 }
 
 /// Logs the versions another edition applied that this build does not know.

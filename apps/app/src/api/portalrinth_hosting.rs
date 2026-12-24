@@ -13,6 +13,10 @@ use tauri_plugin_dialog::DialogExt;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-hosting")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-hosting setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             hosting_list,
             hosting_get,

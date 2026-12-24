@@ -10,6 +10,10 @@ use super::utils::tauri_convert_file_src;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("minecraft-skins")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin minecraft-skins setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             get_available_capes,
             get_available_skins,

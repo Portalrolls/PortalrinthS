@@ -17,6 +17,10 @@ const LAUNCHER_AUTH_PROTOCOL: &str = "2";
 
 pub fn init<R: tauri::Runtime>() -> TauriPlugin<R> {
     tauri::plugin::Builder::new("mr-auth")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin mr-auth setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             modrinth_login,
             logout,

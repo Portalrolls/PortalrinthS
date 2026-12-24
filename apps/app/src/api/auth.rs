@@ -7,6 +7,10 @@ use theseus::prelude::*;
 
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     tauri::plugin::Builder::<R>::new("auth")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin auth setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             check_reachable,
             login,

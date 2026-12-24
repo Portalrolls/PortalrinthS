@@ -24,6 +24,10 @@ use crate::api::Result;
 
 pub fn init<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("window-icon")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin window-icon setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             sync_taskbar_icon,
             paint_shortcut_icons

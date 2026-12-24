@@ -22,6 +22,10 @@ use theseus::doh;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-net")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-net setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![net_fetch])
         .build()
 }

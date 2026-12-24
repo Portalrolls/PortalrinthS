@@ -11,6 +11,10 @@ use theseus::prelude::ModLoader;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-recovery")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-recovery setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             recovery_scan_for_orphans,
             recovery_adopt_orphan,

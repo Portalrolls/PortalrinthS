@@ -6,6 +6,10 @@ use theseus::prelude::ElyCredentials;
 
 pub fn init<R: Runtime>() -> TauriPlugin<R> {
     tauri::plugin::Builder::<R>::new("ely-auth")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin ely-auth setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             ely_login,
             ely_oauth_login,

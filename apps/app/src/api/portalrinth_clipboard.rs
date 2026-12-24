@@ -9,6 +9,10 @@ use crate::api::Result;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-clipboard")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin portalrinth-clipboard setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![clipboard_copy_files])
         .build()
 }

@@ -7,6 +7,10 @@ use theseus::pack::import;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("import")
+    .setup(|_app, _api| {
+        tracing::info!("[boot] plugin import setup enter");
+        Ok(())
+    })
         .invoke_handler(tauri::generate_handler![
             get_importable_instances,
             is_valid_importable_instance,

@@ -455,9 +455,9 @@ export function downloadCurseforgeProfile(code: string): Promise<string> {
  * where that cannot be changed from the app (macOS).
  */
 export function curseforgeLinkHandler(): Promise<boolean | null> {
-	return invoke<boolean | null>('plugin:noctrinth-curseforge|curseforge_link_handler_get')
+	return invoke<boolean | null>('plugin:portalrinth-curseforge|curseforge_link_handler_get')
 }
 
 export function setCurseforgeLinkHandler(enabled: boolean): Promise<void> {
-	return invoke('plugin:noctrinth-curseforge|curseforge_link_handler_set', { enabled })
+	return invoke('plugin:portalrinth-curseforge|curseforge_link_handler_set', { enabled })
 }

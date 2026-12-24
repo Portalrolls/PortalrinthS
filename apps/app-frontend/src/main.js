@@ -21,6 +21,16 @@ import router from '@/routes'
 debugStartup('Frontend entry module evaluated')
 installModrinthImageRoute()
 const app = createApp(App)
+
+// Keep lazy-route failures visible in the session log instead of leaving a
+// blank page when a route chunk or one of its dependencies cannot load.
+router.onError((error, to, from) => {
+	console.error('[Portalrinth navigation] Route load failed', {
+		to: to.fullPath,
+		from: from.fullPath,
+		error,
+	})
+})
 setupErrorReporting(app, router)
 
 focusManager.setEventListener((setFocused) => {

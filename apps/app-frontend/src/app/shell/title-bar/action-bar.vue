@@ -26,6 +26,13 @@
 				<div v-if="selectedProcess" :key="selectedProcess.uuid" class="flex items-center gap-2">
 					<span class="nm-live"><OnlineIndicatorIcon /></span>
 					<div class="text-contrast flex items-center gap-2">
+						<Avatar
+							:src="getInstanceIconUrl(selectedProcess.instance.icon_path)"
+							:alt="selectedProcess.instance.name"
+							size="1.25rem"
+							:tint-by="selectedProcess.instance.name"
+							no-shadow
+						/>
 						<router-link
 							v-tooltip="formatMessage(messages.viewInstance)"
 							:to="`/instance/${encodeURIComponent(selectedProcess.instance.id)}`"
@@ -78,6 +85,13 @@
 											@click="selectProcess(process)"
 										>
 											<OnlineIndicatorIcon />
+											<Avatar
+												:src="getInstanceIconUrl(process.instance.icon_path)"
+												:alt="process.instance.name"
+												size="1.5rem"
+												:tint-by="process.instance.name"
+												no-shadow
+											/>
 											<span class="mr-auto flex flex-col items-start">
 												<span class="text-contrast flex items-center gap-2">
 													{{ process.instance.name }}
@@ -145,6 +159,7 @@ import {
 	UnplugIcon,
 } from '@modrinth/assets'
 import {
+	Avatar,
 	defineMessages,
 	FloatingMenu,
 	IconButton,
@@ -164,7 +179,7 @@ import SoundButton from '@/components/ui/portalrinth-audio/SoundButton.vue'
 import SpeedTestButton from '@/components/ui/portalrinth-audio/SpeedTestButton.vue'
 import { useAppEvent } from '@/composables/use-app-event'
 import { trackEvent } from '@/helpers/analytics'
-import { get_many as getInstances } from '@/helpers/instance'
+import { get_many as getInstances, getInstanceIconUrl } from '@/helpers/instance'
 import { startMusic } from '@/helpers/portalrinth-audio'
 import { get_all as getRunningProcesses, kill as killProcess } from '@/helpers/process'
 import type { LoadingBar } from '@/helpers/state'

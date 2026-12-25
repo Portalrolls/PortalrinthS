@@ -363,7 +363,7 @@ import { useQueryClient } from '@tanstack/vue-query'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
-import { computed, defineAsyncComponent, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, provide, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { SwapIcon } from '@/assets/icons/index.js'
@@ -379,6 +379,7 @@ import {
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
 import ProjectExtrasSidebar from '@/features/projects/extras/ProjectExtrasSidebar.vue'
+import { dependencyGraphOpenerKey } from '@/features/projects/graph-opener'
 import {
 	get_organization,
 	get_project,
@@ -573,6 +574,7 @@ const hasProjectTags = computed(
 function openDependencyGraph(event) {
 	dependencyGraphModal.value?.show(event)
 }
+provide(dependencyGraphOpenerKey, openDependencyGraph)
 const members = shallowRef([])
 const categories = shallowRef([])
 const organization = shallowRef(null)

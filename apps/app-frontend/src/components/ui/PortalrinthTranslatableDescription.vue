@@ -141,7 +141,7 @@ onMounted(() => {
 		<Teleport :to="tabsActionHost" :disabled="!tabsActionHost">
 			<Transition name="nt-bar">
 				<div
-					v-if="offered"
+					v-if="offered || $slots.actions"
 					class="nt-bar"
 					:class="{
 						'nt-bar--compact': !showInfo,
@@ -225,6 +225,12 @@ onMounted(() => {
 							</span>
 						</Button>
 					</Transition>
+
+					<!-- A page can put more actions next to the
+                                             translate control - e.g. the dependency graph. -->
+					<div v-if="$slots.actions" class="nt-bar__extra">
+						<slot name="actions" />
+					</div>
 				</div>
 			</Transition>
 		</Teleport>
@@ -289,6 +295,12 @@ onMounted(() => {
 .nt-pill {
 	position: relative;
 	overflow: hidden;
+}
+
+.nt-bar__extra {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
 }
 
 /* A light sweeping across the button while the service works. */

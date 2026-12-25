@@ -1,4 +1,10 @@
-import { defineMessages } from '#ui/composables/i18n'
+import { useSessionStorage } from '@vueuse/core'
+import type { Ref } from 'vue'
+import { computed, ref, watch } from 'vue'
+
+import { defineMessages, useVIntl } from '#ui/composables/i18n'
+import { commonProjectTypeCategoryMessages, normalizeProjectType } from '#ui/utils/common-messages'
+
 import type { ClientWarningType, ContentItem, ContentWarningType } from '../types'
 
 const CLIENT_ONLY_ENVIRONMENTS = new Set(['client_only', 'singleplayer_only'])

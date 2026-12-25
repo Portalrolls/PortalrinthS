@@ -1,99 +1,102 @@
 <template>
-	<Transition :css="false" @enter="onCollapseEnter" @leave="onCollapseLeave">
-		<div
-			v-if="filteredLinks.length > 1"
-			:class="
-				pageNav ? '-mx-6 -mt-2 mb-1 overflow-x-auto px-6 py-2' : animateCollapse ? '' : 'contents'
-			"
-			v-bind="pageNav ? $attrs : {}"
+	<div
+		v-if="filteredLinks.length > (showSingleTab ? 0 : 1)"
+		:class="pageNav ? '-mx-6 -mt-2 mb-1 overflow-x-auto px-6 py-2' : 'contents'"
+		v-bind="pageNav ? $attrs : {}"
+	>
+		<nav
+			ref="scrollContainer"
+			class="relative flex w-fit rounded-full p-1 text-xs sm:text-sm font-bold"
+			:class="{
+				'border border-solid border-surface-4': mode === 'navigation',
+				'tab-color-delayed': colorChangeDelayed,
+			}"
+			v-bind="pageNav ? {} : $attrs"
 		>
-			<nav
-				ref="scrollContainer"
-				class="relative flex w-fit gap-2 rounded-full bg-surface-3 p-[3px] text-xs font-semibold sm:text-base sm:leading-5"
-				:class="{
-					'shadow-card border border-surface-4': mode === 'navigation',
-					'tab-color-delayed': colorChangeDelayed,
-				}"
-				v-bind="pageNav ? {} : $attrs"
-			>
-				<template v-if="mode === 'navigation'">
-					<RouterLink
-						v-for="(link, index) in filteredLinks"
-						v-show="link.shown ?? true"
-						:key="link.href"
-						ref="tabLinkElements"
-						:replace="replace"
-						:to="query ? (link.href ? `?${query}=${link.href}` : '?') : link.href"
-						data-tab
-						class="no-click-animation z-[1] flex flex-row items-center gap-2 px-4 py-2.5 focus:rounded-full"
-						:class="getSSRFallbackClasses(index)"
-						@click="onNavigationClick($event, index)"
-						@mouseenter="link.onHover?.()"
-						@focus="link.onHover?.()"
-					>
-						<component
-							:is="link.icon"
-							v-if="link.icon"
-							class="tab-color hidden sm:block size-5"
-							:class="getIconClasses(index)"
-						/>
-						<span class="tab-color text-nowrap" :class="getLabelClasses(index)">
-							{{ link.label }}
-						</span>
-					</RouterLink>
-				</template>
+			<template v-if="mode === 'navigation'">
+				<RouterLink
+					v-for="(link, index) in filteredLinks"
+					v-show="link.shown ?? true"
+					:key="link.href"
+					ref="tabLinkElements"
+					:replace="replace"
+					:to="query ? (link.href ? `?${query}=${link.href}` : '?') : link.href"
+					class="button-animation z-[1] flex flex-row items-center gap-2 px-4 py-2 focus:rounded-full"
+					:class="getSSRFallbackClasses(index)"
+					@mouseenter="link.onHover?.()"
+					@focus="link.onHover?.()"
+				>
+					<component
+						:is="link.icon"
+						v-if="link.icon"
+						class="tab-color hidden sm:block size-5"
+						:class="getIconClasses(index)"
+					/>
+					<span class="tab-color text-nowrap" :class="getLabelClasses(index)">
+						{{ link.label }}
+					</span>
+					<component
+						:is="link.iconRight"
+						v-if="link.iconRight"
+						class="tab-color hidden sm:block size-4"
+						:class="getIconClasses(index)"
+					/>
+				</RouterLink>
+			</template>
 
-				<template v-else>
-					<div
-						v-for="(link, index) in filteredLinks"
-						v-show="link.shown ?? true"
-						:key="link.href"
-						ref="tabLinkElements"
-						data-tab
-						class="z-[1] flex flex-row items-center gap-2 px-4 py-2.5 hover:cursor-pointer focus:rounded-full"
-						:class="getSSRFallbackClasses(index)"
-						@click="emit('tabClick', index, link)"
-					>
-						<component
-							:is="link.icon"
-							v-if="link.icon"
-							class="tab-color size-5"
-							:class="getIconClasses(index)"
-						/>
-						<span class="tab-color text-nowrap" :class="getLabelClasses(index)">
-							{{ link.label }}
-						</span>
-					</div>
-				</template>
-
+			<template v-else>
 				<div
-					v-if="sliderReady && currentActiveIndex !== -1"
-					class="pointer-events-none absolute rounded-full"
-					:class="[
-						subpageSelected ? 'bg-button-bg' : 'bg-button-bgSelected',
-						{
-							'navtabs-transition': transitionsEnabled,
-							'navtabs-slider-in': sliderMountAnim,
-						},
-					]"
-					:style="sliderStyle"
-					aria-hidden="true"
-				/>
-			</nav>
-		</div>
-	</Transition>
+					v-for="(link, index) in filteredLinks"
+					v-show="link.shown ?? true"
+					:key="link.href"
+					ref="tabLinkElements"
+					class="button-animation z-[1] flex flex-row items-center gap-2 px-4 py-2 hover:cursor-pointer focus:rounded-full"
+					:class="getSSRFallbackClasses(index)"
+					@click="emit('tabClick', index, link)"
+				>
+					<component
+						:is="link.icon"
+						v-if="link.icon"
+						class="tab-color size-5"
+						:class="getIconClasses(index)"
+					/>
+					<span class="tab-color text-nowrap" :class="getLabelClasses(index)">
+						{{ link.label }}
+					</span>
+					<component
+						:is="link.iconRight"
+						v-if="link.iconRight"
+						class="tab-color size-4"
+						:class="getIconClasses(index)"
+					/>
+				</div>
+			</template>
+
+			<div
+				v-if="sliderReady && currentActiveIndex !== -1"
+				class="pointer-events-none absolute rounded-full"
+				:class="[
+					subpageSelected ? 'bg-button-bg' : 'bg-button-bgSelected',
+					{
+						'navtabs-transition': transitionsEnabled,
+						'navtabs-slider-in': sliderMountAnim,
+					},
+				]"
+				:style="sliderStyle"
+				aria-hidden="true"
+			/>
+		</nav>
+	</div>
 </template>
 
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
-import { RouterLink, useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
 
-import { measureSliderInsets } from '../../utils/slider-insets'
 import { navTabsSliderMemory } from './navtabs-slider-memory'
 
 const route = useRoute()
-const router = useRouter()
 
 defineOptions({ inheritAttrs: false })
 
@@ -102,6 +105,8 @@ interface Tab {
 	href: string
 	shown?: boolean
 	icon?: Component
+	/** An icon drawn after the label - part of the same button. */
+	iconRight?: Component
 	subpages?: string[]
 	onHover?: () => void
 }
@@ -114,15 +119,15 @@ const props = withDefaults(
 		mode?: 'navigation' | 'local'
 		activeIndex?: number
 		pageNav?: boolean
-		/** Collapses the tabs in and out instead of jumping when filtering leaves a single tab. */
-		animateCollapse?: boolean
+		/** Keeps the tabs rendered when only one is shown, so the layout doesn't shift as tabs are filtered. */
+		showSingleTab?: boolean
 	}>(),
 	{
 		mode: 'navigation',
 		query: undefined,
 		activeIndex: undefined,
 		pageNav: false,
-		animateCollapse: false,
+		showSingleTab: false,
 	},
 )
 
@@ -257,7 +262,7 @@ function getTabElement(index: number): HTMLElement | null {
 	const container = scrollContainer.value as HTMLElement | undefined
 	if (!container) return null
 
-	const tabs = container.querySelectorAll('[data-tab]')
+	const tabs = container.querySelectorAll('.button-animation')
 	const element = tabs[index] as HTMLElement | undefined
 
 	if (!element) return null
@@ -270,7 +275,12 @@ function getSliderPosition() {
 	const parent = scrollContainer.value
 	if (!el || !parent) return null
 
-	return measureSliderInsets(parent, el)
+	return {
+		left: el.offsetLeft,
+		top: el.offsetTop,
+		right: parent.clientWidth - el.offsetLeft - el.offsetWidth,
+		bottom: parent.clientHeight - el.offsetTop - el.offsetHeight,
+	}
 }
 
 function applySliderPosition(newPosition: {
@@ -340,7 +350,7 @@ function positionSlider(animate = true) {
 					transitionsEnabled.value = true
 					// One full frame with the transitions on and the pill standing at
 					// its remembered spot, so the slide below always runs at the pace
-					// of a live tab change - a remounted bar (Серверы, Скины) used to
+					// of a live tab change — a remounted bar (Серверы, Скины) used to
 					// apply class and coordinates in one flush and arrive sooner than
 					// every other tab.
 					requestAnimationFrame(() => {
@@ -425,10 +435,10 @@ function resetSliderPosition() {
 	positionSlider(false)
 }
 
-function setActiveTab(index: number, isSubpage: boolean) {
-	if (index !== currentActiveIndex.value) {
-		colorChangeDelayed.value = sliderReady.value
-	}
+async function updateActiveTab() {
+	await nextTick()
+	const { index, isSubpage } = computeActiveIndex()
+	colorChangeDelayed.value = sliderReady.value && index !== currentActiveIndex.value
 	currentActiveIndex.value = index
 	subpageSelected.value = isSubpage
 
@@ -437,65 +447,14 @@ function setActiveTab(index: number, isSubpage: boolean) {
 	}
 }
 
-async function updateActiveTab() {
-	await nextTick()
-	const { index, isSubpage } = computeActiveIndex()
-	setActiveTab(index, isSubpage)
-}
-
-function onNavigationClick(event: MouseEvent, index: number) {
-	if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-		return
-	}
-	setActiveTab(index, false)
-}
-
 const initialActive = computeActiveIndex()
 currentActiveIndex.value = initialActive.index
 subpageSelected.value = initialActive.isSubpage
 
-function runCollapseAnimation(el: Element, collapsing: boolean, done: () => void) {
-	if (!props.animateCollapse || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		done()
-		return
-	}
-
-	const element = el as HTMLElement
-	const parentGap = element.parentElement
-		? parseFloat(getComputedStyle(element.parentElement).rowGap) || 0
-		: 0
-	const expanded = { height: `${element.offsetHeight}px`, marginBottom: '0px', opacity: 1 }
-	const collapsed = { height: '0px', marginBottom: `-${parentGap}px`, opacity: 0 }
-
-	element.style.overflow = 'hidden'
-	const animation = element.animate(collapsing ? [expanded, collapsed] : [collapsed, expanded], {
-		duration: 200,
-		easing: 'cubic-bezier(0.4, 0, 0.2, 1)',
-	})
-	animation.onfinish = () => {
-		element.style.overflow = ''
-		done()
-	}
-}
-
-function onCollapseEnter(el: Element, done: () => void) {
-	runCollapseAnimation(el, false, done)
-}
-
-function onCollapseLeave(el: Element, done: () => void) {
-	runCollapseAnimation(el, true, done)
-}
-
 let resizeObserver: ResizeObserver | undefined
-let removeAfterEach: (() => void) | undefined
 
 onMounted(() => {
 	updateActiveTab()
-	removeAfterEach = router.afterEach((_to, _from, failure) => {
-		if (failure && props.mode === 'navigation') {
-			updateActiveTab()
-		}
-	})
 	resizeObserver = new ResizeObserver(resetSliderPosition)
 	if (scrollContainer.value) {
 		resizeObserver.observe(scrollContainer.value)
@@ -504,12 +463,6 @@ onMounted(() => {
 
 onUnmounted(() => {
 	resizeObserver?.disconnect()
-	removeAfterEach?.()
-})
-
-watch(scrollContainer, (container, previousContainer) => {
-	if (previousContainer) resizeObserver?.unobserve(previousContainer)
-	if (container) resizeObserver?.observe(container)
 })
 
 watch(
@@ -556,8 +509,8 @@ watch(
 <style scoped>
 nav {
 	/* A glass plate, not an opaque one: an almost-black slab behind the tabs
-	   read as a black board laid over the page. The blur keeps the labels
-	   readable over whatever the page carries. */
+           read as a black board laid over the page. The blur keeps the labels
+           readable over whatever the page carries. */
 	background: color-mix(in srgb, var(--color-raised-bg) 55%, transparent);
 	backdrop-filter: blur(12px) saturate(1.2);
 	-webkit-backdrop-filter: blur(12px) saturate(1.2);

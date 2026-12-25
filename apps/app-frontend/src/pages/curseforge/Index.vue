@@ -47,13 +47,14 @@ import {
 import { capitalizeString } from '@modrinth/utils'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { openUrl } from '@tauri-apps/plugin-opener'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, provide, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import InstallProgressPopover from '@/components/ui/InstallProgressPopover.vue'
 import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
 import { openResourceShare } from '@/components/ui/messenger/ui-bus'
 import ProjectExtrasDependencies from '@/features/projects/extras/ProjectExtrasDependencies.vue'
+import { dependencyGraphOpenerKey } from '@/features/projects/graph-opener'
 import {
 	curseforgeDescriptionQueryOptions,
 	curseforgeFilesIn,
@@ -445,6 +446,7 @@ const dependencyGraphModal = ref()
 function openDependencyGraph(event) {
 	dependencyGraphModal.value?.show(event, installedVersion.value ?? undefined)
 }
+provide(dependencyGraphOpenerKey, openDependencyGraph)
 
 async function copyProjectLink() {
 	if (!websiteUrl.value) return

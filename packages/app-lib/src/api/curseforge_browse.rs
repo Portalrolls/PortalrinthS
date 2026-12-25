@@ -511,6 +511,11 @@ pub struct SearchHit {
     pub disclosure_types: Vec<String>,
     /// Not part of Labrinth's shape; where the project lives on CurseForge.
     pub website_url: Option<String>,
+    /// Not part of Labrinth's shape; the numeric CurseForge member id of the
+    /// listed author, so the launcher's member page can load their projects.
+    pub curseforge_author_id: Option<String>,
+    /// Not part of Labrinth's shape; the listed author's CurseForge avatar.
+    pub author_avatar_url: Option<String>,
 }
 
 #[derive(Serialize, Debug)]
@@ -684,7 +689,20 @@ fn search_hit(project: ApiMod, project_type: &str) -> SearchHit {
             .first()
             .map(|author| author.name.clone())
             .unwrap_or_default(),
-        author_id: None,
+        author_id: project
+            .authors
+            .first()
+            .and_then(|author| author.id)
+            .map(|id| id.to_string()),
+        curseforge_author_id: project
+            .authors
+            .first()
+            .and_then(|author| author.id)
+            .map(|id| id.to_string()),
+        author_avatar_url: project
+            .authors
+            .first()
+            .and_then(|author| author.avatar_url.clone()),
         organization: None,
         organization_id: None,
         name: project.name,

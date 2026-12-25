@@ -1,5 +1,5 @@
 <script setup lang="ts" generic="T">
-import { computed } from 'vue'
+import { computed, type Component } from 'vue'
 
 import TabFrame from './TabFrame.vue'
 
@@ -8,6 +8,7 @@ const props = withDefaults(
 		items: T[]
 		ariaLabel?: string
 		formatLabel?: (item: T) => string
+		iconForItem?: (item: T) => Component | undefined
 		neutralItems?: T[]
 		disabled?: boolean
 		disabledItems?: T[]
@@ -63,7 +64,13 @@ function isItemDisabled(item: T) {
 				:disabled="isItemDisabled(item)"
 				@click="selected = item"
 			>
-				{{ formatLabel(item) }}
+				<component
+					:is="iconForItem(item)"
+					v-if="iconForItem?.(item)"
+					class="size-4 shrink-0"
+					aria-hidden="true"
+				/>
+				<span>{{ formatLabel(item) }}</span>
 			</button>
 		</template>
 	</TabFrame>

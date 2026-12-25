@@ -110,7 +110,7 @@
 				v-else
 				v-model="selectedLoader"
 				:options="loaderOptions"
-				:placeholder="formatMessage(messages.selectLoader)"
+				:placeholder="formatMessage(messages.loaderLabel)"
 				:show-icon-in-selected="true"
 				:force-direction="'down'"
 				class="max-w-72"
@@ -292,10 +292,6 @@ const messages = defineMessages({
 	loaderLabel: {
 		id: 'creation-flow.modal.custom-setup.loader.label',
 		defaultMessage: 'Loader',
-	},
-	selectLoader: {
-		id: 'creation-flow.modal.custom-setup.loader.placeholder',
-		defaultMessage: 'Select a loader',
 	},
 	contentLoaderLabel: {
 		id: 'creation-flow.modal.custom-setup.content-loader.label',

@@ -65,7 +65,7 @@ function isItemDisabled(item: T) {
 				@click="selected = item"
 			>
 				<component
-					:is="iconForItem(item)"
+					:is="iconForItem?.(item)"
 					v-if="iconForItem?.(item)"
 					class="size-4 shrink-0"
 					aria-hidden="true"

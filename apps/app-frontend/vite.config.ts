@@ -55,7 +55,7 @@ export default defineConfig({
 		},
 	},
 	resolve: {
-		dedupe: ['vue', 'vue-router', 'vue-i18n', '@tanstack/vue-query', '@vueuse/core', 'three'],
+		dedupe: ['vue', 'vue-router', 'vue-i18n', '@tanstack/vue-query', '@tanstack/query-core', '@vueuse/core', 'three'],
 		alias: [
 			{
 				find: '@modrinth/api-client',

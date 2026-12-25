@@ -106,13 +106,32 @@
 				<LockIcon class="size-4 shrink-0" aria-hidden="true" />
 				{{ formatLoaderLabel(lockedLoader) }}
 			</span>
-			<SegmentedControl
+			<Combobox
 				v-else
 				v-model="selectedLoader"
-				:items="effectiveLoaders"
-				:format-label="formatLoaderLabel"
-				:icon-for-item="getLoaderIcon"
-			/>
+				:options="loaderOptions"
+				:placeholder="formatMessage(messages.selectLoader)"
+				:show-icon-in-selected="true"
+				:force-direction="'down'"
+				class="max-w-72"
+			>
+				<template #option="{ item, isSelected }">
+					<div class="flex w-full min-w-0 items-center gap-2.5">
+						<component
+							:is="item.icon"
+							v-if="item.icon"
+							class="size-5 shrink-0"
+							aria-hidden="true"
+						/>
+						<span
+							class="min-w-0 truncate font-semibold"
+							:class="isSelected ? 'text-brand' : 'text-primary'"
+						>
+							{{ item.label }}
+						</span>
+					</div>
+				</template>
+			</Combobox>
 			<div
 				v-if="ctx.flowType === 'instance' && ctx.customInstanceActions?.().length"
 				class="flex flex-wrap gap-2"
@@ -274,6 +293,10 @@ const messages = defineMessages({
 		id: 'creation-flow.modal.custom-setup.loader.label',
 		defaultMessage: 'Loader',
 	},
+	selectLoader: {
+		id: 'creation-flow.modal.custom-setup.loader.placeholder',
+		defaultMessage: 'Select a loader',
+	},
 	contentLoaderLabel: {
 		id: 'creation-flow.modal.custom-setup.content-loader.label',
 		defaultMessage: 'Content loader',
@@ -350,6 +373,16 @@ const effectiveLoaders = computed(() => {
 	}
 	return ctx.availableLoaders
 })
+
+// Keep the original single-row selector; the loader icon belongs to each option,
+// not to a segmented row of buttons.
+const loaderOptions = computed(() =>
+	effectiveLoaders.value.map((loader) => ({
+		value: loader,
+		label: formatLoaderLabel(loader),
+		icon: getLoaderIcon(loader),
+	})),
+)
 
 const lockedLoader = computed(() =>
 	ctx.projectInstall.value?.compatibleLoaders.length === 1

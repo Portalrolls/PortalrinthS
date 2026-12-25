@@ -13,6 +13,8 @@
 //! because their author keeps them off launchers.
 
 use crate::api::Result;
+use futures_util::StreamExt;
+use tokio::io::AsyncWriteExt;
 use theseus::curseforge_blocked::PendingFile;
 use theseus::curseforge_browse::{
     self, Category, InstallOutcome, Project, ProjectFile, ProjectVersion,
@@ -22,6 +24,8 @@ use theseus::curseforge_metadata;
 use theseus::curseforge_search::{self, CurseforgeFile, CurseforgeFilters};
 use theseus::pack::manifest_preview::PackManifest;
 use theseus::{Error as TheseusError, ErrorKind as TheseusErrorKind};
+
+const MAX_SHARED_PROFILE_BYTES: u64 = 4 * 1024 * 1024 * 1024;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-curseforge")
@@ -53,6 +57,7 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             curseforge_pending_files,
             curseforge_check_pending_downloads,
             curseforge_dismiss_pending_file,
+            curseforge_download_shared_profile,
             curseforge_link_handler_get,
             curseforge_link_handler_set,
         ])
@@ -244,6 +249,75 @@ pub async fn curseforge_install_mod(
     )
 }
 
+
+/// Downloads a private CurseForge profile shared with its 7-day profile code.
+/// The API responds with the ZIP itself; stream it to disk so large packs do not
+/// have to fit in memory. A partial file is never returned to the frontend.
+#[tauri::command]
+pub async fn curseforge_download_shared_profile(code: String) -> Result<String> {
+    let code = code.trim();
+    if !(6..=32).contains(&code.len())
+        || !code.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
+    {
+        return Err(TheseusError::from(TheseusErrorKind::InputError(
+            "invalid CurseForge profile code".to_string(),
+        )).into());
+    }
+
+    let response = reqwest::Client::new()
+        .get(format!("https://api.curseforge.com/v1/shared-profile/{code}"))
+        .header(reqwest::header::USER_AGENT, concat!("Portalrinth/", env!("CARGO_PKG_VERSION")))
+        .send()
+        .await?
+        .error_for_status()?;
+    if response.content_length().is_some_and(|length| length > MAX_SHARED_PROFILE_BYTES) {
+        return Err(anyhow::anyhow!("CurseForge profile ZIP exceeds the 4 GiB download limit").into());
+    }
+
+    let state = theseus::State::get().await?;
+    let directory = state.directories.caches_dir().join("curseforge-shared-profiles");
+    tokio::fs::create_dir_all(&directory).await?;
+    let filename = format!("{}-{}.zip", code, uuid::Uuid::new_v4());
+    let final_path = directory.join(&filename);
+    let partial_path = directory.join(format!(".{filename}.part"));
+
+    let download_result: Result<()> = async {
+        let mut file = tokio::fs::File::create(&partial_path).await?;
+        let mut stream = response.bytes_stream();
+        let mut total = 0_u64;
+        let mut signature = Vec::with_capacity(4);
+
+        while let Some(chunk) = stream.next().await {
+            let chunk = chunk?;
+            total = total.saturating_add(chunk.len() as u64);
+            if total > MAX_SHARED_PROFILE_BYTES {
+                return Err(anyhow::anyhow!("CurseForge profile ZIP exceeds the 4 GiB download limit").into());
+            }
+            if signature.len() < 4 {
+                let remaining = 4 - signature.len();
+                signature.extend_from_slice(&chunk[..chunk.len().min(remaining)]);
+            }
+            file.write_all(&chunk).await?;
+        }
+
+        if !signature.starts_with(b"PK") {
+            return Err(anyhow::anyhow!("CurseForge returned data that is not a ZIP archive").into());
+        }
+        file.flush().await?;
+        file.sync_all().await?;
+        drop(file);
+        tokio::fs::rename(&partial_path, &final_path).await?;
+        Ok(())
+    }
+    .await;
+
+    if let Err(error) = download_result {
+        let _ = tokio::fs::remove_file(&partial_path).await;
+        return Err(error);
+    }
+
+    Ok(final_path.to_string_lossy().into_owned())
+}
 
 /// Whether Portalrinth is registered to open CurseForge install links.
 /// Runtime registration is supported on Windows and Linux; macOS registers

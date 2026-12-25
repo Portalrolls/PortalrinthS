@@ -65,6 +65,8 @@ import { Avatar, defineMessages, useVIntl } from '@modrinth/ui'
 import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 
+import { isCurseforgeId } from '@/helpers/curseforge'
+
 import type { EnrichedDep } from './dependency-tree'
 
 defineOptions({ name: 'DependencyNode' })
@@ -102,6 +104,14 @@ const childrenHaveGrandchildren = computed(() =>
 )
 
 const projectRoute = computed(() => {
+	// A CurseForge project's page lives under its own route, and the id
+	// the tree carries is already the `cf-` one that page expects.
+	if (isCurseforgeId(props.dep.project_id)) {
+		return {
+			path: `/curseforge/${encodeURIComponent(props.dep.project_id)}`,
+			query: route.query,
+		}
+	}
 	const id = props.dep.project?.slug || props.dep.project_id
 	if (!id) return null
 	return { path: `/project/${encodeURIComponent(id)}`, query: route.query }

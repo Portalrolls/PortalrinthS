@@ -288,15 +288,15 @@ const availableCardIds = computed<SidebarCardId[]>(() =>
 				id === 'details'
 			)
 		}
+		if (id === 'dependencies' && !props.hasVersions) return false
 		if (props.platform === 'curseforge') {
-			if (id === 'dependencies' || id === 'modpacks' || id === 'discord' || id === 'modgrade') {
+			if (id === 'modpacks' || id === 'discord' || id === 'modgrade') {
 				return false
 			}
 			if (id === 'tools' && !props.projectSlug && !props.latestJarUrl) return false
 			if (id === 'repository' && !hasRepo.value) return false
 			return true
 		}
-		if (id === 'dependencies' && !props.hasVersions) return false
 		if (id === 'modpacks' && props.projectType === 'modpack') return false
 		if (id === 'repository' && !hasRepo.value) return false
 		if (id === 'discord' && !hasDiscord.value) return false

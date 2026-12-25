@@ -49,12 +49,20 @@ export interface AppearanceSettingsContext {
 	projectLayouts?: ProjectLayoutSettings
 	externalLinksNewTab?: AppearanceSetting<boolean>
 	sidebarPreferences?: SidebarSettings
+	/**
+	 * The app draws its own, far more detailed Liquid Glass settings next
+	 * to this layout; the layout's plain toggle would be a second switch
+	 * for the same thing, so it stays out when one is provided.
+	 */
+	hasCustomLiquidGlass?: boolean
 }
 
 export interface AppearanceSettingsProviderOptions<
 	T extends AppearanceThemeSelection = AppearanceThemeSelection,
 > {
 	deferPersistence?: boolean
+	/** See [AppearanceSettingsContext.hasCustomLiquidGlass]. */
+	hasCustomLiquidGlass?: boolean
 	theme: {
 		current: AppearanceRef<T>
 		options: AppearanceRef<readonly T[]>
@@ -240,6 +248,7 @@ export function provideAppearanceSettings<T extends AppearanceThemeSelection>(
 					update: updateSidebarPreference,
 				}
 			: undefined,
+		hasCustomLiquidGlass: options.hasCustomLiquidGlass,
 	}
 
 	return provideAppearanceSettingsContext(context)

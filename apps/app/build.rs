@@ -716,6 +716,7 @@ fn main() {
                         "curseforge_download_shared_profile",
                     
                         "curseforge_get_required_file_dependencies",
+                        "curseforge_get_dependency_layer",
                         "curseforge_link_handler_get",
                         "curseforge_link_handler_set",
                     ])

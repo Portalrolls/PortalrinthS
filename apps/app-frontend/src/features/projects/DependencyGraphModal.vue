@@ -284,6 +284,8 @@ import {
 import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
+import { isCurseforgeId } from '@/helpers/curseforge'
+
 import {
 	buildEnrichedDeps,
 	type EnrichedDep,
@@ -721,10 +723,14 @@ async function initGraph() {
 function onNodeLinkClick(event: MouseEvent, node: GraphNode) {
 	event.preventDefault()
 	if (getDragMoved() || node.isRoot) return
-	const targetId = node.project?.slug || node.id
+	// A CurseForge project's page lives under its own route, and the node's
+	// id is already the `cf-` one that page expects.
+	const curseforge = isCurseforgeId(node.id)
 	modal.value?.hide()
 	void router.push({
-		path: `/project/${encodeURIComponent(targetId)}`,
+		path: curseforge
+			? `/curseforge/${encodeURIComponent(node.id)}`
+			: `/project/${encodeURIComponent(node.project?.slug || node.id)}`,
 		query: route.query,
 	})
 }

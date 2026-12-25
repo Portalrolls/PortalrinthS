@@ -1,5 +1,11 @@
 import type { AbstractModrinthClient, Labrinth } from '@modrinth/api-client'
 
+import {
+	type CurseforgeDependencyNode,
+	curseforgeGetDependencyLayer,
+	isCurseforgeId,
+} from '@/helpers/curseforge'
+
 export interface RawDep {
 	project_id: string
 	version_id?: string
@@ -95,11 +101,84 @@ async function fetchVersions(
 	return versions
 }
 
+/*
+ * CurseForge walks the same tree through its own batch endpoints, a layer per
+ * call: the backend answers with every project's details and the dependencies
+ * of one file of theirs - the file the caller names, or their newest one - so
+ * the shapes below stay what the graph and the nodes already read.
+ */
+
+/** A CurseForge project as the tree reads a Modrinth one: what nodes draw. */
+function curseforgeProjectOf(node: CurseforgeDependencyNode): Labrinth.Projects.v3.Project {
+	return {
+		id: node.project_id,
+		slug: node.slug ?? undefined,
+		name: node.name,
+		summary: '',
+		icon_url: node.icon_url ?? undefined,
+		project_type: node.project_type,
+	} as unknown as Labrinth.Projects.v3.Project
+}
+
+function curseforgeDepsOf(
+	dependencies: { project_id: string; dependency_type: RawDep['dependency_type'] }[],
+): RawDep[] {
+	return dependencies.map((dependency) => ({
+		project_id: dependency.project_id,
+		dependency_type: dependency.dependency_type,
+	}))
+}
+
+async function fetchCurseforgeGraphRoot(
+	projectIdOrSlug: string,
+	versionId?: string,
+): Promise<{ project: Labrinth.Projects.v3.Project; dependencies: RawDep[] }> {
+	const [entry] = await curseforgeGetDependencyLayer([[projectIdOrSlug, versionId ?? null]])
+	if (!entry) {
+		throw new Error(`CurseForge project not found: ${projectIdOrSlug}`)
+	}
+	return {
+		project: curseforgeProjectOf(entry.project),
+		dependencies: curseforgeDepsOf(entry.dependencies),
+	}
+}
+
+async function fetchCurseforgeGraphLayer(dependencies: RawDep[]): Promise<{
+	projects: Labrinth.Projects.v3.Project[]
+	dependenciesByProjectId: Map<string, RawDep[]>
+}> {
+	const entries = await curseforgeGetDependencyLayer(
+		dependencies.map((dependency) => [dependency.project_id, dependency.version_id ?? null]),
+	)
+	return {
+		projects: entries.map((entry) => curseforgeProjectOf(entry.project)),
+		dependenciesByProjectId: new Map(
+			entries.map((entry) => [entry.project_id, curseforgeDepsOf(entry.dependencies)]),
+		),
+	}
+}
+
+/** Projects the walk could not expand to, fetched for their names alone. */
+async function fetchUnknownProjects(
+	client: AbstractModrinthClient,
+	ids: string[],
+): Promise<Labrinth.Projects.v3.Project[]> {
+	if (ids.length === 0) return []
+	if (isCurseforgeId(ids[0]!)) {
+		const entries = await curseforgeGetDependencyLayer(ids.map((id) => [id, null]))
+		return entries.map((entry) => curseforgeProjectOf(entry.project))
+	}
+	return fetchProjects(client, ids)
+}
+
 export async function fetchDependencyGraphRoot(
 	client: AbstractModrinthClient,
 	projectIdOrSlug: string,
 	versionId?: string,
 ): Promise<{ project: Labrinth.Projects.v3.Project; dependencies: RawDep[] }> {
+	if (isCurseforgeId(projectIdOrSlug)) {
+		return fetchCurseforgeGraphRoot(projectIdOrSlug, versionId)
+	}
 	const [project, version] = await Promise.all([
 		client.labrinth.projects_v3.get(projectIdOrSlug),
 		versionId
@@ -124,6 +203,11 @@ export async function fetchDependencyGraphLayer(
 	dependenciesByProjectId: Map<string, RawDep[]>
 }> {
 	if (dependencies.length === 0) return { projects: [], dependenciesByProjectId: new Map() }
+	// A tree never mixes the two: a Modrinth project depends on Modrinth
+	// ones, a CurseForge one on CurseForge ones.
+	if (isCurseforgeId(dependencies[0]!.project_id)) {
+		return fetchCurseforgeGraphLayer(dependencies)
+	}
 
 	const projects = await fetchProjects(client, [
 		...new Set(dependencies.map((dependency) => dependency.project_id)),
@@ -182,7 +266,7 @@ export async function fetchDependencyTree(
 
 	const unknownIds = frontier.map((dep) => dep.project_id).filter((id) => !projectsById.has(id))
 	if (unknownIds.length > 0) {
-		for (const project of await fetchProjects(client, unknownIds)) {
+		for (const project of await fetchUnknownProjects(client, unknownIds)) {
 			projectsById.set(project.id, project)
 		}
 	}

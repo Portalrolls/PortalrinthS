@@ -37,6 +37,10 @@ const externalLinksNewTabValue = externalLinksNewTab?.value
 const sidebarPreferences = appearance.sidebarPreferences
 const liquidGlassOn = liquidGlassEnabled
 const liquidGlassSupportedValue = liquidGlassSupported
+// The app's own settings page draws its far more detailed Liquid Glass panel
+// right below this layout; the plain toggle here would be a second switch for
+// the same setting, so where one is provided the layout keeps its section out.
+const customLiquidGlass = appearance.hasCustomLiquidGlass ?? false
 const sidebarPreferenceValues = sidebarPreferences?.value
 </script>
 
@@ -91,7 +95,10 @@ const sidebarPreferenceValues = sidebarPreferences?.value
 			</AppearanceSettingRow>
 		</section>
 
-		<section class="mt-8 border-0 border-t border-solid border-divider pt-6">
+		<section
+			v-if="!customLiquidGlass"
+			class="mt-8 border-0 border-t border-solid border-divider pt-6"
+		>
 			<div class="flex flex-col gap-1">
 				<h2 class="m-0 text-xl font-semibold text-contrast">
 					{{ formatMessage(messages.liquidGlassTitle) }}

@@ -229,6 +229,11 @@ struct ApiMod {
     date_modified: Option<String>,
     #[serde(default)]
     latest_files_indexes: Vec<ApiFileIndex>,
+    /// The mod's newest files, each with its own dependency list; the batch
+    /// lookup fills them, and a dependency tree reads one file of theirs
+    /// instead of listing every file of every project twice.
+    #[serde(default)]
+    latest_files: Vec<ApiFile>,
 }
 
 #[derive(Deserialize, Clone)]
@@ -1101,6 +1106,185 @@ pub async fn get_required_file_dependencies(
         .collect())
 }
 
+/// A project in a dependency tree, in the shape the frontend draws a node.
+#[derive(Serialize, Debug)]
+pub struct TreeProject {
+    pub project_id: String,
+    pub name: String,
+    pub slug: Option<String>,
+    pub icon_url: Option<String>,
+    pub website_url: Option<String>,
+    pub project_type: &'static str,
+}
+
+/// One edge of the tree: what a project needs, as Modrinth names relations.
+#[derive(Serialize, Debug)]
+pub struct TreeDependency {
+    pub project_id: String,
+    pub dependency_type: &'static str,
+}
+
+/// One layer's answer for a project: the project itself, the file whose
+/// dependency list was read, and what that file needs.
+#[derive(Serialize, Debug)]
+pub struct DependencyLayerEntry {
+    pub project_id: String,
+    pub file_id: Option<String>,
+    pub project: TreeProject,
+    pub dependencies: Vec<TreeDependency>,
+}
+
+/// Reads what a batch of CurseForge projects depend on, one layer of a
+/// dependency tree at a time.
+///
+/// The frontend walks the tree a layer per call: every answer carries the
+/// project's own details and the dependencies of one file of theirs - the one
+/// the caller names, or else their newest installable one - so the next layer
+/// only needs the ids these answers hand back. CurseForge's own API carries
+/// all of it, so nothing is scraped off the site: the same batch endpoints the
+/// install flow uses, cached the same way.
+pub async fn get_dependency_layer(
+    entries: Vec<(String, Option<String>)>,
+) -> crate::Result<Vec<DependencyLayerEntry>> {
+    use futures::{StreamExt, TryStreamExt};
+
+    let mut mods: Vec<i64> = Vec::with_capacity(entries.len());
+    let mut files: Vec<i64> = Vec::new();
+    for (project, file) in &entries {
+        mods.push(parse_project_id(project)?);
+        if let Some(file) = file {
+            files.push(file.parse::<i64>().map_err(|_| {
+                input(format!("Not a CurseForge file id: {file}"))
+            })?);
+        }
+    }
+    if mods.is_empty() {
+        return Ok(Vec::new());
+    }
+
+    let state = State::get().await?;
+
+    // The projects themselves: name, icon, and the latest files whose
+    // dependencies stand in for a project's own.
+    mods.sort_unstable();
+    mods.dedup();
+    let chunks: Vec<_> = mods
+        .chunks(MAX_IDS_PER_REQUEST)
+        .map(<[i64]>::to_vec)
+        .collect();
+    let batches: Vec<Vec<ApiMod>> = futures::stream::iter(chunks)
+        .map(|chunk| {
+            let state = state.clone();
+            async move {
+                let response: Data<Vec<ApiMod>> = post(
+                    &format!("{API}/mods"),
+                    serde_json::json!({ "modIds": chunk }),
+                    &state,
+                )
+                .await?;
+                Ok::<_, crate::Error>(response.data)
+            }
+        })
+        .buffer_unordered(3)
+        .try_collect()
+        .await?;
+    let projects: HashMap<i64, ApiMod> = batches
+        .into_iter()
+        .flatten()
+        .map(|project| (project.id, project))
+        .collect();
+
+    // The files the caller named, in the same batch shape the install flow
+    // resolves a modpack's dependencies with.
+    files.sort_unstable();
+    files.dedup();
+    let mut named_files: HashMap<i64, ApiFile> = HashMap::new();
+    if !files.is_empty() {
+        let chunks: Vec<_> = files
+            .chunks(MAX_IDS_PER_REQUEST)
+            .map(<[i64]>::to_vec)
+            .collect();
+        let batches: Vec<Vec<ApiFile>> = futures::stream::iter(chunks)
+            .map(|chunk| {
+                let state = state.clone();
+                async move {
+                    let response: Data<Vec<ApiFile>> = post(
+                        &format!("{API}/mods/files"),
+                        serde_json::json!({ "fileIds": chunk }),
+                        &state,
+                    )
+                    .await?;
+                    Ok::<_, crate::Error>(response.data)
+                }
+            })
+            .buffer_unordered(3)
+            .try_collect()
+            .await?;
+        named_files = batches
+            .into_iter()
+            .flatten()
+            .map(|file| (file.id, file))
+            .collect();
+    }
+
+    let mut results = Vec::with_capacity(entries.len());
+    for (project_id, file_id) in entries {
+        let mod_id = parse_project_id(&project_id)?;
+        let Some(project) = projects.get(&mod_id) else {
+            // A project CurseForge no longer knows has no details to show;
+            // the tree draws what it can, which here is nothing at all.
+            continue;
+        };
+        let file = file_id
+            .as_deref()
+            .and_then(|id| id.parse::<i64>().ok())
+            .and_then(|id| named_files.get(&id))
+            .cloned()
+            .or_else(|| {
+                project
+                    .latest_files
+                    .iter()
+                    .filter(|file| file.is_installable())
+                    .max_by(|a, b| a.file_date.cmp(&b.file_date))
+                    .cloned()
+            });
+        let dependencies = file
+            .as_ref()
+            .map(|file| {
+                file.dependencies
+                    .iter()
+                    .filter_map(|dependency| {
+                        Some(TreeDependency {
+                            project_id: format!(
+                                "{ID_PREFIX}{}",
+                                dependency.mod_id
+                            ),
+                            dependency_type: dependency_type(
+                                dependency.relation_type,
+                            )?,
+                        })
+                    })
+                    .filter(|dependency| dependency.project_id != project_id)
+                    .collect()
+            })
+            .unwrap_or_default();
+        results.push(DependencyLayerEntry {
+            file_id: file.as_ref().map(|file| file.id.to_string()),
+            project: TreeProject {
+                project_id: project_id.clone(),
+                name: project.name.clone(),
+                slug: project.slug.clone(),
+                icon_url: project.icon_url(),
+                website_url: project.website_url(),
+                project_type: project_type_of(project.class_id),
+            },
+            project_id,
+            dependencies,
+        });
+    }
+    Ok(results)
+}
+
 pub async fn get_version(
     id: &str,
     file_id: &str,
@@ -1930,8 +2114,12 @@ pub async fn check_pending_downloads(
     delete_from_downloads: bool,
 ) -> crate::Result<Vec<PendingFile>> {
     let state = State::get().await?;
-    let files =
-        curseforge_blocked::check_downloads(instance_id, delete_from_downloads, &state).await?;
+    let files = curseforge_blocked::check_downloads(
+        instance_id,
+        delete_from_downloads,
+        &state,
+    )
+    .await?;
     Ok(curseforge_blocked::describe(files, &state).await)
 }
 

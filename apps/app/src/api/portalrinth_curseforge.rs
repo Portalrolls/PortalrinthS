@@ -14,25 +14,25 @@
 
 use crate::api::Result;
 use futures_util::StreamExt;
-use tokio::io::AsyncWriteExt;
 use theseus::curseforge_blocked::PendingFile;
 use theseus::curseforge_browse::{
-    self, Category, InstallOutcome, Project, ProjectFile, ProjectVersion,
-    RequiredFileDependencies, SearchQuery, SearchResults,
+    self, Category, DependencyLayerEntry, InstallOutcome, Project, ProjectFile,
+    ProjectVersion, RequiredFileDependencies, SearchQuery, SearchResults,
 };
 use theseus::curseforge_metadata;
 use theseus::curseforge_search::{self, CurseforgeFile, CurseforgeFilters};
 use theseus::pack::manifest_preview::PackManifest;
 use theseus::{Error as TheseusError, ErrorKind as TheseusErrorKind};
+use tokio::io::AsyncWriteExt;
 
 const MAX_SHARED_PROFILE_BYTES: u64 = 4 * 1024 * 1024 * 1024;
 
 pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
     tauri::plugin::Builder::new("portalrinth-curseforge")
-    .setup(|_app, _api| {
-        tracing::info!("[boot] plugin portalrinth-curseforge setup enter");
-        Ok(())
-    })
+        .setup(|_app, _api| {
+            tracing::info!("[boot] plugin portalrinth-curseforge setup enter");
+            Ok(())
+        })
         .invoke_handler(tauri::generate_handler![
             curseforge_set_api_key,
             curseforge_is_available,
@@ -53,6 +53,7 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             curseforge_get_files,
             curseforge_get_version,
             curseforge_get_required_file_dependencies,
+            curseforge_get_dependency_layer,
             curseforge_install_project,
             curseforge_pending_files,
             curseforge_check_pending_downloads,
@@ -149,6 +150,14 @@ pub async fn curseforge_get_required_file_dependencies(
     Ok(curseforge_browse::get_required_file_dependencies(files).await?)
 }
 
+/// One layer of a CurseForge project's dependency tree.
+#[tauri::command]
+pub async fn curseforge_get_dependency_layer(
+    entries: Vec<(String, Option<String>)>,
+) -> Result<Vec<DependencyLayerEntry>> {
+    Ok(curseforge_browse::get_dependency_layer(entries).await?)
+}
+
 #[tauri::command]
 pub async fn curseforge_install_project(
     instance_id: String,
@@ -201,7 +210,12 @@ pub async fn curseforge_files(
     game_version: Option<String>,
     loader: Option<String>,
 ) -> Result<Vec<CurseforgeFile>> {
-    Ok(curseforge_search::files(mod_id, game_version.as_deref(), loader.as_deref()).await?)
+    Ok(curseforge_search::files(
+        mod_id,
+        game_version.as_deref(),
+        loader.as_deref(),
+    )
+    .await?)
 }
 
 /// What CurseForge itself can be filtered by, in CurseForge's own words.
@@ -220,8 +234,14 @@ pub async fn curseforge_filters() -> Result<CurseforgeFilters> {
 #[tauri::command]
 pub async fn pack_manifest(path: String) -> Result<PackManifest> {
     let state = theseus::State::get().await?;
-    let manifest = theseus::pack::manifest_preview::read_pack_manifest(std::path::Path::new(&path)).await?;
-    Ok(theseus::pack::manifest_preview::resolve_pack_entries(manifest, &state).await)
+    let manifest = theseus::pack::manifest_preview::read_pack_manifest(
+        std::path::Path::new(&path),
+    )
+    .await?;
+    Ok(
+        theseus::pack::manifest_preview::resolve_pack_entries(manifest, &state)
+            .await,
+    )
 }
 
 /// Where one file can be fetched from, most likely first.
@@ -241,41 +261,60 @@ pub async fn curseforge_install_mod(
     file_id: u64,
 ) -> Result<String> {
     let state = theseus::State::get().await?;
-    Ok(
-        theseus::pack::install_curseforge::install_curseforge_mod(
-            &instance_id, mod_id, file_id, &state,
-        )
-        .await?,
+    Ok(theseus::pack::install_curseforge::install_curseforge_mod(
+        &instance_id,
+        mod_id,
+        file_id,
+        &state,
     )
+    .await?)
 }
-
 
 /// Downloads a private CurseForge profile shared with its 7-day profile code.
 /// The API responds with the ZIP itself; stream it to disk so large packs do not
 /// have to fit in memory. A partial file is never returned to the frontend.
 #[tauri::command]
-pub async fn curseforge_download_shared_profile(code: String) -> Result<String> {
+pub async fn curseforge_download_shared_profile(
+    code: String,
+) -> Result<String> {
     let code = code.trim();
     if !(6..=32).contains(&code.len())
-        || !code.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_')
+        || !code.bytes().all(|byte| {
+            byte.is_ascii_alphanumeric() || byte == b'-' || byte == b'_'
+        })
     {
         return Err(TheseusError::from(TheseusErrorKind::InputError(
             "invalid CurseForge profile code".to_string(),
-        )).into());
+        ))
+        .into());
     }
 
     let response = reqwest::Client::new()
-        .get(format!("https://api.curseforge.com/v1/shared-profile/{code}"))
-        .header(reqwest::header::USER_AGENT, concat!("Portalrinth/", env!("CARGO_PKG_VERSION")))
+        .get(format!(
+            "https://api.curseforge.com/v1/shared-profile/{code}"
+        ))
+        .header(
+            reqwest::header::USER_AGENT,
+            concat!("Portalrinth/", env!("CARGO_PKG_VERSION")),
+        )
         .send()
         .await?
         .error_for_status()?;
-    if response.content_length().is_some_and(|length| length > MAX_SHARED_PROFILE_BYTES) {
-        return Err(anyhow::anyhow!("CurseForge profile ZIP exceeds the 4 GiB download limit").into());
+    if response
+        .content_length()
+        .is_some_and(|length| length > MAX_SHARED_PROFILE_BYTES)
+    {
+        return Err(anyhow::anyhow!(
+            "CurseForge profile ZIP exceeds the 4 GiB download limit"
+        )
+        .into());
     }
 
     let state = theseus::State::get().await?;
-    let directory = state.directories.caches_dir().join("curseforge-shared-profiles");
+    let directory = state
+        .directories
+        .caches_dir()
+        .join("curseforge-shared-profiles");
     tokio::fs::create_dir_all(&directory).await?;
     let filename = format!("{}-{}.zip", code, uuid::Uuid::new_v4());
     let final_path = directory.join(&filename);
@@ -291,17 +330,24 @@ pub async fn curseforge_download_shared_profile(code: String) -> Result<String> 
             let chunk = chunk?;
             total = total.saturating_add(chunk.len() as u64);
             if total > MAX_SHARED_PROFILE_BYTES {
-                return Err(anyhow::anyhow!("CurseForge profile ZIP exceeds the 4 GiB download limit").into());
+                return Err(anyhow::anyhow!(
+                    "CurseForge profile ZIP exceeds the 4 GiB download limit"
+                )
+                .into());
             }
             if signature.len() < 4 {
                 let remaining = 4 - signature.len();
-                signature.extend_from_slice(&chunk[..chunk.len().min(remaining)]);
+                signature
+                    .extend_from_slice(&chunk[..chunk.len().min(remaining)]);
             }
             file.write_all(&chunk).await?;
         }
 
         if !signature.starts_with(b"PK") {
-            return Err(anyhow::anyhow!("CurseForge returned data that is not a ZIP archive").into());
+            return Err(anyhow::anyhow!(
+                "CurseForge returned data that is not a ZIP archive"
+            )
+            .into());
         }
         file.flush().await?;
         file.sync_all().await?;

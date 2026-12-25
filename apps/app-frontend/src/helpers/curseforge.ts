@@ -359,6 +359,42 @@ export function curseforgeGetRequiredFileDependencies(files: [string, string][])
 	)
 }
 
+/** A project in a CurseForge dependency tree, as the tree's nodes draw it. */
+export interface CurseforgeDependencyNode {
+	project_id: string
+	name: string
+	slug: string | null
+	icon_url: string | null
+	website_url: string | null
+	project_type: string
+}
+
+/** One edge of the tree, as Modrinth names the relation between two projects. */
+export interface CurseforgeTreeDependency {
+	project_id: string
+	dependency_type: 'required' | 'optional' | 'incompatible' | 'embedded'
+}
+
+/** One layer's answer for a project: itself, the file that was read, its needs. */
+export interface CurseforgeDependencyLayerEntry {
+	project_id: string
+	file_id: string | null
+	project: CurseforgeDependencyNode
+	dependencies: CurseforgeTreeDependency[]
+}
+
+/**
+ * Reads what a batch of CurseForge projects depend on, one layer of a
+ * dependency tree at a time. Each entry names a project and, when the tree
+ * should follow a particular file of theirs, its file id; otherwise the
+ * backend reads the project's newest file.
+ */
+export function curseforgeGetDependencyLayer(entries: [string, string | null][]) {
+	return invoke<CurseforgeDependencyLayerEntry[]>(plugin('curseforge_get_dependency_layer'), {
+		entries,
+	})
+}
+
 export async function curseforgeGetVersion(id: string, fileId: string) {
 	return await invoke<CurseforgeVersion>(plugin('curseforge_get_version'), { id, fileId })
 }
@@ -447,7 +483,9 @@ export function useCurseforgeFavorites() {
  * imported like a modpack file picked from disk.
  */
 export function downloadCurseforgeProfile(code: string): Promise<string> {
-	return invoke<string>('plugin:portalrinth-curseforge|curseforge_download_shared_profile', { code })
+	return invoke<string>('plugin:portalrinth-curseforge|curseforge_download_shared_profile', {
+		code,
+	})
 }
 
 /**

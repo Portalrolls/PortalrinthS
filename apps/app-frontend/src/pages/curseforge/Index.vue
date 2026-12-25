@@ -47,12 +47,13 @@ import {
 import { capitalizeString } from '@modrinth/utils'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import { openUrl } from '@tauri-apps/plugin-opener'
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import InstallProgressPopover from '@/components/ui/InstallProgressPopover.vue'
 import InstanceIndicator from '@/components/ui/InstanceIndicator.vue'
 import { openResourceShare } from '@/components/ui/messenger/ui-bus'
+import ProjectExtrasDependencies from '@/features/projects/extras/ProjectExtrasDependencies.vue'
 import {
 	curseforgeDescriptionQueryOptions,
 	curseforgeFilesIn,
@@ -431,6 +432,20 @@ const tabs = computed(() => [
 const { isFavorite, toggleFavorite } = useCurseforgeFavorites()
 const favorite = computed(() => isFavorite(props.id))
 
+/**
+ * What this project needs, in the same sidebar card a Modrinth project's page
+ * draws, and the graph it opens. The tree reads CurseForge's own API a layer
+ * per call; with an installed file named, that file's dependencies are the
+ * ones shown.
+ */
+const DependencyGraphModal = defineAsyncComponent(
+	() => import('@/features/projects/DependencyGraphModal.vue'),
+)
+const dependencyGraphModal = ref()
+function openDependencyGraph(event) {
+	dependencyGraphModal.value?.show(event, installedVersion.value ?? undefined)
+}
+
 async function copyProjectLink() {
 	if (!websiteUrl.value) return
 	try {
@@ -536,6 +551,12 @@ async function install(fileId: string | null = null) {
 				link-target="_blank"
 				:user-link-target="null"
 				class="project-sidebar-section"
+			/>
+			<ProjectExtrasDependencies
+				:project-id="props.id"
+				:version-id="installedVersion ?? undefined"
+				class="project-sidebar-section"
+				@open-graph="openDependencyGraph"
 			/>
 			<div v-if="createdAt || updatedAt" class="project-sidebar-section flex flex-col gap-3">
 				<h2 class="m-0 text-lg">{{ formatMessage(commonMessages.detailsLabel) }}</h2>
@@ -697,6 +718,12 @@ async function install(fileId: string | null = null) {
 			</div>
 		</div>
 		<p v-else class="p-6 text-secondary">{{ formatMessage(messages.loadError) }}</p>
+		<DependencyGraphModal
+			ref="dependencyGraphModal"
+			:project-id="props.id"
+			:project-name="headerProject?.title ?? props.id"
+			:project-icon="headerProject?.icon_url"
+		/>
 	</div>
 </template>
 

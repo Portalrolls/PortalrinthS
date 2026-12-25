@@ -544,6 +544,10 @@ onBeforeUnmount(() => {
 
 provideAppearanceSettings({
 	deferPersistence: true,
+	// This page draws its own Liquid Glass panel, with the quality, shape
+	// and optics the shared layout's plain toggle knows nothing of; the
+	// flag keeps that toggle from appearing as a second Liquid Glass.
+	hasCustomLiquidGlass: true,
 	theme: {
 		current: computed(() => current.value.theme),
 		options: themeOptions,

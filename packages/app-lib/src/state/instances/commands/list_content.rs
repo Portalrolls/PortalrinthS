@@ -1494,8 +1494,37 @@ async fn content_files_to_content_items(
                 .collect::<Vec<Option<String>>>()
         }),
     );
-    let meta = meta?;
-    let embedded_metadata = embedded_metadata?;
+    // File discovery is the source of truth for the Content tab. Project
+    // metadata enriches rows, but a temporary Modrinth/metadata failure must
+    // not make every installed file disappear from the UI.
+    let meta = match meta {
+        Ok(meta) => meta,
+        Err(error) => {
+            tracing::warn!(
+                instance_id = %instance.id,
+                error = %error,
+                "Could not resolve project metadata for instance content; showing local files"
+            );
+            ResolvedMetadata {
+                projects: Vec::new(),
+                versions: Vec::new(),
+                versions_v3: Vec::new(),
+                teams: Vec::new(),
+                organizations: Vec::new(),
+            }
+        }
+    };
+    let embedded_metadata = match embedded_metadata {
+        Ok(metadata) => metadata,
+        Err(error) => {
+            tracing::warn!(
+                instance_id = %instance.id,
+                error = %error,
+                "Could not resolve embedded metadata for instance content"
+            );
+            HashMap::new()
+        }
+    };
     let modification_times = modification_times?;
 
     let projects_by_id: HashMap<&str, &Project> = meta

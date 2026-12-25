@@ -69,6 +69,10 @@ import {
 	UserRoleIcon,
 	useVIntl,
 } from '@modrinth/ui'
+import {
+	createServerInviteHandoff,
+	provideServerInviteHandoff,
+} from '@modrinth/ui/src/components/sharing/server-sharing-update/handoff'
 import { dismissTooltip } from '@modrinth/ui/src/providers/tooltip'
 import { initLiquidGlass } from '@modrinth/ui/src/vendor/liquid-glass/glass-mode'
 import { renderString } from '@modrinth/utils/parse'
@@ -127,9 +131,12 @@ import { useInstanceMetadataRefresh } from '@/composables/use-instance-metadata-
 import { useQuickInstanceLimit } from '@/composables/use-quick-instance-limit.ts'
 import { isDarkTheme, useTheme } from '@/composables/use-theme.ts'
 import { config } from '@/config'
-import { provideMinecraftAccounts } from '@/features/minecraft-accounts/context'
 import { provideInstanceCreation } from '@/features/instances/instance-creation-context'
-import { createInstanceLaunchState, provideInstanceLaunchState } from '@/features/instances/launch-state'
+import {
+	createInstanceLaunchState,
+	provideInstanceLaunchState,
+} from '@/features/instances/launch-state'
+import { provideMinecraftAccounts } from '@/features/minecraft-accounts/context'
 import AppSettingsModal from '@/features/settings/app-settings-modal/index.vue'
 import { provideSettingsActions } from '@/features/settings/settings-actions'
 import NewUpdateModal from '@/features/updates/new-update-modal/index.vue'
@@ -252,10 +259,6 @@ import {
 } from '@/providers/download-progress.ts'
 import { createServerInstall, provideServerInstall } from '@/providers/server-install'
 import { setupProviders } from '@/providers/setup'
-import {
-	createServerInviteHandoff,
-	provideServerInviteHandoff,
-} from '@modrinth/ui/src/components/sharing/server-sharing-update/handoff'
 import { setupAppEventsProvider } from '@/providers/setup/app-events'
 import { setupAuthProvider } from '@/providers/setup/auth'
 import { setupAppUserPreferencesProvider } from '@/providers/setup/user-preferences.ts'
@@ -561,7 +564,19 @@ const {
 // be provided by the app root before RouterView can mount those routes.
 provideInstanceCreation({
 	showCreationModal: async (options) => {
-		await installationModal.value?.show()
+		// A modal that fails to open used to fail silently: the unhandled
+		// rejection left the button dead with nothing on screen. Whatever
+		// breaks inside - a failed instance list, an IPC hiccup - now says so.
+		try {
+			await installationModal.value?.show()
+		} catch (error) {
+			addNotification({
+				type: 'error',
+				title: 'Не удалось открыть создание сборки',
+				text: String(error?.message ?? error),
+			})
+			return
+		}
 		if (options?.importMode) {
 			const flow = installationModal.value?.ctx
 			if (flow) {
@@ -2172,9 +2187,7 @@ async function handleCommand(e) {
 	} else if (e.event === 'OpenCurseforgeProject') {
 		const projectPath = `/curseforge/${encodeURIComponent(e.project_id)}`
 		await router.push(
-			e.file_id
-				? `${projectPath}/version/${encodeURIComponent(e.file_id)}`
-				: projectPath,
+			e.file_id ? `${projectPath}/version/${encodeURIComponent(e.file_id)}` : projectPath,
 		)
 	} else if (e.event === 'InstallVersion') {
 		const version = await get_version(e.id, 'must_revalidate').catch(handleError)

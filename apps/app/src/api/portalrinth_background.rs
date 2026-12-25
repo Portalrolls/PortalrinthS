@@ -21,6 +21,7 @@ pub fn init<R: tauri::Runtime>() -> tauri::plugin::TauriPlugin<R> {
             background_kind,
             background_clear,
             background_theme_store,
+            background_theme_list,
             background_theme_apply,
             background_theme_remove,
             background_read_icon,
@@ -178,6 +179,37 @@ async fn theme_files(id: &str) -> Result<Vec<std::path::PathBuf>> {
         if path.file_stem().and_then(|stem| stem.to_str()) == Some(id) {
             found.push(path);
         }
+    }
+    Ok(found)
+}
+
+/// The themes kept in the themes folder, by id.
+///
+/// A background file can outlive the theme it was saved under: theme names
+/// live in the webview's own storage, which a reset or another computer
+/// leaves behind. The interface asks for the bare list to put those themes
+/// back on the screen.
+#[tauri::command]
+pub async fn background_theme_list() -> Result<Vec<serde_json::Value>> {
+    let mut found = Vec::new();
+    let mut entries = tokio::fs::read_dir(themes_dir().await?)
+        .await
+        .map_err(|error| anyhow::anyhow!(error.to_string()))?;
+    while let Ok(Some(entry)) = entries.next_entry().await {
+        let path = entry.path();
+        let Some(stem) = path.file_stem().and_then(|stem| stem.to_str()) else {
+            continue;
+        };
+        let Some(extension) = path.extension().and_then(|extension| extension.to_str()) else {
+            continue;
+        };
+        if !valid_theme_id(stem) {
+            continue;
+        }
+        found.push(serde_json::json!({
+            "id": stem,
+            "extension": extension.to_lowercase(),
+        }));
     }
     Ok(found)
 }

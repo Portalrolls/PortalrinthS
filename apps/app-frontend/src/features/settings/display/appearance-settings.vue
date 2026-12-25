@@ -10,6 +10,7 @@ import {
 	IconButton,
 	injectAuth,
 	injectUserPreferences,
+	isSeasonalAppearanceTheme,
 	provideAppearanceSettings,
 	Slider,
 	Toggle,
@@ -356,9 +357,15 @@ const { saved, current, changes, saving, hasChanges, reset, save } = useSavable(
 	getAppearanceSettingsState,
 	async (appearanceChanges) => {
 		const value = current.value
+		// Seasonal themes (Frost, Holiday) are not valid Modrinth v3 theme
+		// values, and upstream skips the account PATCH for them in its own
+		// provider; the app's save callback did not, so picking Frost or
+		// Holiday failed the whole save - the error toast came up and the
+		// theme was never applied locally either. Skip them the same way.
 		if (
 			value.syncAcrossDevices &&
 			auth.user.value &&
+			!isSeasonalAppearanceTheme(value.theme) &&
 			(appearanceChanges.theme !== undefined || appearanceChanges.syncAcrossDevices !== undefined)
 		) {
 			await updatePreferences({

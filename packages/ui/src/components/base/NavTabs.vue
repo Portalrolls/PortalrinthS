@@ -71,7 +71,10 @@
 					class="pointer-events-none absolute rounded-full"
 					:class="[
 						subpageSelected ? 'bg-button-bg' : 'bg-button-bgSelected',
-						{ 'navtabs-transition': transitionsEnabled },
+						{
+							'navtabs-transition': transitionsEnabled,
+							'navtabs-slider-in': sliderMountAnim,
+						},
 					]"
 					:style="sliderStyle"
 					aria-hidden="true"
@@ -87,6 +90,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import { measureSliderInsets } from '../../utils/slider-insets'
+import { navTabsSliderMemory } from './navtabs-slider-memory'
 
 const route = useRoute()
 const router = useRouter()
@@ -140,11 +144,31 @@ const subpageSelected = ref(false)
 
 const sliderReady = ref(false)
 const transitionsEnabled = ref(false)
+/** True while the mount sequence (remembered spot -> slide, or the fade-in)
+    is still playing: any positionSlider() call inside that window must not
+    start a second one, or the pill snaps instead of travelling. */
+let mountSequence = false
+/** The freshest geometry seen while the mount sequence runs. */
+let pendingPosition: {
+	left: number
+	top: number
+	right: number
+	bottom: number
+} | null = null
+/** True while the pill plays its mount animation, cleared shortly after. */
+const sliderMountAnim = ref(false)
 const colorChangeDelayed = ref(false)
 
 const sliderDelays = ref({ left: '0ms', top: '0ms', right: '0ms', bottom: '0ms' })
 
 const filteredLinks = computed(() => props.links.filter((link) => link.shown ?? true))
+
+/** The Discover tab bars (Browse and Skin Browse) share one pill that is
+    supposed to travel between pages; those are the bars that record and
+    replay the pill's geometry across remounts. */
+const isDiscoverBar = computed(() =>
+	filteredLinks.value.some((link) => link.href.startsWith('/browse')),
+)
 
 const sliderStyle = computed(() => ({
 	left: `${sliderLeft.value}px`,
@@ -259,6 +283,11 @@ function applySliderPosition(newPosition: {
 	sliderTop.value = newPosition.top
 	sliderRight.value = newPosition.right
 	sliderBottom.value = newPosition.bottom
+	if (isDiscoverBar.value) {
+		// Keep the travel memory current: whichever Discover bar unmounts
+		// last leaves the pill's geometry here for its sibling to pick up.
+		navTabsSliderMemory.snapshot = newPosition
+	}
 }
 
 function animateSliderTo(newPosition: {
@@ -267,7 +296,7 @@ function animateSliderTo(newPosition: {
 	right: number
 	bottom: number
 }) {
-	const STAGGER_DELAY = '100ms'
+	const STAGGER_DELAY = '175ms'
 
 	sliderDelays.value = {
 		left: newPosition.left < sliderLeft.value ? '0ms' : STAGGER_DELAY,
@@ -286,17 +315,75 @@ function positionSlider(animate = true) {
 	}
 
 	if (!sliderReady.value) {
-		applySliderPosition(newPosition)
-		sliderReady.value = true
-		nextTick(() => {
-			requestAnimationFrame(() => {
-				transitionsEnabled.value = true
+		// A call while the mount sequence is still playing only refreshes the
+		// target the sequence will land on - starting another sequence here
+		// used to snap the pill straight to the tab (the remounted Серверы and
+		// Скины bars lost their slide exactly this way).
+		if (mountSequence) {
+			pendingPosition = newPosition
+			return
+		}
+		const remembered = isDiscoverBar.value ? navTabsSliderMemory.snapshot : null
+		if (remembered) {
+			// A sibling Discover bar just unmounted: begin where the pill
+			// stood there, then travel to the active tab, so a page swap
+			// reads as one sliding pill instead of one fading in.
+			mountSequence = true
+			pendingPosition = newPosition
+			applySliderPosition(remembered)
+			navTabsSliderMemory.snapshot = null
+			// sliderReady waits for the first frame: while it is down, a resize
+			// observer's first call cannot snap the pill into place mid-setup.
+			nextTick(() => {
+				requestAnimationFrame(() => {
+					sliderReady.value = true
+					transitionsEnabled.value = true
+					// One full frame with the transitions on and the pill standing at
+					// its remembered spot, so the slide below always runs at the pace
+					// of a live tab change - a remounted bar (Серверы, Скины) used to
+					// apply class and coordinates in one flush and arrive sooner than
+					// every other tab.
+					requestAnimationFrame(() => {
+						if (pendingPosition) animateSliderTo(pendingPosition)
+						pendingPosition = null
+						mountSequence = false
+					})
+				})
 			})
-		})
+		} else {
+			mountSequence = true
+			pendingPosition = newPosition
+			applySliderPosition(newPosition)
+			sliderReady.value = true
+			sliderMountAnim.value = true
+			nextTick(() => {
+				requestAnimationFrame(() => {
+					transitionsEnabled.value = true
+					// The pill has faded in by now; hand transitions over to the
+					// live slider so the next tab change slides as before.
+					window.setTimeout(() => {
+						sliderMountAnim.value = false
+						pendingPosition = null
+						mountSequence = false
+					}, 220)
+				})
+			})
+		}
 		return
 	}
 
 	if (!animate) {
+		/* Nothing moved (the observer's first callback right after mount,
+		 * most often) - touching the transition here would cancel a slide
+		 * that is only just beginning. */
+		if (
+			newPosition.left === sliderLeft.value &&
+			newPosition.top === sliderTop.value &&
+			newPosition.right === sliderRight.value &&
+			newPosition.bottom === sliderBottom.value
+		) {
+			return
+		}
 		transitionsEnabled.value = false
 		applySliderPosition(newPosition)
 		requestAnimationFrame(() => {
@@ -308,8 +395,31 @@ function positionSlider(animate = true) {
 	animateSliderTo(newPosition)
 }
 
+/** Which page owns a route for the Discover bars: the skin shelf is its own
+    component, every other /browse path lives in Browse. Two different keys
+    across one navigation mean this bar unmounts and its sibling takes over. */
+function handoffTarget(path: unknown): string {
+	const p = String(path ?? '')
+	if (p.startsWith('/browse/skin')) return 'browse-skin'
+	if (p.startsWith('/browse')) return 'browse'
+	return p
+}
+
+/** True while a navigation is handing this Discover bar over to its sibling
+    page (Browse <-> Skin Browse): the bar is about to unmount, so it must not
+    chase the new route. Its move would overwrite the pill's remembered
+    position with the destination, and the mounting sibling would find the
+    snapshot already standing on the target - the pill would appear in place
+    instead of travelling, exactly what the Скины tab used to do. */
+let handoffInFlight = false
+
 function resetSliderPosition() {
-	if (!sliderReady.value || currentActiveIndex.value === -1) {
+	/* The mount sequence owns the pill until its slide has started: the
+	 * observer's first callback lands between the two frames of that
+	 * sequence (sliderReady is already up by then), and measuring here
+	 * would snap the pill straight to the active tab - the inherited
+	 * travel of the remounted Серверы/Скины bar died exactly this way. */
+	if (!sliderReady.value || currentActiveIndex.value === -1 || mountSequence) {
 		return
 	}
 	positionSlider(false)
@@ -404,10 +514,19 @@ watch(scrollContainer, (container, previousContainer) => {
 
 watch(
 	() => [route.path, route.query],
-	() => {
-		if (props.mode === 'navigation') {
-			updateActiveTab()
+	([newPath], [oldPath]) => {
+		if (props.mode !== 'navigation') return
+		handoffInFlight = isDiscoverBar.value && handoffTarget(newPath) !== handoffTarget(oldPath)
+		if (handoffInFlight) {
+			if (!String(newPath).startsWith('/browse')) {
+				// Leaving Discover entirely: no sibling bar will pick the
+				// pill up, so drop the memory - a stale position from an old
+				// visit must not leak into the next fresh mount.
+				navTabsSliderMemory.snapshot = null
+			}
+			return
 		}
+		updateActiveTab()
 	},
 )
 
@@ -423,6 +542,10 @@ watch(
 watch(
 	() => props.links,
 	async () => {
+		// The same navigation also replays the links (Browse rebuilds its
+		// suffix from the query), and this watcher fires right after the
+		// route one: a dying bar must stay quiet here too.
+		if (handoffInFlight) return
 		await nextTick()
 		updateActiveTab()
 	},
@@ -431,19 +554,43 @@ watch(
 </script>
 
 <style scoped>
+nav {
+	/* A glass plate, not an opaque one: an almost-black slab behind the tabs
+	   read as a black board laid over the page. The blur keeps the labels
+	   readable over whatever the page carries. */
+	background: color-mix(in srgb, var(--color-raised-bg) 55%, transparent);
+	backdrop-filter: blur(12px) saturate(1.2);
+	-webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
 .navtabs-transition {
 	transition:
-		left 200ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(leftDelay),
-		right 200ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(rightDelay),
-		top 200ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(topDelay),
-		bottom 200ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(bottomDelay);
+		left 80ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(leftDelay),
+		right 80ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(rightDelay),
+		top 80ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(topDelay),
+		bottom 80ms cubic-bezier(0.4, 0, 0.2, 1) v-bind(bottomDelay);
+}
+
+.navtabs-slider-in {
+	animation: navtabs-slider-in 180ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes navtabs-slider-in {
+	from {
+		opacity: 0;
+		transform: scale(0.85);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
 }
 
 .tab-color {
-	transition: color 150ms cubic-bezier(0.4, 0, 0.2, 1);
+	transition: color 100ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .tab-color-delayed .tab-color {
-	transition-delay: 150ms;
+	transition-delay: 100ms;
 }
 </style>

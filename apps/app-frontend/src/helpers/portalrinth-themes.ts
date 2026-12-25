@@ -141,6 +141,38 @@ export async function applyThemeBackground(theme: SavedTheme): Promise<void> {
 	await loadBackground(theme.blur, theme.dim)
 }
 
+/**
+ * Themes whose background files sit in the themes folder without a saved
+ * theme behind them - a reset webview, another computer, files placed by
+ * hand - are given a theme of their own, so the folder and the plaques
+ * agree again. Silent: there is nothing to do about an unreadable folder.
+ */
+export async function restoreOrphanThemes(): Promise<void> {
+	let files: { id: string; extension: string }[] = []
+	try {
+		files = await invoke('plugin:portalrinth-background|background_theme_list')
+	} catch {
+		return
+	}
+	const known = new Set(savedThemes.value.map((theme) => theme.id))
+	const orphans = files
+		.filter((file) => !known.has(file.id))
+		.slice(0, MAX_THEMES - savedThemes.value.length)
+	if (!orphans.length) return
+	const restored: SavedTheme[] = orphans.map((file, at) => ({
+		id: file.id,
+		name: file.id,
+		icon: 'image',
+		accent: { preset: '', tint: false, color: '' },
+		blur: backgroundBlur.value,
+		dim: backgroundDim.value,
+		pageShade: pageShade.value,
+		headerShade: headerShade.value,
+		savedAt: Date.now() + at,
+	}))
+	savedThemes.value = [...savedThemes.value, ...restored]
+}
+
 export async function deleteTheme(id: string): Promise<void> {
 	await invoke('plugin:portalrinth-background|background_theme_remove', { id })
 	savedThemes.value = savedThemes.value.filter((theme) => theme.id !== id)

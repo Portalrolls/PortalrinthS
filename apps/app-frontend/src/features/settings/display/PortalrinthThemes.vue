@@ -210,7 +210,7 @@ import {
 	NewModal,
 	useVIntl,
 } from '@modrinth/ui'
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { CUSTOM_ACCENT_ID, findAccentPreset, parseAccentGradient } from '@/composables/use-accent'
 import ThemeIcon from '@/features/settings/display/PortalrinthThemeIcon.vue'
@@ -221,6 +221,7 @@ import {
 	exportTheme,
 	importTheme,
 	MAX_THEMES,
+	restoreOrphanThemes,
 	type SavedTheme,
 	savedThemes,
 	saveTheme,
@@ -296,6 +297,13 @@ const replace = ref<string | null>(null)
 const busy = ref(false)
 const full = computed(() => savedThemes.value.length >= MAX_THEMES)
 const exportChoice = ref<string | null>(null)
+
+// Themes whose background files sit in the themes folder without a saved
+// theme behind them are put back on the list when the settings open, so
+// the folder and the plaques agree again.
+onMounted(() => {
+	void restoreOrphanThemes()
+})
 
 function openExport(event?: MouseEvent) {
 	exportChoice.value = null

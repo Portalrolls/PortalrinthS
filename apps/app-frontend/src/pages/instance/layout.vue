@@ -1037,6 +1037,7 @@ provideInstancePage({
 	instance: instance as ComputedRef<GameInstance>,
 	linkedProject: linkedProjectV3,
 	isServerInstance,
+	serverAddress,
 	sharedInstanceUpdateAvailable,
 	offline,
 	playing,

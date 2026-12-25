@@ -40,3 +40,25 @@ html.retro-mode {
 	background: var(--portalrinth-accent-first, var(--color-brand));
 	color: #ffffff;
 }
+
+/*
+ * The stroke around a filled button followed the theme, not the accent: the
+ * dark theme hard-codes a lilac, so an accented button ended up with a purple
+ * ring no matter what colour the window was wearing. Both strokes are mixed
+ * out of the brand colour now - the accent presets repaint that one inline,
+ * so the ring follows whatever the window wears, the way the retro theme's
+ * own stroke already does.
+ */
+html:root,
+html:root.light-mode,
+html:root.light,
+html:root.dark-mode,
+html:root.retro-mode,
+html:root.oled-mode,
+html:root.winter-mode,
+html:root.holiday-mode,
+html:root.dark,
+html:root[data-theme='dark'] {
+	--color-purple-stroke: color-mix(in srgb, var(--color-purple) 45%, black);
+	--color-brand-stroke: color-mix(in srgb, var(--color-brand) 45%, black);
+}

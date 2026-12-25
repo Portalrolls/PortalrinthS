@@ -1,3 +1,4 @@
+import type { IconConfig as InstanceIconConfig } from '@modrinth/api-client'
 import { invoke } from '@tauri-apps/api/core'
 
 import type { InstallErrorView } from '@/generated/app-events/InstallErrorView'
@@ -10,7 +11,7 @@ import type { InstallProgressSecondary } from '@/generated/app-events/InstallPro
 import type { SharedInstanceUnavailableReason } from '@/generated/app-events/SharedInstanceUnavailableReason'
 import type { AppEvents } from '@/providers/app-events'
 
-import type { InstanceIconConfig, InstanceLink, InstanceLoader } from './types'
+import type { InstanceLink, InstanceLoader } from './types'
 
 export type {
 	InstallErrorView,

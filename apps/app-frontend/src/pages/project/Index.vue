@@ -1,54 +1,68 @@
 <template>
 	<div v-if="data">
 		<Teleport to="#sidebar-teleport-target">
-			<ProjectSidebarCompatibility
-				v-if="!isServerProject"
-				:project="data"
-				:tags="{ loaders: allLoaders, gameVersions: allGameVersions }"
-				:project-v3="projectV3"
-				class="project-sidebar-section"
-			/>
-			<ProjectSidebarServerInfo
-				v-if="isServerProject"
-				:project-v3="projectV3"
-				:tags="{ loaders: allLoaders, gameVersions: allGameVersions }"
-				:required-content="serverRequiredContent"
-				:recommended-version="serverRecommendedVersion"
-				:supported-versions="serverSupportedVersions"
-				:loaders="serverModpackLoaders"
-				:ping="serverPing"
-				:status-online="serverStatusOnline"
-				class="project-sidebar-section"
-			/>
-			<ProjectSidebarLinks
-				link-target="_blank"
-				:project="data"
-				:project-v3="projectV3"
-				class="project-sidebar-section"
-			/>
-			<ProjectSidebarTags :project="data" class="project-sidebar-section" />
-			<ProjectSidebarCreators
-				:organization="organization"
-				:members="members"
-				:org-link="(slug) => `/organization/${slug}`"
-				:user-link="(username) => `/user/${encodeURIComponent(username)}`"
-				:user-link-target="null"
-				class="project-sidebar-section"
-			/>
-			<ProjectMoreFromCreator
+			<ProjectExtrasSidebar
 				:project-id="data.id"
-				:organization="organization"
-				:owner="members.find((member) => member.is_owner)?.user ?? null"
-				class="project-sidebar-section"
-			/>
-			<ProjectSidebarDetails
-				:project="data"
+				:project-title="data.title"
+				:project-slug="data.slug"
+				:project-type="data.project_type"
+				:authors="projectAuthorNames"
 				:has-versions="versions.length > 0"
-				:link-target="`_blank`"
-				:hide-license="isServerProject"
-				:show-followers="isServerProject"
-				class="project-sidebar-section"
-			/>
+				:has-links="hasProjectLinks"
+				:has-tags="hasProjectTags"
+				:source-url="data.source_url"
+				:discord-url="data.discord_url"
+				@open-graph="openDependencyGraph"
+			>
+				<template #compatibility>
+					<ProjectSidebarCompatibility
+						v-if="!isServerProject"
+						:project="data"
+						:tags="{ loaders: allLoaders, gameVersions: allGameVersions }"
+						:project-v3="projectV3"
+					/>
+					<ProjectSidebarServerInfo
+						v-if="isServerProject"
+						:project-v3="projectV3"
+						:tags="{ loaders: allLoaders, gameVersions: allGameVersions }"
+						:required-content="serverRequiredContent"
+						:recommended-version="serverRecommendedVersion"
+						:supported-versions="serverSupportedVersions"
+						:loaders="serverModpackLoaders"
+						:ping="serverPing"
+						:status-online="serverStatusOnline"
+					/>
+				</template>
+				<template #links>
+					<ProjectSidebarLinks link-target="_blank" :project="data" :project-v3="projectV3" />
+				</template>
+				<template #tags>
+					<ProjectSidebarTags :project="data" />
+				</template>
+				<template #creators>
+					<ProjectSidebarCreators
+						:organization="organization"
+						:members="members"
+						:org-link="(slug) => `/organization/${slug}`"
+						:user-link="(username) => `/user/${encodeURIComponent(username)}`"
+						:user-link-target="null"
+					/>
+					<ProjectMoreFromCreator
+						:project-id="data.id"
+						:organization="organization"
+						:owner="members.find((member) => member.is_owner)?.user ?? null"
+					/>
+				</template>
+				<template #details>
+					<ProjectSidebarDetails
+						:project="data"
+						:has-versions="versions.length > 0"
+						:link-target="`_blank`"
+						:hide-license="isServerProject"
+						:show-followers="isServerProject"
+					/>
+				</template>
+			</ProjectExtrasSidebar>
 		</Teleport>
 		<div class="flex flex-col gap-4 px-6 pb-6 pt-5">
 			<div
@@ -263,6 +277,13 @@
 				<GlobeIcon /> {{ option.label }} <ExternalIcon />
 			</template>
 		</ContextMenu>
+		<DependencyGraphModal
+			v-if="!isServerProject && data.versions?.length"
+			ref="dependencyGraphModal"
+			:project-id="data.id"
+			:project-name="data.title"
+			:project-icon="data.icon_url"
+		/>
 		<CreationFlowModal
 			v-if="serverInstallContent.isServerContext.value && data?.project_type === 'modpack'"
 			ref="serverSetupModalRef"
@@ -303,6 +324,7 @@ import {
 	ExternalIcon,
 	GlobeIcon,
 	HeartIcon,
+	ListTreeIcon,
 	MoreVerticalIcon,
 	PlayIcon,
 	PlusIcon,
@@ -341,7 +363,7 @@ import { useQueryClient } from '@tanstack/vue-query'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import dayjs from 'dayjs'
 import relativeTime from 'dayjs/plugin/relativeTime'
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, shallowRef, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import { SwapIcon } from '@/assets/icons/index.js'
@@ -356,6 +378,7 @@ import {
 } from '@/composables/instances/use-server-status-query'
 import { useAppEvent } from '@/composables/use-app-event'
 import { useAppSettings } from '@/composables/use-app-settings.ts'
+import ProjectExtrasSidebar from '@/features/projects/extras/ProjectExtrasSidebar.vue'
 import {
 	get_organization,
 	get_project,
@@ -418,8 +441,16 @@ const queryClient = useQueryClient()
 const appSettings = useAppSettings()
 const { formatMessage } = useVIntl()
 
+const DependencyGraphModal = defineAsyncComponent(
+	() => import('@/features/projects/DependencyGraphModal.vue'),
+)
+
 const messages = defineMessages({
 	moreOptions: { id: 'app.project.more-options', defaultMessage: 'More options' },
+	dependencyGraph: {
+		id: 'app.dependency-graph.title',
+		defaultMessage: 'Dependency graph',
+	},
 	signInToFollow: { id: 'app.project.sign-in-to-follow', defaultMessage: 'Sign in to follow' },
 	projectActionsLabel: { id: 'app.project.actions.label', defaultMessage: 'Project actions' },
 	descriptionTab: { id: 'app.project.tab.description', defaultMessage: 'Description' },
@@ -508,6 +539,40 @@ const projectBreadcrumb = useBreadcrumb({
 provideBreadcrumbParent(projectBreadcrumb)
 
 const versions = shallowRef([])
+const dependencyGraphModal = ref()
+const projectAuthorNames = computed(() => {
+	const names = new Set()
+	if (organization.value?.name) names.add(organization.value.name)
+	if (organization.value?.slug) names.add(organization.value.slug)
+	for (const member of members.value ?? []) {
+		if (member?.user?.username) names.add(member.user.username)
+	}
+	for (const member of organization.value?.members ?? []) {
+		if (member?.user?.username) names.add(member.user.username)
+	}
+	return [...names]
+})
+const hasProjectLinks = computed(
+	() =>
+		!!(
+			data.value?.issues_url ||
+			data.value?.source_url ||
+			data.value?.wiki_url ||
+			data.value?.discord_url ||
+			data.value?.site_url ||
+			projectV3.value?.link_urls?.site?.url ||
+			projectV3.value?.link_urls?.store?.url ||
+			data.value?.donation_urls?.length
+		),
+)
+const hasProjectTags = computed(
+	() =>
+		!!((data.value?.categories?.length ?? 0) + (data.value?.additional_categories?.length ?? 0)),
+)
+
+function openDependencyGraph(event) {
+	dependencyGraphModal.value?.show(event)
+}
 const members = shallowRef([])
 const categories = shallowRef([])
 const organization = shallowRef(null)
@@ -750,6 +815,16 @@ const serverProjectHeaderMoreActions = computed(() => [
 	},
 ])
 const projectHeaderMoreActions = computed(() => [
+	...(!isServerProject.value && data.value?.versions?.length
+		? [
+				{
+					id: 'dependency-graph',
+					label: formatMessage(messages.dependencyGraph),
+					icon: ListTreeIcon,
+					action: (event) => openDependencyGraph(event),
+				},
+			]
+		: []),
 	...(adminSectionsEnabled.value
 		? [
 				{

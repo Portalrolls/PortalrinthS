@@ -48,7 +48,9 @@ function hoverField(value: T) {
 }
 
 function hoverDirection(value: SortDirection) {
-	emit('hover', { ...sortMode.value, direction: value })
+	const field = activeField.value
+	if (!field) return
+	emit('hover', { field: field.value, direction: value })
 }
 
 const { formatMessage } = useVIntl()

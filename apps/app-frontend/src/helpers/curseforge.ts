@@ -447,7 +447,7 @@ export function useCurseforgeFavorites() {
  * imported like a modpack file picked from disk.
  */
 export function downloadCurseforgeProfile(code: string): Promise<string> {
-	return invoke<string>('plugin:noctrinth-curseforge|curseforge_download_shared_profile', { code })
+	return invoke<string>('plugin:portalrinth-curseforge|curseforge_download_shared_profile', { code })
 }
 
 /**

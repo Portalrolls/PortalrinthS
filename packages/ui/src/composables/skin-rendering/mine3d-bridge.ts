@@ -1,6 +1,6 @@
 import * as THREE from 'three'
 
-import { type SkinAnimation, SkinModelType, SkinViewEngine } from '../../vendor/mine3d/index'
+import { type SkinAnimation, SkinModelType, SkinViewEngine, type SkinSource } from '../../vendor/mine3d/index'
 
 export { SkinModelType, SkinViewEngine }
 
@@ -170,11 +170,13 @@ export function mirrorEarsFeatures(root: THREE.Object3D | null, player: EnginePl
 	})
 }
 
-function textureImage(texture: THREE.Texture | null | undefined): CanvasImageSource | null {
+function textureImage(texture: THREE.Texture | null | undefined): SkinSource | null {
 	const image = texture?.image as CanvasImageSource | undefined
 	if (!image) return null
-	if (image instanceof HTMLImageElement && !image.complete) return null
-	return image
+	if (image instanceof HTMLImageElement) return image.complete ? image : null
+	if (image instanceof HTMLCanvasElement) return image
+	if (typeof ImageBitmap !== 'undefined' && image instanceof ImageBitmap) return image
+	return null
 }
 
 function findMesh(root: THREE.Object3D, name: string): THREE.Mesh | null {
@@ -186,7 +188,7 @@ function findMesh(root: THREE.Object3D, name: string): THREE.Mesh | null {
  * The skin as the rig shows it: the ears mod may have erased or moved pixels,
  * and split glowing ones onto an overlay, which is laid back on top here.
  */
-export function readRigSkinImage(root: THREE.Object3D | null): CanvasImageSource | null {
+export function readRigSkinImage(root: THREE.Object3D | null): SkinSource | null {
 	if (!root) return null
 	const head = findMesh(root, 'Head_2')
 	if (!head) return null
@@ -212,7 +214,7 @@ export function readRigSkinImage(root: THREE.Object3D | null): CanvasImageSource
 }
 
 /** The cape image the rig is wearing, or null while it wears none. */
-export function readRigCapeImage(root: THREE.Object3D | null): CanvasImageSource | null {
+export function readRigCapeImage(root: THREE.Object3D | null): SkinSource | null {
 	if (!root) return null
 	const cape = findMesh(root, 'Cape_2')
 	if (!cape) return null

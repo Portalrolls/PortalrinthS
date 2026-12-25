@@ -54,7 +54,15 @@ fn build_java_jars() {
     // HTTP 429, and then the dependency resolution inside Gradle fails even
     // though nothing is wrong with the code. A network-shaped failure is
     // retried after a pause; a real compile error fails immediately.
-    const NETWORK_MARKERS: [&str; 7] = [
+    //
+    // Daemon-shaped failures are the same story. With `--no-daemon` Gradle
+    // still starts a single-use daemon, and on a loaded machine (cargo
+    // compiling crates in parallel) that daemon can die during startup, which
+    // the client reports as "Timeout waiting to connect to the Gradle daemon".
+    // The committed hs_err_pid*.log from a local build shows the same failure
+    // class: the daemon JVM dying of native memory exhaustion mid-startup.
+    // None of this says anything about the code, so retry with a fresh JVM.
+    const TRANSIENT_MARKERS: [&str; 12] = [
         "429",
         "Too Many Requests",
         "Could not resolve",
@@ -62,6 +70,11 @@ fn build_java_jars() {
         "Could not get resource",
         "Connection reset",
         "timed out",
+        "Timeout waiting to connect to the Gradle daemon",
+        "Unable to start the daemon process",
+        "Gradle daemon disappeared",
+        "Daemon is stopping",
+        "OutOfMemoryError",
     ];
     let run_build = |attempt: u32| {
         let mut command = Command::new(&gradle_path);
@@ -104,19 +117,21 @@ fn build_java_jars() {
             return;
         }
         println!("{}", combined.trim_end());
-        let network = NETWORK_MARKERS.iter().any(|marker| combined.contains(marker));
-        if !network {
+        let transient = TRANSIENT_MARKERS
+            .iter()
+            .any(|marker| combined.contains(marker));
+        if !transient {
             println!("cargo::error=Gradle build failed with {}", output.status);
             exit(output.status.code().unwrap_or(1));
         }
         if attempt < 3 {
             println!(
-                "cargo::warning=Maven не отвечает (рейтлимит), \
-                 попытка {attempt} не удалась - жду 30 секунд и повторяю"
+                "cargo::warning=Сбой Gradle похож на временный (сеть или демон не \
+                 завёлся), попытка {attempt} не удалась - жду 30 секунд и повторяю"
             );
             std::thread::sleep(Duration::from_secs(30));
         }
     }
-    println!("cargo::error=Gradle build failed: Maven не ответил после 3 попыток");
+    println!("cargo::error=Gradle build failed: временный сбой не прошёл после 3 попыток");
     exit(1);
 }

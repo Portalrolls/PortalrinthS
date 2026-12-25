@@ -6,3 +6,8 @@ build
 
 # Ignore IDE/compiler output
 /bin/
+
+# JVM crash logs and debugger replay files (written next to the project when
+# the JVM dies, e.g. when the daemon runs out of memory on a loaded machine)
+hs_err_pid*.log
+replay_pid*.log

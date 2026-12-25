@@ -3,6 +3,7 @@ import * as THREE from 'three'
 import { type SkinAnimation, SkinModelType, SkinViewEngine, type SkinSource } from '../../vendor/mine3d/index'
 
 export { SkinModelType, SkinViewEngine }
+type SkinImageSource = Exclude<SkinSource, string>
 
 /** The GLB rig is measured in blocks, mine3d (skin3d) in skin pixels. */
 export const RIG_TO_ENGINE_SCALE = 16
@@ -170,7 +171,7 @@ export function mirrorEarsFeatures(root: THREE.Object3D | null, player: EnginePl
 	})
 }
 
-function textureImage(texture: THREE.Texture | null | undefined): SkinSource | null {
+function textureImage(texture: THREE.Texture | null | undefined): SkinImageSource | null {
 	const image = texture?.image as CanvasImageSource | undefined
 	if (!image) return null
 	if (image instanceof HTMLImageElement) return image.complete ? image : null
@@ -188,7 +189,7 @@ function findMesh(root: THREE.Object3D, name: string): THREE.Mesh | null {
  * The skin as the rig shows it: the ears mod may have erased or moved pixels,
  * and split glowing ones onto an overlay, which is laid back on top here.
  */
-export function readRigSkinImage(root: THREE.Object3D | null): SkinSource | null {
+export function readRigSkinImage(root: THREE.Object3D | null): SkinImageSource | null {
 	if (!root) return null
 	const head = findMesh(root, 'Head_2')
 	if (!head) return null
@@ -214,7 +215,7 @@ export function readRigSkinImage(root: THREE.Object3D | null): SkinSource | null
 }
 
 /** The cape image the rig is wearing, or null while it wears none. */
-export function readRigCapeImage(root: THREE.Object3D | null): SkinSource | null {
+export function readRigCapeImage(root: THREE.Object3D | null): SkinImageSource | null {
 	if (!root) return null
 	const cape = findMesh(root, 'Cape_2')
 	if (!cape) return null

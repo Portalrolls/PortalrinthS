@@ -1,7 +1,26 @@
 <template>
 	<ReadyTransition :pending="loading">
 		<ContentPageLayout :highlighted-item-id="highlightedItemId">
-			<template v-if="curseforgePending.length > 0" #notices>
+			<template
+				v-if="contentQuery.isError.value || curseforgePending.length > 0"
+				#notices
+			>
+				<Admonition
+					v-if="contentQuery.isError.value"
+					type="warning"
+					:header="formatMessage(commonMessages.errorNotificationTitle)"
+					inline-actions
+					center-content
+				>
+					<template #actions>
+						<Button
+							:disabled="contentQuery.isFetching.value"
+							@click="initProjects('must_revalidate')"
+						>
+							{{ formatMessage(commonMessages.retryButton) }}
+						</Button>
+					</template>
+				</Admonition>
 				<Admonition
 					type="warning"
 					:header="

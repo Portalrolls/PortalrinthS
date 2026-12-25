@@ -1084,13 +1084,27 @@ async fn content_projects_for_scope_inner(
     let file_info = if hashes.is_empty() {
         Vec::new()
     } else {
-        CachedEntry::get_file_many(
+        match CachedEntry::get_file_many(
             &hashes,
             cache_behaviour,
             &state.pool,
             &state.api_semaphore,
         )
-        .await?
+        .await
+        {
+            Ok(files) => files,
+            Err(error) => {
+                // The content index already has local file names, hashes and
+                // source ids. A Modrinth metadata outage must not blank the
+                // entire Content tab.
+                tracing::warn!(
+                    instance_id = %resolved.instance.id,
+                    error = %error,
+                    "Could not refresh file metadata; rendering indexed content"
+                );
+                Vec::new()
+            }
+        }
     };
     let file_info_by_hash = file_info
         .into_iter()
@@ -1099,13 +1113,24 @@ async fn content_projects_for_scope_inner(
     let installed_channels = if packs_only {
         HashMap::new()
     } else {
-        get_installed_update_channels(
+        match get_installed_update_channels(
             &file_info_by_hash,
             cache_behaviour,
             &state.pool,
             &state.api_semaphore,
         )
-        .await?
+        .await
+        {
+            Ok(channels) => channels,
+            Err(error) => {
+                tracing::warn!(
+                    instance_id = %resolved.instance.id,
+                    error = %error,
+                    "Could not resolve installed release channels; continuing without update badges"
+                );
+                HashMap::new()
+            }
+        }
     };
     let update_keys = files
         .iter()
@@ -1133,24 +1158,47 @@ async fn content_projects_for_scope_inner(
         cache_behaviour,
         Some(CacheBehaviour::MustRevalidate | CacheBehaviour::Bypass)
     ) {
-        CachedEntry::get_file_update_many(
+        match CachedEntry::get_file_update_many(
             &update_key_refs,
             cache_behaviour,
             &state.pool,
             &state.api_semaphore,
         )
-        .await?
+        .await
+        {
+            Ok(updates) => updates,
+            Err(error) => {
+                tracing::warn!(
+                    instance_id = %resolved.instance.id,
+                    error = %error,
+                    "Could not refresh content update metadata; using cached update data"
+                );
+                CachedEntry::get_cached_file_update_many(&update_key_refs, &state.pool)
+                    .await?
+            }
+        }
     } else {
         CachedEntry::get_cached_file_update_many(&update_key_refs, &state.pool)
             .await?
     };
     let mut updates_by_hash =
-        super::check_content_updates::resolve_update_versions(
+        match super::check_content_updates::resolve_update_versions(
             file_updates,
             cache_behaviour,
             state,
         )
-        .await?;
+        .await
+        {
+            Ok(updates) => updates,
+            Err(error) => {
+                tracing::warn!(
+                    instance_id = %resolved.instance.id,
+                    error = %error,
+                    "Could not resolve content update versions; continuing without update badges"
+                );
+                HashMap::new()
+            }
+        };
     let output = DashMap::new();
 
     for file in files {

@@ -165,10 +165,12 @@
 					<SegmentedControl
 						v-if="!isPaperLike"
 						v-model="loaderVersionType"
+						class="w-full min-w-0"
 						:items="loaderVersionTypeItems"
 						:disabled-items="loaderVersionTypeDisabledItems"
 						:disabled-tooltip="'No such versions available'"
 						:format-label="formatLoaderVersionTypeLabel"
+						full-width
 					/>
 					<div v-if="isPaperLike || loaderVersionType === 'other'">
 						<Combobox

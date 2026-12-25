@@ -83,8 +83,13 @@ pub async fn get_content_items(
     cache_behaviour: Option<CacheBehaviour>,
 ) -> crate::Result<Vec<ContentItem>> {
     let state = State::get().await?;
-    let mut items = crate::state::list_indexed_content(
+    // The Content tab must reconcile the instance directory before reading
+    // its index. An indexed-only read silently returns an empty list when the
+    // filesystem watcher has not populated instance_files yet (e.g. after
+    // sync/import/restore), even though the files are present on disk.
+    let mut items = crate::state::list_content(
         instance_id,
+        None,
         cache_behaviour,
         &state,
     )

@@ -475,8 +475,8 @@ async function syncEngineSkin() {
 	const modelType = engineModelType(props.variant)
 	if (activeEngine.modelType !== modelType) activeEngine.setModelType(modelType)
 	try {
-		if (skinImage) await activeEngine.setSkin(skinImage as HTMLCanvasElement)
-		if (capeImage) await activeEngine.setCape(capeImage as HTMLCanvasElement)
+		if (skinImage) await activeEngine.setSkin(skinImage)
+		if (capeImage) await activeEngine.setCape(capeImage)
 		else activeEngine.clearCape()
 	} catch (error) {
 		console.error('Failed to apply skin to the preview:', error)

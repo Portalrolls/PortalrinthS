@@ -67,21 +67,20 @@ export async function refreshServers(
 	protocolVersion: ProtocolVersion | null,
 	ping = true,
 ): Promise<void> {
-	// A caller may refresh the server list without performing network pings.
-	// Do not mark rows as refreshing in that case: there is no request below
-	// that could ever clear the flag.
-	if (!ping) return
-
+	// Keep rows available to the caller, but only mark them as refreshing
+	// when a network request will actually be made.
 	const addresses = new Set<string>()
 	for (const world of worlds) {
 		if (world.type !== 'server') continue
 		addresses.add(world.address)
 		if (serverData[world.address]) {
-			serverData[world.address].refreshing = true
+			if (ping) serverData[world.address].refreshing = true
 		} else {
-			serverData[world.address] = { refreshing: true }
+			serverData[world.address] = { refreshing: ping }
 		}
 	}
+
+	if (!ping) return
 
 	await Promise.all(
 		[...addresses].map((address) =>

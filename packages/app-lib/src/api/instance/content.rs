@@ -83,19 +83,51 @@ pub async fn get_content_items(
     cache_behaviour: Option<CacheBehaviour>,
 ) -> crate::Result<Vec<ContentItem>> {
     let state = State::get().await?;
-    // The Content tab must reconcile the instance directory before reading
-    // its index. An indexed-only read silently returns an empty list when the
-    // filesystem watcher has not populated instance_files yet (e.g. after
-    // sync/import/restore), even though the files are present on disk.
-    let mut items = crate::state::list_content(
+    // Reconcile first so files added outside the launcher are discovered.
+    // If reconciliation fails, keep the Content tab useful by falling back to
+    // the last indexed snapshot instead of turning the whole page into an error.
+    let mut items = match crate::state::list_content(
         instance_id,
         None,
         cache_behaviour,
         &state,
     )
-    .await?;
-    super::synced_packs::decorate_content(instance_id, &mut items, &state)
-        .await?;
+    .await
+    {
+        Ok(items) => items,
+        Err(reconcile_error) => {
+            tracing::warn!(
+                instance_id,
+                error = %reconcile_error,
+                "Content reconciliation failed; trying the indexed snapshot"
+            );
+            match crate::state::list_indexed_content(instance_id, cache_behaviour, &state).await {
+                Ok(items) => items,
+                Err(indexed_error) => {
+                    tracing::error!(
+                        instance_id,
+                        reconcile_error = %reconcile_error,
+                        indexed_error = %indexed_error,
+                        "Both reconciled and indexed content reads failed"
+                    );
+                    return Err(reconcile_error);
+                }
+            }
+        }
+    };
+
+    // Synced-pack badges are optional metadata. A damaged or temporarily
+    // unavailable sync library must never hide the instance's actual content.
+    if let Err(error) =
+        super::synced_packs::decorate_content(instance_id, &mut items, &state).await
+    {
+        tracing::warn!(
+            instance_id,
+            error = %error,
+            "Could not decorate instance content with synced-pack state"
+        );
+    }
+
     Ok(items)
 }
 

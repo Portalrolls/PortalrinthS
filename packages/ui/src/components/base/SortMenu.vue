@@ -41,7 +41,7 @@ function hoverField(value: T) {
 	if (!field) return
 	emit(
 		'hover',
-		value === sortMode.value.field
+		value === sortMode.value?.field
 			? sortMode.value
 			: { field: field.value, direction: defaultDirection(normalizeSortKind(field.kind)) },
 	)
@@ -115,12 +115,12 @@ function normalizeSortDirection(value: unknown, kind: SortKind): SortDirection {
 }
 
 const activeField = computed(
-	() => props.fields.find((field) => field.value === sortMode.value.field) ?? props.fields[0],
+	() => props.fields.find((field) => field.value === sortMode.value?.field) ?? props.fields[0],
 )
 
 const activeKind = computed(() => normalizeSortKind(activeField.value?.kind))
 const activeDirection = computed(() =>
-	normalizeSortDirection(sortMode.value.direction, activeKind.value),
+	normalizeSortDirection(sortMode.value?.direction, activeKind.value),
 )
 
 function directionTabsFor(kind: SortKind): ToolbarTab<SortDirection>[] {
@@ -139,7 +139,10 @@ const sizerKinds = computed(() => [...new Set(props.fields.map((field) => normal
 
 const direction = computed<SortDirection>({
 	get: () => activeDirection.value,
-	set: (value) => (sortMode.value = { ...sortMode.value, direction: value }),
+	set: (value) => {
+		const field = activeField.value
+		if (field) sortMode.value = { field: field.value, direction: value }
+	},
 })
 
 const triggerIcon = computed(() => directionIcons[activeKind.value][activeDirection.value])
@@ -156,9 +159,9 @@ const fieldOptions = computed<SelectMenuOption<T>[]>(() =>
 )
 
 const selectedField = computed<T>({
-	get: () => activeField.value?.value ?? sortMode.value.field,
+	get: () => activeField.value?.value ?? sortMode.value?.field ?? ('' as T),
 	set: (value) => {
-		if (value === sortMode.value.field) return
+		if (value === sortMode.value?.field) return
 		const field = props.fields.find((candidate) => candidate.value === value)
 		if (!field) return
 		sortMode.value = { field: field.value, direction: defaultDirection(field.kind) }

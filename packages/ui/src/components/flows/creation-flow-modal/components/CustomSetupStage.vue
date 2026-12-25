@@ -111,6 +111,7 @@
 				v-model="selectedLoader"
 				:items="effectiveLoaders"
 				:format-label="formatLoaderLabel"
+				:icon-for-item="getLoaderIcon"
 			/>
 			<div
 				v-if="ctx.flowType === 'instance' && ctx.customInstanceActions?.().length"
@@ -225,7 +226,7 @@
 
 <script setup lang="ts">
 import type { Paper } from '@modrinth/api-client'
-import { LockIcon } from '@modrinth/assets'
+import { getLoaderIcon, LockIcon } from '@modrinth/assets'
 import { commonMessages, defineMessages, useVIntl } from '@modrinth/ui'
 import { computed, onMounted, ref, watch } from 'vue'
 

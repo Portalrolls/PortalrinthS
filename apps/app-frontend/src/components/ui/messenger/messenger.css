@@ -1418,3 +1418,413 @@ html.liquid-glass-mode .msgr-icon-btn:focus-visible {
 		transition: none;
 	}
 }
+
+
+/* ── Messenger finish pass: hierarchy, depth and interaction polish ── */
+.msgr-page {
+	--msgr-edge: color-mix(in srgb, var(--color-contrast, #fff) 8%, transparent);
+	--msgr-edge-strong: color-mix(in srgb, var(--color-contrast, #fff) 13%, transparent);
+	--msgr-accent-soft: color-mix(in srgb, var(--color-brand, #8b6cff) 14%, transparent);
+}
+
+.msgr-page__layout {
+	gap: 0.42rem;
+	padding: 0.42rem;
+	background:
+		radial-gradient(ellipse at 56% 100%, color-mix(in srgb, var(--color-brand, #8b6cff) 11%, transparent), transparent 48%),
+		var(--msgr-rail);
+}
+
+.msgr-page__side,
+.msgr-page__main,
+.msgr-members {
+	min-height: 0;
+	border: 1px solid var(--msgr-edge);
+	border-radius: 15px;
+	box-shadow:
+		0 12px 34px rgb(0 0 0 / 0.13),
+		inset 0 1px 0 rgb(255 255 255 / 0.025);
+}
+
+.msgr-page__side {
+	width: clamp(13rem, 18vw, 16rem);
+	overflow: hidden;
+	background: color-mix(in srgb, var(--msgr-side-bg) 94%, transparent);
+}
+
+.msgr-page__main {
+	overflow: hidden;
+	background:
+		linear-gradient(155deg, color-mix(in srgb, var(--color-brand, #8b6cff) 4%, transparent), transparent 42%),
+		var(--msgr-main-bg);
+}
+
+.msgr-members {
+	width: clamp(14rem, 19vw, 17rem);
+	flex: 0 0 clamp(14rem, 19vw, 17rem);
+	margin-left: 0.42rem;
+	overflow: hidden;
+	background: color-mix(in srgb, var(--msgr-side-bg) 96%, transparent);
+}
+
+.msgr-side {
+	min-height: 0;
+	background: transparent;
+}
+
+.msgr-side__server-head {
+	min-height: 3.15rem;
+	margin: 0.45rem 0.45rem 0.35rem;
+	border: 1px solid var(--msgr-edge);
+	border-radius: 11px;
+	background: color-mix(in srgb, var(--msgr-panel) 82%, transparent);
+	box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.035);
+}
+
+.msgr-side__server-head:hover,
+.msgr-side__server-head.is-open {
+	border-color: var(--msgr-edge-strong);
+	background: color-mix(in srgb, var(--msgr-panel) 96%, transparent);
+}
+
+.msgr-side__scroll {
+	padding: 0.25rem 0.45rem 0.6rem;
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in srgb, var(--color-contrast, #fff) 17%, transparent) transparent;
+}
+
+.msgr-side__category {
+	margin: 0.55rem 0;
+}
+
+.msgr-side__category-head {
+	padding: 0 0.35rem 0.22rem;
+}
+
+.msgr-side__category-head > button:first-child {
+	min-height: 1.65rem;
+	border-radius: 7px;
+	letter-spacing: 0.035em;
+}
+
+.msgr-side__category-head > button:first-child:hover,
+.msgr-side__category-add:hover {
+	background: var(--msgr-accent-soft);
+	color: var(--color-contrast, #fff);
+}
+
+.msgr-side__channel {
+	min-height: 2.15rem;
+	margin: 2px 0;
+	padding: 0.38rem 0.55rem;
+	border: 1px solid transparent;
+	border-radius: 9px;
+}
+
+.msgr-side__channel:hover {
+	border-color: var(--msgr-edge);
+	background: color-mix(in srgb, var(--color-contrast, #fff) 5%, transparent);
+	transform: translateX(1px);
+}
+
+.msgr-side__channel.is-active,
+.msgr-side__channel.is-voice-on {
+	border-color: color-mix(in srgb, var(--color-brand, #8b6cff) 25%, transparent);
+	background: color-mix(in srgb, var(--color-brand, #8b6cff) 15%, var(--msgr-btn2));
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-brand, #8b6cff) 8%, transparent);
+}
+
+.msgr-side__channel.is-active .msgr-side__channel-name,
+.msgr-side__channel.is-voice-on .msgr-side__channel-name {
+	color: var(--color-contrast, #fff);
+}
+
+.msgr-side__voice-member {
+	margin: 2px 0 3px 1.2rem;
+	padding: 0.22rem 0.4rem;
+	border-radius: 8px;
+	transition: background 150ms ease;
+}
+
+.msgr-side__voice-member:hover {
+	background: color-mix(in srgb, var(--color-contrast, #fff) 5%, transparent);
+}
+
+.msgr-chat {
+	min-width: 0;
+	background: transparent;
+}
+
+.msgr-chat__head {
+	min-height: 3.35rem;
+	padding-inline: 1rem;
+	border-bottom: 1px solid var(--msgr-edge);
+	background: color-mix(in srgb, var(--msgr-panel) 84%, transparent);
+	box-shadow: 0 5px 18px rgb(0 0 0 / 0.07);
+}
+
+.msgr-chat__title {
+	font-size: 0.93rem;
+	letter-spacing: -0.01em;
+}
+
+.msgr-chat__action {
+	width: 2.15rem;
+	height: 2.15rem;
+	border: 1px solid transparent;
+	border-radius: 9px;
+	background: color-mix(in srgb, var(--color-contrast, #fff) 4%, transparent);
+}
+
+.msgr-chat__action:hover:not(:disabled) {
+	border-color: var(--msgr-edge);
+	background: var(--msgr-accent-soft);
+	color: var(--color-contrast, #fff);
+	transform: translateY(-1px);
+}
+
+.msgr-chat__body {
+	min-height: 0;
+}
+
+.msgr-chat__scroll {
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in srgb, var(--color-contrast, #fff) 17%, transparent) transparent;
+}
+
+.msgr-composer {
+	padding: 0.55rem 0.7rem 0.7rem;
+}
+
+.msgr-composer__box {
+	min-height: 3.1rem;
+	border: 1px solid var(--msgr-edge);
+	border-radius: 13px;
+	background: color-mix(in srgb, var(--msgr-inset) 82%, var(--msgr-panel));
+	box-shadow:
+		0 6px 20px rgb(0 0 0 / 0.09),
+		inset 0 1px 0 rgb(255 255 255 / 0.025);
+	transition:
+		border-color 160ms ease,
+		box-shadow 160ms ease,
+		background 160ms ease;
+}
+
+.msgr-composer__box:focus-within {
+	border-color: color-mix(in srgb, var(--color-brand, #8b6cff) 48%, transparent);
+	background: color-mix(in srgb, var(--msgr-inset) 90%, var(--msgr-panel));
+	box-shadow:
+		0 0 0 3px color-mix(in srgb, var(--color-brand, #8b6cff) 10%, transparent),
+		0 8px 24px rgb(0 0 0 / 0.12);
+}
+
+.msgr-composer__icon,
+.msgr-composer__send {
+	border-radius: 9px;
+	transition:
+		background 150ms ease,
+		color 150ms ease,
+		transform 150ms ease;
+}
+
+.msgr-composer__icon:hover:not(:disabled) {
+	background: var(--msgr-accent-soft);
+	color: var(--color-contrast, #fff);
+}
+
+.msgr-composer__send:hover:not(:disabled) {
+	transform: translateY(-1px);
+}
+
+.msgr-members {
+	border-left: 1px solid var(--msgr-edge);
+}
+
+.msgr-members__scroll {
+	padding: 0.75rem 0.6rem;
+	scrollbar-width: thin;
+	scrollbar-color: color-mix(in srgb, var(--color-contrast, #fff) 17%, transparent) transparent;
+}
+
+.msgr-members__item {
+	min-height: 2.7rem;
+	margin: 2px 0;
+	padding: 0.38rem 0.45rem;
+	border: 1px solid transparent;
+	border-radius: 10px;
+	transition:
+		background 150ms ease,
+		border-color 150ms ease,
+		transform 150ms ease;
+}
+
+.msgr-members__item:hover {
+	border-color: var(--msgr-edge);
+	background: color-mix(in srgb, var(--color-contrast, #fff) 5%, transparent);
+	transform: translateX(1px);
+}
+
+.msgr-members__peer {
+	margin: 0.45rem;
+	overflow: hidden;
+	border: 1px solid var(--msgr-edge);
+	border-radius: 13px;
+	background: color-mix(in srgb, var(--msgr-panel) 72%, transparent);
+}
+
+.msgr-members__banner {
+	min-height: 5.2rem;
+	background:
+		linear-gradient(135deg, color-mix(in srgb, var(--color-brand, #8b6cff) 62%, #15151b), transparent),
+		var(--msgr-inset2);
+}
+
+.msgr-members__peer-body {
+	padding: 0.65rem 0.8rem 0.85rem;
+}
+
+.msgr-members__peer-card {
+	margin-top: 0.65rem;
+	padding: 0.7rem;
+	border: 1px solid var(--msgr-edge);
+	border-radius: 10px;
+	background: color-mix(in srgb, var(--color-contrast, #fff) 3%, transparent);
+}
+
+.msgr-stage {
+	position: relative;
+	min-height: 14rem;
+	justify-content: center;
+	gap: 1rem;
+	padding: 2rem 1.2rem;
+	border: 0;
+	border-bottom: 1px solid var(--msgr-edge);
+	background:
+		radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--color-brand, #8b6cff) 38%, transparent), transparent 65%),
+		linear-gradient(180deg, var(--msgr-inset2) 0%, color-mix(in srgb, var(--color-brand, #8b6cff) 13%, var(--msgr-inset2)) 100%);
+}
+
+.msgr-stage__people {
+	gap: clamp(1rem, 3vw, 2.1rem);
+}
+
+.msgr-stage__person {
+	min-width: 6.5rem;
+	padding: 0.65rem 0.8rem;
+	border: 1px solid transparent;
+	border-radius: 14px;
+	transition:
+		background 170ms ease,
+		border-color 170ms ease,
+		transform 170ms ease;
+}
+
+.msgr-stage__person:hover {
+	border-color: var(--msgr-edge);
+	background: color-mix(in srgb, var(--color-contrast, #fff) 5%, transparent);
+	transform: translateY(-2px);
+}
+
+.msgr-stage__avatar {
+	padding: 4px;
+	border-radius: 50%;
+	background: color-mix(in srgb, var(--msgr-panel) 80%, transparent);
+}
+
+.msgr-stage__person.is-speaking .msgr-stage__avatar {
+	box-shadow:
+		0 0 0 2px var(--msgr-inset2),
+		0 0 0 5px #23a55a,
+		0 0 22px rgb(35 165 90 / 0.2);
+}
+
+.msgr-stage__controls {
+	gap: 0.55rem;
+	padding: 0.4rem;
+	border: 1px solid var(--msgr-edge);
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--msgr-panel) 76%, transparent);
+	box-shadow: 0 8px 26px rgb(0 0 0 / 0.18);
+}
+
+.msgr-stage__controls button {
+	width: 2.9rem;
+	height: 2.9rem;
+	border: 1px solid var(--msgr-edge);
+	transition:
+		background 150ms ease,
+		transform 150ms ease,
+		box-shadow 150ms ease;
+}
+
+.msgr-stage__controls button:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 5px 14px rgb(0 0 0 / 0.18);
+}
+
+.msgr-stage__controls button.is-hangup {
+	background: #d9434b;
+}
+
+.msgr-callbar {
+	margin: 0.4rem;
+	border: 1px solid var(--msgr-edge);
+	border-radius: 11px;
+	background: color-mix(in srgb, var(--msgr-panel) 90%, transparent);
+}
+
+.msgr-callbar__actions button {
+	border-radius: 9px;
+}
+
+.msgr-callbar__actions button:hover {
+	transform: translateY(-1px);
+}
+
+.msgr-chat__action:focus-visible,
+.msgr-composer__icon:focus-visible,
+.msgr-composer__send:focus-visible,
+.msgr-stage__controls button:focus-visible,
+.msgr-members__item:focus-visible,
+.msgr-side__channel:focus-visible {
+	outline: 2px solid color-mix(in srgb, var(--color-brand, #8b6cff) 78%, white);
+	outline-offset: 2px;
+}
+
+@media (max-width: 1100px) {
+	.msgr-members {
+		width: 13rem;
+		flex-basis: 13rem;
+	}
+}
+
+@media (max-width: 900px) {
+	.msgr-page__layout {
+		gap: 0.25rem;
+		padding: 0.25rem;
+	}
+	.msgr-page__side {
+		width: 12rem;
+	}
+	.msgr-members {
+		width: 11rem;
+		flex-basis: 11rem;
+		margin-left: 0.25rem;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.msgr-side__channel,
+	.msgr-side__voice-member,
+	.msgr-chat__action,
+	.msgr-composer__box,
+	.msgr-composer__icon,
+	.msgr-composer__send,
+	.msgr-members__item,
+	.msgr-stage__person,
+	.msgr-stage__controls button,
+	.msgr-callbar__actions button {
+		transition: none !important;
+		transform: none !important;
+	}
+}

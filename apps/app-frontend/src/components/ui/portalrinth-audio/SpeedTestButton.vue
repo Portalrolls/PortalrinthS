@@ -171,7 +171,7 @@ const R = 85
 
 const state = ref<'idle' | 'running' | 'done' | 'fail'>('idle')
 const mbps = ref(0)
-const ping = ref(0)
+const ping = ref<number | null>(null)
 const scaleIdx = ref(0)
 const needlePct = ref(0)
 
@@ -179,7 +179,7 @@ const scaleMax = computed(() => SCALE_STEPS[scaleIdx.value])
 /** What the digits show: eased toward the measured speed every frame. */
 const shownMbps = ref(0)
 const mbpsLabel = computed(() => shownMbps.value.toFixed(1))
-const pingLabel = computed(() => String(ping.value))
+const pingLabel = computed(() => (ping.value === null ? '—' : String(ping.value)))
 const needleAngle = computed(() => needlePct.value * 180)
 
 function polar(r: number, deg: number): [number, number] {
@@ -327,8 +327,15 @@ async function measurePing(url: string): Promise<number> {
 	const times: number[] = []
 	for (let attempt = 0; attempt < 3; attempt++) {
 		const started = performance.now()
-		await tauriFetch(url, { method: 'HEAD', signal: AbortSignal.timeout(8000) })
-		times.push(performance.now() - started)
+		const response = await tauriFetch(url, {
+			headers: { Range: 'bytes=0-0' },
+			signal: AbortSignal.timeout(5000),
+		})
+		if (!response.ok) throw new Error(`HTTP ${response.status}`)
+		const elapsed = performance.now() - started
+		times.push(elapsed)
+		// Release the response immediately; ping must not download a mirror file.
+		void response.body?.cancel().catch(() => {})
 	}
 	return Math.round(Math.min(...times))
 }
@@ -337,7 +344,11 @@ async function pickTarget() {
 	for (const target of SPEED_TARGETS) {
 		try {
 			await passesCheck(target)
-			return { target, ping: await measurePing(target.ping) }
+			// A host may allow downloads but reject HEAD/Range ping probes. Keep
+			// the working download endpoint and show ping as unavailable instead
+			// of discarding the whole target.
+			const ping = await measurePing(target.ping).catch(() => null)
+			return { target, ping }
 		} catch {
 			// Not reachable from here — the next one is.
 		}
@@ -349,7 +360,7 @@ async function runTest() {
 	if (state.value === 'running') return
 	state.value = 'running'
 	mbps.value = 0
-	ping.value = 0
+	ping.value = null
 	scaleIdx.value = 0
 	targetMbps = 0
 	kick()

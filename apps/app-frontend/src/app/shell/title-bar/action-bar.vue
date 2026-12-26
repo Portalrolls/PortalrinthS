@@ -167,7 +167,11 @@ import { useAppEvent } from '@/composables/use-app-event'
 import { trackEvent } from '@/helpers/analytics'
 import { get_many as getInstances, getInstanceIconUrl } from '@/helpers/instance'
 import { startMusic } from '@/helpers/portalrinth-audio'
-import { get_all as getRunningProcesses, kill as killProcess } from '@/helpers/process'
+import {
+	get_all as getRunningProcesses,
+	kill as killProcess,
+	wait_for as waitForProcess,
+} from '@/helpers/process'
 import type { LoadingBar } from '@/helpers/state'
 import { progress_bars_list } from '@/helpers/state'
 import type { GameInstance } from '@/helpers/types'
@@ -276,32 +280,44 @@ function toggleDownloadNotifications(): void {
 const currentProcesses = ref<RunningProcess[]>([])
 const selectedProcess = ref<RunningProcess | undefined>()
 
-const refresh = async () => {
-	const processes = ((await getRunningProcesses().catch((error) => {
-		handleError(error)
-		return []
-	})) ?? []) as Array<{ uuid: string; instance_id: string; account_name: string }>
-	const instanceIds = processes.map((process) => process.instance_id)
-	const instances: GameInstance[] = await getInstances(instanceIds).catch((error) => {
-		handleError(error)
-		return []
-	})
+let processRefreshGeneration = 0
 
-	currentProcesses.value = processes
+const refresh = async () => {
+	const generation = ++processRefreshGeneration
+	let processes: Array<{ uuid: string; instance_id: string; account_name: string }>
+	try {
+		processes = ((await getRunningProcesses()) ?? []) as typeof processes
+	} catch (error) {
+		// A transient backend error must not erase the last known running games.
+		handleError(error)
+		return
+	}
+	if (generation !== processRefreshGeneration) return
+
+	const instanceIds = processes.map((process) => process.instance_id)
+	let instances: GameInstance[]
+	try {
+		instances = instanceIds.length ? await getInstances(instanceIds) : []
+	} catch (error) {
+		handleError(error)
+		return
+	}
+	if (generation !== processRefreshGeneration) return
+
+	const nextProcesses = processes
 		.map((process) => {
 			const instance = instances.find((item) => process.instance_id === item.id)
-			if (!instance) {
-				return null
-			}
-			return {
-				...process,
-				instance,
-			}
+			if (!instance) return null
+			return { ...process, instance }
 		})
 		.filter((process): process is RunningProcess => process !== null)
-	if (!selectedProcess.value || !currentProcesses.value.includes(selectedProcess.value)) {
-		selectedProcess.value = currentProcesses.value[0]
-	}
+
+	// Preserve the user's selected build across process refreshes. The old
+	// object reference is recreated on every poll, so includes() is incorrect.
+	const selectedUuid = selectedProcess.value?.uuid
+	currentProcesses.value = nextProcesses
+	selectedProcess.value =
+		nextProcesses.find((process) => process.uuid === selectedUuid) ?? nextProcesses[0]
 }
 
 
@@ -331,16 +347,22 @@ useAppEvent('process', async () => {
 
 const stop = async (process: RunningProcess) => {
 	try {
-		await killProcess(process.uuid).catch(handleError)
-
-		trackEvent('InstanceStop', {
-			loader: process.instance.loader,
-			game_version: process.instance.game_version,
-			source: 'AppBar',
-		})
-	} catch (e) {
-		console.error(e)
+		await killProcess(process.uuid)
+	} catch (error) {
+		handleError(error)
+		await refresh()
+		return
 	}
+
+	// process_kill requests termination; wait_for confirms that the process
+	// has actually exited before refreshing the visible active-build list.
+	await waitForProcess(process.uuid).catch(handleError)
+
+	trackEvent('InstanceStop', {
+		loader: process.instance.loader,
+		game_version: process.instance.game_version,
+		source: 'AppBar',
+	})
 	await refresh()
 }
 

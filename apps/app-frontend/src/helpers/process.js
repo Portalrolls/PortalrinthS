@@ -21,3 +21,8 @@ export async function get_all() {
 export async function kill(uuid) {
 	return await invoke('plugin:process|process_kill', { uuid })
 }
+
+/// Waits until a running process has exited.
+export async function wait_for(uuid) {
+	return await invoke('plugin:process|process_wait_for', { uuid })
+}

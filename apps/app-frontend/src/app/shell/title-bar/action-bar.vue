@@ -145,7 +145,6 @@ import {
 	UnplugIcon,
 } from '@modrinth/assets'
 import {
-	Avatar,
 	defineMessages,
 	FloatingMenu,
 	IconButton,
@@ -165,7 +164,7 @@ import SoundButton from '@/components/ui/portalrinth-audio/SoundButton.vue'
 import SpeedTestButton from '@/components/ui/portalrinth-audio/SpeedTestButton.vue'
 import { useAppEvent } from '@/composables/use-app-event'
 import { trackEvent } from '@/helpers/analytics'
-import { get_many as getInstances, getInstanceIconUrl } from '@/helpers/instance'
+import { get_many as getInstances } from '@/helpers/instance'
 import { startMusic } from '@/helpers/portalrinth-audio'
 import {
 	get_all as getRunningProcesses,

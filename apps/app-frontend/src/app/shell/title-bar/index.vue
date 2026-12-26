@@ -76,7 +76,10 @@ const messages = defineMessages({
 			</div>
 			<Breadcrumbs />
 		</div>
-		<section data-tauri-drag-region class="flex shrink-0 ml-auto items-center">
+		<section
+			data-tauri-drag-region-exclude
+			class="relative z-[3] ml-auto flex w-max min-w-max shrink-0 items-center pointer-events-auto"
+		>
 			<IconButton
 				v-if="showSidebarToggle"
 				:type="sidebarToggled ? 'base' : 'quiet'"
@@ -87,7 +90,10 @@ const messages = defineMessages({
 			>
 				<RightArrowIcon />
 			</IconButton>
-			<div class="flex mr-3">
+			<div
+				data-tauri-drag-region-exclude
+				class="relative z-[3] mr-3 flex w-max min-w-max shrink-0 items-center pointer-events-auto"
+			>
 				<AppActionBar />
 			</div>
 			<WindowControls />

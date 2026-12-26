@@ -269,8 +269,11 @@ const contentSyncQuery = useQuery(
 			queryKey: instanceKeys.contentSync(targetInstanceId),
 			queryFn: async () => {
 				try {
-					await sync_content_files(targetInstanceId)
-					await invalidateContent(targetInstanceId)
+					// The command answers whether the walk changed
+					// anything; re-reading every row on a plain
+					// revisit was what made the tab feel slow.
+					const changed = await sync_content_files(targetInstanceId)
+					if (changed) await invalidateContent(targetInstanceId)
 					return targetInstanceId
 				} catch (error) {
 					handleError(toError(error))

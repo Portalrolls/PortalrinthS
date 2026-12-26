@@ -262,12 +262,77 @@ async function loadType(authorId: number, projectType: string): Promise<Cursefor
 }
 
 let loadToken = 0
+
+/**
+ * A row's author CurseForge gave no numeric id for is addressed by name, and
+ * only search answers carry member ids. Remembered so the lookup runs once.
+ */
+const RESOLVED_MEMBERS_KEY = 'noctrinth.curseforge.member-ids'
+
+function readResolvedMemberId(name: string): number | null {
+	try {
+		const map = JSON.parse(localStorage.getItem(RESOLVED_MEMBERS_KEY) ?? '{}')
+		const value = map[name.trim().toLowerCase()]
+		return typeof value === 'number' ? value : null
+	} catch {
+		return null
+	}
+}
+
+function rememberResolvedMemberId(name: string, id: number): void {
+	try {
+		const map = JSON.parse(localStorage.getItem(RESOLVED_MEMBERS_KEY) ?? '{}')
+		map[name.trim().toLowerCase()] = id
+		localStorage.setItem(RESOLVED_MEMBERS_KEY, JSON.stringify(map))
+	} catch {
+		// Best effort; resolving again next time works too.
+	}
+}
+
+async function resolveMemberId(name: string): Promise<number | null> {
+	const cached = readResolvedMemberId(name)
+	if (cached !== null) return cached
+	const needle = name.trim().toLowerCase()
+	if (!needle) return null
+	for (const projectType of PROJECT_TYPES) {
+		let hits: CurseforgeSearchHit[] = []
+		try {
+			const results = await curseforgeSearch({
+				query: name,
+				project_type: projectType,
+				game_versions: [],
+				loaders: [],
+				category_ids: [],
+				sort: 'downloads',
+				offset: 0,
+				limit: PAGE_SIZE,
+			})
+			hits = results.hits
+		} catch {
+			continue
+		}
+		const match = hits.find(
+			(hit) =>
+				hit.author?.trim().toLowerCase() === needle && /^\d+$/.test(hit.curseforge_author_id ?? ''),
+		)
+		if (match) {
+			const id = Number(match.curseforge_author_id)
+			rememberResolvedMemberId(name, id)
+			return id
+		}
+	}
+	return null
+}
+
 async function load(): Promise<void> {
 	const token = ++loadToken
-	const authorId = numericId.value
 	isLoading.value = true
 	loadFailed.value = false
 	projectsByType.value = {}
+	// A numeric path id loads directly; a name (what a row's author without
+	// an id leaves behind) is resolved through search first.
+	const authorId = numericId.value ?? (await resolveMemberId(memberName.value))
+	if (token !== loadToken) return
 	if (authorId === null) {
 		isLoading.value = false
 		return

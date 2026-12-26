@@ -1,10 +1,7 @@
 <template>
 	<ReadyTransition :pending="loading">
 		<ContentPageLayout :highlighted-item-id="highlightedItemId">
-			<template
-				v-if="contentQuery.isError.value || curseforgePending.length > 0"
-				#notices
-			>
+			<template v-if="contentQuery.isError.value || curseforgePending.length > 0" #notices>
 				<Admonition
 					v-if="contentQuery.isError.value"
 					type="warning"
@@ -336,6 +333,7 @@ function contentOwnerLink(owner: ContentOwner): NonNullable<ContentOwner['link']
 			return curseforgeMemberPath({
 				id: owner.id,
 				name: owner.name,
+				avatar_url: owner.avatar_url,
 			})
 		}
 		const url = owner.external_url
@@ -497,6 +495,9 @@ const modpackContentQuery = useQuery({
 	queryKey: modpackContentQueryKey,
 	networkMode: 'always',
 	queryFn: () => get_linked_modpack_content(instance.value.id),
+	// Recomputing every row of a large pack on each visit was the other half
+	// of the slow Content tab; mutations refetch this explicitly.
+	staleTime: 2 * 60_000,
 	enabled: computed(
 		() =>
 			!!instance.value?.id &&

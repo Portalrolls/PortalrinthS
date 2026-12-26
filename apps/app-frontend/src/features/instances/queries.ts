@@ -220,6 +220,9 @@ export function linkedModpackContentQueryOptions(
 		queryKey: instanceKeys.linkedContent(instanceId),
 		networkMode: 'always',
 		queryFn: () => get_linked_modpack_content(instanceId, cacheBehaviour),
+		// The full pack's rows are expensive to recompute; mutations
+		// refetch this explicitly, so revisits can reuse fresh data.
+		staleTime: 2 * 60_000,
 	})
 }
 

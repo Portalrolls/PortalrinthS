@@ -19,132 +19,78 @@
 		<AppUpdateButton />
 		<SoundButton />
 		<SpeedTestButton />
-		<div
-			class="portalrinth-accent-running-pill flex border-solid border-surface-5 text-sm font-medium items-center gap-2 py-1.5 px-3 rounded-xl border"
+		<FloatingMenu
+			placement="bottom-end"
+			@open="showInstances = true"
+			@close="showInstances = false"
 		>
-			<Transition name="nm-swap-seq" mode="out-in">
-				<div v-if="selectedProcess" :key="selectedProcess.uuid" class="flex items-center gap-2">
-					<span class="nm-live"><OnlineIndicatorIcon /></span>
-					<div class="text-contrast flex items-center gap-2">
-						<Avatar
-							:src="getInstanceIconUrl(selectedProcess.instance.icon_path)"
-							:alt="selectedProcess.instance.name"
-							size="1.25rem"
-							:tint-by="selectedProcess.instance.name"
-							no-shadow
-						/>
-						<router-link
-							v-tooltip="formatMessage(messages.viewInstance)"
-							:to="`/instance/${encodeURIComponent(selectedProcess.instance.id)}`"
-							class="hover:underline"
+			<button
+				type="button"
+				class="portalrinth-accent-running-pill flex shrink-0 items-center gap-2 rounded-xl border border-solid border-surface-5 px-3 py-1.5 text-sm font-medium text-primary transition-colors hover:bg-surface-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+				:aria-label="formatMessage(messages.activeInstances, { count: currentProcesses.length })"
+				aria-haspopup="dialog"
+				:aria-expanded="showInstances"
+			>
+				<OnlineIndicatorIcon class="size-4 shrink-0" aria-hidden="true" />
+				<span>{{ formatMessage(messages.activeInstances) }}</span>
+				<span class="rounded-md bg-surface-4 px-1.5 py-0.5 text-xs tabular-nums">
+					{{ currentProcesses.length }}
+				</span>
+				<DropdownIcon class="size-3.5 shrink-0 transition-transform" :class="{ 'rotate-180': showInstances }" />
+			</button>
+			<template #popper>
+				<div class="flex w-[20rem] max-h-[24rem] flex-col gap-2 overflow-auto p-1">
+					<div
+						v-for="process in currentProcesses"
+						:key="process.uuid"
+						class="flex w-full items-center gap-2 rounded-xl bg-surface-4 p-2 text-sm"
+					>
+						<button
+							type="button"
+							class="flex min-w-0 flex-grow items-center gap-2 text-left"
+							:disabled="process.uuid === selectedProcess?.uuid"
+							@click="selectProcess(process)"
 						>
-							{{ selectedProcess.instance.name }}
-						</router-link>
-						<FloatingMenu
-							v-if="currentProcesses.length > 1"
-							placement="bottom"
-							@open="showInstances = true"
-							@close="showInstances = false"
+							<OnlineIndicatorIcon class="size-4 shrink-0" aria-hidden="true" />
+							<Avatar
+								:src="getInstanceIconUrl(process.instance.icon_path)"
+								:alt="process.instance.name"
+								size="1.5rem"
+								:tint-by="process.instance.name"
+								no-shadow
+							/>
+							<span class="flex min-w-0 flex-1 flex-col items-start">
+								<span class="flex max-w-full items-center gap-2 truncate text-contrast">
+									{{ process.instance.name }}
+									<StarIcon v-if="process.uuid === selectedProcess?.uuid" class="size-3.5 text-orange" />
+								</span>
+								<span v-if="process.account_name" class="text-xs text-secondary">{{ process.account_name }}</span>
+							</span>
+						</button>
+						<button
+							type="button"
+							v-tooltip="formatMessage(messages.stopInstance)"
+							class="flex shrink-0 active:scale-95"
+							@click.stop="stop(process)"
 						>
-							<IconButton
-								v-tooltip="
-									showInstances
-										? formatMessage(messages.hideMoreRunningInstances)
-										: formatMessage(messages.showMoreRunningInstances)
-								"
-								class="!size-6"
-								type="quiet"
-								size="xs"
-								:label="
-									showInstances
-										? formatMessage(messages.hideMoreRunningInstances)
-										: formatMessage(messages.showMoreRunningInstances)
-								"
-							>
-								<DropdownIcon :class="{ 'rotate-180': !!showInstances }" />
-							</IconButton>
-							<template #popper>
-								<div class="flex w-[20rem] max-h-[24rem] flex-col gap-2 overflow-auto">
-									<div
-										v-for="process in currentProcesses"
-										:key="process.uuid"
-										class="flex w-full items-center gap-2 rounded-xl bg-surface-4 p-2 text-sm"
-									>
-										<button
-											v-tooltip.left="
-												process.uuid === selectedProcess.uuid
-													? formatMessage(messages.primaryInstance)
-													: formatMessage(messages.makePrimaryInstance)
-											"
-											class="flex flex-grow items-center gap-2"
-											:class="{
-												'active:scale-95 transition-transform':
-													process.uuid !== selectedProcess.uuid,
-											}"
-											:disabled="process.uuid === selectedProcess.uuid"
-											@click="selectProcess(process)"
-										>
-											<OnlineIndicatorIcon />
-											<Avatar
-												:src="getInstanceIconUrl(process.instance.icon_path)"
-												:alt="process.instance.name"
-												size="1.5rem"
-												:tint-by="process.instance.name"
-												no-shadow
-											/>
-											<span class="mr-auto flex flex-col items-start">
-												<span class="text-contrast flex items-center gap-2">
-													{{ process.instance.name }}
-													<StarIcon
-														v-if="process.uuid === selectedProcess.uuid"
-														class="text-orange"
-													/>
-												</span>
-												<span v-if="process.account_name" class="text-xs text-secondary">
-													{{ process.account_name }}
-												</span>
-											</span>
-										</button>
-										<button
-											v-tooltip="formatMessage(messages.stopInstance)"
-											class="active:scale-95 flex"
-											@click.stop="stop(process)"
-										>
-											<StopCircleIcon class="portalrinth-accent-stop-icon text-red size-5" />
-										</button>
-										<button
-											v-tooltip="formatMessage(messages.viewLogs)"
-											class="active:scale-95 flex"
-											@click.stop="goToTerminal(process.instance.id)"
-										>
-											<TerminalSquareIcon class="text-secondary size-5" />
-										</button>
-									</div>
-								</div>
-							</template>
-						</FloatingMenu>
+							<StopCircleIcon class="portalrinth-accent-stop-icon size-5 text-red" />
+						</button>
+						<button
+							type="button"
+							v-tooltip="formatMessage(messages.viewLogs)"
+							class="flex shrink-0 active:scale-95"
+							@click.stop="goToTerminal(process.instance.id)"
+						>
+							<TerminalSquareIcon class="size-5 text-secondary" />
+						</button>
 					</div>
-					<button
-						v-tooltip="formatMessage(messages.stopInstance)"
-						class="active:scale-95 flex"
-						@click="stop(selectedProcess)"
-					>
-						<StopCircleIcon class="portalrinth-accent-stop-icon text-red size-5" />
-					</button>
-					<button
-						v-tooltip="formatMessage(messages.viewLogs)"
-						class="active:scale-95 flex"
-						@click="goToTerminal()"
-					>
-						<TerminalSquareIcon class="text-secondary size-5" />
-					</button>
+					<div v-if="currentProcesses.length === 0" class="flex flex-col gap-1 rounded-xl bg-surface-3 p-3">
+						<span class="text-sm font-medium text-contrast">{{ formatMessage(messages.noInstancesRunning) }}</span>
+						<span class="text-xs text-secondary">{{ formatMessage(messages.noActiveInstancesHint) }}</span>
+					</div>
 				</div>
-				<div v-else key="none" class="flex items-center gap-2">
-					<span class="size-2 rounded-full bg-secondary" />
-					<span class="text-secondary"> {{ formatMessage(messages.noInstancesRunning) }} </span>
-				</div>
-			</Transition>
-		</div>
+			</template>
+		</FloatingMenu>
 	</div>
 </template>
 
@@ -237,6 +183,14 @@ const messages = defineMessages({
 	noInstancesRunning: {
 		id: 'app.action-bar.no-instances-running',
 		defaultMessage: 'No instances running',
+	},
+	activeInstances: {
+		id: 'app.action-bar.active-instances',
+		defaultMessage: 'Active builds',
+	},
+	noActiveInstancesHint: {
+		id: 'app.action-bar.no-active-instances-hint',
+		defaultMessage: 'Your running Minecraft builds will appear here.',
 	},
 	downloadingJava: {
 		id: 'app.action-bar.downloading-java',

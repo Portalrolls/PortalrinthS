@@ -61,6 +61,7 @@ import {
 	useContentSearch,
 	useContentSelection,
 } from './composables'
+import type { ContentMetadataFilterValue } from './composables/use-content-metadata-filters'
 import { injectContentManager } from './providers/content-manager'
 import type { ContentActionWarning, ContentCardTableItem, ContentItem } from './types'
 
@@ -298,11 +299,21 @@ const { selectedFilters, filterOptions, toggleFilter, applyFilters } = useConten
 	},
 )
 
-const { selectedMetadataFilters, metadataFilterCategories, applyMetadataFilters } =
-	useContentMetadataFilters(ctx.items, ctx.filterPersistKey, {
+const selectedMetadataFilters = ctx.filterPersistKey
+	? useSessionStorage<ContentMetadataFilterValue>(
+			`content-metadata-filters:${ctx.filterPersistKey}`,
+			{},
+		)
+	: ref<ContentMetadataFilterValue>({})
+
+const { metadataFilterCategories, applyMetadataFilters } = useContentMetadataFilters(
+	ctx.items,
+	selectedMetadataFilters,
+	{
 		showSharedContent: ctx.showSharedContentFilter,
 		showEnvironmentWarnings: ctx.showEnvironmentWarnings,
-	})
+	},
+)
 
 watch(
 	() => props.highlightedItemId,
@@ -1166,7 +1177,7 @@ const confirmUnlinkModal = ref<InstanceType<typeof ConfirmUnlinkModal>>()
 
 			<template v-else>
 				<!-- Noctrinth's own: a place above the list for notices about the
-				     content itself. Renders nothing when unused. -->
+                                     content itself. Renders nothing when unused. -->
 				<slot name="notices" />
 				<ManagedContentCard
 					v-if="ctx.managedContent.value"

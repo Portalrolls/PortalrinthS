@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { MonitorSmartphoneIcon } from '@modrinth/assets'
 import {
 	Button,
 	commonMessages,
@@ -79,6 +80,7 @@ const iconsByInstance = computed(
 			<EmptyState
 				v-else-if="relays.length === 0"
 				type="empty"
+				:icon="MonitorSmartphoneIcon"
 				:heading="formatMessage(messages.emptyHeading)"
 				:description="formatMessage(messages.emptyDescription)"
 			/>

@@ -273,7 +273,7 @@ onUnmounted(() => {
 	min-height: 0;
 	flex: 1;
 	overflow: hidden;
-	border-radius: var(--radius-lg, 12px) 0 0 0;
+	border-radius: calc(var(--radius-lg, 12px) + 6px) 0 0 0;
 }
 
 .msgr-page__side {
@@ -281,7 +281,8 @@ onUnmounted(() => {
 	width: 15rem;
 	flex-shrink: 0;
 	flex-direction: column;
-	border-right: 1px solid rgba(0, 0, 0, 0.3);
+	border-right: 1px solid rgba(0, 0, 0, 0.25);
+	border-radius: calc(var(--radius-lg, 12px) + 6px) 0 0 0;
 	background: var(--msgr-side-bg);
 	backdrop-filter: blur(18px);
 }

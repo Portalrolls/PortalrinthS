@@ -20,7 +20,6 @@
 		<SoundButton />
 		<SpeedTestButton />
 		<div
-			v-if="currentProcesses.length > 0"
 			class="portalrinth-accent-running-pill flex border-solid border-surface-5 text-sm font-medium items-center gap-2 py-1.5 px-3 rounded-xl border"
 		>
 			<Transition name="nm-swap-seq" mode="out-in">

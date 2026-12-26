@@ -235,25 +235,28 @@
 						</template>
 					</template>
 				</ProjectPageHeader>
-				<NavTabs
-					:links="[
-						{
-							label: formatMessage(messages.descriptionTab),
-							href: projectDescriptionHref,
-						},
-						{
-							label: formatMessage(messages.versionsTab),
-							href: versionsHref,
-							subpages: ['version'],
-							shown: projectV3?.minecraft_server == null,
-						},
-						{
-							label: formatMessage(messages.galleryTab),
-							href: projectGalleryHref,
-							shown: data.gallery.length > 0,
-						},
-					]"
-				/>
+				<div class="flex flex-wrap items-center justify-between gap-3">
+					<NavTabs
+						:links="[
+							{
+								label: formatMessage(messages.descriptionTab),
+								href: projectDescriptionHref,
+							},
+							{
+								label: formatMessage(messages.versionsTab),
+								href: versionsHref,
+								subpages: ['version'],
+								shown: projectV3?.minecraft_server == null,
+							},
+							{
+								label: formatMessage(messages.galleryTab),
+								href: projectGalleryHref,
+								shown: data.gallery.length > 0,
+							},
+						]"
+					/>
+					<div id="project-tabs-actions" class="flex items-center empty:hidden" />
+				</div>
 				<RouterView
 					v-if="route.path.startsWith('/project')"
 					:project="data"

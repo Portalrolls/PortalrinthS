@@ -208,7 +208,7 @@ defineExpose({ place })
 	overflow-y: auto;
 	padding: 0.4rem;
 	border: 1px solid rgba(255, 255, 255, 0.08);
-	border-radius: 10px;
+	border-radius: 14px;
 	background: var(--msgr-float);
 	backdrop-filter: blur(12px) saturate(1.25);
 	box-shadow:

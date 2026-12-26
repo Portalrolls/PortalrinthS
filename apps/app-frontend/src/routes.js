@@ -37,6 +37,16 @@ export default new createRouter({
 			component: () => import('@/pages/Lan.vue'),
 		},
 		{
+			path: '/guide-demo',
+			name: 'GuideDemoInstance',
+			component: () => import('@/features/guides/GuideDemoInstancePage.vue'),
+		},
+		{
+			path: '/guide-demo/logs',
+			name: 'GuideDemoInstanceLogs',
+			component: () => import('@/features/guides/GuideDemoInstancePage.vue'),
+		},
+		{
 			path: '/server-hosting',
 			name: 'ServerHosting',
 			component: () => import('@/pages/ServerHosting.vue'),

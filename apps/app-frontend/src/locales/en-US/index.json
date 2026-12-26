@@ -6254,6 +6254,12 @@
   "app.settings.downloading": {
     "message": "Downloading v{version}"
   },
+  "app.settings.feature-flags.open-guides": {
+    "message": "Show guide"
+  },
+  "app.settings.feature-flags.open-guides.description": {
+    "message": "Walk through the launcher once more: how to install a modpack, a mod, and what everything around here does."
+  },
   "app.settings.feature-flags.search.placeholder": {
     "message": "Search flags..."
   },

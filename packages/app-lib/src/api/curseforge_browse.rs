@@ -1266,6 +1266,21 @@ pub async fn get_dependency_layer(
                     .max_by(|a, b| a.file_date.cmp(&b.file_date))
                     .cloned()
             });
+        // The batch mod listing often leaves a file's dependency list empty;
+        // the single-file endpoint carries it, so an empty list there is
+        // re-read once from the file's own page before the tree calls it bare.
+        let mut file = file;
+        if file.as_ref().is_some_and(|chosen| chosen.dependencies.is_empty()) {
+            let detail_url = file
+                .as_ref()
+                .map(|chosen| format!("{API}/mods/{}/files/{}", project.id, chosen.id))
+                .unwrap_or_default();
+            if let Ok(response) = get::<Data<ApiFile>>(&detail_url, &state).await {
+                if !response.data.dependencies.is_empty() {
+                    file = Some(response.data);
+                }
+            }
+        }
         let dependencies = file
             .as_ref()
             .map(|file| {

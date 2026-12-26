@@ -131,6 +131,9 @@ import { useInstanceMetadataRefresh } from '@/composables/use-instance-metadata-
 import { useQuickInstanceLimit } from '@/composables/use-quick-instance-limit.ts'
 import { isDarkTheme, useTheme } from '@/composables/use-theme.ts'
 import { config } from '@/config'
+import GuideHubModal from '@/features/guides/GuideHubModal.vue'
+import GuideSpotlightOverlay from '@/features/guides/GuideSpotlightOverlay.vue'
+import { useInteractiveGuide } from '@/features/guides/use-interactive-guide'
 import { provideInstanceCreation } from '@/features/instances/instance-creation-context'
 import {
 	createInstanceLaunchState,
@@ -1854,10 +1857,26 @@ watch(
 	{ immediate: true },
 )
 
+const { openHub: openGuideHub } = useInteractiveGuide()
+
+/** The guide hub opens itself once, on the very first launcher start;
+ * from then on it lives behind «Возможности» in the settings. */
+const GUIDE_FIRST_LAUNCH_KEY = 'portalrinth.guides.first-launch.v1'
+function maybeOpenFirstLaunchGuide() {
+	try {
+		if (window.localStorage.getItem(GUIDE_FIRST_LAUNCH_KEY)) return
+		window.localStorage.setItem(GUIDE_FIRST_LAUNCH_KEY, '1')
+	} catch {
+		return
+	}
+	window.setTimeout(() => openGuideHub(), 1500)
+}
+
 onMounted(() => {
 	void revealMainWindow()
 	startProjectHoverPrefetch(queryClient)
 	startDesignWatcher()
+	maybeOpenFirstLaunchGuide()
 
 	error.setErrorModal(errorModal.value)
 	error.setMinecraftAuthErrorModal(minecraftAuthErrorModal.value)
@@ -3225,6 +3244,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 	</div>
 	<I18nDebugPanel />
 	<MessengerHost />
+	<GuideHubModal />
+	<GuideSpotlightOverlay />
 	<NotificationPanel :has-sidebar="sidebarVisible" :sidebar-width="sidebarOccupiedWidth" />
 	<PopupNotificationPanel :has-sidebar="sidebarVisible" />
 	<ErrorModal ref="errorModal" />

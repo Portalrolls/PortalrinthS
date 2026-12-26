@@ -54,9 +54,9 @@ const photosensitivityWarningModal = useTemplateRef('photosensitivityWarningModa
 
 watch(
 	() =>
-		ctx.view.filters.value.some(
+		ctx.view?.filters.value.some(
 			(filter) => filter.type === 'advanced' && filter.option === PHOTOSENSITIVITY_FILTER_OPTION,
-		),
+		) ?? false,
 	(selected, previous) => {
 		if (!previous) return
 		const dismissed = ctx.preferences?.dismissedPhotosensitivityWarning.value

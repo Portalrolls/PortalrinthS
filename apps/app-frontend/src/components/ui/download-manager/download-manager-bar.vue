@@ -199,7 +199,7 @@ defineExpose({ focus: () => trigger.value?.focus() })
 			height: layout.height,
 			borderRadius: layout.borderRadius,
 			scaleX: compressed && animate ? 0.9 : 1,
-			opacity: measured ? 1 : 0,
+			opacity: 1,
 		}"
 		:transition="resizeTransition"
 		@animation-complete="finishResize"

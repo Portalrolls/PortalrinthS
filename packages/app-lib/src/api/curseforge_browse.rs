@@ -1266,18 +1266,36 @@ pub async fn get_dependency_layer(
                     .max_by(|a, b| a.file_date.cmp(&b.file_date))
                     .cloned()
             });
-        // The batch mod listing often leaves a file's dependency list empty;
-        // the single-file endpoint carries it, so an empty list there is
-        // re-read once from the file's own page before the tree calls it bare.
+        // The batch endpoints are useful for resolving many projects at
+        // once, but their file records are not authoritative for dependency
+        // data. Read the selected file from its own endpoint for every node:
+        // otherwise a partially populated batch response can silently hide
+        // required/optional relations from the graph.
         let mut file = file;
-        if file.as_ref().is_some_and(|chosen| chosen.dependencies.is_empty()) {
-            let detail_url = file
-                .as_ref()
-                .map(|chosen| format!("{API}/mods/{}/files/{}", project.id, chosen.id))
-                .unwrap_or_default();
-            if let Ok(response) = get::<Data<ApiFile>>(&detail_url, &state).await {
-                if !response.data.dependencies.is_empty() {
+        if let Some(chosen) = file.as_ref() {
+            let detail_url =
+                format!("{API}/mods/{}/files/{}", project.id, chosen.id);
+            match get::<Data<ApiFile>>(&detail_url, &state).await {
+                Ok(response)
+                    if response.data.id == chosen.id
+                        && response.data.mod_id == project.id =>
+                {
                     file = Some(response.data);
+                }
+                Ok(_) => {
+                    tracing::warn!(
+                        project_id = project.id,
+                        file_id = chosen.id,
+                        "CurseForge returned a mismatched file while reading dependency graph"
+                    );
+                }
+                Err(error) => {
+                    tracing::warn!(
+                        project_id = project.id,
+                        file_id = chosen.id,
+                        %error,
+                        "Could not read CurseForge file details for dependency graph; using batch metadata"
+                    );
                 }
             }
         }

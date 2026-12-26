@@ -264,7 +264,6 @@ const refresh = async () => {
 	}
 }
 
-await refresh()
 
 const offline = ref(!navigator.onLine)
 function handleOffline() {
@@ -277,6 +276,9 @@ function handleOnline() {
 onMounted(() => {
 	window.addEventListener('offline', handleOffline)
 	window.addEventListener('online', handleOnline)
+	// Do not block the title bar on backend process discovery. Both the active
+	// builds menu and DownloadManager must render even if the process API is slow.
+	void refresh()
 	void startMusic().catch(handleError)
 })
 

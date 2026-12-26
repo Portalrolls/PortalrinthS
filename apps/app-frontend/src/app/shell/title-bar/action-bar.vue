@@ -279,6 +279,9 @@ onMounted(() => {
 	// Do not block the title bar on backend process discovery. Both the active
 	// builds menu and DownloadManager must render even if the process API is slow.
 	void refresh()
+	// Progress discovery is optional startup work; never hold the whole title bar
+	// (including downloads, speed test and active builds) on this backend call.
+	void refreshLoadingBars()
 	void startMusic().catch(handleError)
 })
 
@@ -486,8 +489,6 @@ async function refreshLoadingBars() {
 
 	updateNotification()
 }
-
-await refreshLoadingBars()
 
 useAppEvent('loading', async () => {
 	await refreshLoadingBars()

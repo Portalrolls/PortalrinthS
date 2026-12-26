@@ -1,5 +1,5 @@
 <template>
-	<div class="flex gap-2 items-center">
+	<div class="relative z-[3] flex w-max min-w-max shrink-0 items-center gap-2 pointer-events-auto">
 		<DownloadManager />
 		<div v-if="downloadState.total > 0 || hasActiveLoadingBars" class="relative">
 			<IconButton

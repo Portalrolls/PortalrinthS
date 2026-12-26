@@ -94,7 +94,9 @@ const messages = defineMessages({
 				data-tauri-drag-region-exclude
 				class="relative z-[3] mr-3 flex w-max min-w-max shrink-0 items-center pointer-events-auto"
 			>
-				<AppActionBar />
+				<Suspense>
+					<AppActionBar />
+				</Suspense>
 			</div>
 			<WindowControls />
 		</section>

@@ -11206,5 +11206,11 @@
   },
   "settings.sidebar.label.display": {
     "message": "Display"
+  },
+  "app.action-bar.active-instances": {
+    "message": "Active builds"
+  },
+  "app.action-bar.no-active-instances-hint": {
+    "message": "Your running Minecraft builds will appear here."
   }
 }

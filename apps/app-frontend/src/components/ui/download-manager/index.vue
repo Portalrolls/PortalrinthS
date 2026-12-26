@@ -39,14 +39,6 @@ const progress = computed(() =>
 			activeJobs.value.length
 		: 0,
 )
-const visible = computed(
-	() =>
-		shown.value ||
-		!!selectedJob.value ||
-		activeJobs.value.length ||
-		attentionJobs.value.length ||
-		completedJobs.value.length,
-)
 let animationFrame = 0
 
 watch(
@@ -75,8 +67,9 @@ function close() {
 </script>
 
 <template>
+	<!-- UI загрузок виден всегда: пустая полоса стоит в титл-баре даже без
+                задач (как до синка 0.25.1), а с задачами сразу показывает прогресс. -->
 	<FloatingMenu
-		v-if="visible"
 		ref="menu"
 		bare
 		:arrow="false"

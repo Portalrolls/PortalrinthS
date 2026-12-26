@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import { BookOpenIcon, ImportIcon, PlusIcon } from '@modrinth/assets'
+import { ImportIcon, PlusIcon } from '@modrinth/assets'
 import { Button, defineMessages, IntlFormatted, useVIntl } from '@modrinth/ui'
 import { useEventListener, useOnline } from '@vueuse/core'
 
 import PortalrinthMark from '@/assets/portalrinth-icon.png'
-import { guideMessages } from '@/features/guides/guide-messages'
-import { useInteractiveGuide } from '@/features/guides/use-interactive-guide'
 import { injectInstanceCreation } from '@/features/instances/instance-creation-context'
 
 const instanceCreation = injectInstanceCreation()
 const online = useOnline()
 
 const { formatMessage } = useVIntl()
-const { openHub: openGuideHub } = useInteractiveGuide()
 
 const messages = defineMessages({
 	welcomeTitle: {
@@ -115,10 +112,6 @@ useEventListener(window, 'keydown', (event: KeyboardEvent) => {
 							</template>
 						</IntlFormatted>
 					</span>
-					<Button type="quiet" size="sm" @click="openGuideHub">
-						<BookOpenIcon />
-						{{ formatMessage(guideMessages.welcomeOpenGuides) }}
-					</Button>
 				</div>
 			</div>
 		</div>

@@ -85,7 +85,7 @@ import { openUrl } from '@tauri-apps/plugin-opener'
 import { type } from '@tauri-apps/plugin-os'
 import { saveWindowState, StateFlags } from '@tauri-apps/plugin-window-state'
 import { useStorage } from '@vueuse/core'
-import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { RouterView, useRoute, useRouter } from 'vue-router'
 
 import { useRouteLoading } from '@/app/runtime/use-route-loading'
@@ -185,6 +185,12 @@ import {
 	removeUser,
 	setActive,
 } from '@/helpers/mr_auth.ts'
+import {
+	initNoctrinthPlugins,
+	pluginPages as noctrinthPluginPages,
+	setPluginLaunchAccountProvider,
+	setPluginNotificationHandler,
+} from '@/helpers/noctrinth-plugins'
 import { adminSectionsEnabled } from '@/helpers/portal-admin-activation'
 import { loadBackground } from '@/helpers/portalrinth-background'
 import { startDesignWatcher } from '@/helpers/portalrinth-design'
@@ -270,6 +276,16 @@ import { appMessages } from '@/utils/app-messages'
 
 import { AppNotificationManager } from './providers/app-notifications'
 import { AppPopupNotificationManager } from './providers/app-popup-notifications'
+
+/** Снег для сезонных тем («Мороз», «Праздник») — эффект как в Noctrinth. */
+const WinterSnow = defineAsyncComponent(() => import('@/features/settings/display/WinterSnow.vue'))
+/** Панель и модалка плагинов Noctrinth (каталог, права, вкладки). */
+const NoctrinthPluginModal = defineAsyncComponent(
+	() => import('@/components/ui/NoctrinthPluginModal.vue'),
+)
+const NoctrinthPluginPanel = defineAsyncComponent(
+	() => import('@/components/ui/NoctrinthPluginPanel.vue'),
+)
 
 debugStartup('App setup entered')
 const appSettings = useAppSettings()
@@ -450,6 +466,26 @@ const notificationManager = new AppNotificationManager()
 provideNotificationManager(notificationManager)
 const { handleError, addNotification } = notificationManager
 setPluginNotifyHook((opts) => notificationManager.addNotification(opts))
+
+// Вкладки в боковой панели: из каталога Noctrinth и из старой локальной системы.
+const pluginNavPages = computed(() => [
+	...noctrinthPluginPages.value.map((page) => ({
+		pluginId: page.pluginId,
+		pageId: page.pageId,
+		title: page.title,
+		tooltip: page.tooltip,
+	})),
+	...pluginPages.value,
+])
+
+// Система плагинов Noctrinth: уведомления, аккаунт запуска и сам запуск рантайма.
+setPluginNotificationHandler((opts) => notificationManager.addNotification(opts))
+setPluginLaunchAccountProvider(() => {
+	const account = minecraftAccounts.value?.selectedAccount
+	if (!account) return undefined
+	return 'auth_provider' in account ? account.auth_provider : 'microsoft'
+})
+void initNoctrinthPlugins()
 
 useAppEvent(
 	'warning',
@@ -2901,6 +2937,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 		class="app-grid-layout relative"
 		:class="{ 'disable-advanced-rendering': !appTheme.advancedRendering }"
 	>
+		<WinterSnow v-if="appTheme.showWinterSnow" :sidebar-visible="sidebarVisible" />
 		<Transition name="fade">
 			<div
 				v-if="restarting"
@@ -2959,6 +2996,8 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			@confirm="resolvePackManifestChoice"
 		/>
 		<PluginHost />
+		<NoctrinthPluginModal />
+		<NoctrinthPluginPanel />
 		<div
 			data-pd-zone="sidebar"
 			class="app-grid-navbar bg-bg-raised flex flex-col p-[0.5rem] pt-0 gap-[0.25rem] w-[--left-bar-width]"
@@ -3050,7 +3089,7 @@ provideAppUpdateDownloadProgress(appUpdateDownload)
 			</NavButton>
 			<ContextMenu ref="lanMenu" :label="formatMessage(messages.lan)" />
 			<NavButton
-				v-for="entry in pluginPages"
+				v-for="entry in pluginNavPages"
 				:key="`${entry.pluginId}/${entry.pageId}`"
 				v-tooltip.right="entry.tooltip || entry.title"
 				:to="`/plugin/${entry.pluginId}/${entry.pageId}`"

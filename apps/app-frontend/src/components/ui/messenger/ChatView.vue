@@ -1190,7 +1190,8 @@ function onDrop(event: DragEvent): void {
 .msgr-chat__date {
 	display: flex;
 	align-items: center;
-	margin: 1.4rem 1rem 0.2rem;
+	/* Было 1.4rem сверху — из-за этого лента казалась разреженной. */
+	margin: 0.8rem 1rem 0.15rem;
 	color: var(--color-secondary);
 	font-size: 0.72rem;
 	font-weight: 600;

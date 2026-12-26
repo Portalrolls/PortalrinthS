@@ -144,18 +144,9 @@ function statusText(row: Row): string {
 	if (row.kind === 'incoming') return t('app.messenger.friends.incoming', 'Входящий запрос дружбы')
 	if (row.kind === 'outgoing') return t('app.messenger.friends.outgoing', 'Исходящий запрос дружбы')
 	if (row.kind === 'blocked') return t('app.messenger.friends.blockedBadge', 'Заблокирован')
-	const activity = activityLine(row.peer.activity, t)
-	if (activity) return activity
-	switch (presenceFor(row.peer.id)) {
-		case 'online':
-			return t('app.messenger.status.online', 'В сети')
-		case 'busy':
-			return t('app.messenger.status.busy', 'Отошёл')
-		case 'dnd':
-			return t('app.messenger.status.dnd', 'Не беспокоить')
-		default:
-			return t('app.messenger.status.offline', 'Не в сети')
-	}
+	// Под именем друга — только занятие (сборка/сервер). Верный статус виден
+	// по точке на аватаре, подписи «В сети»/«Не в сети» больше не дублируем.
+	return activityLine(row.peer.activity, t) ?? ''
 }
 
 async function runAdd(): Promise<void> {
@@ -361,7 +352,7 @@ async function block(peer: Peer): Promise<void> {
 							/>
 							<span>
 								<b>{{ displayName(row.peer.id, row.peer.username) }}</b>
-								<small>
+								<small v-if="statusText(row) || (row.kind === 'friend' && platformOf(row.peer))">
 									{{ statusText(row) }}
 									<em
 										v-if="row.kind === 'friend' && platformOf(row.peer)"

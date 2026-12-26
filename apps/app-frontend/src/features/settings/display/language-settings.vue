@@ -20,8 +20,9 @@ import {
 	metaLocaleModules,
 	useVIntl,
 } from '@modrinth/ui'
-import { computed, nextTick, reactive, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 
+import LocaleFlag from '@/components/ui/LocaleFlag.vue'
 import { get, set } from '@/helpers/settings.ts'
 
 import NoctrinthTranslationSettings from './NoctrinthTranslationSettings.vue'
@@ -41,23 +42,11 @@ interface LocaleInfo {
 	tag: string
 	displayName: string
 	translatedName?: string
-	flagUrl?: string
 	searchTerms: string[]
 	coverage?: LanguageCoverageStats
 }
 
 const localeMetas = buildLocaleMessages(metaLocaleModules)
-
-const localeFlagRegions: Record<string, string> = {
-	'es-419': 'mx',
-	'sr-CS': 'rs',
-}
-
-function getFlagUrl(tag: string): string | undefined {
-	const region = localeFlagRegions[tag] ?? tag.split('-').at(-1)
-	if (!region || !/^[a-z]{2}$/i.test(region)) return undefined
-	return `https://flagcdn.com/${region.toLowerCase()}.svg`
-}
 
 const locales = computed<LocaleInfo[]>(() =>
 	LOCALES.map((loc) => {
@@ -72,7 +61,6 @@ const locales = computed<LocaleInfo[]>(() =>
 			tag: loc.code,
 			displayName,
 			translatedName: sameName ? undefined : translatedName,
-			flagUrl: getFlagUrl(loc.code),
 			searchTerms: [loc.code, translatedName, ...extraTerms],
 			coverage: languageCoverage.app[loc.code],
 		}
@@ -80,12 +68,6 @@ const locales = computed<LocaleInfo[]>(() =>
 		(a, b) => (b.coverage?.translationCoverage ?? -1) - (a.coverage?.translationCoverage ?? -1),
 	),
 )
-
-const failedFlags = reactive(new Set<string>())
-
-function flagOf(info: LocaleInfo | undefined): string | undefined {
-	return info?.flagUrl && !failedFlags.has(info.flagUrl) ? info.flagUrl : undefined
-}
 
 const changingTo = ref<string>()
 const activeTag = computed(() => changingTo.value ?? locale.value)
@@ -139,7 +121,7 @@ function chooseFirstMatch(): void {
 
 <template>
 	<div class="flex flex-col">
-		<section class="flex flex-col gap-3">
+		<section class="flex max-w-[34rem] flex-col gap-3">
 			<div>
 				<h2 id="app-language-label" class="m-0 text-lg font-semibold text-contrast">
 					{{ formatMessage(commonSettingsMessages.language) }}
@@ -168,14 +150,7 @@ function chooseFirstMatch(): void {
 				:disabled="changingTo != null"
 				@click="toggle"
 			>
-				<img
-					v-if="flagOf(selected)"
-					:src="flagOf(selected)"
-					alt=""
-					aria-hidden="true"
-					class="language-flag h-5 w-7"
-					@error="failedFlags.add(selected!.flagUrl!)"
-				/>
+				<LocaleFlag :tag="activeTag" class="language-flag h-5 w-7" />
 				<span class="flex min-w-0 flex-col">
 					<span class="truncate font-semibold text-contrast">
 						{{ selected?.displayName ?? activeTag }}
@@ -226,15 +201,7 @@ function chooseFirstMatch(): void {
 							:checked="info.tag === activeTag"
 							@click="choose(info.tag)"
 						>
-							<img
-								v-if="flagOf(info)"
-								:src="flagOf(info)"
-								alt=""
-								aria-hidden="true"
-								loading="lazy"
-								class="language-flag h-4 w-6"
-								@error="failedFlags.add(info.flagUrl!)"
-							/>
+							<LocaleFlag :tag="info.tag" class="language-flag h-4 w-6" />
 							<span class="flex min-w-0 flex-1 items-baseline gap-2 overflow-hidden">
 								<span class="truncate">{{ info.displayName }}</span>
 								<span

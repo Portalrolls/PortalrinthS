@@ -734,7 +734,8 @@ function mention(name: string, el: HTMLElement): void {
 .msgr-msg {
 	position: relative;
 	padding: 0.15rem 1rem 0.15rem 0;
-	margin-top: 1rem;
+	/* Держим ленту компактной: раньше был 1rem — чат выглядел дырявым. */
+	margin-top: 0.45rem;
 	transition: background 0.12s ease;
 	animation: msgr-msg-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
